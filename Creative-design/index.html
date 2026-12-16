@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>川珍香辛料 · AI 电商物料工作台 V2.0（纯 AI 生图版）</title>
+<style>
+:root{
+  --green:#43A047;--green-d:#2E7D32;--green-l:#E8F5E9;--green-x:#F1F8F2;
+  --bg:#F4F6F4;--card:#FFFFFF;--line:#E4EAE4;--line2:#D5DDD5;
+  --tx:#1F2A24;--tx2:#6B7A70;--tx3:#9AA79E;
+  --red:#C0392B;--amber:#B26A00;--blue:#1B5FA8;--brown:#8B3A1F;
+  --r:10px;--r2:14px;
+  --font:"Microsoft YaHei","PingFang SC","Source Han Sans SC","Segoe UI",sans-serif;
+  /* 移植组件别名（技能卡片库 / 批量改字）→ 复用当前绿色主题 */
+  --v:var(--green);--v6:var(--green-d);--v50:var(--green-l);--v100:#DCEFDE;--v200:#BFE0C2;
+  --ink:var(--tx);--ink2:var(--tx2);--muted:var(--tx3);--sf:#FFFFFF;--pn:var(--green-x);
+  --ok:var(--green-d);--okbg:var(--green-l);--warn:var(--amber);--warnbg:#FFF4E0;--err:var(--red);--errbg:#FDF3F2;
+  --sh:0 1px 2px rgba(31,42,36,.04),0 8px 24px rgba(31,42,36,.06);
+}
+/* ============ 移植：技能卡片库 / 批量改字 基础组件 ============ */
+.el-btn,.rbtn{padding:6px 12px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--tx2);font-size:12px}
+.el-btn:hover,.rbtn:hover{border-color:var(--green);color:var(--green-d)}
+.rbtn.pri,.el-btn.pri{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.rbtn.danger{color:var(--red)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:999px;background:var(--green-x);color:var(--green-d);border:1px solid var(--line);white-space:nowrap}
+.eng-chip{font-size:10.5px;padding:2px 8px;border-radius:999px;background:#EAF2FB;color:var(--blue)}
+.eng-chip.off{background:#F4F6F4;color:var(--tx3)}
+.eng-chip.on{background:var(--green-l);color:var(--green-d)}
+.tip{padding:8px 10px;border-radius:8px;font-size:11.5px;line-height:1.6;margin-top:8px}
+.tip.info{background:var(--green-x);color:var(--green-d)}
+.tip.warn{background:var(--warnbg);color:var(--amber)}
+.tip.gray{background:#F5F7F5;color:var(--tx2)}
+.go{display:block;width:100%;padding:9px;border-radius:8px;background:var(--green);border:1px solid var(--green);color:#fff;font-weight:600;font-size:13px}
+.go:hover{background:var(--green-d)}
+.go.blue{background:#2557a7;border-color:#2557a7}
+.go:disabled{opacity:.6;cursor:not-allowed}
+.dsg-engine{display:flex;gap:6px}
+.dsg-engine button{flex:1;padding:8px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-size:12px;color:var(--tx2)}
+.dsg-engine button.on{border-color:var(--green);background:var(--green-x);color:var(--green-d);font-weight:600}
+.trBa{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-radius:9px;background:var(--warnbg);color:var(--amber);font-size:11.5px;line-height:1.6;margin-bottom:9px}
+.trBa b{color:#8A5A00}
+.code{background:var(--green-x);border:1px solid var(--line);border-radius:9px;padding:11px;font:12px/1.6 Consolas,Monaco,monospace;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scroll{overflow-y:auto;padding:12px;flex:1;min-height:0}
+/* 弹窗通用（移植技能库/改字/预览用） */
+.gmask{position:fixed;inset:0;background:rgba(24,36,28,.5);display:none;align-items:center;justify-content:center;z-index:90;padding:20px}
+.gmask.show{display:flex}
+.gmodal{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:86vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.gmodal h2{margin:0 0 12px;font-size:17px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);font-size:13px;overflow:hidden}
+button,input,select,textarea{font-family:var(--font);font-size:13px;color:var(--tx)}
+button{cursor:pointer;border:none;background:none}
+.app{display:grid;grid-template-columns:186px 1fr 300px;grid-template-rows:54px 1fr;height:100vh}
+header{grid-column:1/-1;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:5}
+.hd-l{display:flex;align-items:center;gap:12px}
+.logo{background:var(--green);color:#fff;font-weight:700;font-size:14px;padding:7px 12px;border-radius:8px;letter-spacing:.5px;white-space:nowrap}
+.chip{border:1px solid var(--line2);border-radius:6px;padding:5px 10px;color:var(--tx2);background:#FAFCFA;font-size:12px;white-space:nowrap}
+.chip.ver{border-color:#B9D9BC;color:var(--green-d);background:var(--green-x);font-weight:600}
+.hd-r{display:flex;align-items:center;gap:6px}
+.hd-r button{padding:7px 11px;border-radius:7px;color:var(--tx2);white-space:nowrap}
+.hd-r button:hover{background:var(--green-x);color:var(--green-d)}
+.hd-r button.act{background:var(--green);color:#fff;font-weight:600}
+.hd-r button.act:hover{background:var(--green-d);color:#fff}
+.hd-r button:disabled{opacity:.5;cursor:not-allowed}
+.hd-avatar{width:28px;height:28px;border-radius:50%;background:var(--green-l);color:var(--green-d);display:grid;place-items:center;font-weight:700;margin-left:6px}
+.sidebar{grid-row:2;background:#fff;border-right:1px solid var(--line);padding:12px 10px;overflow:auto}
+.sg{font-size:11px;color:var(--tx3);padding:8px 10px 5px;letter-spacing:1px}
+.nav{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;color:var(--tx2);margin-bottom:2px;position:relative}
+.nav:hover{background:var(--green-x);color:var(--green-d)}
+.nav.on{background:var(--green-l);color:var(--green-d);font-weight:600}
+.nav.on:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;background:var(--green);border-radius:2px}
+.nav .ic{width:16px;height:16px;flex:none;border-radius:4px;border:1.5px solid currentColor;opacity:.75}
+.nav .badge{margin-left:auto;font-size:10px;background:var(--green);color:#fff;padding:1px 5px;border-radius:9px}
+.side-foot{margin-top:14px;padding:10px;border-top:1px solid var(--line);font-size:11px;color:var(--tx3);line-height:1.7}
+.main{grid-row:2;overflow:auto;padding:16px 18px 40px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mh h1{font-size:17px;font-weight:600}
+.mh .sub{color:var(--tx2);font-size:12px;margin-top:3px}
+.tagline{background:var(--green-l);color:var(--green-d);padding:5px 10px;border-radius:6px;font-size:12px;white-space:nowrap}
+.wtabs{display:flex;gap:6px;border-bottom:1px solid var(--line2);margin-bottom:14px}
+.wtab{padding:9px 16px;font-size:12px;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.wtab:hover{color:var(--green-d)}
+.wtab.on{color:var(--green-d);font-weight:600;border-bottom-color:var(--green)}
+.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:16px;margin-bottom:14px}
+.ct{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
+.ct h2{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.ct h2:before{content:"";width:3px;height:14px;background:var(--green);border-radius:2px}
+.ct .hint{font-size:11px;color:var(--tx3);text-align:right}
+.drop{border:1.5px dashed var(--line2);border-radius:var(--r);background:#FAFCFA;padding:18px;text-align:center;transition:.18s}
+.drop:hover,.drop.over{border-color:var(--green);background:var(--green-x)}
+.drop .big{font-size:14px;font-weight:600;margin-bottom:5px}
+.drop .small{font-size:12px;color:var(--tx2);margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--tx);font-weight:500}
+.btn:hover{border-color:var(--green);color:var(--green-d)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--green-d)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px;margin-top:12px}
+.thumb{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#F7F9F7;aspect-ratio:1}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .del{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.thumb .nm{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);color:#fff;font-size:10px;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{text-align:center;color:var(--tx3);font-size:12px;padding:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fld label{display:block;font-size:11px;color:var(--tx2);margin-bottom:5px}
+.inp,textarea,select{width:100%;border:1px solid var(--line2);border-radius:7px;padding:8px 10px;background:#fff;outline:none}
+.inp:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-l)}
+textarea{resize:vertical;line-height:1.6}
+.bar{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.bar .primary{padding:10px 24px;font-size:14px}
+.bar .st{font-size:12px;color:var(--tx2)}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.res{position:relative;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;cursor:pointer;transition:.16s}
+.res:hover{border-color:var(--green);transform:translateY(-2px)}
+.res.sel{border-color:var(--green);box-shadow:0 0 0 2px var(--green-l)}
+.res img{width:100%;display:block;aspect-ratio:1;object-fit:cover;background:#F2F5F2}
+.res .chk{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:5px;background:rgba(255,255,255,.94);border:1.5px solid var(--line2);display:grid;place-items:center;font-size:13px;color:transparent;z-index:2}
+.res.sel .chk{background:var(--green);border-color:var(--green);color:#fff}
+.res .meta{padding:7px 9px;border-top:1px solid var(--line)}
+.res .meta .t{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .meta .b{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
+.res .meta button{font-size:10px;color:var(--green-d)}
+.rfail{aspect-ratio:1;display:grid;place-items:center;text-align:center;color:var(--red);background:#FDF3F2;font-size:12px;padding:10px;line-height:1.6}
+.rfail span{font-size:10px;color:var(--tx3)}
+.stt{font-size:10px;padding:2px 6px;border-radius:5px}
+.stt.passed{background:var(--green-l);color:var(--green-d)}
+.stt.review{background:#FFF4E0;color:var(--amber)}
+.stt.running{background:#E9F1FB;color:var(--blue)}
+.stt.rejected,.stt.failed{background:#FDF3F2;color:var(--red)}
+.tasks{grid-row:2;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.tk-h{padding:13px 14px;border-bottom:1px solid var(--line)}
+.tk-h .r1{display:flex;justify-content:space-between;align-items:center}
+.tk-h h3{font-size:14px;font-weight:600}
+.tk-h .cnt{font-size:11px;color:var(--tx3)}
+.tk-h .r2{display:flex;gap:6px;margin-top:10px}
+.tk-h .r2 .btn{flex:1;justify-content:center;padding:6px 4px;font-size:11px}
+.tk-f{display:flex;gap:5px;margin-top:8px}
+.tk-f button{flex:1;font-size:10px;padding:5px 2px;border-radius:5px;background:#F5F7F5;color:var(--tx2)}
+.tk-f button.on{background:var(--green-l);color:var(--green-d);font-weight:600}
+.tk-list{overflow:auto;padding:10px;flex:1}
+.tkc{border:1px solid var(--line);border-radius:9px;padding:9px;margin-bottom:9px;display:flex;gap:9px}
+.tkc img{width:52px;height:52px;border-radius:6px;object-fit:cover;background:#F2F5F2;flex:none}
+.tkc .info{flex:1;min-width:0}
+.tkc .tt{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkc .mm{font-size:10px;color:var(--tx3);margin-top:4px;line-height:1.5}
+.tkc .ops{display:flex;gap:8px;margin-top:5px;font-size:10px;color:var(--green-d);flex-wrap:wrap}
+.tkc .ops button{font-size:10px;color:var(--green-d)}
+.mask{position:fixed;inset:0;background:rgba(24,36,28,.42);display:none;align-items:center;justify-content:center;z-index:20}
+.mask.show{display:flex}
+.modal{width:820px;max-width:94vw;max-height:90vh;background:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.mh2{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start}
+.mh2 h2{font-size:16px;font-weight:600}
+.mh2 p{font-size:11px;color:var(--tx3);margin-top:3px;line-height:1.5}
+.mh2 .x{font-size:20px;color:var(--tx3);line-height:1}
+.tabs{display:flex;gap:8px;padding:12px 20px 0;border-bottom:1px solid var(--line)}
+.tab{padding:8px 15px;border-radius:8px 8px 0 0;font-size:12px;color:var(--tx2);border:1px solid transparent;border-bottom:none}
+.tab.on{background:var(--green-x);color:var(--green-d);font-weight:600;border-color:var(--line)}
+.mbody{display:grid;grid-template-columns:230px 1fr;min-height:360px;flex:1;overflow:hidden}
+.plist{border-right:1px solid var(--line);padding:12px;overflow:auto;display:flex;flex-direction:column}
+.plist .ph{font-size:11px;color:var(--tx3);margin-bottom:8px}
+.plist .grow{flex:1}
+.pv{border:1.5px solid var(--line);border-radius:8px;padding:8px 9px;margin-bottom:7px;cursor:pointer;display:flex;align-items:flex-start;gap:6px}
+.pv.on{border-color:var(--green);background:var(--green-x)}
+.pv .dot{width:7px;height:7px;border-radius:50%;background:var(--line2);margin-top:4px;flex:none}
+.pv.on .dot{background:var(--green)}
+.pv .pi{flex:1;min-width:0}
+.pv .pn{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv .pm{font-size:10px;color:var(--tx3);margin-top:2px;line-height:1.5}
+.pv .px{font-size:12px;color:var(--tx3);padding:0 3px}
+.pv .px:hover{color:var(--red)}
+.padd{width:100%;border:1.5px dashed var(--line2);border-radius:8px;padding:8px;color:var(--tx2);font-size:12px;margin-top:auto}
+.padd:hover{border-color:var(--green);color:var(--green-d)}
+.pform{padding:16px 20px;overflow:auto}
+.pform .fh{font-size:15px;font-weight:600;margin-bottom:6px}
+.pform .fsub{font-size:11px;color:var(--tx3);margin-bottom:14px}
+.pw{position:relative}
+.pw .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--tx3);font-size:12px}
+.pw .inp{padding-right:40px}
+.swrow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);margin-top:12px;gap:12px}
+.swrow .lb{font-size:12px;font-weight:600}
+.swrow .ds{font-size:11px;color:var(--tx3);margin-top:2px;line-height:1.5}
+.sw{width:38px;height:21px;border-radius:12px;background:var(--line2);position:relative;transition:.2s;flex:none;cursor:pointer}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--green)}
+.sw.on:after{left:20px}
+.mfoot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#FAFCFA;gap:10px}
+.mfoot .note{font-size:11px;color:var(--tx3);line-height:1.5}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#24342A;color:#fff;padding:10px 18px;border-radius:9px;font-size:12px;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:80vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.warn{background:#FFF8E8;border:1px solid #F2E0B5;color:#8A6100;padding:8px 10px;border-radius:7px;font-size:11px;line-height:1.7;margin-top:10px}
+.info-bar{background:#EAF2FB;border:1px solid #C9DDF3;color:#1B5FA8;padding:9px 11px;border-radius:8px;font-size:11px;line-height:1.7;margin-bottom:12px}
+.info-bar.ok{background:var(--green-x);border-color:#C9E3CC;color:var(--green-d)}
+.rep{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.rep>div{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:11px;line-height:1.7}
+.rep b{font-size:14px;display:block;margin-bottom:3px}
+.rep .g{color:var(--green-d)}.rep .r{color:var(--red)}.rep .a{color:var(--amber)}
+pre.log{background:#F7F9F7;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:11px;line-height:1.6;max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-all;font-family:Consolas,Monaco,monospace}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:5px 10px;font-size:11px;line-height:1.6}
+.kv .k{color:var(--tx3)}.kv .v{word-break:break-all}
+.dgrid{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px 20px;overflow:auto}
+.dgrid img{width:100%;border:1px solid var(--line);border-radius:8px;background:#F7F9F7;display:block}
+.dsec{margin-bottom:14px}
+.dsec h4{font-size:12px;margin-bottom:6px;color:var(--tx2)}
+.mini{font-size:11px;color:var(--tx3)}
+/* 图片预览 */
+.pmodal{width:min(92vw,1000px);max-height:92vh;background:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.pmh{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.pmh h2{font-size:15px;font-weight:600}
+.pmh .x{font-size:22px;color:var(--tx3);line-height:1}
+.pmbox{flex:1;overflow:auto;background:#F2F4F2;display:grid;place-items:center;padding:16px;min-height:320px}
+.pmbox img{max-width:100%;max-height:70vh;display:block;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.pmfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pmfoot .ops{display:flex;gap:8px;flex-wrap:wrap}
+/* ============ 移植：技能卡片墙 ============ */
+.sk-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 14px;background:var(--green-x);border-bottom:1px solid var(--line);flex:0 0 auto;max-height:96px;overflow-y:auto}
+.sk-tab{padding:5px 12px;border-radius:999px;font-size:12px;color:var(--tx2);border:1px solid var(--line2);background:#fff;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.sk-tab:hover{border-color:var(--green);color:var(--green-d)}
+.sk-tab.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.sk-search{padding:6px 11px;border:1px solid var(--line2);border-radius:8px;font-size:12.5px;width:170px;background:#fff;flex:0 0 auto;margin-left:auto}
+.sk-scroll{flex:1;overflow-y:auto;padding:14px}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.sk-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--sh);cursor:grab}
+.sk-card:hover{border-color:var(--v200)}
+.sk-card.dragging{opacity:.4;transform:scale(.98)}
+.sk-card.dropzone{border-color:var(--green);box-shadow:0 0 0 2px var(--v100);background:var(--green-x)}
+.sk-card.unsaved{border-style:dashed;border-color:var(--amber)}
+.sk-hd{display:flex;align-items:flex-start;gap:9px}
+.sk-ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--green-l);display:grid;place-items:center;font-size:18px}
+.sk-name{font-size:14px;font-weight:700;color:var(--tx);line-height:1.35}
+.sk-meta{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap}
+.sk-tier{font-size:10px;padding:1px 7px;border-radius:999px}
+.sk-tier.t0{background:var(--okbg);color:var(--ok)}
+.sk-tier.t1{background:var(--warnbg);color:#8a5a00}
+.sk-tier.t2{background:var(--errbg);color:var(--err)}
+.sk-grp{font-size:10px;padding:1px 7px;border-radius:999px;background:var(--green-l);color:var(--green-d)}
+.sk-tag{font-size:9.5px;padding:1px 6px;border-radius:999px}
+.sk-tag.own{background:var(--okbg);color:var(--ok)}
+.sk-tag.ver{background:#F4F6F4;color:#6B7A70}
+.sk-wf{font-size:10px;padding:1px 7px;border-radius:999px;background:#EAF2FB;color:#2557a7}
+.sk-tpl{font-size:10px;padding:1px 7px;border-radius:999px;background:var(--okbg);color:var(--ok)}
+.sk-desc{font-size:12px;color:var(--tx2);line-height:1.6;background:var(--green-x);border-radius:8px;padding:8px 10px}
+.sk-ta{width:100%;min-height:74px;border:1px solid var(--line2);border-radius:8px;padding:9px 10px;font:12px/1.6 var(--font);resize:vertical;color:var(--tx2);background:#fff}
+.sk-ta:focus{border-color:var(--green);background:#fff}
+.sk-card .sk-copy{align-self:flex-end;padding:5px 14px;border-radius:8px;background:var(--green);color:#fff;font-size:12px;font-weight:600}
+.sk-card .sk-copy:hover{background:var(--green-d)}
+.sk-acts{display:flex;gap:6px;align-self:flex-end;width:100%}
+.sk-acts .sk-copy{flex:1}
+.sk-copy.pack{background:#2557a7}
+.sk-copy.pack:hover{background:#1d4585}
+.sk-label{font-size:10px;color:var(--tx3);font-weight:700;letter-spacing:.5px;margin-top:2px}
+.sk-merge{font-size:10.5px;color:#8a5a00;background:var(--warnbg);border-radius:5px;padding:2px 7px;display:inline-block}
+.ver-tip{font-size:10.5px;color:var(--amber);background:var(--warnbg);padding:3px 8px;border-radius:6px;display:inline-block}
+.sk-tools{margin-left:auto;display:flex;gap:3px}
+.sk-tools button{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;color:var(--tx3);background:var(--green-x)}
+.sk-tools button:hover{background:var(--green-l);color:var(--green-d)}
+.sk-tab{cursor:grab;user-select:none;position:relative}
+.sk-tab.dragging{opacity:.45;cursor:grabbing}
+.sk-tab.dover{box-shadow:inset 3px 0 0 var(--green),0 0 0 2px var(--v100)}
+.sk-tab .dotc{display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.32;margin-right:5px;vertical-align:middle}
+.sk-toolsbar{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--green-x);border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:11.5px;color:var(--tx3);flex:0 0 auto}
+.sk-toolsbar button{padding:4px 10px;border-radius:7px;border:1px solid var(--line2);background:#fff;font-size:11.5px;color:var(--tx2)}
+.sk-toolsbar button:hover{border-color:var(--green);color:var(--green-d)}
+.sk-toolsbar button.danger:hover{border-color:var(--err);color:var(--err)}
+.sk-toolsbar .sp{flex:1}
+.ver-item{display:flex;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);margin-bottom:6px;background:#fff;font-size:11.5px}
+.ver-item.cur{border-color:var(--green);background:var(--green-x)}
+.ver-item .vt{font-size:10px;color:var(--tx3);font-family:Consolas,Monaco,monospace}
+.ver-item .vx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx2)}
+.ver-item button{font-size:10.5px;padding:2px 8px;border-radius:6px;background:var(--green-l);color:var(--green-d);white-space:nowrap}
+.ver-item button:disabled{opacity:.4;cursor:not-allowed}
+.pack-ta{width:100%;min-height:240px;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font:12px/1.7 var(--font);color:var(--tx2);background:var(--green-x);resize:vertical;white-space:pre-wrap}
+.sk-empty{padding:40px;text-align:center;color:var(--tx3);font-size:13px}
+.f{margin-bottom:12px}
+.f:last-child{margin-bottom:0}
+.f label{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--tx2);font-weight:600;margin-bottom:5px}
+.f label .star{color:var(--err)}
+.f .hint{font-size:11px;color:var(--tx3);margin-top:4px}
+.inp,.ta,.sel{border:1px solid var(--line2);border-radius:9px;padding:9px 10px;width:100%;background:#fff;font-size:13px;color:var(--tx);outline:none}
+.inp:focus,.ta:focus,.sel:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--v100)}
+.ta{resize:vertical;min-height:64px;line-height:1.6}
+/* ============ 移植：批量改字 ============ */
+.stage-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;flex:1;min-height:0;padding:0}
+@media(max-width:1180px){.stage-wrap{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r2);display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:var(--sh)}
+.panel .hd{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;flex-wrap:wrap;flex:0 0 auto}
+.panel .hd .badge{font-size:10px;color:var(--tx3);font-weight:400}
+.paint-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:14px;overflow:auto;background:linear-gradient(45deg,#F4F7F4 25%,transparent 25%,transparent 75%,#F4F7F4 75%),linear-gradient(45deg,#F4F7F4 25%,#fff 25%,#fff 75%,#F4F7F4 75%);background-size:20px 20px;background-position:0 0,10px 10px}
+.paint-stage img{max-width:100%;max-height:100%;display:block;box-shadow:0 4px 18px rgba(31,42,36,.12);user-select:none;-webkit-user-drag:none}
+.paint-stage .cv-host{position:relative;line-height:0}
+.paint-empty{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--tx3);text-align:center;padding:30px}
+.paint-empty .big{font-size:42px;opacity:.55}
+.paint-foot{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--tx2);background:var(--green-x);flex-wrap:wrap}
+.txt-ov{position:absolute;inset:0;cursor:crosshair}
+.txt-box{position:absolute;border:2px solid #d6472a;background:rgba(214,71,42,.12);font-size:9px;color:#a83318;font-weight:700;display:flex;align-items:flex-start;justify-content:flex-end;padding:1px 3px;box-sizing:border-box;pointer-events:none;overflow:hidden}
+.txt-box.on{border-color:#2f6bff;background:rgba(47,107,255,.16);color:#2557a7;box-shadow:0 0 0 9999px rgba(29,27,43,.08)}
+.text-grid{width:100%;border-collapse:collapse;font-size:11.5px}
+.text-grid th{background:var(--green-x);color:var(--tx3);font-weight:600;padding:5px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:10.5px;white-space:nowrap}
+.text-grid td{padding:3px 4px;border-bottom:1px solid var(--line2)}
+.text-grid input,.text-grid select{width:100%;border:1px solid var(--line2);border-radius:6px;padding:4px 6px;font-size:11.5px;background:#fff}
+.text-grid .del{width:22px;height:22px;border-radius:5px;background:var(--errbg);color:var(--err);font-size:11px}
+.text-grid .idx{width:18px;text-align:center;color:var(--tx3);font-size:10px}
+.pcard{background:var(--green-x);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:10px}
+.pcard .hd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-bottom:9px;flex-wrap:wrap}
+.pcard .hd .tag{font-size:10.5px;font-weight:600;background:var(--green-l);color:var(--green-d);padding:1px 6px;border-radius:5px}
+.ratio-row{display:flex;gap:5px;flex-wrap:wrap}
+.ratio-row button{padding:4px 9px;border-radius:7px;border:1px solid var(--line2);background:#fff;font-size:11px;color:var(--tx2)}
+.ratio-row button.on{background:var(--green);border-color:var(--green);color:#fff}
+.res-del{position:absolute;top:4px;right:4px;width:19px;height:19px;border-radius:50%;background:rgba(29,27,43,.62);color:#fff;font-size:12px;line-height:19px;text-align:center;opacity:0;transition:.15s;z-index:3;padding:0}
+.cv-item:hover .res-del,.out-item:hover .res-del{opacity:1}
+.res-del:hover{background:var(--err)}
+.qcbar{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.qcbar button{flex:1;min-width:0;font-size:10px;padding:3px 2px;border-radius:5px;border:1px solid var(--line2);background:#fff;color:var(--tx2);white-space:nowrap}
+.qcbar button:hover{border-color:var(--green);color:var(--green-d)}
+.qcbar button.pass.on{background:var(--green-l);border-color:var(--green);color:var(--green-d);font-weight:700}
+.qcbar button.redo.on{background:var(--errbg);border-color:var(--err);color:var(--err);font-weight:700}
+.qcbar button.hand.on{background:#F1F3FF;border-color:#5B6BD6;color:#3F4DB1;font-weight:700}
+.qcbar button.flash{animation:qcflash .7s ease}
+@keyframes qcflash{0%{transform:scale(.86)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+.res.qcp{border-color:var(--green);box-shadow:0 0 0 2px rgba(67,160,71,.22)}
+.res.qcp .chk{background:var(--green)}
+.res.qcr{border-color:var(--amber);box-shadow:0 0 0 2px rgba(178,106,0,.2);opacity:.62}
+.res.qch{border-color:#5B6BD6;box-shadow:0 0 0 2px rgba(91,107,214,.22)}
+.res.qch .chk{background:#5B6BD6}
+.qcbar button.pass.on,.qcbar button.redo.on,.qcbar button.hand.on{transition:background .18s,color .18s,border-color .18s}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hd-l">
+      <div class="logo">Creative-design</div>
+      <span class="chip ver">V2.0 · 纯 AI 生图</span>
+      <span class="chip">创意美工</span>
+    </div>
+    <div class="hd-r">
+      <button id="btnTopUpload">↑ 上传</button>
+      <button id="btnTopBatch">批量图</button>
+      <button id="btnTopRun" class="act">批量执行</button>
+      <button id="btnTopZip">批量下载</button>
+      <button id="btnSet">模型配置</button>
+      <div class="hd-avatar">玲</div>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="sg">作图</div>
+    <div class="nav on" data-m="main"><i class="ic"></i>主图生成<span class="badge">AI</span></div>
+    <div class="nav" data-m="detail"><i class="ic"></i>详情图生成</div>
+    <div class="nav" data-m="batch"><i class="ic"></i>批量图</div>
+    <div class="sg">独立工具</div>
+    <div class="nav" data-m="free"><i class="ic"></i>自由创作</div>
+    <div class="sg">技能与工具</div>
+    <div class="nav" data-m="skill"><i class="ic"></i>技能卡片库<span class="badge" id="skBadge">卡</span></div>
+    <div class="nav" data-m="text"><i class="ic"></i>批量改字</div>
+    <div class="side-foot" id="sideFoot">分析：待配置<br>生图：待配置<br></div>
+  </aside>
+
+  <section class="main">
+    <div class="mh">
+      <div><h1 id="pageTitle">主图生成</h1><div class="sub" id="pageSub">上传产品图 → 写提示词 → AI 直接出图（无模板、无本地渲染）</div></div>
+      <span class="tagline" id="modeTag">检测中…</span>
+    </div>
+
+    <div class="wtabs">
+      <button class="wtab on" data-w="main">Tab1 · 主图生成</button>
+      <button class="wtab" data-w="detail">Tab2 · 详情图生成</button>
+      <button class="wtab" data-w="batch">Tab3 · 批量图</button>
+    </div>
+
+    <!-- ============ Tab1 主图生成 ============ -->
+    <div id="pane-main">
+      <div class="info-bar" id="linkBar">链路状态：正在读取模型配置…</div>
+
+      <div class="card">
+        <div class="ct"><h2>① 产品图上传（可选）</h2><span class="hint">图片会作为 AI 参考图传入 · 支持批量拖拽</span></div>
+        <div class="drop" id="drop">
+          <div class="big">点击上传产品实拍图，或拖拽多张到这里</div>
+          <div class="small">上传后 AI 会以图片为参考生成；不上传则纯提示词生成</div>
+          <button class="btn primary" id="btnPick">点击上传</button>
+          <input type="file" id="file" accept="image/*" multiple hidden>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="empty" id="upEmpty">还没有上传图片（可跳过）</div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><h2>② SKU 数据导入（可选）</h2><span class="hint">CSV / 粘贴 Excel · 仅用于批量带出提示词与文件名</span></div>
+        <div class="grid2">
+          <div class="fld"><label>导入 CSV 文件</label><input class="inp" type="file" id="csvFile" accept=".csv,.txt"></div>
+          <div class="fld"><label>粘贴表格</label><button class="btn sm" id="btnParsePaste">解析内容</button></div>
+        </div>
+        <div class="fld" style="margin-top:12px"><label>数据预览 / 粘贴区</label>
+          <textarea id="csvText" rows="3" placeholder="sku_name,selling_points&#10;贡菜干,当季新货;色泽自然"></textarea>
+        </div>
+        <div class="bar"><button class="btn" id="btnSample">下载样例 CSV</button><span class="st" id="csvSt">未导入数据</span></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><h2>③ 生成参数</h2><span class="hint">文字由 AI 生成，无本地模板合成</span></div>
+        <div class="grid3">
+          <div class="fld"><label>每图变体数</label><select class="inp" id="variant"><option selected>1</option><option>2</option><option>4</option><option>6</option></select></div>
+          <div class="fld"><label>生图供应商</label><select class="inp" id="selModel"></select></div>
+          <div class="fld"><label>输出说明</label><input class="inp" value="AI 原图 · 无渲染" disabled></div>
+        </div>
+        <div style="margin-top:12px" class="fld">
+          <label>画面提示词（一行一条，可留空用默认；SKU 数据会补充卖点）</label>
+          <textarea id="selling" rows="3">香辛料产品电商主图，实拍质感，暖色调，干净背景，突出产品主体，无文字</textarea>
+        </div>
+        <div class="bar">
+          <button class="btn primary" id="btnGen">开始生成</button>
+          <button class="btn" id="btnClear">清空结果</button>
+          <span class="st" id="genSt">等待任务</span>
+        </div>
+        <div class="warn">结果直接采用生图 API 返回的图片，不再做模板套版与本地文字渲染。未配置可用供应商时会标记任务失败，不会回退到合成图。</div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><h2>④ 生成结果</h2><span class="hint" id="resHint">点击图片预览 · 勾选后批量下载</span></div>
+        <div class="res-grid" id="resGrid"></div>
+        <div class="empty" id="resEmpty">暂无结果</div>
+      </div>
+    </div>
+
+    <!-- ============ Tab2 详情图生成 ============ -->
+    <div id="pane-detail" class="hide">
+      <div class="info-bar">详情图正向生成：每条卖点直接交给 AI 出图，不套版式、不做本地文字渲染。</div>
+      <div class="card">
+        <div class="ct"><h2>卖点批量输入</h2><span class="hint">每行一条，逐条生成一张 AI 详情图</span></div>
+        <div class="grid2">
+          <div class="fld"><label>生图供应商</label><select class="inp" id="dModel"></select></div>
+          <div class="fld"><label>统一画风补充（可选）</label><input class="inp" id="dSub" value="实拍质感，暖色调，干净构图，无文字"></div>
+        </div>
+        <div class="fld" style="margin-top:12px"><label>卖点清单（一行一条）</label>
+          <textarea id="dPoints" rows="6">当季新货，人工筛拣
+足干晾晒，色泽自然
+一料多用，凉拌热炒皆宜
+麻香甘辣，地道川味</textarea>
+        </div>
+        <div class="bar"><button class="btn primary" id="btnDetailGen">批量生成详情图</button><span class="st" id="dSt">等待任务</span></div>
+      </div>
+      <div class="card">
+        <div class="ct"><h2>详情图结果</h2><span class="hint">点击图片预览 · 可单张或批量下载</span></div>
+        <div class="res-grid" id="dGrid"></div>
+        <div class="empty" id="dEmpty">暂无详情图</div>
+      </div>
+    </div>
+
+    <!-- ============ Tab3 批量图 ============ -->
+    <div id="pane-batch" class="hide">
+      <div class="info-bar">批量图：直接上传图片/文件，AI 逐张生成，不需要母版、不需要模板。</div>
+      <div class="card">
+        <div class="ct"><h2>① 直接上传图片 / 文件</h2><span class="hint">支持批量拖拽 · 每个文件作为一张图的参考</span></div>
+        <div class="drop" id="batchDrop">
+          <div class="big">点击上传图片或直接拖入文件</div>
+          <div class="small">图片文件将作为 AI 生成参考；其他文件仅记录名称</div>
+          <button class="btn primary" id="btnBatchPick">选择文件</button>
+          <input type="file" id="batchFile" multiple hidden>
+        </div>
+        <div class="thumbs" id="batchThumbs"></div>
+        <div class="empty" id="batchEmpty">还没有上传文件</div>
+      </div>
+      <div class="card">
+        <div class="ct"><h2>② 批量生成参数</h2></div>
+        <div class="grid3">
+          <div class="fld"><label>每张变体数</label><select class="inp" id="bN"><option selected>1</option><option>2</option><option>4</option></select></div>
+          <div class="fld"><label>生图供应商</label><select class="inp" id="bModel"></select></div>
+          <div class="fld"><label>输出说明</label><input class="inp" value="AI 原图 · 无渲染" disabled></div>
+        </div>
+        <div class="fld" style="margin-top:12px"><label>画面提示词</label><textarea id="bPrompt" rows="3">川味市井氛围，暖色调，质朴陶器与竹编背景，柔和自然光，实拍质感，无文字</textarea></div>
+        <div class="fld" style="margin-top:12px"><label>包装框（可选 · 上传你做好的包装，与产品图一起交给 AI 渲染）</label>
+          <div class="drop" id="pkgDrop" style="padding:12px">
+            <div class="small" style="margin-bottom:8px">上传包装设计图（PNG/JPG/WEBP），AI 会把包装贴到产品上一起渲染</div>
+            <button class="btn primary" id="btnPkgPick">上传包装</button>
+            <input type="file" id="pkgFile" accept="image/*" multiple hidden>
+          </div>
+          <div class="thumbs" id="pkgThumbs"></div>
+          <div class="empty" id="pkgEmpty">还没有上传包装</div>
+          <div class="st" id="pkgState" style="margin-top:6px">未上传包装（可选）</div>
+        </div>
+        <div class="bar"><button class="btn primary" id="btnBatchGen">批量生成</button><span class="st" id="bSt">等待任务</span></div>
+      </div>
+      <div class="card">
+        <div class="ct"><h2>③ 批量结果</h2><span class="hint">点击图片预览 · 勾选后批量下载</span></div>
+        <div class="res-grid" id="bGrid"></div>
+        <div class="empty" id="bEmpty">暂无批量结果</div>
+      </div>
+    </div>
+
+    <!-- ============ 自由创作 ============ -->
+    <div id="pane-free" class="hide">
+      <div class="info-bar">自由创作 · 扩图三通路：A 背景延伸（outpaint）/ B 风格参考重制主图（style_ref 文生图）/ C 画布预拉大 + 局部 inpaint。品类由表单变量 <b>{{品类商品列表}}</b> 传入，人工可覆盖；AI 只补背景与氛围，不改商品主体。</div>
+      <div class="card">
+        <div class="ct"><h2>① 选择通路与原图</h2><span class="hint">通路按画面类型选：干净单品走 A，多商品密集海报走 B / C</span></div>
+        <div class="ratio-row" id="routeRow">
+          <button data-route="A" class="on">A · Outpaint 背景延伸</button>
+          <button data-route="B">B · 风格参考重制主图</button>
+          <button data-route="C">C · 画布拉大 + 局部 Inpaint</button>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="fld"><label>原图（A/C 必传 · B 可选作风格参考）</label><input class="inp" type="file" id="freeFile" accept="image/*"></div>
+          <div class="fld"><label>生图供应商</label><select class="inp" id="freeModel"></select></div>
+        </div>
+        <div class="fld" style="margin-top:12px"><label>品类商品列表（表单变量 {{品类商品列表}} · 人工修改优先级最高）</label>
+          <input class="inp" id="freeCategory" value="菌菇干货" placeholder="例：菌菇干货 / 川珍红花椒 500g 自立袋">
+          <div class="mini" style="margin-top:4px">模型无法自动识别图中调味品品类，请在此填写；下方模板中的 {{品类商品列表}} 会自动替换为你填的内容。</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><h2>② 通路提示词模板</h2><span class="hint">已按通路自动载入 · 可直接改 · 右上角恢复默认</span><button class="btn sm" id="btnResetTpl">恢复默认模板</button></div>
+        <div class="fld"><label>正向提示词</label><textarea id="freePos" rows="5" spellcheck="false"></textarea></div>
+        <div class="fld" style="margin-top:12px"><label>负面提示词</label><textarea id="freeNeg" rows="3" spellcheck="false"></textarea></div>
+        <div class="warn" id="routeNote">—</div>
+        <div class="bar">
+          <button class="btn primary" id="btnFreeRun">执行扩图</button>
+          <button class="btn" id="btnFreeCheck">仅做前置检查</button>
+          <span class="st" id="freeSt">等待任务</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><h2>③ 结果与后置校验</h2><span class="hint">点击图片预览 · 异常图可重试或转交美工 · 支持单张/批量下载</span></div>
+        <div class="res-grid" id="freeGrid"></div>
+        <div class="empty" id="freeEmpty">暂无自由创作结果</div>
+      </div>
+    </div>
+
+    <!-- ============ 技能卡片库 ============ -->
+    <div id="pane-skill" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
+      <div class="mh" style="padding:14px 18px 10px;margin-bottom:0">
+        <div><h1>技能卡片库</h1><div class="sub">沉淀自美工提示词总览 · 分层 Skill 包 · 可编辑/版本历史/拖拽分组/导入导出</div></div>
+        <span class="tagline" id="skTotal">—</span>
+      </div>
+      <div class="sk-toolsbar" id="skTopBar"></div>
+      <div id="skillTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div>
+
+    <!-- ============ 批量改字 ============ -->
+    <div id="pane-text" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
+      <div class="mh" style="padding:14px 18px 10px;margin-bottom:0">
+        <div><h1>批量改字</h1><div class="sub">上传促销模板图 → 在图上拖出文字区 → 填新文字 → AI 改字 → 批量导出</div></div>
+        <span class="eng-chip off" id="txtEngTop">AI 改字</span>
+      </div>
+      <div id="textTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div>
+  </section>
+
+  <aside class="tasks">
+    <div class="tk-h">
+      <div class="r1"><h3>任务记录</h3><span class="cnt" id="tkCnt">0 条</span></div>
+      <div class="r2"><button class="btn sm" id="btnAll">全选</button><button class="btn sm primary" id="btnZip">批量打包下载</button></div>
+      <div class="tk-f"><button data-f="all" class="on">全部</button><button data-f="passed">完成</button><button data-f="failed">失败</button></div>
+    </div>
+    <div class="tk-list" id="tkList"><div class="empty">暂无任务</div></div>
+  </aside>
+</div>
+
+<!-- 模型配置弹窗 -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="mh2"><div><h2>模型配置 · V2 双适配层</h2><p>先配分析模型（DeepSeek）并启用，再配生图模型并验证绑定。配置仅保存在本机浏览器。</p></div><button class="x" id="btnX">×</button></div>
+    <div class="tabs">
+      <button class="tab on" data-t="image">生图模型</button>
+      <button class="tab" data-t="analysis">分析模型</button>
+      <button class="tab" data-t="queue">队列与限额</button>
+      <button class="tab" data-t="tool">工具服务</button>
+    </div>
+    <div class="mbody">
+      <div class="plist"><div class="ph">供应商列表（点击配置 / × 删除）</div><div class="grow" id="pvList"></div><button class="padd" id="btnAdd">+ 新增供应商</button></div>
+      <div class="pform" id="pform"></div>
+    </div>
+    <div class="mfoot"><span class="note">Key 不上传 · 本地存储 · 建议测试环境使用</span><button class="btn primary" id="btnSave">验证并保存</button></div>
+  </div>
+</div>
+
+<!-- 单条详情弹窗 -->
+<div class="mask" id="dmask">
+  <div class="modal">
+    <div class="mh2"><div><h2 id="dTitle">单条详情</h2><p id="dSubTitle">task_id · 提示词 · 日志</p></div><button class="x" id="dX">×</button></div>
+    <div class="dgrid">
+      <div><div class="dsec"><h4>参考原图</h4><img id="dOrig" src="" style="display:none"></div><div class="dsec"><h4>AI 生成图</h4><img id="dGen" src="" style="display:none"></div></div>
+      <div>
+        <div class="dsec"><h4>状态</h4><div id="dQC"></div></div>
+        <div class="dsec"><h4>SKU 数据</h4><div class="kv" id="dKV"></div></div>
+        <div class="dsec"><h4>提示词 / 分析输出</h4><pre class="log" id="dPrompt"></pre></div>
+        <div class="dsec"><h4>生成日志（带 task_id）</h4><pre class="log" id="dLog"></pre></div>
+        <div class="bar"><button class="btn primary" id="dRegen">重新生成</button><button class="btn" id="dDownload">单独下载</button></div>
+      </div>
+    </div>
+    <div class="mfoot"><span class="note">单条操作只影响当前任务。</span><button class="btn" id="dClose">关闭</button></div>
+  </div>
+</div>
+
+<!-- 图片预览弹窗 -->
+<div class="mask" id="pmask">
+  <div class="pmodal">
+    <div class="pmh"><h2 id="pmTitle">图片预览</h2><button class="x" id="pmX">×</button></div>
+    <div class="pmbox"><img id="pmImg" src="" alt="预览"></div>
+    <div class="pmfoot">
+      <span class="mini" id="pmInfo"></span>
+      <div class="ops">
+        <button class="btn" id="pmSel">勾选 / 取消</button>
+        <button class="btn primary" id="pmDl">下载这张</button>
+        <button class="btn" id="pmDlAll">批量下载已勾选</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 通用弹窗（技能库/改字/预览共用） -->
+<div class="gmask" id="gmask"><div class="gmodal" id="gmodal"></div></div>
+<!-- 批量改字 / 技能库 文件输入 -->
+<input type="file" id="textInput" accept=".jpg,.jpeg,.png,.webp" multiple hidden>
+<input type="file" id="csvInput" accept=".csv,text/csv" hidden>
+<input type="file" id="skillInput" accept=".json,application/json" hidden>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')};
+const uid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const BAD=['最佳','最好','最强','最优','第一','顶级','纯天然','无添加','国家级','极品','绝对','100%','根治','特效'];
+
+/* ==================== 配置 ==================== */
+const DEF={
+  analysisOn:true,
+  image:[
+    {id:'seed',name:'Seedream 5.0 测试（扩图）',model:'seedream5.0',endpoint:'',apiKey:'sk_test_c6c35d6e1cb6eb14a01503ae093be9b1b290b1dd1c340b78',resolution:'1024x1024',savePath:'./outputs/',price:'0.38 元/次',enabled:true,independent:true,analysis:'a1',mode:'edit',protocol:'openai',bodyTpl:''},
+    {id:'mmh3',name:'MiniMax H3（原生直连）',model:'MiniMax-H3-Image',endpoint:'https://api.minimaxi.com/v1/images/generations',apiKey:'',resolution:'1K',area:'1K',aspectRatio:'1:1',savePath:'./outputs/',price:'按张计费',enabled:false,independent:false,analysis:'a1',mode:'text',protocol:'minimax',bodyTpl:''},
+    {id:'tt2',name:'tt-image-2（定位固定选型）',model:'tt-image-2',endpoint:'',apiKey:'',resolution:'1024x1024',savePath:'./outputs/',price:'待接入',enabled:false,independent:false,analysis:'a1',mode:'text',protocol:'openai',bodyTpl:''}
+  ],
+  analysis:[
+    {id:'a1',name:'凌霄（DeepSeek）',model:'deepseek-flash',endpoint:'https://api.deepseek.com',apiKey:'sk-7a9a7ae3eda44bd09476b48a899ace1d',price:'按 token',enabled:true}
+  ],
+  queue:{concurrency:2,batchMax:30,timeout:600,retry:1},
+  tool:{svcBase:'http://127.0.0.1:8878',negExtra:'',retextMode:'ai'}
+};
+let CFG=loadCfg();
+function loadCfg(){try{const r=localStorage.getItem('cz_wb_v2');if(r){const c=JSON.parse(r);const cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),c);
+  cfg.tool=Object.assign({},DEF.tool,c.tool||{});
+  if(!c.cfgVer||c.cfgVer<2){cfg.cfgVer=2;cfg.queue=Object.assign({},cfg.queue,{timeout:600});
+   (cfg.image||[]).forEach(p=>{if(/minimax/i.test(p.name||'')||/minimax/i.test(p.model||'')){
+    p.protocol='minimax';if(!p.model||p.model==='custom-model')p.model='MiniMax-H3-Image';
+    p.area=p.area||'1K';p.aspectRatio=p.aspectRatio||'1:1';
+    if(!p.endpoint)p.endpoint='https://api.minimaxi.com/v1/images/generations'}})}
+  return cfg}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+function saveCfg(){try{localStorage.setItem('cz_wb_v2',JSON.stringify(CFG))}catch(e){}}
+let curTab='image',curPid='seed';
+const AN=()=>CFG.analysis.find(a=>a.id==='a1')||CFG.analysis[0]||null;
+const IM=()=>CFG.image.find(p=>p.enabled&&p.endpoint&&p.apiKey)||null;
+
+/* ==================== 状态 ==================== */
+let UP=[],BUP=[],PKG=[],ROWS=[],RES=[],TK=[],FILTER='all',DETAIL_ID=null,PM_ID=null;
+
+/* ==================== API 适配层 ==================== */
+function withTimeout(url,opt,ms){const ctl=new AbortController();const id=setTimeout(()=>ctl.abort(),ms||30000);return fetch(url,Object.assign({},opt,{signal:ctl.signal})).finally(()=>clearTimeout(id))}
+function parseImgUrl(j){const g=(...a)=>{for(const x of a){if(x)return x}return null};
+ return g(j&&j.data&&j.data[0]&&j.data[0].url,j&&j.data&&j.data[0]&&j.data[0].b64_json?(j.data[0].b64_json.indexOf('data:')===0?j.data[0].b64_json:'data:image/png;base64,'+j.data[0].b64_json):null,
+   j&&j.images&&j.images[0]&&(j.images[0].url||j.images[0].image_url),j&&j.output&&j.output.images&&j.output.images[0],
+   j&&j.result&&j.result.image_url,j&&j.image_url,j&&j.image_urls&&j.image_urls[0],
+   j&&j.data&&j.data.image_urls&&j.data.image_urls[0],j&&j.data&&j.data.url,
+   j&&j.result&&j.result.images&&j.result.images[0]&&(j.result.images[0].url||j.result.images[0].image_url))}
+async function loadImg(src){return await new Promise((res,rej)=>{
+ const im=new Image();im.crossOrigin='anonymous';
+ im.onload=()=>res(im);
+ im.onerror=()=>{const im2=new Image();im2.onload=()=>res(im2);im2.onerror=()=>rej(new Error('图片加载失败'));im2.src=src};
+ im.src=src.indexOf('data:')===0?src:(src.indexOf('base64')>=0?'data:image/png;base64,'+src:src)})}
+function imgData(im){try{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;
+ c.getContext('2d').drawImage(im,0,0);return c.toDataURL('image/png')}catch(e){return im.src}}
+function toBlob(dataUrl){return new Promise(res=>{const t=dataUrl.split(',')[0],m=t.match(/:(.*?);/),b=atob(dataUrl.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);res(new Blob([a],{type:m?m[1]:'image/png'}))})}
+
+async function callAnalysis(row,log,styleHint){
+ const a=AN();if(!a||!a.apiKey)throw new Error('分析模型未配置 Key');
+ const base=String(a.endpoint||'').replace(/\/$/,'');
+ const url=base.indexOf('/chat/completions')>=0?base:base+'/chat/completions';
+ const sys='你是川珍香辛料电商生图提示词助手。只输出 JSON：background_prompt（英文画面提示词，实拍质感、无文字）、style_words（数组）、negative_words（数组）、selling_points（数组）。禁止编造功效与极限词。';
+ const usr='产品：'+(row.sku_name||row.name||'香辛料')+'\n卖点：'+(row.selling_points||row.selling_text||'')+'\n补充：'+(styleHint||'');
+ log('调用分析模型 '+a.name+' / '+a.model);
+ const r=await withTimeout(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.apiKey},
+  body:JSON.stringify({model:a.model,messages:[{role:'system',content:sys},{role:'user',content:usr}],response_format:{type:'json_object'},temperature:0.3})},CFG.queue.timeout*1000);
+ if(!r.ok)throw new Error('分析模型 HTTP '+r.status);
+ const j=await r.json();const txt=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+ if(!txt)throw new Error('分析模型返回为空');
+ const obj=JSON.parse(txt);log('分析完成：'+JSON.stringify(obj).slice(0,180)+'…');return obj}
+function localAnalysis(row,log,styleHint){log('独立分析模型未启用/失败，使用本地默认提示词');
+ return {background_prompt:styleHint||'spice product photography, warm tone, natural soft light, commercial e-commerce, no text',
+  style_words:['川味','暖色调','实拍质感'],negative_words:['变形文字','多余主体','模糊边缘'],
+  selling_points:String(row.selling_points||row.selling_text||'').split(/[;；|]/).filter(Boolean).slice(0,4)}}
+
+function imageBody(p,prompt,srcImg,pkgImg){
+ if(p.protocol==='minimax')return JSON.stringify({model:p.model||'MiniMax-H3-Image',prompt:prompt,n:1,area:p.area||'1K',aspect_ratio:p.aspectRatio||'1:1',response_format:'url'});
+ if(p.protocol==='custom'&&p.bodyTpl){let t=p.bodyTpl.replace(/\{prompt\}/g,JSON.stringify(prompt)).replace(/\{model\}/g,JSON.stringify(p.model)).replace(/\{size\}/g,JSON.stringify(p.resolution)).replace(/\{area\}/g,JSON.stringify(p.area||'1K')).replace(/\{aspect_ratio\}/g,JSON.stringify(p.aspectRatio||'1:1')).replace(/\{image\}/g,JSON.stringify(srcImg?srcImg.src:''));
+  t=t.replace(/\{image2\}/g,JSON.stringify(pkgImg?pkgImg.src:''));return t}
+ const b={model:p.model,prompt:prompt,size:p.resolution,n:1};
+ /* 带包装 / 参考图时，OpenAI 兼容协议也把参考图放进请求体（image / image_url / reference_image） */
+ const refs=[];if(srcImg&&srcImg.src)refs.push(srcImg.src);if(pkgImg&&pkgImg.src&&pkgImg!==srcImg)refs.push(pkgImg.src);
+ if(refs.length){b.image=refs[0];b.image_url=refs[0];if(refs.length>1)b.reference_image=refs[1]}
+ return JSON.stringify(b)}
+async function callImage(p,prompt,srcImg,log,pkgImg){
+ let url=String(p.endpoint||'').trim();if(!url)throw new Error('未配置生图接口地址');
+ let resp;
+ if(p.protocol==='custom'&&p.bodyTpl){log('自定义请求体调用生图');
+  resp=await withTimeout(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+p.apiKey},body:imageBody(p,prompt,srcImg,pkgImg)},CFG.queue.timeout*1000);
+ }else if(p.protocol!=='minimax'&&p.protocol!=='custom'&&(p.mode==='edit'||srcImg||pkgImg)&&(srcImg||pkgImg)){log('图生图 / 参考图调用（multipart）'+(pkgImg?'（含包装参考）':''));
+  const fd=new FormData();fd.append('model',p.model);fd.append('image',await toBlob((srcImg||pkgImg).src),'source.png');
+  if(pkgImg&&pkgImg.src){const pb=await toBlob(pkgImg.src);fd.append('reference_image',pb,'packaging.png');fd.append('image_2',pb,'packaging.png')}
+  fd.append('prompt',prompt);fd.append('size',p.resolution);fd.append('n','1');
+  resp=await withTimeout(url,{method:'POST',headers:{Authorization:'Bearer '+p.apiKey},body:fd},CFG.queue.timeout*1000);
+ }else{log(p.protocol==='minimax'?'MiniMax H3 原生参数（area + aspect_ratio，无 size）':'文生图调用（JSON）'+(pkgImg?'（含包装参考图）':''));
+  resp=await withTimeout(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+p.apiKey},body:imageBody(p,prompt,srcImg,pkgImg)},CFG.queue.timeout*1000)}
+ if(!resp.ok){let detail='';try{const e=await resp.json();detail=e.error&&(e.error.message||e.error.msg)||e.message||''}catch(_){}
+  throw new Error('生图 HTTP '+resp.status+(detail?'：'+detail:''))}
+ const j=await resp.json();const u=parseImgUrl(j);if(!u)throw new Error('生图返回无图片字段（可检查 response_format）');
+ log('AI 返回图片，加载中…');return await loadImg(u)}
+
+/* ==================== 队列 ==================== */
+async function runQueue(jobs,worker,onProgress){
+ const n=Math.max(1,CFG.queue.concurrency|0),max=Math.max(1,CFG.queue.batchMax|0);
+ if(jobs.length>max){toast('批量上限 '+max+' 条，本次只执行前 '+max+' 条');jobs=jobs.slice(0,max)}
+ let i=0,active=0,done=0;return await new Promise(resolve=>{
+  const pump=()=>{while(active<n&&i<jobs.length){const idx=i++,job=jobs[idx];active++;
+   Promise.resolve().then(()=>worker(job,idx)).then(r=>{done++;if(onProgress)onProgress(done,jobs.length,r)}).catch(e=>{done++;if(onProgress)onProgress(done,jobs.length,{error:String(e&&e.message||e)})}).finally(()=>{active--;if(active===0&&i>=jobs.length)resolve();else pump()})}
+   if(active===0&&i>=jobs.length)resolve()};pump()})}
+
+/* ==================== 上传 ==================== */
+function cleanName(s){return String(s||'').trim().replace(/[\u200b-\u200f\ufeff]/g,'').toLowerCase().replace(/[\\\/]/g,'_')}
+function readImageFiles(fs,arr,cb){const list=[...fs].filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|bmp|gif)$/i.test(f.name||''));if(!list.length){cb(0);return}
+ let left=list.length,ok=0;list.forEach(f=>{const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{arr.push({name:f.name,src:r.result,img:im});ok++;if(--left===0)cb(ok)};im.onerror=()=>{if(--left===0)cb(ok)};im.src=r.result};
+  r.onerror=()=>{if(--left===0)cb(ok)};r.readAsDataURL(f)})}
+function handleFiles(fs){const arr=[...fs];if(!arr.length){toast('未选择文件');return}
+ const imgs=arr.filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|bmp|gif)$/i.test(f.name||''));
+ if(!imgs.length){toast('请选择图片文件（PNG/JPG/WEBP）');return}
+ const skipped=arr.length-imgs.length;
+ readImageFiles(imgs,UP,n=>{renderUp();toast(n?(skipped?'已上传 '+n+' 张图片（已忽略 '+skipped+' 个非图片文件）':'已上传 '+n+' 张图片'):'图片读取失败，请重试')})}
+function renderUp(){const b=$('#thumbs');b.innerHTML='';UP.forEach((u,i)=>{const d=document.createElement('div');d.className='thumb';
+ d.innerHTML='<img src="'+u.src+'"><div class="del" data-i="'+i+'">×</div><div class="nm">'+esc(u.name)+'</div>';b.appendChild(d)});
+ $('#upEmpty').style.display=UP.length?'none':'block'}
+$('#thumbs').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){UP.splice(+i,1);renderUp()}});
+/* 主图上传修复：整块 drop 区域任意位置点击都可唤起文件选择（原来只在点到 drop 自身时才触发，点文字/图标/按钮都没反应） */
+$('#btnPick').onclick=e=>{e.preventDefault();e.stopPropagation();$('#file').click()};
+$('#file').onchange=e=>{handleFiles(e.target.files);e.target.value=''};
+$('#file').addEventListener('click',e=>e.stopPropagation());
+const dp=$('#drop');dp.style.cursor='pointer';
+dp.onclick=e=>{if(e.target===$('#file')||e.target===$('#btnPick'))return;e.preventDefault();$('#file').click()};
+['dragenter','dragover'].forEach(t=>dp.addEventListener(t,e=>{e.preventDefault();dp.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dp.addEventListener(t,e=>{e.preventDefault();dp.classList.remove('over')}));
+dp.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)handleFiles(e.dataTransfer.files)});
+/* 兜底：即使点击冒泡到 drop，也不会二次弹出文件选择（按钮自身已 stopPropagation + drop 判断目标） */
+/* 批量图 · 包装框上传 */
+function handlePkgFiles(fs){const arr=[...fs];if(!arr.length)return;
+ const imgs=arr.filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|bmp|gif)$/i.test(f.name||''));
+ if(!imgs.length){toast('请选择包装图片（PNG/JPG/WEBP）');return}
+ let left=imgs.length;const tmp=[];
+ imgs.forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();
+  im.onload=()=>{tmp.push({name:f.name,src:r.result,img:im});if(--left===0){PKG=tmp;renderPkg();toast('已上传包装 '+PKG.length+' 张，将作为 AI 参考一起渲染')}};
+  im.onerror=()=>{if(--left===0){PKG=tmp;renderPkg();toast('包装图片读取失败')}};im.src=r.result};
+  r.onerror=()=>{if(--left===0)toast('包装图片读取失败')};r.readAsDataURL(f)})}
+function renderPkg(){const b=$('#pkgThumbs');if(!b)return;b.innerHTML='';PKG.forEach((u,i)=>{const d=document.createElement('div');d.className='thumb';
+ d.innerHTML='<img src="'+u.src+'"><div class="del" data-pi="'+i+'">×</div><div class="nm">'+esc(u.name)+'</div>';b.appendChild(d)});
+ const em=$('#pkgEmpty');if(em)em.style.display=PKG.length?'none':'block';
+ const st=$('#pkgState');if(st)st.textContent=PKG.length?('已上传 '+PKG.length+' 张包装 · 生成时会与产品图一起交给 AI 渲染'):'未上传包装（可选）'}
+if($('#pkgThumbs'))$('#pkgThumbs').addEventListener('click',e=>{const i=e.target.dataset.pi;if(i!==undefined){PKG.splice(+i,1);renderPkg()}});
+if($('#btnPkgPick'))$('#btnPkgPick').onclick=e=>{e.preventDefault();e.stopPropagation();$('#pkgFile').click()};
+if($('#pkgFile'))$('#pkgFile').onchange=e=>{handlePkgFiles(e.target.files);e.target.value=''};
+if($('#pkgFile'))$('#pkgFile').addEventListener('click',e=>e.stopPropagation());
+if($('#pkgDrop')){const pdp=$('#pkgDrop');pdp.onclick=e=>{if(e.target===$('#pkgFile')||e.target===$('#btnPkgPick'))return;e.preventDefault();$('#pkgFile').click()};
+ ['dragenter','dragover'].forEach(t=>pdp.addEventListener(t,e=>{e.preventDefault();pdp.classList.add('over')}));
+ ['dragleave','drop'].forEach(t=>pdp.addEventListener(t,e=>{e.preventDefault();pdp.classList.remove('over')}));
+ pdp.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)handlePkgFiles(e.dataTransfer.files)})}
+
+function handleBatchFiles(fs){const files=[...fs];if(!files.length)return;
+ files.forEach(f=>{if(!BUP.some(x=>x.name===f.name))BUP.push({name:f.name,img:null,src:''})});renderBUp();
+ const imgs=files.filter(f=>f.type.startsWith('image/'));
+ if(!imgs.length){toast('已添加 '+files.length+' 个文件');return}
+ let left=imgs.length;
+ imgs.forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();
+  im.onload=()=>{const u=BUP.find(x=>x.name===f.name);if(u){u.src=r.result;u.img=im;renderBUp()};if(--left===0)toast('已添加 '+files.length+' 个文件')};
+  im.onerror=()=>{if(--left===0)toast('已添加 '+files.length+' 个文件')};im.src=r.result};r.readAsDataURL(f)})}
+function renderBUp(){const b=$('#batchThumbs');b.innerHTML='';BUP.forEach((u,i)=>{const d=document.createElement('div');d.className='thumb';
+ d.innerHTML=(u.src?'<img src="'+u.src+'">':'<div style="display:grid;place-items:center;height:100%;color:#9AA79E;font-size:11px;padding:6px;word-break:break-all">'+esc(u.name)+'</div>')+'<div class="del" data-i="'+i+'">×</div><div class="nm">'+esc(u.name)+'</div>';b.appendChild(d)});
+ $('#batchEmpty').style.display=BUP.length?'none':'block'}
+$('#batchThumbs').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){BUP.splice(+i,1);renderBUp()}});
+$('#btnBatchPick').onclick=()=>$('#batchFile').click();$('#batchFile').onchange=e=>{handleBatchFiles(e.target.files);e.target.value=''};
+const bdp=$('#batchDrop');bdp.onclick=e=>{if(e.target===bdp)$('#batchFile').click()};
+['dragenter','dragover'].forEach(t=>bdp.addEventListener(t,e=>{e.preventDefault();bdp.classList.add('over')}));
+['dragleave','drop'].forEach(t=>bdp.addEventListener(t,e=>{e.preventDefault();bdp.classList.remove('over')}));
+bdp.addEventListener('drop',e=>handleBatchFiles(e.dataTransfer.files));
+
+/* ==================== CSV ==================== */
+function parseDelimited(text){const rows=[];let row=[],cur='',q=false;const s=String(text||'');
+ for(let i=0;i<s.length;i++){const ch=s[i];
+  if(q){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+  else if(ch==='"')q=true;
+  else if(ch===','||ch==='\t'){row.push(cur.trim());cur=''}
+  else if(ch==='\n'){row.push(cur.trim());cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+  else if(ch!=='\r')cur+=ch}
+ if(cur||row.length){row.push(cur.trim());if(row.some(x=>x!==''))rows.push(row)}return rows}
+function rowsToObj(rows){if(!rows.length)return[];const h=rows[0].map(x=>x.toLowerCase().replace(/\s+/g,'_'));
+ return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]||'');return o}).filter(o=>Object.values(o).some(v=>v!==''))}
+function loadRows(text,src){const rows=rowsToObj(parseDelimited(text));if(!rows.length){toast('未解析到有效数据行');return}ROWS=rows;$('#csvSt').textContent=src+'：'+rows.length+' 行';toast('已导入 '+rows.length+' 行 SKU')}
+$('#csvFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{loadRows(r.result,f.name);$('#csvText').value=String(r.result).slice(0,4000)};r.readAsText(f,'UTF-8')};
+$('#btnParsePaste').onclick=()=>loadRows($('#csvText').value,'粘贴内容');
+$('#btnSample').onclick=()=>{const csv='sku_name,selling_points\n贡菜干,当季新货;色泽自然\n八角,足干晾晒;一料多用';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='川珍SKU样例.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+
+/* ==================== 结果 ==================== */
+function statName(s){return {passed:'完成',review:'待复核',running:'生成中',rejected:'已驳回',failed:'失败'}[s]||s}
+function qcCheck(r){const text=String(r.prompt||'')+' '+String((r.row&&(r.row.selling_points||r.row.selling_text))||'');
+ const bad=BAD.filter(w=>text.indexOf(w)>=0);r.status=bad.length?'review':'passed';r.qc=bad.length?'提示词命中极限词：'+bad.join('、'):'AI 出图完成'}
+function pushResult(name,meta){const r=Object.assign({id:uid(),name:name,src:'',dsrc:'',sel:false,status:'running',logs:[],qc:''},meta);RES.push(r);return r}
+function logTask(r,m){r.logs.push('['+now()+'] ['+r.taskId+'] '+m)}
+function cardHtml(r){const fail=r.status==='failed';
+ return '<div class="res'+(r.sel?' sel':'')+'" data-id="'+r.id+'">'+
+  (fail?'<div class="rfail">生成失败<br><span>'+esc(r.qc||'')+'</span></div>':'<img src="'+esc(r.src||'')+'" loading="lazy" data-pv="'+r.id+'">')+
+  '<div class="chk">✓</div><div class="meta"><div class="t">'+esc(r.name)+'</div><div class="b"><span class="stt '+r.status+'">'+statName(r.status)+'</span><button data-info="'+r.id+'">详情</button></div></div></div>'}
+function fillGrid(sel,list,emptySel){const box=$(sel);box.innerHTML='';$(emptySel).style.display=list.length?'none':'block';list.forEach(r=>box.insertAdjacentHTML('beforeend',cardHtml(r)))}
+function renderRes(){fillGrid('#resGrid',RES.filter(r=>r.kind==='main'),'#resEmpty');
+ $('#resHint').textContent=RES.filter(r=>r.sel).length+' 张已勾选 · 共 '+RES.length+' 张'}
+function renderDGrid(){fillGrid('#dGrid',RES.filter(r=>r.kind==='detail'),'#dEmpty')}
+function renderBGrid(){fillGrid('#bGrid',RES.filter(r=>r.kind==='batch'),'#bEmpty')}
+function renderAll(){renderRes();renderDGrid();renderBGrid();renderFreeGrid();renderTK()}
+function renderTK(){const box=$('#tkList');$('#tkCnt').textContent=TK.length+' 条';
+ const list=TK.filter(t=>FILTER==='all'||t.status===FILTER);
+ if(!list.length){box.innerHTML='<div class="empty">'+(TK.length?'该筛选下暂无任务':'暂无任务')+'</div>';return}
+ box.innerHTML='';list.slice().reverse().forEach(t=>{const d=document.createElement('div');d.className='tkc';
+  d.innerHTML='<img src="'+(t.src||'')+'"><div class="info"><div class="tt">'+esc(t.name)+'</div><div class="mm">AI 原图 · '+esc(t.model)+' · '+t.time+'<br>'+esc(t.taskId)+'</div><div class="ops"><span class="stt '+t.status+'">'+statName(t.status)+'</span><button data-info="'+t.id+'">详情</button><button data-tkdl="'+t.id+'">下载</button></div></div>';box.appendChild(d)})}
+
+/* ==================== 生成核心（纯 AI，无渲染） ==================== */
+async function processJob(job){
+ const r=job.result;r.srcImg=job.srcImg||null;r.pkgImg=job.pkgImg||null;r.pkgName=job.pkgName||'';logTask(r,'任务入队（并发 '+CFG.queue.concurrency+'）');
+ let analysis=null;const styleHint=job.styleHint||'';
+ const useAnalysis=CFG.analysisOn&&CFG.analysis.some(a=>a.enabled&&a.apiKey);
+ if(useAnalysis){try{analysis=await callAnalysis(job.row,m=>logTask(r,m),styleHint)}catch(e){logTask(r,'分析失败：'+e.message+' → 使用默认提示词');analysis=localAnalysis(job.row,m=>logTask(r,m),styleHint)}}
+ else analysis=localAnalysis(job.row,m=>logTask(r,m),styleHint);
+ let prompt=job.promptOverride||analysis.background_prompt||styleHint||'spice product, warm tone, no text';
+ if(!job.promptOverride&&analysis.style_words&&analysis.style_words.length)prompt+='; '+analysis.style_words.join(', ');
+ /* 包装框：上传的包装作为参考图，与产品图一起交给 AI 渲染 */
+ if(job.pkgImg){prompt+='。参考包装：按上传的包装设计图使用同一包装袋/盒外观、标签与配色，将包装清晰贴到产品上，与产品自然融合，保持包装文字清晰不变形。';logTask(r,'包装参考图：'+(job.pkgName||'包装')+'（与产品图一起渲染）')}
+ r.prompt=prompt;r.analysis=analysis;
+ if(!job.p){r.status='failed';r.qc='没有可用的生图供应商，请先在模型配置中填写接口地址与 Key';logTask(r,r.qc);syncTask(r);return{ok:false}}
+ let aiImg=null;
+ for(let a=0;a<=Math.max(0,CFG.queue.retry|0);a++){
+  try{logTask(r,'生图调用 '+(a+1)+'/'+(Math.max(0,CFG.queue.retry|0)+1)+' · '+job.p.name+' / '+job.p.model);
+   aiImg=await callImage(job.p,prompt,(job.pkgImg&&!job.srcImg)?job.pkgImg:job.srcImg,m=>logTask(r,m),job.pkgImg);break}
+  catch(e){logTask(r,'生图失败：'+e.message);if(a>=CFG.queue.retry){r.status='failed';r.qc=e.message;toast('生图失败：'+e.message)}}}
+ if(!aiImg){syncTask(r);return{ok:false}}
+ r.src=aiImg.src;r.dsrc=imgData(aiImg);r.modelName=job.p.name+' · '+job.p.model;
+ qcCheck(r);logTask(r,'AI 出图完成 → '+statName(r.status));syncTask(r);return{ok:true}}
+function syncTask(r){const t=TK.find(x=>x.id===r.taskId);if(t){t.status=r.status;t.src=r.src;t.qc=r.qc}}
+function newTask(r,p){r.status='running';TK.push({id:r.id,taskId:r.taskId,name:r.name,src:'',status:'running',model:p?p.name:'未配置',time:now(),qc:''})}
+
+function chosenModel(sel){const id=$(sel).value;return id?CFG.image.find(x=>x.id===id)||IM():IM()}
+async function runMain(){
+ const p=chosenModel('#selModel');if(!p){toast('请先在模型配置中启用并配置生图供应商');return}
+ const n=+$('#variant').value,hint=$('#selling').value.trim();
+ const baseRows=ROWS.length?ROWS:UP.map((u,i)=>({sku_name:u.name.replace(/\.[^.]+$/,''),selling_text:hint}));
+ if(!baseRows.length&&!hint){toast('请上传图片、导入 SKU 或填写提示词');return}
+ const jobs=[];
+ baseRows.forEach((row,i)=>{const srcImg=UP[i]?UP[i].img:(UP[0]?UP[0].img:null);
+  for(let v=0;v<n;v++){const r=pushResult((row.sku_name||row.sku_id||'主图')+' · AI'+(n>1?' #'+(v+1):''),
+   {kind:'main',row:row,taskId:uid(),prompt:'',analysis:null});newTask(r,p);
+   logTask(r,'创建任务：sku='+(row.sku_id||'-')+' variant='+(v+1));
+   jobs.push({result:r,row:row,srcImg:srcImg,p:p,styleHint:hint})}});
+ $('#btnGen').disabled=true;$('#btnTopRun').disabled=true;$('#genSt').textContent='生成中 0/'+jobs.length;
+ await runQueue(jobs,(j,i)=>processJob(j,i),(d,t)=>{$('#genSt').textContent='生成中 '+d+'/'+t;renderAll()});
+ $('#btnGen').disabled=false;$('#btnTopRun').disabled=false;$('#genSt').textContent='完成 '+jobs.length+' 张';renderAll();toast('已完成 '+jobs.length+' 张 AI 主图')}
+
+async function runDetail(){
+ const p=chosenModel('#dModel');if(!p){toast('请先配置生图供应商');return}
+ const lines=$('#dPoints').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!lines.length){toast('请输入卖点');return}
+ const sub=$('#dSub').value.trim(),jobs=[];
+ lines.forEach(line=>{const r=pushResult('详情 · '+line.slice(0,12),{kind:'detail',row:{sku_name:line,selling_points:line},taskId:uid(),prompt:'',analysis:null});
+  newTask(r,p);logTask(r,'详情图任务入队');
+  jobs.push({result:r,row:{sku_name:line,selling_points:line},srcImg:UP[0]?UP[0].img:null,p:p,promptOverride:line+(sub?'，'+sub:''),styleHint:sub})});
+ $('#btnDetailGen').disabled=true;$('#dSt').textContent='生成中 0/'+jobs.length;
+ await runQueue(jobs,(j,i)=>processJob(j,i),(d,t)=>$('#dSt').textContent='生成中 '+d+'/'+t);
+ $('#btnDetailGen').disabled=false;$('#dSt').textContent='完成 '+jobs.length+' 张';renderAll();toast('详情图完成')}
+
+async function runBatch(){
+ const p=chosenModel('#bModel');if(!p){toast('请先配置生图供应商');return}
+ if(!BUP.length){toast('请先上传图片/文件');return}
+ const n=+$('#bN').value,hint=$('#bPrompt').value.trim(),jobs=[];
+ BUP.forEach((u,i)=>{for(let v=0;v<n;v++){const r=pushResult('批量 · '+u.name+(n>1?' #'+(v+1):''),
+  {kind:'batch',row:{sku_name:u.name,selling_points:hint},taskId:uid(),prompt:'',analysis:null});
+  newTask(r,p);logTask(r,'批量任务入队：'+u.name);
+  jobs.push({result:r,row:{sku_name:u.name,selling_points:hint},srcImg:u.img,pkgImg:PKG[i]?PKG[i].img:null,pkgName:PKG[i]?PKG[i].name:'',p:p,promptOverride:hint,styleHint:hint})}});
+ $('#btnBatchGen').disabled=true;$('#bSt').textContent='生成中 0/'+jobs.length;
+ await runQueue(jobs,(j,i)=>processJob(j,i),(d,t)=>$('#bSt').textContent='生成中 '+d+'/'+t);
+ $('#btnBatchGen').disabled=false;$('#bSt').textContent='完成 '+jobs.length+' 张';renderAll();toast('批量图完成')}
+
+/* ==================== 自由创作 · 扩图三通路 ==================== */
+const ROUTES={
+ A:{name:'A · Outpaint 背景延伸',api:'outpaint',needImg:true,
+   pos:'保持原图全部商品、包装、文字、布局完全不变，仅向外延伸背景；延续原图商业食品海报风格，匹配 {{品类商品列表}} 产品调性，商业美食摄影质感，柔和暖光，画面统一协调，新增区域只补充同品类配套食材，不改动原有主体。',
+   neg:'禁止修改原有商品和文字，禁止出现风景、人物、动物、建筑、卡通、抽象画面、无关产品，不要变形包装，不要扭曲文字。',
+   note:'通路 A 走 outpaint：原图整张保留、只延伸背景。需上传原图，且供应商支持图生图/参考图。',
+   reject:['风景','人物','动物','建筑','卡通','抽象']},
+ B:{name:'B · 风格参考重制主图',api:'style_ref',needImg:false,
+   pos:'参考参考图的整体视觉风格，制作目标尺寸电商食品主图，匹配该品类调性，合适的背景与促销氛围，{{品类商品列表}} 产品组合陈列，前景摆放同品类原料食材点缀；商业美食摄影，质感真实，合适光影，构图适合电商平台主图，商品包装清晰正面展示。',
+   neg:'风景、人像、动物、建筑、插画、卡通、无关物体，文字错乱扭曲，商品变形，画质模糊，水印。',
+   note:'通路 B 走 style_ref 文生图：不走 outpaint，以风格参考重制整张主图。适合多商品、文字密集海报。上传原图将作为风格参考。',
+   reject:['风景','人像','动物','建筑','插画','卡通','水印']},
+ C:{name:'C · 画布预拉大 + 局部 Inpaint',api:'inpaint',needImg:true,
+   pos:'只填充画布扩展出来的空白区域，原图原有所有商品、包装袋、文字、构图完全保留不动；延续原图食品促销氛围，光影色调和原图保持一致，空白位置补充 {{品类商品列表}} 的配套原料，和原图无缝融合，过渡自然。',
+   neg:'不要改动原有画面内容，禁止重绘商品、修改文字，禁止风景、人物、动物、卡通、无关物体，包装扭曲，文字变形，画面割裂。',
+   note:'通路 C 走局部 inpaint：画布拉大后只填充空白区，原图像素不动。海报优先方案，需上传原图。',
+   reject:['风景','人物','动物','卡通','画面割裂']}
+};
+let FREEIMG=null,FREEROUTE='A';
+const fillVar=t=>String(t||'').replace(/\{\{\s*品类商品列表\s*\}\}/g,($('#freeCategory').value||'香辛料').trim());
+function loadRoute(k){const t=ROUTES[k];if(!t)return;
+ $('#freePos').value=t.pos;$('#freeNeg').value=t.neg;
+ $('#routeNote').textContent=t.note+' 接口参数：'+t.api+'。'+['正/负面词均可改；执行前会做异物与极限词自检。'].join('');}
+$$('#routeRow button').forEach(b=>b.onclick=()=>{FREEROUTE=b.dataset.route;$$('#routeRow button').forEach(x=>x.classList.toggle('on',x===b));loadRoute(FREEROUTE)});
+$('#btnResetTpl').onclick=()=>{loadRoute(FREEROUTE);toast('已恢复通路 '+FREEROUTE+' 默认模板')};
+$('#freeFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{FREEIMG=im;$('#freeSt').textContent='已选择：'+f.name};im.src=r.result};r.readAsDataURL(f)};
+/* 前置检查：变量替换 / 原图是否必传 / 异物词与极限词命中 */
+function routePrecheck(){const t=ROUTES[FREEROUTE],pos=fillVar($('#freePos').value),neg=$('#freeNeg').value;
+ const issues=[];
+ if(t.needImg&&!FREEIMG)issues.push('通路 '+FREEROUTE+' 需要上传原图');
+ if($('#freePos').value.indexOf('{{')>=0&&!$('#freePos').value.includes('品类商品列表'))issues.push('存在未识别的变量占位符');
+ const hit=BAD.filter(w=>pos.indexOf(w)>=0);if(hit.length)issues.push('命中极限词：'+hit.join('、'));
+ return {ok:!issues.length,issues,pos,neg,t}}
+$('#btnFreeCheck').onclick=()=>{const c=routePrecheck();
+ $('#freeSt').textContent=c.ok?'前置检查通过':'发现 '+c.issues.length+' 项问题';
+ toast(c.ok?'前置检查通过，可执行扩图':'检查：'+c.issues.join('；'))};
+/* 后置校验：检测负面语义是否在正向里出现（异物）/ 极限词，标记异常供人工确认 */
+function postCheck(r){const t=r.routeInfo||ROUTES.A;const pos=String(r.prompt||'');const neg=String(r.negPrompt||'');
+ let abnormal=false,note='AI 出图完成 · 未检出明显异物';
+ const inPos=t.reject.filter(w=>pos.indexOf(w)>=0&&neg.indexOf(w)<0);
+ const bad=BAD.filter(w=>pos.indexOf(w)>=0);
+ if(inPos.length){abnormal=true;note='正向提示词出现疑似异物：'+inPos.join('、')+'（请人工核对画面）'}
+ else if(bad.length){abnormal=true;note='命中极限词：'+bad.join('、')}
+ r.qc=note;r.status=abnormal?'review':'passed';r.abnormal=abnormal;
+ logTask(r,'后置校验：'+note);return r}
+$('#btnFreeRun').onclick=async()=>{
+ const chk=routePrecheck();if(!chk.ok){toast('前置检查未通过：'+chk.issues.join('；'));$('#freeSt').textContent='前置检查未通过';return}
+ const p=chosenModel('#freeModel')||IM();if(!p){toast('请先配置生图供应商');return}
+ const t=chk.t,pos=chk.pos,neg=chk.neg;
+ const r=pushResult('自由创作 · '+FREEROUTE,{kind:'free',row:{sku_name:'品类：'+($('#freeCategory').value||'-'),selling_points:pos},taskId:uid(),prompt:'',analysis:null});
+ r.negPrompt=neg;r.routeInfo={api:t.api,name:t.name,reject:t.reject};r.neg=neg;
+ newTask(r,p);logTask(r,'通路 '+FREEROUTE+'（'+t.api+'）入队 · 品类='+($('#freeCategory').value||'-'));
+ // 把负面词并入提示词尾部（多数供应商走正向单串；MiniMax 原生协议同样接受 prompt 文本）
+ const finalPrompt=pos+'。负面约束：'+neg;
+ $('#freeSt').textContent='生成中…';
+ await processJob({result:r,row:{sku_name:'自由创作',selling_points:pos},srcImg:(t.needImg||FREEIMG)?FREEIMG:null,p:p,promptOverride:finalPrompt,styleHint:pos,routeApi:t.api},0);
+ if(r.src){postCheck(r);syncTask(r)}
+ $('#freeSt').textContent=statName(r.status)+(r.abnormal?'（疑似异常，请复核）':'');renderAll();
+ toast('自由创作'+statName(r.status)+(r.abnormal?' · 请人工复核':''))};
+
+/* 自由创作结果：质检操作（重试 / 转交美工 / 通过） */
+function renderFreeGrid(){const box=$('#freeGrid');const list=RES.filter(r=>r.kind==='free');box.innerHTML='';$('#freeEmpty').style.display=list.length?'none':'block';
+ list.forEach(r=>{const fail=r.status==='failed';const el=document.createElement('div');
+  el.className='res'+(r.sel?' sel':'')+(r.qcAct==='pass'?' qcp':r.qcAct==='hand'?' qch':r.qcAct==='redo'?' qcr':'');
+  el.dataset.id=r.id;
+  el.innerHTML=(fail?'<div class="rfail">生成失败<br><span>'+esc(r.qc||'')+'</span></div>':'<img src="'+esc(r.src||'')+'" data-pv="'+r.id+'">')+
+   '<div class="chk">✓</div><div class="meta"><div class="t">'+esc(r.name)+'</div>'+
+   '<div class="b"><span class="stt '+r.status+'">'+(r.abnormal?'⚑ 疑似异常':statName(r.status))+'</span><button data-info="'+r.id+'">详情</button></div>'+
+   '<div class="qcbar"><button data-fqc="pass" data-id="'+r.id+'"'+(r.qcAct==='pass'?' class="on"':'')+'>✓ 通过</button><button data-fqc="redo" data-id="'+r.id+'"'+(r.qcAct==='redo'?' class="on"':'')+'>↻ 重试</button><button data-fqc="hand" data-id="'+r.id+'"'+(r.qcAct==='hand'?' class="on"':'')+'>转交美工</button></div></div>';
+  box.appendChild(el)});
+ if(RES.some(r=>r.kind==='free'&&r.qcAct))syncQcPaint()}
+async function fqcAction(act,r){if(!r)return;
+ const paint=()=>{renderAll();paintQc(r.id,act)};
+ if(act==='pass'){r.abnormal=false;r.status='passed';r.qc='人工质检通过';r.qcAct='pass';logTask(r,'人工标记：通过');paint();toast('已标记通过');return}
+ if(act==='hand'){r.abnormal=true;r.status='review';r.qc='已转交美工处理';r.qcAct='hand';logTask(r,'转交美工：'+new Date().toLocaleString());
+  paint();
+  const info='【转交美工 · 自由创作扩图】\n通路：'+(r.routeInfo&&r.routeInfo.name||'-')+'\n品类：'+($('#freeCategory').value||'-')+'\n正向：'+(r.prompt||'')+'\n负面：'+(r.negPrompt||'')+'\n任务：'+(r.taskId||'');
+  try{await navigator.clipboard.writeText(info);toast('已标记转交美工，处理单已复制到剪贴板')}catch(_){toast('已标记转交美工（请从详情复制提示词）')}
+  return}
+ if(act==='redo'){const p=IM();if(!p){toast('请先配置生图供应商');return}
+  r.status='running';r.abnormal=false;r.qc='重试中';r.qcAct='redo';logTask(r,'开始重试');paint();
+  const pos=r.prompt||$('#freePos').value,neg=r.negPrompt||$('#freeNeg').value;
+  await processJob({result:r,row:r.row,srcImg:(r.routeInfo&&r.routeInfo.api!=='style_ref'?r.srcImg:null),p:p,promptOverride:pos+'。负面约束：'+neg,styleHint:pos},0);
+  if(r.src){postCheck(r);r.qcAct='redo';}
+  syncTask(r);renderAll();paintQc(r.id,'redo');toast('已重试：'+statName(r.status))}}
+/* 质检按钮颜色反馈：即时标记到卡片上，不依赖弹窗 */
+function paintQc(id,act){const card=document.querySelector('#freeGrid .res[data-id="'+id+'"]');if(!card)return;
+ const map={pass:'pass',hand:'hand',redo:'redo'};
+ card.classList.remove('qcp','qch','qcr');card.classList.add(act==='pass'?'qcp':act==='hand'?'qch':'qcr');
+ const bar=card.querySelector('.qcbar');if(!bar)return;
+ [...bar.children].forEach(b=>{b.classList.remove('on');b.classList.remove('flash');});
+ const btn=bar.querySelector('[data-fqc="'+act+'"]');if(btn){btn.classList.add('on');btn.classList.add('flash');setTimeout(()=>btn.classList.remove('flash'),700)}}
+/* 同步已有质检状态到卡片（刷新后 / 重渲染后保持颜色） */
+function syncQcPaint(){RES.filter(r=>r.kind==='free'&&r.qcAct).forEach(r=>paintQc(r.id,r.qcAct))}
+
+/* ==================== 预览 / 详情 / 下载 ==================== */
+function openPreview(id){const r=RES.find(x=>x.id===id);if(!r){toast('未找到结果');return}PM_ID=id;
+ if(!r.src){toast('该任务未生成图片');return}
+ $('#pmTitle').textContent=r.name;$('#pmImg').src=r.src;
+ $('#pmInfo').textContent=(r.modelName||'AI')+' · '+(r.taskId||'')+' · 点击「勾选/取消」后可在预览里批量下载';
+ $('#pmSel').textContent=r.sel?'✓ 已勾选（点击取消）':'勾选这张';$('#pmask').classList.add('show')}
+function closePreview(){$('#pmask').classList.remove('show');PM_ID=null}
+$('#pmX').onclick=closePreview;$('#pmask').onclick=e=>{if(e.target===$('#pmask'))closePreview()};
+$('#pmSel').onclick=()=>{const r=RES.find(x=>x.id===PM_ID);if(!r)return;r.sel=!r.sel;$('#pmSel').textContent=r.sel?'✓ 已勾选（点击取消）':'勾选这张';renderAll()};
+$('#pmDl').onclick=()=>{const r=RES.find(x=>x.id===PM_ID);if(r)dlOne(r)};
+$('#pmDlAll').onclick=()=>dlSelected();
+
+function openDetail(id){const r=RES.find(x=>x.id===id);if(!r)return;DETAIL_ID=id;
+ $('#dTitle').textContent=r.name;$('#dSubTitle').textContent=(r.taskId||'')+' · '+(r.modelName||'AI');
+ const o=$('#dOrig');if(r.srcImg){o.src=r.srcImg.src;o.style.display='block'}else{o.removeAttribute('src');o.style.display='none'}
+ const g=$('#dGen');if(r.src){g.src=r.src;g.style.display='block'}else{g.removeAttribute('src');g.style.display='none'}
+ $('#dQC').innerHTML='<span class="stt '+r.status+'">'+statName(r.status)+'</span> <span class="mini">'+esc(r.qc||'')+'</span>';
+ const kv=$('#dKV');kv.innerHTML='';Object.keys(r.row||{}).forEach(k=>kv.innerHTML+='<div class="k">'+esc(k)+'</div><div class="v">'+esc(r.row[k])+'</div>');
+ $('#dPrompt').textContent='提示词：\n'+(r.prompt||'-')+'\n\n分析输出：\n'+JSON.stringify(r.analysis||{},null,2);
+ $('#dLog').textContent=r.logs.join('\n');$('#dmask').classList.add('show')}
+function closeDetail(){$('#dmask').classList.remove('show');DETAIL_ID=null}
+$('#dX').onclick=closeDetail;$('#dClose').onclick=closeDetail;$('#dmask').onclick=e=>{if(e.target===$('#dmask'))closeDetail()};
+$('#dDownload').onclick=()=>{const r=RES.find(x=>x.id===DETAIL_ID);if(r)dlOne(r)};
+$('#dRegen').onclick=async()=>{const r=RES.find(x=>x.id===DETAIL_ID);if(!r)return;closeDetail();
+ const p=IM();if(!p){toast('请先配置生图供应商');return}
+ r.status='running';renderAll();toast('重新生成中…');
+ await processJob({result:r,row:r.row,srcImg:r.srcImg,p:p,promptOverride:r.prompt,styleHint:r.prompt},0);renderAll();toast('已重新生成')};
+
+function safeName(n){return String(n).replace(/[\\/:*?"<>|·\s]+/g,'_')}
+async function dataOf(r){const s=r.dsrc||r.src;if(s&&s.indexOf('data:')===0)return s;
+ if(r.src){try{const resp=await fetch(r.src);const b=await resp.blob();return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch(e){return r.src}}return null}
+async function dlOne(r){if(!r||!r.src){toast('没有可下载的图片');return}
+ const d=await dataOf(r);if(!d){toast('该图片无法下载，请在预览中右键另存');return}
+ const a=document.createElement('a');a.href=d;a.download=safeName(r.name)+'.png';a.click()}
+document.addEventListener('click',e=>{
+ const fqc=e.target.dataset.fqc;if(fqc){const r=RES.find(x=>x.id===e.target.dataset.id);if(r)fqcAction(fqc,r);return}
+ const info=e.target.dataset.info;if(info){openDetail(info);return}
+ const tkdl=e.target.dataset.tkdl;if(tkdl){const r=RES.find(x=>x.id===tkdl);if(r)dlOne(r);return}
+ const pv=e.target.dataset.pv;if(pv){openPreview(pv);return}
+ const chk=e.target.closest('.chk');if(chk){const card=chk.closest('.res');const r=RES.find(x=>x.id===card.dataset.id);if(r){r.sel=!r.sel;renderAll()}return}
+});
+$$('.tk-f button').forEach(b=>b.onclick=()=>{$$('.tk-f button').forEach(x=>x.classList.remove('on'));b.classList.add('on');FILTER=b.dataset.f;renderTK()});
+$('#btnAll').onclick=()=>{const all=RES.length&&RES.every(r=>r.sel);RES.forEach(r=>r.sel=!all);renderAll()};
+
+let CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+ const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+ files.forEach(f=>{const nm=enc.encode(f.name),data=f.data,cr=crc32(data);
+  const lh=[].concat([0x50,0x4B,0x03,0x04],u16(20),u16(2048),u16(0),u16(dt),u16(dd),u32(cr),u32(data.length),u32(data.length),u16(nm.length),u16(0));
+  parts.push(new Uint8Array(lh),nm,data);cen.push({nm,cr,len:data.length,off});off+=lh.length+nm.length+data.length});
+ let cl=0;const cp=[];cen.forEach(c=>{const ch=[].concat([0x50,0x4B,0x01,0x02],u16(20),u16(20),u16(2048),u16(0),u16(dt),u16(dd),u32(c.cr),u32(c.len),u32(c.len),u16(c.nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.off));cp.push(new Uint8Array(ch),c.nm);cl+=ch.length+c.nm.length});
+ const eo=new Uint8Array([].concat([0x50,0x4B,0x05,0x06],u16(0),u16(0),u16(cen.length),u16(cen.length),u32(cl),u32(off),u16(0)));
+ return new Blob([...parts,...cp,eo],{type:'application/zip'})}
+async function dlSelected(){const sel=RES.filter(r=>r.sel&&r.src);if(!sel.length){toast('请先勾选有图片的结果');return}
+ toast('正在打包 '+sel.length+' 张…');const files=[];
+ for(const r of sel){const d=await dataOf(r);if(!d||d.indexOf('data:')!==0)continue;
+  const bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);files.push({name:safeName(r.name)+'.png',data:u})}
+ if(!files.length){toast('勾选的图片均无法打包（跨域限制）');return}
+ const b=zip(files),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='川珍AI物料_'+files.length+'张.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('已打包 '+files.length+' 张')}
+$('#btnZip').onclick=dlSelected;$('#btnTopZip').onclick=dlSelected;
+
+/* ==================== 模型配置弹窗 ==================== */
+function openSet(){curTab='image';curPid=(CFG.image[0]||{}).id||null;$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==='image'));renderSet();$('#mask').classList.add('show')}
+function closeSet(){$('#mask').classList.remove('show')}
+$('#btnSet').onclick=openSet;$('#btnX').onclick=closeSet;$('#mask').onclick=e=>{if(e.target===$('#mask'))closeSet()};
+$$('.tab').forEach(b=>b.onclick=()=>{collectForm();$$('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');curTab=b.dataset.t;
+ curPid=(CFG[curTab]&&CFG[curTab][0]&&CFG[curTab][0].id)||null;renderSet()});
+function currentP(){const a=CFG[curTab];return (Array.isArray(a)?a.find(p=>p.id===curPid):null)||null}
+function renderSet(){
+ const list=CFG[curTab]||[],box=$('#pvList');box.innerHTML='';
+ $('#btnAdd').style.display=(curTab==='queue'||curTab==='tool')?'none':'block';
+ if(curTab==='queue'){renderQueueForm();return}
+ if(curTab==='tool'){renderToolForm();return}
+ if(!currentP()&&list.length)curPid=list[0].id;
+ list.forEach(p=>{const d=document.createElement('div');d.className='pv'+(p.id===curPid?' on':'');
+  d.innerHTML='<div class="dot"></div><div class="pi" data-id="'+p.id+'"><div class="pn">'+esc(p.name)+'</div><div class="pm">'+esc(p.model)+' · '+esc(p.price||'-')+(p.enabled?' · 已启用':'')+'</div></div><button class="px" data-del="'+p.id+'">×</button>';box.appendChild(d)});
+ if(!list.length)box.innerHTML='<div class="empty">暂无供应商，点下方新增</div>';
+ renderPForm()}
+function renderQueueForm(){const q=CFG.queue;
+ $('#pform').innerHTML='<div class="fh">任务队列与限额</div><div class="fsub">统一限流 · 超时兜底 · 失败重试 · 批量上限</div>'+
+  '<div class="grid2"><div class="fld"><label>并发上限</label><input class="inp" type="number" id="q_con" min="1" max="10" value="'+q.concurrency+'"></div>'+
+  '<div class="fld"><label>单次批量上限</label><input class="inp" type="number" id="q_max" min="1" max="200" value="'+q.batchMax+'"></div>'+
+  '<div class="fld"><label>超时（秒，MiniMax H3 建议 600）</label><input class="inp" type="number" id="q_to" min="5" max="1800" value="'+q.timeout+'"></div>'+
+  '<div class="fld"><label>失败重试次数</label><input class="inp" type="number" id="q_re" min="0" max="5" value="'+q.retry+'"></div></div>'+
+  '<div class="warn">并发建议 2～5；MiniMax H3 较慢，超时建议 600 秒、并发 1～2。失败仅标记该任务，不中断整批。</div>';
+ $('#btnSave').onclick=()=>{CFG.queue={concurrency:+$('#q_con').value||2,batchMax:+$('#q_max').value||30,timeout:+$('#q_to').value||600,retry:+$('#q_re').value||0};saveCfg();toast('队列配置已保存');refreshStatus();closeSet()}}
+function renderToolForm(){const t=CFG.tool||{svcBase:'',negExtra:'',retextMode:'ai'};
+ $('#pform').innerHTML='<div class="fh">工具服务 · 统一配置</div><div class="fsub">批量改字 AI 引擎 / 技能包负面词 · 所有地址集中在此配置</div>'+
+  '<div class="fld"><label>图像工具服务地址（svcBase）</label><input class="inp" id="t_svc" value="'+esc(t.svcBase||'')+'" placeholder="http://127.0.0.1:8878"></div>'+
+  '<div class="fld" style="margin-top:12px"><label>技能包追加负面词（全局，逗号分隔）</label><textarea id="t_neg" rows="2" placeholder="例：水印,低画质,极限词">'+esc(t.negExtra||'')+'</textarea></div>'+
+  '<div class="fld" style="margin-top:12px"><label>改字引擎</label><select class="inp" id="t_mode" disabled><option value="ai" selected>AI 改字（走工具服务 /ai_edit，唯一引擎）</option></select></div>'+
+  '<div class="bar"><button class="btn" id="t_test">测试连接</button><span id="t_tr" class="mini"></span></div>'+
+  '<div class="warn">批量改字只使用 AI 改字引擎（本地贴合渲染已移除）。需工具服务在线（<b>'+esc(t.svcBase||'127.0.0.1:8878')+'/health</b>）且 ai 可用；未连通时会明确报错，不再降级到本地渲染。</div>';
+ $('#btnSave').onclick=()=>{CFG.tool={svcBase:$('#t_svc').value.trim(),negExtra:$('#t_neg').value.trim(),retextMode:'ai'};saveCfg();toast('工具服务配置已保存');closeSet()};
+ $('#t_test').onclick=async()=>{const r=$('#t_tr');CFG.tool.svcBase=$('#t_svc').value.trim();saveCfg();r.textContent='测试中…';
+  try{const d=await svcHealth();r.textContent=d?('连通 · AI 改字'+(d.ai?'可用':'不可用（服务未配置 AI）')+(d.iopaint?' · IOPaint 在线':'')):'未连通（AI 改字需要工具服务在线）';r.style.color=d&&d.ai?'var(--green-d)':'var(--amber)';updateTxtEngine()}
+  catch(e){r.textContent='失败：'+e.message;r.style.color='var(--red)'}}}
+function renderPForm(){const p=currentP(),f=$('#pform');if(!p){f.innerHTML='<div class="empty">左侧选择或新增一个供应商</div>';return}
+ $('#btnSave').onclick=()=>{collectForm();saveCfg();refreshModels();refreshStatus();toast('配置已验证并保存');closeSet()};
+ if(curTab==='analysis'){
+  const on=!!CFG.analysisOn;
+  f.innerHTML='<div class="fh">'+esc(p.name)+' · 分析模型配置</div><div class="fsub">卖点提炼 / 提示词规划 · 不直接出图</div>'+
+   '<div class="info-bar '+(on?'ok':'')+'">'+(on?'已启用独立分析模型：'+esc(p.name)+'。':'独立分析模型未启用，将使用本地默认提示词。')+'</div>'+
+   '<div class="grid2"><div class="fld"><label>名称</label><input class="inp" id="f_name" value="'+esc(p.name)+'"></div><div class="fld"><label>价格备注</label><input class="inp" id="f_price" value="'+esc(p.price||'')+'"></div></div>'+
+   '<div class="fld" style="margin-top:12px"><label>接口地址（Base URL）</label><input class="inp" id="f_ep" value="'+esc(p.endpoint||'')+'" placeholder="https://api.deepseek.com"></div>'+
+   '<div class="grid2" style="margin-top:12px"><div class="fld"><label>API Key</label><div class="pw"><input class="inp" type="password" id="f_key" value="'+esc(p.apiKey||'')+'"><button class="eye" id="f_eye">显示</button></div></div>'+
+   '<div class="fld"><label>模型名</label><input class="inp" id="f_model" value="'+esc(p.model||'')+'" placeholder="deepseek-chat"></div></div>'+
+   '<div class="swrow"><div><div class="lb">启用独立分析模型（总开关）</div><div class="ds">关闭后使用本地默认提示词</div></div><div class="sw'+(on?' on':'')+'" id="f_anaon"></div></div>'+
+   '<div class="bar"><button class="btn" id="f_test">测试连接</button><span id="f_tr" class="mini"></span></div>'+
+   '<div class="warn">若走 DeepSeek 官方接口，模型名请填 deepseek-chat；余额不足会返回 402。名称「凌霄」与 Key 已预置。</div>';
+  bindEye();$('#f_anaon').onclick=()=>{collectForm();CFG.analysisOn=!CFG.analysisOn;saveCfg();renderPForm();renderSet();toast(CFG.analysisOn?'已启用独立分析模型':'已关闭，使用本地提示词')};
+  $('#f_test').onclick=async()=>{collectForm();saveCfg();const r=$('#f_tr');if(!p.apiKey||!p.endpoint){r.textContent='请先填 Key 和接口地址';return}r.textContent='测试中…';
+   try{const base=p.endpoint.replace(/\/$/,'');const url=base.indexOf('/chat/completions')>=0?base:base+'/chat/completions';
+    const x=await withTimeout(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+p.apiKey},
+     body:JSON.stringify({model:p.model,messages:[{role:'user',content:'只回复 OK'}],max_tokens:5})},CFG.queue.timeout*1000);
+    const j=await x.json();r.textContent=x.ok?'连通（HTTP '+x.status+'）':'HTTP '+x.status;r.style.color=x.ok?'var(--green-d)':'var(--red)'}
+   catch(e){r.textContent='失败：'+e.message;r.style.color='var(--red)'}};
+  return}
+ const anaOpts=(CFG.analysis||[]).map(a=>'<option value="'+esc(a.id)+'"'+(p.analysis===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('');
+ const bindOn=!!CFG.analysisOn,proto=p.protocol||'openai';
+ f.innerHTML='<div class="fh">'+esc(p.name)+' · 生图模型配置</div><div class="fsub">AI 直接出图 · 无本地渲染</div>'+
+  (bindOn?'<div class="info-bar ok">已启用独立分析模型：'+esc((AN()||{}).name||'DeepSeek')+'。生图前先产出提示词。</div>':'<div class="info-bar">独立分析模型未启用，使用本地默认提示词。</div>')+
+  '<div class="grid2"><div class="fld"><label>供应商名称</label><input class="inp" id="f_name" value="'+esc(p.name)+'"></div><div class="fld"><label>价格备注</label><input class="inp" id="f_price" value="'+esc(p.price||'')+'"></div></div>'+
+  '<div class="fld" style="margin-top:12px"><label>接口地址（完整 endpoint，必填）</label><input class="inp" id="f_ep" value="'+esc(p.endpoint||'')+'" placeholder="https://.../v1/images/generations"></div>'+
+  '<div class="fld" style="margin-top:12px"><label>API Key</label><div class="pw"><input class="inp" type="password" id="f_key" value="'+esc(p.apiKey||'')+'"><button class="eye" id="f_eye">显示</button></div></div>'+
+  '<div class="grid3" style="margin-top:12px"><div class="fld"><label>生图模型（可手填）</label><input class="inp" id="f_model" list="mdlList" value="'+esc(p.model||'')+'"><datalist id="mdlList"><option value="MiniMax-H3-Image"></option><option value="MiniMax-H3-Image-Highspeed"></option><option value="seedream5.0"></option><option value="tt-image-2"></option></datalist></div>'+
+  '<div class="fld"><label>接口协议</label><select class="inp" id="f_proto"><option value="openai"'+(proto==='openai'?' selected':'')+'>OpenAI 兼容（含 size）</option><option value="minimax"'+(proto==='minimax'?' selected':'')+'>MiniMax H3 原生（area/aspect_ratio）</option><option value="custom"'+(proto==='custom'?' selected':'')+'>自定义请求体</option></select></div>'+
+  '<div class="fld"><label>'+(proto==='minimax'?'画质档位 area':'默认分辨率')+'</label>'+
+   (proto==='minimax'?'<select class="inp" id="f_res">'+['1K','2K','4K'].map(v=>'<option'+(p.area===v?' selected':'')+'>'+v+'</option>').join('')+'</select>':'<select class="inp" id="f_res">'+['1024x1024','800x800','2048x2048','2K','1K'].map(v=>'<option'+(p.resolution===v?' selected':'')+'>'+v+'</option>').join('')+'</select>')+'</div></div>'+
+  (proto==='minimax'?'<div class="fld" style="margin-top:12px"><label>画面比例 aspect_ratio</label><select class="inp" id="f_ar">'+['1:1','4:3','3:4','16:9','9:16'].map(v=>'<option'+(p.aspectRatio===v?' selected':'')+'>'+v+'</option>').join('')+'</select></div>':'')+
+  (proto==='openai'?'<div class="fld" style="margin-top:12px"><label>调用模式</label><select class="inp" id="f_mode"><option value="text"'+(p.mode==='text'?' selected':'')+'>文生图（JSON）</option><option value="edit"'+(p.mode==='edit'?' selected':'')+'>图生图 / 扩图（FormData）</option></select></div>':'')+
+  '<div class="grid2" style="margin-top:12px"><div class="fld"><label>结果保存路径</label><input class="inp" id="f_path" value="'+esc(p.savePath||'./outputs/')+'"></div>'+
+  '<div class="fld"><label>绑定分析模型</label><select class="inp" id="f_ana"><option value="">未绑定</option>'+anaOpts+'</select></div></div>'+
+  (proto==='custom'?'<div class="fld" style="margin-top:12px"><label>自定义请求体 JSON（{prompt} {model} {size} {area} {aspect_ratio} {image}）</label><textarea id="f_tpl" rows="4">'+esc(p.bodyTpl||'{"model":"{model}","prompt":{prompt},"size":"{size}"}')+'</textarea></div>':'')+
+  '<div class="swrow"><div><div class="lb">启用独立分析模型（生图侧）</div><div class="ds">开启后生图前先走分析模型产出提示词</div></div><div class="sw'+(p.independent?' on':'')+'" id="f_ind"></div></div>'+
+  '<div class="swrow"><div><div class="lb">状态 · 已启用</div><div class="ds">停用后不参与生成</div></div><div class="sw'+(p.enabled?' on':'')+'" id="f_en"></div></div>'+
+  '<div class="bar"><button class="btn" id="f_test">测试连接</button><span id="f_tr" class="mini"></span></div>'+
+  (proto==='minimax'?'<div class="warn">MiniMax H3：请求体为 model + prompt + n + area + aspect_ratio + response_format，不发 size。地址 api.minimaxi.com/v1/images/generations（国内密钥可试 api.minimax.cn）。超时建议 600 秒。</div>':'<div class="warn">Seedream 5.0 测试 Key 已预置，但接口地址需按你的测试服务端填写。浏览器直连可能遇 CORS，正式环境建议服务端转发。</div>')+
+  '<div class="mini" style="margin-top:8px">当前将发送：'+(proto==='minimax'?'area='+esc(p.area||'1K')+' · aspect_ratio='+esc(p.aspectRatio||'1:1')+' · 无 size':'size='+esc(p.resolution||'-'))+'</div>';
+ bindEye();
+ const sw=(id,key)=>{const e=$('#'+id);if(e)e.onclick=()=>{collectForm();p[key]=!p[key];saveCfg();renderPForm();renderPVSide();refreshModels();refreshStatus()}};
+ sw('f_ind','independent');sw('f_en','enabled');
+ $('#f_proto').onchange=()=>{collectForm();p.protocol=$('#f_proto').value;
+  if(p.protocol==='minimax'){p.model='MiniMax-H3-Image';p.resolution='1K';p.area=p.area||'1K';p.aspectRatio=p.aspectRatio||'1:1';if(!/minimax/i.test(p.endpoint||''))p.endpoint='https://api.minimaxi.com/v1/images/generations'}
+  saveCfg();renderPForm()};
+ const me=$('#f_mode');if(me)me.onchange=()=>{collectForm();saveCfg();renderPForm()};
+ $('#f_test').onclick=async()=>{collectForm();saveCfg();const r=$('#f_tr');if(!p.apiKey||!p.endpoint){r.textContent='未填 Key 或接口地址';r.style.color='var(--amber)';return}r.textContent='测试中…';
+  try{const x=await withTimeout(p.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+p.apiKey},
+   body:imageBody(p,'一张香辛料美食产品主图，干净白底',null)},CFG.queue.timeout*1000);
+   const j=await x.json();r.textContent=x.ok?'连通 HTTP '+x.status+(parseImgUrl(j)?' · 返回图片':' · 无图片字段'):'HTTP '+x.status;r.style.color=x.ok?'var(--green-d)':'var(--red)'}
+  catch(e){r.textContent='失败：'+e.message;r.style.color='var(--red)'}}};
+function bindEye(){const e=$('#f_eye');if(e)e.onclick=()=>{const k=$('#f_key');k.type=k.type==='password'?'text':'password';e.textContent=k.type==='password'?'显示':'隐藏'}}
+function renderPVSide(){const list=CFG[curTab]||[],box=$('#pvList');if(!box)return;box.innerHTML='';list.forEach(p=>{const d=document.createElement('div');d.className='pv'+(p.id===curPid?' on':'');
+ d.innerHTML='<div class="dot"></div><div class="pi" data-id="'+p.id+'"><div class="pn">'+esc(p.name)+'</div><div class="pm">'+esc(p.model)+' · '+esc(p.price||'-')+(p.enabled?' · 已启用':'')+'</div></div><button class="px" data-del="'+p.id+'">×</button>';box.appendChild(d)})}
+function collectForm(){const p=currentP();if(!p)return;const g=(id,d)=>{const e=$('#'+id);return e?e.value:d};
+ p.name=g('f_name',p.name);p.price=g('f_price',p.price);p.endpoint=g('f_ep',p.endpoint);p.apiKey=g('f_key',p.apiKey);p.model=g('f_model',p.model);
+ if(curTab==='image'){p.protocol=g('f_proto',p.protocol||'openai');p.resolution=g('f_res',p.resolution);p.mode=g('f_mode',p.mode);p.savePath=g('f_path',p.savePath);p.analysis=g('f_ana',p.analysis);p.bodyTpl=g('f_tpl',p.bodyTpl);
+  if(p.protocol==='minimax'){p.area=g('f_res',p.area||'1K');p.aspectRatio=g('f_ar',p.aspectRatio||'1:1')}}}
+$('#pvList').addEventListener('click',e=>{const del=e.target.dataset.del;
+ if(del){const arr=CFG[curTab];const i=arr.findIndex(p=>p.id===del);if(i>=0){arr.splice(i,1);if(curPid===del)curPid=(arr[0]||{}).id||null;saveCfg();renderSet();refreshModels();toast('已删除')}return}
+ const c=e.target.closest('.pi');if(c){collectForm();curPid=c.dataset.id;renderSet()}});
+$('#btnAdd').onclick=()=>{collectForm();const p={id:'p'+Date.now(),name:'新供应商',model:'custom-model',endpoint:'',apiKey:'',resolution:'1024x1024',savePath:'./outputs/',price:'待填写',enabled:false,independent:false,analysis:'a1',mode:'text',protocol:'openai',bodyTpl:''};
+ CFG[curTab].push(p);curPid=p.id;saveCfg();renderSet();refreshModels();toast('已新增，填完点「验证并保存」')};
+
+/* ==================== 状态 / 导航 ==================== */
+function refreshModels(){const arr=CFG.image.filter(p=>p.enabled&&p.endpoint&&p.apiKey);
+ ['#selModel','#dModel','#bModel','#freeModel'].forEach(sel=>{const s=$(sel);if(!s)return;const old=s.value;
+  s.innerHTML='<option value="">未配置供应商（无法生成）</option>'+arr.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · '+esc(p.model)+'</option>').join('');
+  if(old&&[...s.options].some(o=>o.value===old))s.value=old;else if(arr.length)s.value=arr[0].id});
+ const on=arr.length>0;$('#modeTag').textContent=on?'AI 生图模式（'+arr.length+' 个可用）':'未配置生图供应商';
+ $('#modeTag').style.background=on?'#E9F1FB':'#FDF3F2';$('#modeTag').style.color=on?'var(--blue)':'var(--red)'}
+function refreshStatus(){const a=AN(),i=IM();
+ $('#sideFoot').innerHTML='分析：'+(CFG.analysisOn&&a?esc(a.name)+'（'+esc(a.model)+'）':'未启用 → 本地提示词')+'<br>生图：'+(i?esc(i.name):'未配置')+'<br>并发 '+CFG.queue.concurrency+' · 批量上限 '+CFG.queue.batchMax;
+ $('#linkBar').className='info-bar'+(CFG.analysisOn&&i?' ok':'');
+ $('#linkBar').textContent='链路状态：分析 '+(CFG.analysisOn&&a?a.name+' / '+a.model:'未启用')+' → 生图 '+(i?i.name+' / '+i.model:'未配置')+'。结果直接采用 AI 原图，不做本地渲染。'}
+function switchMain(m){const map={main:['主图生成','上传产品图 → 写提示词 → AI 直接出图（无模板、无本地渲染）'],
+ detail:['详情图生成','每条卖点直接交给 AI 出图'],batch:['批量图','直接上传图片/文件 → AI 逐张生成，无母版'],
+ free:['自由创作','扩图三通路（A outpaint / B style_ref / C inpaint）· 品类变量 · 后置校验'],
+ skill:['技能卡片库','分层 Skill 包 · 版本历史 · 拖拽分组 · 导入导出'],
+ text:['批量改字','上传模板图 → 框选文字区 → AI 改字 → 批量导出']};
+ const v=map[m]||map.main;$('#pageTitle').textContent=v[0];$('#pageSub').textContent=v[1];
+ ['main','detail','batch','free','skill','text'].forEach(k=>{const p=$('#pane-'+k);if(!p)return;p.classList.toggle('hide',k!==m);
+  if(k==='skill'||k==='text')p.style.display=(k===m)?'flex':'none'});
+ $$('.wtab').forEach(b=>b.classList.toggle('on',b.dataset.w===m));
+ $$('.nav[data-m]').forEach(n=>n.classList.toggle('on',n.dataset.m===m));
+ if(m==='skill'&&typeof renderSkillWall==='function')renderSkillWall();
+ if(m==='text'&&typeof renderText==='function'){renderText();svcHealth().then(()=>{updateTxtEngine()})}}
+$$('.nav[data-m]').forEach(n=>n.onclick=()=>switchMain(n.dataset.m));
+$$('.wtab').forEach(b=>b.onclick=()=>switchMain(b.dataset.w));
+$('#btnTopUpload').onclick=()=>{switchMain('main');$('#file').click()};
+$('#btnTopBatch').onclick=()=>switchMain('batch');
+$('#btnTopRun').onclick=()=>{switchMain('main');runMain()};
+$('#btnGen').onclick=runMain;
+$('#btnDetailGen').onclick=runDetail;
+$('#btnBatchGen').onclick=runBatch;
+$('#btnClear').onclick=()=>{RES=[];TK=[];renderAll();$('#genSt').textContent='等待任务'};
+
+/* =====================================================================
+   工具服务适配层（地址统一从 CFG.tool.svcBase 读取，替代写死 127.0.0.1:8878）
+   ===================================================================== */
+const SVCDATA={photo:false,ai:false,iopaint:false,apis:[]};
+function svcBase(){return String((CFG.tool&&CFG.tool.svcBase)||'').replace(/\/$/,'')}
+async function svc(path,payload,timeout){timeout=timeout||180000;const base=svcBase();if(!base)throw new Error('未配置图像工具服务地址（模型配置→工具服务）');
+ const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(timeout)});
+ const d=await res.json().catch(()=>({ok:false,error:'返回非 JSON'}));if(!d.ok)throw new Error(d.error||'服务处理失败');return d}
+async function aiSvc(path,payload){return svc(path,payload,300000)}
+async function svcHealth(){const base=svcBase();if(!base){SVCDATA.photo=false;SVCDATA.ai=false;SVCDATA.iopaint=false;return null}
+ try{const r=await fetch(base+'/health',{signal:AbortSignal.timeout(2200)});const d=await r.json();
+  SVCDATA.photo=!!d.ok;SVCDATA.iopaint=!!d.iopaint;SVCDATA.apis=d.apis||[];SVCDATA.ai=!!(d.ai&&d.ai.available);return d}
+ catch(e){SVCDATA.photo=false;SVCDATA.iopaint=false;SVCDATA.ai=false;return null}}
+function updateTxtEngine(){const top=$('#txtEngTop');if(top){top.textContent=SVCDATA.ai?'AI 改字可用':(SVCDATA.photo?'工具服务在线 · AI 未配置':'工具服务未连接');top.className='eng-chip '+(SVCDATA.ai?'on':'off')}}
+
+/* =====================================================================
+   技能卡片库（完整移植：数据层 / 分层 Skill 包 / 版本 / 拖拽 / 导入导出）
+   ===================================================================== */
+const SEED_SKILLS=[
+  {id:"src01",ic:"🏠",name:"佐食光详情首屏",grp:"佐食光",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「佐食光」）温馨治愈家居厨房首屏：奶油白+浅绿、浅棕圆垫、八角自立袋、鸡汤/柠檬/橱柜做生活化层次，右上方柔光。",
+   prompt:"这张图片呈现出温馨治愈的家居产品摄影风格。整体色调以柔和的奶油白和浅绿色为主，营造出舒适自然的厨房氛围。画面中央是一袋自立袋透明塑料袋包装袋，里面装满了八角。放置在浅棕色的圆形垫上，垫子上桌子上洒落几颗八角，垫子位于白色的圆形小桌中央。袋子左侧后方，有一小盅白色盅装着的鸡汤，上面点缀着枸杞。旁边放着一把金色的小勺子。右侧一个透明的玻璃杯里面装着水，几颗红色的小果实。背景虚化，大光圈。桌子后面站着一个女人，穿着浅色围裙，白色泡泡袖长衫，端着一盘卤肉。背景中可以看到浅绿色的橱柜，橱柜上有浅棕色的圆形把手，左上角有一个白色的碗，里面放着几个黄色的柠檬，旁边还有几条浅色的格子花纹毛巾和白色的陶瓷罐子，整体布局生活化且富有层次感。光线从右上方柔和地洒入，在桌面物品上形成淡淡的阴影，增强了画面的立体感和温馨感，整体给人一种简约、实用且充满生活气息的视觉感受。"},
+  {id:"src02",ic:"🛍",name:"佐食光透明袋包装",grp:"佐食光",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「佐食光」）透明自立袋效果图：袋内干辣椒，简单浅色亮色背景，适合做包装主图/详情首图。",
+   prompt:"一个透明自立袋效果图，里面装满了干辣椒，简单浅色亮色背景"},
+  {id:"src03",ic:"🔤",name:"川珍标题",grp:"川珍",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「川珍」）品牌标题字体设计：严谨无衬线体、现代极简、线条粗细统一、扁平化、黑底白字。",
+   prompt:"品牌标题字体设计，“广西香叶”，严谨的无衬线体，现代极简风格，线条粗细统一，扁平化，大师作品，黑底白字"},
+  {id:"src04",ic:"🛒",name:"拼多多聚山味首屏",grp:"拼多多",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「拼多多」）六维度写全的拼多多首屏：红烧肉+鲜虾拌面+香叶，现代北欧厨房、平视略俯视、浅木+白+鲜红绿。",
+   prompt:"主体内容：一盘红烧肉，下方垫着一块微厚的木质纹理垫子，上方筷子夹起一块肉，周围摆放着一碗撒有香菜的鲜虾拌面、一小碟叠放整齐的香叶，盛有酱油的白色小碟与白色汤勺，还有装满番茄、生菜、彩椒的蔬菜碗作为搭配。 场景设定：明亮整洁的现代北欧风厨房，浅木色木质台面，背景是白色百叶窗与浅色墙面，台面上点缀着亚麻餐布与散落的黑胡椒粒，营造出温馨的居家烹饪氛围。 风格参考：清新写实的电商食品摄影风格，光线柔和通透，突出食材的新鲜质感与产品的天然属性。 色调色彩：以浅木色、白色为基底，搭配食材的鲜彩红、绿、黑，以及瓶身的暖金、深棕色调，整体色调清新温暖且层次分明。 构图视角：平视略俯视的角度，主体产品居中，周围食材呈自然错落的环绕式布局，背景虚化以突出前景主体， 细节补充：画面边缘添加轻微的柔焦光晕，台面保留细腻的木质纹理，食材表面带有自然的光泽感，营造出干净、健康且有食欲的视觉效果。"},
+  {id:"src05",ic:"📦",name:"稻稻熊京东详情首屏",grp:"稻稻熊",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「稻稻熊」）京东详情首屏：中心构图+对称布局，白胡椒瓶居中，鲜虾料理/溏心蛋/奶油蘑菇汤铺垫，百叶窗漫射光。",
+   prompt:"构图与主体 采用中心构图 + 对称式布局，将「稻稻熊白胡椒粉」瓶置于画面视觉中心，下面垫有浅色厚木质垫子。突出产品主体，让观众第一眼聚焦于商品。 场景环境：明亮温馨的现代厨房，浅木色台面，白色窗框与橱柜，自然光柔和通透。 搭配食材：鲜虾料理碗、切开的溏心蛋，新鲜番茄、生菜、白胡椒粒，奶油蘑菇汤，盛有白胡椒粉的小汤勺，营造健康轻食氛围。 风格调性：清新自然、干净治愈，突出有机、健康、家用烹饪的质感，光线柔和温暖，构图均衡舒适。前景用美食、食材做层次铺垫，形成 “产品 - 美食 - 厨房背景” 的递进关系，增强画面纵深感。 浅木色台面与白色橱柜形成干净简单的背景，避免杂乱，让产品标签清晰可见。 光线与氛围 运用柔和自然光（透过百叶窗的漫射光），光线均匀温暖，无强烈硬阴影，凸显食材与油液的通透质感。 暖色调光影营造出温馨治愈的家用烹饪氛围，传递健康、天然的品牌调性。 色彩与质感 色彩以原木色 + 白色 + + 鲜活红 / 绿为主，低饱和度配色清新舒适，符合有机健康的产品定位。 通过陶瓷碗、亚麻布、木质砧板等不同材质的对比，丰富画面质感层次，提升真实感。 场景叙事 搭配鲜虾料理、新鲜蔬果、黑芝麻等食材，暗示产品的食用场景与健康属性，让观众直观感受到 “用这款白胡椒粉做美味轻食” 的生活方式。"},
+  {id:"src06",ic:"🛠",name:"修图提示词",grp:"修图",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「修图」）商业精修标准流程：还原材质、修瑕疵、色彩校正、光影重塑、纯白背景、产品居中、标签文字锐利。",
+   prompt:"商业精修，产品精修。3D渲染，精准还原产品颜色与包装材质(如玻璃的通透、塑料的哑光、金属的光泽)。修复瑕疵:灰尘、毛发、指纹、污渍，划痕、磨损，不必要的反光/倒影。色彩校正:还原真实色彩色彩统一。光影重塑:增强立体感，优化高光，增强材质与细节。基础瑕疵修正、形态校正、色彩准确、边缘清晰。瓶身洁净、标签平整、液体通透、光影精致，营造高级感。留下产品，产品居中，平视，去除所有多余的产品，换成纯白色干净背景，白底图。瓶身标签/文字需清晰锐利。"},
+  {id:"src07",ic:"🍲",name:"美食",grp:"美食",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「美食」）美食组合场景：浅米色台面+健康食物组合，透明自立袋红花椒硬挺反光，配水煮肉片与散落花椒，绿米白棕。",
+   prompt:"简约清新风格，浅米色带自然光影的台面，呈现健康食物组合。绘制左侧是一个透明自立袋，袋装的红花椒，袋子质量硬挺，反光强烈。袋子右侧是一盘水煮肉片，一旁散落红花椒，强化食材感。前方白色小碗内，装着满满的红花椒。整体营造健康、治愈的食品氛围，色调以绿、米白、棕为主 。"},
+  {id:"src08",ic:"🔁",name:"图片反推提示词",grp:"反推",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「反推」）给参考图，反推六维度文生图提示词：关键元素、场景、构图、色彩色调、画面风格、背景要素。",
+   prompt:"请分析这张图片，生成一段能指导AI生图工具创作类似的作品的文生图提示词，需包含关键元素、场景、构图、色彩色调、画面风格、背景要素。"},
+  {id:"src09",ic:"📋",name:"图片指令词参考",grp:"反推",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「反推」）简版反推指令：主体内容/场景设定/风格参考/色调色彩/构图视角/细节补充六角度描述。",
+   prompt:"分析这张图片，并生成一个能够指导AI作图工具重新创作类似作品的文生图。提示词中需从主体内容、场景设定、风格参考色调色彩，构图视角，细节补充这些角度用文字描述图片。"},
+  {id:"src10",ic:"📄",name:"包装合规话术",grp:"渠道",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「渠道」）平台通用包装免责话术，两套：产品包装以实物为准 / 若包装信息更换以实物为准（猫超版）。",
+   prompt:"“产品包装会不定期更新，同步上传至平台的时间会有延迟，请以收到的实物为准”"},
+  {id:"src11",ic:"📌",name:"慧采做图要求",grp:"慧采",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「慧采」）慧采平台硬要求：单品主图≥5张且要有场景图、组合品≥10张、信息展示区不能沿用同一模板字体、必须有 PNG。",
+   prompt:"慧采做图要求；1，单品的主图至少五张，不能光单品包装图片 放点场景图这些,"},
+  {id:"src12",ic:"🎯",name:"正机位直拍机位",grp:"修图",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「修图」）电商海报标准机位：正面平视（略带俯角），俗称「正机位直拍」，最稳妥的商品主图角度。",
+   prompt:"**正面平视（略带俯角）视角**，也就是电商海报里常说的 \"正机位直拍\"。"},
+  {id:"src13",ic:"🎬",name:"抖音白胡椒粉短视频文案",grp:"抖音",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「抖音」）10s 抖音带货文案：海南胡椒/配料干净/辛香浓郁/粉质细腻/去腥提味/深层入味，须避开极限词与虚假宣传。",
+   prompt:"1-给我的产品 “白胡椒粉” 提供 2 条不同方向的 10s 抖音短视频文案（不要有极限词虚假宣传等） 买点如下： 海南胡椒 配料干净 辛香浓郁，粉质细腻，去腥提味 深层入味"},
+  {id:"src14",ic:"🎥",name:"抖音八角带货短视频",grp:"抖音",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「抖音」）9:16 无字幕 10s 抖音带货短视频脚本，围绕八角的使用场景与香气做画面叙事。",
+   prompt:"2-如图是我的产品 “八角”，请为我的产品策划生成适用于抖音平台的产品带货短视频，无字幕。 9:16，10s"},
+  {id:"src15",ic:"🎨",name:"洗发水瓶贴插画",grp:"包装",tier:0,own:true,seed:true,
+   desc:"（来自美工提示词总览·首字「包装」）包装瓶贴画面：Isabelle Arsenault 风格儿童绘本插画，秋日森林仰望天空、水彩风、多彩，叠加 8K/HDR 画质尾缀。",
+   prompt:"去景深、去除薄雾，产品商业摄影，真实摄影，逼真效果，产品设计，洗发水包装设计 设计主体：乳液泵洗发水瓶，瓶身中间有一标贴 瓶贴画面：Isabelle Arsenault 风格的儿童图画书插图，秋天，仰望天空，郁郁葱葱的森林，生机勃勃，绿意盎然，水彩风插画，大师级构图，高清图，多彩 与洗发水相关的文案 画质：8K超清画质、超高清细节、高精度渲染、超写实纹理、精密建模 光影：通透感增强，光感对比强烈，柔和光影过渡、真实物理光影、HDR效果"}
+];
+const CHANNELS=['拼多多','京东','猫超','慧采','抖音','淘宝','天猫','快手','小红书','视频号'];
+const BRANDS=['川珍','佐食光','稻稻熊','聚山味','蜀珍','惠之源'];
+const FIRST_GROUPS=[
+  {k:'修图',keys:['修图','精修','商业精修','白底','去背景','抠图','换背景','瑕疵','锐化','白底图']},
+  {k:'详情首屏',keys:['详情首屏','详情页','主图','场景图','首屏图','套图']},
+  {k:'美食',keys:['美食','食材','料理','菜品','食品','炖','炒','汤','干货','香料','调味','零食']},
+  {k:'包装',keys:['透明袋','自立袋','包装','袋装','瓶装','礼盒','罐装','袋']},
+  {k:'文案',keys:['文案','标题','卖点','话术','脚本','口播','短视频','直播']},
+  {k:'反推',keys:['图片反推','反推','指令词','请分析','参考图']},
+  {k:'标题字',keys:['标题字','字体设计','品牌标题']}
+];
+function guessGroup(name,desc,prompt){const nm=(name||'').trim();
+ for(const c of CHANNELS){if(nm.startsWith(c))return c}
+ for(const b of BRANDS){if(nm.startsWith(b))return b}
+ const m=nm.match(/^(.{2,6}?)(详情首屏|首屏|详情页|主图|标题)/);
+ if(m&&m[1]){const pre=m[1];for(const c of CHANNELS){if(pre.indexOf(c)>-1)return c}for(const b of BRANDS){if(pre.indexOf(b)>-1)return b}}
+ const all=((nm||'')+' '+(desc||'')+' '+(prompt||'')).toLowerCase();
+ for(const g of FIRST_GROUPS){for(const k of g.keys){if(all.indexOf(k.toLowerCase())>-1)return g.k}}
+ const p=(prompt||'').trim();for(const c of CHANNELS){if(p.startsWith(c))return c}for(const b of BRANDS){if(p.startsWith(b))return b}
+ return '未分类'}
+const SKILL_GROUPS=['全部','生图工作流','分层模板','品牌定位','文案策划','商品图','营销Banner','详情页','质检交付'];
+const SKILL_NEG_BASE=[
+  '低画质：模糊、低分辨率、噪点、过曝、失真、畸变、结构崩坏、多余肢体',
+  '文字水印：文字乱码、错别字、拼凑文字',
+  '商品事实：商品变形、包装走样、Logo错误、品牌文字乱码、新增文字、删改文字、多余商品、重复商品、拼凑感',
+  '合规风险：极限词、虚假宣传、虚构认证/参数/功效、医疗暗示',
+  'AI通病：塑料感磨皮、过度锐化、HDR光晕、虚构纹理、悬浮阴影、边缘糊'
+];
+const NEG_CHANNEL={
+  '慧采':['促销贴片遮挡主体','牛皮癣文案','非PNG','信息展示区复用同一模板或字体'],
+  '猫超':['包装信息与实际不符','色彩偏移','未标注以实物为准'],
+  '京东':['非白底','背景杂乱','商品贴边'],
+  '拼多多':['灰暗','主体过小','极限词文字'],
+  '抖音':['硬阴影','主体虚化','摆拍感过重']
+};
+const LAYERS={
+  base:{'主体':'严格保留商品本体形状、颜色、规格、Logo、包装版式与所有可见文字，一个字不改、不增、不减。',
+   '画质':'8K超清画质、超高清细节、高精度渲染、超写实纹理、精密建模；边缘清晰、去景深、去除薄雾。',
+   '光影':'真实物理光影、柔和光影过渡、通透感增强、光感对比强烈。','机位':'正面平视（略带俯角）正机位直拍。'},
+  'white-main':{tpl:'白底主图模板',
+   '主体':'严格保留商品本体形状、颜色、规格、Logo、包装版式与所有可见文字，一个字不改；仅保留商品本体，去除所有多余产品、道具与杂物。',
+   '场景':'纯白干净背景（白底图），无台面、无道具、无杂物；仅留浅淡自然接地阴影。',
+   '风格':'商业产品摄影、真实摄影、逼真效果，产品商业精修、3D渲染辅助，精准还原包装材质（玻璃通透/塑料哑光/金属光泽）。',
+   '机位':'正面平视（略带俯角）正机位直拍，商品居中，四周留安全边距，不贴边。',
+   '光影':'柔和光影过渡、真实物理光影、通透感增强，高光干净不溢、阴影自然不硬。',
+   '画质':'8K超清画质、超高清细节、高精度渲染、超写实纹理、精密建模；瓶身洁净、标签平整、液体通透、边缘清晰、文字锐利。',
+   '合规':'包装文字以设计源稿为准；如包装更新需标注「产品包装会不定期更新，同步上传至平台的时间会有延迟，请以收到的实物为准」。'},
+  'detail-scene':{tpl:'详情场景图模板',
+   '主体':'商品本体置于画面视觉中心，形状、颜色、规格、Logo、包装版式与可见文字严格保留；标签清晰可读。',
+   '场景':'明亮整洁的现代北欧风/温馨家居厨房，浅木色台面，白色百叶窗与浅色墙面，亚麻餐布与散落食材；产品—美食—厨房背景呈递进层次。',
+   '风格':'清新写实的电商食品摄影，光线柔和通透，突出食材新鲜质感与天然属性；简约清新、健康治愈。',
+   '色调':'浅木色与白色为基底，搭配食材鲜红/绿/黑与瓶身暖金/深棕，低饱和、清新温暖、层次分明。',
+   '机位':'平视略俯视，主体居中，食材环绕式自然错落，背景虚化（大光圈）突出前景主体，画面边缘轻微柔焦光晕。',
+   '光影':'右上方柔和自然光（百叶窗漫射光），淡淡阴影、无强烈硬阴影，暖色调营造温馨治愈氛围。',
+   '画质':'8K超清画质、超高清细节、真实物理光影；台面细腻木质纹理、食材表面自然光泽、干净有食欲。',
+   '合规':'搭配食材需真实可食用且与商品相关；不虚构认证、功效与极限词；包装信息以收到的实物为准。'}
+};
+const LAYERED_HIGH=[
+  {id:'hl-white',name:'白底主图精修（原修图提示词）',tpl:'white-main',from:'修图提示词',
+   prompt:'商业精修、产品精修、3D渲染，精准还原产品颜色与包装材质（玻璃通透、塑料哑光、金属光泽）；修复灰尘毛发指纹污渍划痕磨损与不必要反光；色彩校正统一、光影重塑增强立体感；纯白干净背景、产品居中平视、去多余产品；标签文字清晰锐利。',
+   map:{'主体':'商业精修、产品精修。3D渲染，精准还原产品颜色与包装材质(如玻璃的通透、塑料的哑光、金属的光泽)。瓶身洁净、标签平整、液体通透。','场景':'换成纯白色干净背景，白底图，留下产品，去除所有多余的产品。','风格':'产品商业摄影，真实摄影，逼真效果，营造高级感。','机位':'正面平视（略带俯角）正机位直拍，产品居中。','光影':'光影重塑：增强立体感，优化高光，增强材质与细节；柔和光影过渡。','画质':'基础瑕疵修正、形态校正、色彩准确、边缘清晰；8K超清画质、超高清细节。','约束':'修复瑕疵：灰尘、毛发、指纹、污渍、划痕、磨损、不必要的反光/倒影；色彩校正：还原真实色彩、色彩统一。'}},
+  {id:'hl-detail',name:'详情场景首屏（原佐食光/聚山味/稻稻熊）',tpl:'detail-scene',from:'佐食光详情首屏 / 聚山味首屏 / 稻稻熊京东首屏',
+   prompt:'温馨治愈家居产品摄影，浅木色台面、白色百叶窗、亚麻餐布，食材环绕式错落摆放；产品居中、平视略俯视、背景虚化大光圈；右上方柔和自然光，浅木+白+鲜活红绿低饱和配色；产品—美食—厨房背景递进层次。',
+   map:{'主体':'画面中央为商品本体，标签清晰可见，与料理、食材搭配暗示使用场景。','场景':'明亮整洁的现代北欧风厨房，浅木色台面，白色百叶窗与橱柜，亚麻餐布与散落食材，生活化且层次丰富。','风格':'温馨治愈的家居产品摄影，清新写实电商食品摄影，光线柔和通透。','色调':'奶油白与浅绿色为主，浅木色与白色基底，搭配鲜活红绿，低饱和清新温暖。','机位':'中心构图+对称布局主体居中，平视略俯视，食材环绕式自然错落；前景美食做层次铺垫，形成递进关系。','光影':'光线从右上方柔和洒入，淡淡阴影增强立体感，透过百叶窗的漫射光，无强烈硬阴影。','画质':'8K超清画质、超高清细节、真实物理光影、边缘轻微柔焦光晕、食材自然光泽。','约束':'浅木色台面与白色橱柜保持干净背景避免杂乱，让产品标签清晰可见。'}},
+  {id:'hl-food',name:'美食组合场景（原美食段落）',tpl:'detail-scene',from:'美食',
+   prompt:'简约清新风格，浅米色带自然光影台面，健康食物组合；透明自立袋装红花椒硬挺反光，右侧水煮肉片与散落红花椒，前方白碗盛满红花椒；绿米白棕配色，健康治愈食品氛围。',
+   map:{'主体':'透明自立袋装红花椒，袋子质量硬挺、反光强烈；右侧一盘水煮肉片，前方白色小碗装满红花椒，一旁散落红花椒强化食材感。','场景':'浅米色带自然光影的台面，健康食物组合。','风格':'简约清新风格，营造健康、治愈的食品氛围。','色调':'绿、米白、棕为主。','机位':'产品与配菜横向排布，主体突出、食材环绕。','光影':'自然光影台面、柔和光影过渡。','画质':'8K超清画质、超写实纹理、食材自然光泽。','约束':'食材与商品品类一致，不加入无关食材。'}},
+  {id:'hl-reverse',name:'参考图反推（原图片指令词）',tpl:'base',from:'图片反推提示词 / 图片指令词参考',
+   prompt:'请分析这张图片，生成一段能指导 AI 生图工具创作类似作品的文生图提示词，从主体内容、场景设定、风格参考、色调色彩、构图视角、细节补充六个维度用文字描述，并给负面词。',
+   map:{'主体':'主体内容：描述画面主角、品类、形态、可见文字与配件。','场景':'场景设定：描述环境、台面、道具、背景。','风格':'风格参考：描述摄影/渲染风格与质感。','色调':'色调色彩：描述主色、辅色、饱和度。','机位':'构图视角：描述机位、视角、主体占比、留白。','画质':'细节补充：描述材质、清晰度、光影细节。','约束':'只描述可见事实，不臆造品牌、参数、认证、卖点；输出六维度 + 负面词。'}}
+];
+const SKILLS=[
+  {id:'tpl-white',ic:'⬜',name:'白底主图模板',grp:'分层模板',tier:0,tpl:'white-main',packKind:'white',
+   desc:'【完整 Skill 包模板】把白底精修的机位/材质/画质/负面词一次写全。点「复制 Skill 包」拿到分层骨架，改商品事实即可，不用每次重写相机参数。',
+   prompt:'商业精修、产品精修、3D渲染，精准还原产品颜色与包装材质；修复灰尘毛发指纹污渍划痕磨损与不必要反光；色彩校正统一、光影重塑增强立体感；纯白干净背景、产品居中平视、去多余产品；标签文字清晰锐利。'},
+  {id:'tpl-detail',ic:'🏠',name:'详情场景图模板',grp:'分层模板',tier:0,tpl:'detail-scene',
+   desc:'【完整 Skill 包模板】把详情首屏的场景/色调/机位/光影/叙事一次写全。点「复制 Skill 包」拿到分层骨架，替换商品与食材即可。',
+   prompt:'清新写实的电商食品摄影，温馨治愈家居厨房，浅木色台面与白色百叶窗，食材环绕式错落；产品居中、平视略俯视、背景虚化大光圈；右上方柔和自然光，低饱和清新配色，产品—美食—厨房背景递进层次。'},
+  {id:'wf-retouch',ic:'📱',name:'手机照片自动精修',grp:'生图工作流',tier:0,wf:true,merge:'场景图与模特图 / 白底图精修',
+   desc:'上传同一商品 1-5 张不同面的手机照片，先锁定商品事实再逐张精修。三档强度：自然修复 / 标准电商 / 影棚升级。',
+   prompt:'我要把一组手机拍摄的商品照片精修成专业电商图。图片 1 是当前要修的那张，其余角度只作商品事实参考（结构/颜色/Logo/标签/材质），不要把背面的细节画到正面。\n采用「标准电商精修」强度：修正曝光、白平衡、轻微透视、噪点、灰尘、背景与反光；恢复真实材质质感。\n必须保持不变：外形比例、部件位置、颜色、材质、Logo、标签文字、包装、配件数量和原始画幅。\n禁止：磨皮塑料感、虚构纹理、过度降噪/锐化、HDR 光晕、新增文字、多余商品。'},
+  {id:'wf-quick',ic:'⚡',name:'快捷生成',grp:'生图工作流',tier:0,wf:true,merge:'提示词生成大师 / 场景图与模特图',
+   desc:'已知道大致画面目标时，用一条消息给提示词 + 最多 5 张图，快速生成 1-10 张商品图/场景图/广告图。出图前先优化提示词并让你确认。',
+   prompt:'我要快速生成 N 张电商图（N 我来定）。\n我先给提示词和参考图：请判断每张图是「商品事实图」还是「风格构图参考图」。\n出图前请先展示：我的原始需求、优化后的完整提示词、图片职责映射、必须保持不变的商品事实、任务数与画幅，等我确认后再生成。默认 1:1、2K。\n每个结果用互补构图，不要机械复制。'},
+  {id:'wf-detail',ic:'📑',name:'一键详情与主图',grp:'生图工作流',tier:1,wf:true,merge:'主图套版排版 / 详情页内容策划与线框',
+   desc:'Amazon 主图、A+ 页、淘宝/独立站详情页、多屏卖点套图。分两阶段收素材：先分析商品事实并确认，再收风格参考；先出分镜再逐屏生成。默认主图 5 屏、详情页 6 屏。',
+   prompt:'我要做一整套电商主图 / 详情页。分两阶段收集素材：\n第一阶段我只给 1-5 张商品图，请先分析可见商品事实、易画错结构、可证明卖点和不确定项，让我确认；\n确认后再问我要不要风格 / 构图参考图。\n然后为每屏分配一个沟通目标（主视觉/核心卖点/使用场景/细节特写/尺寸结构/信任信息），先展示分镜让我确认，再逐屏优化提示词并让我逐屏批准。默认主图 5 屏、详情页 6 屏。每屏独立成图，不做长图拼贴。'},
+  {id:'wf-custom',ic:'🧭',name:'自定分批',grp:'生图工作流',tier:1,wf:true,merge:'套图导演 / 视觉风格系统生成器',
+   desc:'按一段自由要求、角色定位或品牌方向，规划 1-20 屏连贯套图。内置电商视觉总监/家居/3C/潮玩/美妆/户外/食品等角色与可组合风格。',
+   prompt:'我要按一段自由要求规划 1-20 屏连贯套图。\n优先级严格按：我的明确指令 ＞ 我选的角色与风格 ＞ 默认电商规则。角色可选电商视觉总监 / 家具家居 / 3C 科技 / 萌物潮玩 / 时尚美妆 / 户外运动 / 食品生活方式，可组合 1-3 个视觉风格。\n每屏只承担一个主要沟通目标，给独立、完整、可校验的提示词，保留我指定的图片映射。\n请先展示每屏的原需求、优化提示词、图片映射和不可改动项让我批准，全部批准后再生成。'},
+  {id:'wf-replica',ic:'🪞',name:'一比一复刻',grp:'生图工作流',tier:1,wf:true,merge:'反推提示词 / 提示词生成大师',
+   desc:'上传 1 张参考图 + 最多 4 张同一商品的事实图，严格复刻参考图的构图、镜头、光影、主体比例、版式和文字层级，换成你的商品，不继承参考品牌与原文案。',
+   prompt:'我要一比一复刻一张参考图，换成我自己的商品。\n图片 1 是参考图（只提供版式、构图、镜头、光影和文字层级），后续图片是同一商品不同角度的事实图。\n参考图里的品牌、商品参数、卖点、原文案默认不继承。\n出图前先展示：我的原需求、优化提示词、图片映射、必须保持项与默认移除项，让我校验后再生成。质检重点：构图相似度、商品准确性、有无参考品牌泄漏、文字是否正确。'},
+  {id:'wf-style',ic:'🌈',name:'风格裂变',grp:'生图工作流',tier:1,wf:true,merge:'视觉风格系统生成器 / 套图导演',
+   desc:'提取参考图的视觉 DNA（配色/光线/镜头/材质/排版/留白/氛围），生成 1-10 个风格一致但构图明显不同的新版本，不复制参考品牌与商品事实。',
+   prompt:'我要做风格裂变：基于参考图生成 1-10 个风格统一、构图不同的新版本。\n请先提取参考图的视觉 DNA：配色、光线、镜头、材质、排版、留白、氛围、商业用途；不复制参考品牌与商品事实。\n有商品图时单独锁定商品结构和可见细节。为每个结果规划一个明显不同的构图方向，每个只改变一个主要构图维度。\n先展示视觉 DNA、各构图方向、优化提示词和图片映射让我校验，允许我删除或修改单个方向，确认后再生成。'},
+  {id:'wf-resize',ic:'📐',name:'批量改尺寸',grp:'生图工作流',tier:0,wf:true,merge:'图片处理专家 / 流水线切片',
+   desc:'把 1-20 张原图统一适配到 1:1、4:5、9:16 等多个目标画幅。每张原图 × 每个画幅建独立任务，保持主体、文字、内容不变，只做智能重排、背景扩展或安全裁切。',
+   prompt:'我要把 1-20 张原图批量适配到多个目标画幅（如 1:1、4:5、9:16）。\n请自动扫描、自然排序、检查重复文件，按「每张原图 × 每个目标画幅」建独立任务。\n严格保持主体、文字、内容不变，只做智能重排、背景扩展或安全裁切，主体不裁切、不变形。\n出图前展示输入图、目标画幅、重排策略和输出名映射让我确认；生成后检查拉伸、白边、关键文字被裁、主体缺失和画幅尺寸，只重做失败任务。'},
+  {id:'wf-sku',ic:'🏷',name:'批量 SKU',grp:'生图工作流',tier:1,wf:true,merge:'流水线切片 / 主图套版排版',
+   desc:'让 1-20 个不同 SKU 共用同一商品模板，只替换商品身份和指定的名称/型号/尺寸/规格字段。用 sku-mapping.csv 按文件名精确匹配。',
+   prompt:'我要让多个 SKU 商品共用同一个模板出图。\n我会给：1-20 张商品图、正好 1 张模板图、可选的 sku-mapping.csv（按 product_file 文件名精确匹配）。\n每个任务：图片 1 是当前商品，图片 2 是统一模板；只替换商品身份和我明确指定的名称/型号/尺寸/规格文字，背景、构图、字体层级、视觉风格保持一致。\n出图前先展示映射表让我确认，并优化一份全批共用提示词；生成后逐项检查，只重画出错的 SKU。'},
+  {id:'wf-region',ic:'🎯',name:'局部迁移',grp:'生图工作流',tier:2,wf:true,merge:'白底抠图 / 图片处理专家',
+   desc:'只改场景图里的一个局部方形区域（换产品/佩戴替换/换物体），先出带选框预览让你确认位置，再羽化合成回原图，最终尺寸与原图完全一致。',
+   prompt:'我要只修改一张场景图里的局部区域。\n我给正好 1 张场景图 + 最多 4 张商品图，并用文字说明：改什么、在哪里、哪些必须保留。\n请先用我的描述定位一个方形区域，生成带选框的预览让我确认、移动或调整（没有区域确认不要生成）；默认小于 500px 时内收 24px、羽化 12px，否则内收 50px、羽化 25px。\n确认后用裁区生成替换内容，羽化合成回原图，最终宽高与原场景图完全一致，选区外不变。'},
+  {id:'diagnosis',ic:'🔍',name:'竞品详情页视觉拆解',grp:'品牌定位',tier:0,
+   desc:'主图/详情页 10 维度打分，输出 P0/P1/P2 改单的 HTML 诊断报告。适合诊断自家或竞品图。',
+   prompt:'请诊断这张主图和详情页，从视觉清晰度、信息传达、差异化、信任背书、平台合规等 10 个维度打分，生成结构化诊断报告，并列出 P0/P1/P2 优先改单清单。'},
+  {id:'aesthetic',ic:'🎨',name:'视觉风格系统生成器',grp:'品牌定位',tier:0,
+   desc:'从审美概念出发，用色彩/形态/材质/空间/情感/文化 9 维模型，构建可落地的品牌视觉系统。',
+   prompt:'我要做一个「侘寂风、自然温暖」的食品品牌视觉系统，请用 9 维交互模型生成可直接落地的配色方案、材质建议、构图规范和整体调性指南。'},
+  {id:'taobao-copy',ic:'📝',name:'淘宝天猫详情页文案',grp:'文案策划',tier:1,
+   desc:'标题、首图卖点、详情长文、问大家话术、评价回复模板一站式生成。',
+   prompt:'为【川珍红花椒 500g 自立袋】写一套淘宝详情页文案：30 字电商标题、首图 3 条卖点、详情页长文、问大家 5 问 5 答、评价回复模板 3 条。'},
+  {id:'copy-doctor',ic:'✍️',name:'电商详情页文案优化师',grp:'文案策划',tier:1,
+   desc:'FABE 结构 + 五张主图文案 + 四平台风格适配 + 差评预防 + 转化诊断。',
+   prompt:'用 FABE 结构为这款商品规划五张主图文案（首图抓眼/卖点图/场景图/细节图/信任图），写 30 字 SEO 标题，并分别适配淘宝、京东、拼多多、抖音的风格。'},
+  {id:'live-script',ic:'🎙',name:'直播带货脚本工作台',grp:'文案策划',tier:1,
+   desc:'排品清单 → 分钟级流程表 + 七步讲解话术 + 12 类照念话术 + 合规检查。',
+   prompt:'把这份排品清单做成一场 2 小时抖音直播脚本：分钟级流程表、每个主推品的七步讲解话术、开场/留人/互动/逼单/催单/收尾话术，并做一遍合规检查。'},
+  {id:'image-suite',ic:'🖼',name:'场景图与模特图生成',grp:'商品图',tier:1,
+   desc:'白底主图/场景主图/卖点图/细节图/尺寸图/生活方式图，纳入统一商品事实。',
+   prompt:'为这款商品生成一套图：白底首图、场景首图、卖点图、细节图、尺寸图、生活方式图。所有图保持同一商品事实，主体形状颜色、Logo、包装文字不变。'},
+  {id:'promptmaster',ic:'✨',name:'提示词生成大师',grp:'商品图',tier:1,
+   desc:'文/图生图、图片反推、上下文微调，自动适配画风与平台语法，含安全校验。',
+   prompt:'根据这张参考图，反推出能指导 AI 重新创作的文生图提示词，从主体内容、场景设定、风格参考、色调色彩、构图视角、细节补充六个维度用文字描述，并给负面词。'},
+  {id:'pipeline',ic:'🏭',name:'电商产品图生产流水线',grp:'商品图',tier:1,
+   desc:'实拍图批量做成主图 6 张(800×800) + 详情图 10 段(750 宽)，切片打包 zip。',
+   prompt:'把这套实拍图批量做成电商主图 6 张（800×800）和详情图 10 段（750 宽），按高转化结构排版并切片打包。'},
+  {id:'bg-remove',ic:'✂️',name:'白底抠图与去背景',grp:'商品图',tier:0,
+   desc:'高精度去背景，输出透明 PNG / 白底图，适合商品图与人像。',
+   prompt:'移除这张商品图的背景，输出透明 PNG，边缘干净、毛发和半透明处保留细节、主体完整不裁切。'},
+  {id:'webgl-banner',ic:'🌐',name:'沉浸式 WebGL Banner',grp:'营销Banner',tier:1,
+   desc:'把图片转成带深度感的单文件 HTML 网页 Banner，含视差/粒子/对焦动画。',
+   prompt:'把这张产品图做成单文件 HTML 沉浸式 Banner，加入视差滚动、粒子和对焦动画，零外部依赖，可直接打开。'},
+  {id:'poster',ic:'🎞',name:'海报设计工作室',grp:'营销Banner',tier:1,
+   desc:'活动描述或产品照片 → 抓眼海报/宣传单，按品类匹配风格，预留文字区。',
+   prompt:'把这段活动描述和产品照片做成一张促销海报，风格温暖诱人（美食类），预留大标题文字区，输出可印刷成品。'},
+  {id:'poster-toolkit',ic:'🎉',name:'活动海报快速生成',grp:'营销Banner',tier:1,
+   desc:'大促 KV / Banner / 主图 / 直播间贴片，内置平台尺寸与节日模板库。',
+   prompt:'为双 11 大促生成一套物料：KV 主视觉、店铺 Banner、商品主图、直播间贴片，用节日模板库的红色喜庆风格。'},
+  {id:'live-overlay',ic:'📺',name:'电商直播贴片生成器',grp:'营销Banner',tier:1,
+   desc:'淘宝/抖音/拼多多/快手直播包装：背景、标题栏、价格卡、产品货架、福利条。',
+   prompt:'为淘宝直播间生成一整套视觉包装：背景、标题栏、价格卡、产品货架、福利条，突出限时折扣和紧迫感。'},
+  {id:'top-banner',ic:'📢',name:'顶部公告栏生成',grp:'营销Banner',tier:1,
+   desc:'店铺顶部公告条/吸顶促销条，覆盖信任、折扣、包邮、紧迫感场景。',
+   prompt:'设计一条店铺顶部公告栏，用信任背书+折扣+包邮+紧迫感，3 秒讲清卖点，提升优惠券核销率。'},
+  {id:'main-image',ic:'⭐',name:'主图套版排版',grp:'详情页',tier:0,
+   desc:'爆款主图候选与 A/B 测试组，商品事实准确、卖点有画面证据、符合渠道规则。',
+   prompt:'为这款商品出 3 组主图候选方案，要求商品事实准确、卖点有画面证据、符合渠道规则，用于 A/B 测试。'},
+  {id:'composite',ic:'🧩',name:'多图合成与导出',grp:'详情页',tier:1,
+   desc:'多素材合成拼图/拼贴/对比图，导出各平台所需尺寸与水印。',
+   prompt:'把这几张素材合成一张对比图，导出淘宝 800×800 和详情页 750 宽两个尺寸，并加统一水印。'},
+  {id:'detail-wireframe',ic:'📱',name:'详情页内容策划与线框',grp:'详情页',tier:0,
+   desc:'详情页叙事结构 + 分屏文案，产出 375px 手机长图黑白线框稿 HTML。',
+   prompt:'基于产品信息梳理详情页叙事结构，写分屏文案（核心价值→强化主张→卖点转购买理由→场景→细节→参数），产出 375px 手机长图黑白线框稿 HTML。'},
+  {id:'image-director',ic:'🎬',name:'套图导演',grp:'详情页',tier:2,
+   desc:'一整套轮播图/套图/卡片图/配图包，风格统一、卖点递进。',
+   prompt:'为这款商品做一整套 5 张轮播图，风格统一、卖点递进，每张给出画面内容和配文，输出完整配图包。'},
+  {id:'image-expert',ic:'🛠',name:'图片处理专家',grp:'质检交付',tier:1,
+   desc:'压缩、裁剪、旋转、格式转换、加水印、批量处理、二维码/条形码生成。',
+   prompt:'把这批图片统一压缩到 500KB 以内、转成 JPG、右下角加统一水印，批量处理并打包。'},
+  {id:'listing-doctor',ic:'🩺',name:'详情页转化医生',grp:'质检交付',tier:0,
+   desc:'先诊断再开方：五维诊断 + 竞品拆解 + 转化文案重写 + 差评话术回应。',
+   prompt:'诊断这个详情页为什么有流量没转化，从标题/主图脚本/卖点结构/信任背书/行动召唤五维分析，给出可直接替换的标题、卖点、首屏与评价区优化方案。'},
+  {id:'hl-white',ic:'🛠',name:'白底主图精修',grp:'分层模板',tier:0,tpl:'white-main',high:true,packKind:'white',map:LAYERED_HIGH[0].map,
+   desc:'【已分层】原「修图提示词」。把商业精修/材质还原/瑕疵修复/白底机位拆进分层骨架，点「复制 Skill 包」拿完整版。',prompt:LAYERED_HIGH[0].prompt},
+  {id:'hl-detail',ic:'🍲',name:'详情场景首屏',grp:'分层模板',tier:0,tpl:'detail-scene',high:true,map:LAYERED_HIGH[1].map,
+   desc:'【已分层】原「佐食光/聚山味/稻稻熊详情首屏」。场景/色调/机位/光影/叙事拆进分层骨架，复制 Skill 包替换商品食材即可。',prompt:LAYERED_HIGH[1].prompt},
+  {id:'hl-food',ic:'🌿',name:'美食组合场景',grp:'分层模板',tier:0,tpl:'detail-scene',high:true,map:LAYERED_HIGH[2].map,
+   desc:'【已分层】原「美食」段落。食材组合/台面/治愈氛围拆进分层骨架，复制 Skill 包改品类即可复用。',prompt:LAYERED_HIGH[2].prompt},
+  {id:'hl-reverse',ic:'🔁',name:'参考图反推',grp:'分层模板',tier:0,tpl:'base',high:true,map:LAYERED_HIGH[3].map,
+   desc:'【已分层】原「图片反推提示词/图片指令词参考」。六维度拆进分层骨架，复制 Skill 包直接让 AI 按维度反推。',prompt:LAYERED_HIGH[3].prompt}
+];
+const SK_STORE='cz_skills_v2',BAK_STORE='cz_skills_bak',HISTORY_MAX=20;
+const SK={custom:[],edits:{},ver:{},trash:[],grpOrder:[],hidden:[],skillGrp:'全部',skillQ:'',dirty:{}};
+function allSkills(){return SKILLS.concat(SK.custom||[])}
+function effPrompt(s){const ed=(SK.edits||{})[s.id];return ed!=null?ed:(s.prompt||'')}
+function isDirty(s){const ed=(SK.edits||{})[s.id];return ed!=null&&ed!==(s.prompt||'')}
+function pushVer(id,text){if(text==null)return;const h=SK.ver[id]||(SK.ver[id]=[]);if(h.length&&h[0].text===text)return;h.unshift({t:Date.now(),text});if(h.length>HISTORY_MAX)h.length=HISTORY_MAX}
+function saveSkillStore(){try{
+ localStorage.setItem(SK_STORE,JSON.stringify({custom:SK.custom||[],edits:SK.edits||{},ver:SK.ver||{},trash:SK.trash||[],grpOrder:SK.grpOrder||[],hidden:SK.hidden||[]}));
+ localStorage.setItem(BAK_STORE,JSON.stringify({t:Date.now(),custom:SK.custom||[],edits:SK.edits||{}}));
+}catch(e){toast('保存失败：本地存储已满，请先清理历史版本')}}
+function loadSkillStore(){let d=null;try{d=JSON.parse(localStorage.getItem(SK_STORE)||'null')}catch(e){}
+ SK.custom=(d&&d.custom)||[];SK.edits=(d&&d.edits)||{};SK.ver=(d&&d.ver)||{};SK.trash=(d&&d.trash)||[];SK.grpOrder=(d&&d.grpOrder)||[];SK.hidden=(d&&d.hidden)||[];
+ if(!localStorage.getItem('cz_seeded_v1')){const have=new Set((SK.custom||[]).map(x=>x.id));(SEED_SKILLS||[]).forEach(s=>{if(!have.has(s.id))SK.custom.push(JSON.parse(JSON.stringify(s)))});SK.grpOrder=groupList().filter(x=>x!=='全部');localStorage.setItem('cz_seeded_v1','1');setTimeout(()=>saveSkillStore(),0)}}
+function undoEdit(id){const s=allSkills().find(x=>x.id===id);if(!s)return false;if((SK.edits||{})[id]==null){toast('这张卡没有未保存的改动');return false}delete SK.edits[id];saveSkillStore();renderSkillWall();toast('已撤回，恢复为上次保存的版本');return true}
+function undoLastSave(){let bak=null;try{bak=JSON.parse(localStorage.getItem(BAK_STORE)||'null')}catch(e){}if(!bak){toast('没有可用的备份');return}SK.custom=bak.custom||[];SK.edits=bak.edits||{};saveSkillStore();renderSkillWall();toast('已回到上一次保存的状态')}
+function groupList(){const base=SKILL_GROUPS.filter(g=>g!=='全部');const extra=(SK.custom||[]).map(x=>x.grp).filter(g=>g&&base.indexOf(g)<0);let all=base.concat(Array.from(new Set(extra)));const order=(SK.grpOrder||[]).filter(g=>all.indexOf(g)>-1);all.forEach(g=>{if(order.indexOf(g)<0)order.push(g)});const sys=new Set(SKILL_GROUPS);const own=order.filter(g=>!sys.has(g));const rest=order.filter(g=>sys.has(g));return ['全部'].concat(own,rest)}
+function skillPack(s,liveText){const t=(s.tpl&&LAYERS[s.tpl])||(!s.tpl&&s.packKind==='white'&&LAYERS['white-main'])||null;
+ const own=(liveText!=null&&String(liveText).trim())?liveText:(effPrompt(s));let lines,title;
+ if(s.high&&s.map){title=(t&&t.tpl)||s.name;lines=Object.keys(s.map).map(k=>'【'+k+'】'+s.map[k]).filter(Boolean);if(liveText!=null&&String(liveText).trim()&&liveText!==(s.prompt||''))lines=lines.concat(['【自定义补充】'+liveText])}
+ else if(t){title=t.tpl||s.name;lines=Object.keys(t).filter(k=>k!=='tpl').map(k=>'【'+k+'】'+t[k]).filter(Boolean);if(liveText!=null&&String(liveText).trim()&&liveText!==(s.prompt||''))lines=lines.concat(['【自定义补充】'+liveText])}
+ else{title=s.name;lines=['【任务】'+own].concat(Object.keys(LAYERS.base).map(k=>'【'+k+'】'+LAYERS.base[k])).filter(Boolean)}
+ const extraNeg=String((CFG.tool&&CFG.tool.negExtra)||'').split(/[，,、\s]+/).filter(Boolean);
+ const neg=SKILL_NEG_BASE.concat(extraNeg.length?[extraNeg.join('、')]:[]);
+ return ['# SKILL / '+s.name,'','## 角色与目标','你是电商视觉提示词专家。基于「'+title+'」分层骨架，把美工提供的事实改写为可直接用于豆包/即梦的中文提示词；只描述可见事实，不臆造品牌、参数、认证、功效、价格。','','## 分层提示词（按层拼装；美工改哪层就改哪层，其余不动）',...lines,'','## 通用负面提示词（每次必带）',neg.map((n,i)=>(i+1)+'. '+n).join('\n'),'','## 渠道追加负面词（按所用渠道挑一组带上）',Object.keys(NEG_CHANNEL).map(ch=>'- '+ch+'：'+NEG_CHANNEL[ch].join('、')).join('\n'),'','## 输出格式','【正向提示词】按上面各层顺序拼成一段连贯中文，不重复、不堆砌。','【负面提示词】上面通用负面词整段照抄，再按渠道追加。','【自检】商品结构/颜色/Logo/文字准确；画幅留白正确；无极限词与虚构认证。','','## 合规红线','1. AI 生成文字不可用于合规核对，包装文字须来自设计源稿。','2. 涉及极限词/虚假宣传须人工核对当前平台政策，不虚构合规承诺。','3. 食品标签强制项必须人工核对。'].join('\n')}
+function skillTierLabel(t){return t===0?'🟢 零门槛':(t===1?'🟡 需配置':'🔴 需付费')}
+function skillCardHtml(s){const tplName=(s.tpl&&LAYERS[s.tpl]&&LAYERS[s.tpl].tpl)||(s.packKind==='white'?'白底主图模板':'');const dirty=isDirty(s);const verN=(SK.ver[s.id]||[]).length;const txt=effPrompt(s);
+ return '<div class="sk-hd"><div class="sk-ic">'+(s.ic||'🧩')+'</div><div style="flex:1;min-width:0"><div class="sk-name">'+esc(s.name)+'</div><div class="sk-meta"><span class="sk-grp">'+esc(s.grp)+'</span>'+(s.wf?'<span class="sk-wf">工作流</span>':'')+(tplName?'<span class="sk-tpl">分层·'+esc(tplName)+'</span>':'')+(s.own?'<span class="sk-tag own">我的</span>':'')+(verN?'<span class="sk-tag ver">v'+verN+'</span>':'')+'<span class="sk-tier t'+(s.tier==null?0:s.tier)+'">'+skillTierLabel(s.tier==null?0:s.tier)+'</span></div></div><div class="sk-tools"><button data-hist="'+s.id+'" title="版本历史">🕘</button><button data-edit="'+s.id+'" title="编辑">✏️</button><button data-del="'+s.id+'" title="回收站">🗑</button></div></div>'+
+ '<div class="sk-desc">'+esc(s.desc)+'</div>'+(s.merge?'<div><span class="sk-merge">🔗 已合并：'+esc(s.merge)+'</span></div>':'')+(dirty?'<div><span class="ver-tip">✎ 有未保存改动</span></div>':'')+
+ '<div class="sk-label">提示词（可改，改动自动记版本）</div><textarea class="sk-ta" data-id="'+s.id+'" spellcheck="false">'+esc(txt)+'</textarea>'+
+ '<div class="sk-acts"><button class="sk-copy" data-copy="'+s.id+'">📋 复制提示词</button><button class="sk-copy pack" data-pack="'+s.id+'">📦 复制 Skill 包</button></div>'}
+function renderSkillGrid(){const q=SK.skillQ.trim().toLowerCase();const list=allSkills().filter(s=>(SK.skillGrp==='全部'||s.grp===SK.skillGrp)&&(!q||(s.name+s.desc+s.grp+(s.tpl||'')+(s.merge||'')).toLowerCase().indexOf(q)>-1)&&!(SK.hidden||[]).includes(s.id));
+ const grid=document.createElement('div');grid.className='sk-grid';grid.id='skGrid';
+ if(!list.length){grid.innerHTML='<div class="sk-empty">没有匹配的技能。换个词，或点「＋ 新建技能」自己加一个。</div>';return grid}
+ list.forEach(s=>{const card=document.createElement('div');card.className='sk-card'+(isDirty(s)?' unsaved':'');card.dataset.id=s.id;card.draggable=true;card.innerHTML=skillCardHtml(s);grid.appendChild(card)});
+ return grid}
+function openModal(html){const g=$('#gmask');$('#gmodal').innerHTML=html;g.classList.add('show')}
+function closeModal(){$('#gmask').classList.remove('show')}
+function fmtTime(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function copyText(t,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(msg||'已复制')).catch(fb)}else fb();function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(msg||'已复制')}catch(e){toast('复制失败，请手动选中')}a.remove()}}
+function openSkillEdit(id){const s=allSkills().find(x=>x.id===id);if(!s)return;const isOwn=!!s.own;const txt=effPrompt(s);
+ openModal('<h2>'+(isOwn?'✏️ 编辑技能':'✏️ 修改提示词')+' · '+esc(s.name)+'</h2><div class="tip info">改完点「保存」才生效；每次保存都会记一个历史版本（最多 20 版）。</div>'+
+ '<div class="f" style="margin-top:10px"><label>技能名称</label><input class="inp" id="edName" value="'+esc(s.name)+'" '+(isOwn?'':'readonly style="background:#F4F6F4"')+'></div>'+
+ '<div class="f"><label>分组</label><select class="sel" id="edGrp">'+groupList().filter(g=>g!=='全部').map(g=>'<option '+(s.grp===g?'selected':'')+'>'+esc(g)+'</option>').join('')+'</select></div>'+
+ '<div class="f"><label>作用介绍</label><input class="inp" id="edDesc" value="'+esc(s.desc||'')+'"></div>'+
+ '<div class="f"><label>提示词</label><textarea class="pack-ta" id="edPrompt" spellcheck="false" style="min-height:200px">'+esc(txt)+'</textarea></div>'+
+ '<div class="row" style="margin-top:10px"><button class="rbtn" id="edHistory">🕘 版本历史（'+(SK.ver[s.id]||[]).length+'）</button><button class="rbtn" id="edUndo">↩ 撤回改动</button>'+(isOwn?'':'<button class="rbtn" id="edFork">📄 另存为我的技能</button>')+'<span style="flex:1"></span><button class="rbtn" onclick="closeModal()">取消</button><button class="rbtn pri" id="edSave">保存</button></div>');
+ setTimeout(()=>{
+  $('#edSave').onclick=()=>{const v=$('#edPrompt').value;if(!(v||'').trim()){toast('提示词不能为空');return}const name=$('#edName').value.trim()||s.name;const desc=$('#edDesc').value.trim();const grp=$('#edGrp').value;pushVer(s.id,v);
+   if(isOwn){s.name=name;s.desc=desc;s.grp=grp;s.prompt=v;SK.edits[s.id]=v}
+   else{SK.edits[s.id]=v;if(desc!==s.desc||grp!==s.grp){SK.custom.push(Object.assign({},s,{id:'own'+Date.now(),own:true,name:name+'（改）',desc:desc,grp:grp,prompt:v}));toast('已保存，并另存为「我的技能」')}}
+   saveSkillStore();closeModal();renderSkillWall();toast('已保存 v'+((SK.ver[s.id]||[]).length))};
+  $('#edUndo').onclick=()=>{closeModal();undoEdit(s.id)};
+  $('#edHistory').onclick=()=>openSkillHistory(s.id);
+  const fk=$('#edFork');if(fk)fk.onclick=()=>{SK.custom.push(Object.assign({},s,{id:'own'+Date.now(),own:true,name:$('#edName').value.trim()+'(我的)',desc:$('#edDesc').value.trim(),grp:$('#edGrp').value,prompt:$('#edPrompt').value}));pushVer('x','');saveSkillStore();closeModal();renderSkillWall();toast('已另存为我的技能')};
+ },0)}
+function openSkillHistory(id){const s=allSkills().find(x=>x.id===id);if(!s)return;const h=SK.ver[id]||[];const cur=effPrompt(s);
+ openModal('<h2>🕘 版本历史 · '+esc(s.name)+'</h2><div class="tip info">每改一次存一版，最多保留 '+HISTORY_MAX+' 版。点「恢复」写回当前卡。改动未保存时按 Ctrl+Z 可撤回。</div>'+
+ '<div style="margin-top:10px;max-height:44vh;overflow:auto"><div class="ver-item cur"><div class="vx"><b>当前使用中</b> · '+esc(cur.slice(0,50))+(cur.length>50?'…':'')+'</div></div>'+(h.length?h.map((v,i)=>'<div class="ver-item"><div style="flex:1;min-width:0"><div class="vt">v'+(h.length-i)+' · '+fmtTime(v.t)+'</div><div class="vx">'+esc(v.text.slice(0,60))+(v.text.length>60?'…':'')+'</div></div><button data-restore="'+i+'">恢复</button><button data-vcopy="'+i+'">复制</button></div>').join(''):'<div style="text-align:center;color:#9AA79E;padding:20px;font-size:12px">还没有历史版本</div>')+'</div>'+
+ '<div class="row" style="margin-top:12px"><span style="flex:1"></span><button class="rbtn" onclick="closeModal()">关闭</button></div>');
+ setTimeout(()=>{$$('[data-restore]').forEach(b=>b.onclick=()=>{const v=h[+b.dataset.restore];if(!v)return;SK.edits[id]=v.text;pushVer(id,v.text);saveSkillStore();closeModal();renderSkillWall();toast('已恢复 v'+(h.length-(+b.dataset.restore)))});$$('[data-vcopy]').forEach(b=>b.onclick=()=>{const v=h[+b.dataset.vcopy];if(v)copyText(v.text,'该版本已复制')})},0)}
+function deleteSkill(id){const s=allSkills().find(x=>x.id===id);if(!s)return;
+ openModal('<h2>🗑 删除技能</h2><div class="tip warn">删除后进入「回收站」，可随时找回。</div><div style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--green-x)"><b>'+esc(s.name)+'</b> <span class="sk-grp">'+esc(s.grp)+'</span><div style="font-size:12px;color:var(--tx2);margin-top:6px">'+esc((s.desc||'').slice(0,80))+'</div></div><div style="text-align:right;display:flex;gap:8px;justify-content:flex-end"><button class="rbtn" onclick="closeModal()">取消</button><button class="rbtn pri" id="delOk" style="background:var(--red);border-color:var(--red)">确认删除</button></div>');
+ setTimeout(()=>{$('#delOk').onclick=()=>{SK.trash.unshift({t:Date.now(),skill:JSON.parse(JSON.stringify(s))});if(SK.trash.length>30)SK.trash.length=30;if(s.own)SK.custom=(SK.custom||[]).filter(x=>x.id!==id);else SK.hidden=(SK.hidden||[]).concat([id]);saveSkillStore();closeModal();renderSkillWall();toast('已移到回收站')}},0)}
+function openTrash(){const tr=SK.trash||[];
+ openModal('<h2>♻️ 回收站（'+tr.length+'）</h2><div class="tip info">删除的技能都在这里，可恢复。最多保留 30 条。</div><div style="margin-top:10px;max-height:46vh;overflow:auto">'+(tr.length?tr.map((x,i)=>'<div class="ver-item"><div style="flex:1;min-width:0"><div class="vt">'+fmtTime(x.t)+'</div><div class="vx"><b>'+esc(x.skill.name)+'</b> · '+esc(x.skill.grp)+'</div></div><button data-un="'+i+'">恢复</button></div>').join(''):'<div style="text-align:center;color:#9AA79E;padding:20px;font-size:12px">回收站是空的</div>')+'</div><div class="row" style="margin-top:12px">'+(tr.length?'<button class="rbtn danger" id="trClr">清空回收站</button>':'')+'<span style="flex:1"></span><button class="rbtn" onclick="closeModal()">关闭</button></div>');
+ setTimeout(()=>{$$('[data-un]').forEach(b=>b.onclick=()=>{const x=tr[+b.dataset.un];if(!x)return;const sk=x.skill;if(sk.own){if(!(SK.custom||[]).some(c=>c.id===sk.id))SK.custom.push(sk)}else{SK.hidden=(SK.hidden||[]).filter(i=>i!==sk.id)}SK.trash.splice(+b.dataset.un,1);saveSkillStore();closeModal();renderSkillWall();toast('已恢复「'+sk.name+'」')});const c=$('#trClr');if(c)c.onclick=()=>{SK.trash=[];saveSkillStore();closeModal();renderSkillWall();toast('回收站已清空')}},0)}
+function openSkillNew(prefill){const p=prefill||{};
+ openModal('<h2>＋ 新建技能</h2><div class="tip info">把你常用的提示词存成技能卡：起个名、选个组、贴上提示词即可。</div>'+
+ '<div class="f" style="margin-top:10px"><label>技能名称 <span class="star">*</span></label><input class="inp" id="nwName" value="'+esc(p.name||'')+'" placeholder="例：佐食光详情首屏"></div>'+
+ '<div class="f"><label>分组 <span class="star">*</span></label><div class="row"><select class="sel" id="nwGrp" style="flex:1">'+groupList().filter(g=>g!=='全部').map(g=>'<option '+(p.grp===g?'selected':'')+'>'+esc(g)+'</option>').join('')+'</select><button class="rbtn" id="nwGrpAdd">＋ 新分组</button></div></div>'+
+ '<div class="f"><label>作用介绍</label><input class="inp" id="nwDesc" value="'+esc(p.desc||'')+'"></div>'+
+ '<div class="f"><label>提示词 <span class="star">*</span></label><textarea class="pack-ta" id="nwPrompt" spellcheck="false">'+esc(p.prompt||'')+'</textarea><button class="rbtn" id="nwGuess" style="margin-top:6px">🔍 按提示词首字自动归组</button></div>'+
+ '<div class="row" style="margin-top:10px"><span style="flex:1"></span><button class="rbtn" onclick="closeModal()">取消</button><button class="rbtn pri" id="nwSave">保存技能</button></div>');
+ setTimeout(()=>{const gsel=$('#nwGrp');
+  $('#nwGrpAdd').onclick=()=>{const n=prompt('新分组名称');if(!n||!n.trim())return;const nm=n.trim();if(!Array.from(gsel.options).some(o=>o.value===nm))gsel.appendChild(new Option(nm,nm));gsel.value=nm;SK.grpOrder=groupList().filter(x=>x!=='全部');if(SK.grpOrder.indexOf(nm)<0)SK.grpOrder.push(nm)};
+  $('#nwGuess').onclick=()=>{const g=guessGroup($('#nwName').value,$('#nwDesc').value,$('#nwPrompt').value);const opt=Array.from(gsel.options).find(o=>o.value===g);if(opt){gsel.value=g;toast('已按首字归到「'+g+'」')}else{gsel.appendChild(new Option(g,g));gsel.value=g;toast('已按首字归到「'+g+'」（新分组）')}};
+  $('#nwSave').onclick=()=>{const name=$('#nwName').value.trim();const pr=$('#nwPrompt').value.trim();if(!name){toast('请填技能名称');return}if(!pr){toast('请贴提示词');return}const grp=gsel.value||guessGroup(name,'',pr);SK.custom.push({id:'own'+Date.now(),own:true,name,desc:$('#nwDesc').value.trim()||'自定义技能',grp,tier:0,prompt:pr,ic:'⭐'});pushVer('new','');saveSkillStore();closeModal();renderSkillWall();toast('已保存到「'+grp+'」')};
+ },0)}
+function autoGroupAll(){let n=0;(SK.custom||[]).forEach(c=>{if(c.grp==='未分类'||!c.grp){c.grp=guessGroup(c.name,c.desc,c.prompt);n++}});saveSkillStore();renderSkillWall();toast(n?'已归类 '+n+' 张未分类技能':'没有未分类的技能')}
+function exportSkillStore(){const data={v:3,t:Date.now(),custom:SK.custom||[],edits:SK.edits||{},ver:SK.ver||{},grpOrder:SK.grpOrder||[],hidden:SK.hidden||[]};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='技能库备份_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已导出备份（含历史版本）')}
+async function importSkillStore(file){try{const d=JSON.parse(await file.text());if(!d||!Array.isArray(d.custom))throw new Error('格式不对');
+ openModal('<h2>⬆ 导入技能库</h2><div class="tip warn">导入会<b>覆盖当前</b>的自建技能与历史版本，建议先导出备份。</div><div style="margin:12px 0;font-size:12.5px;line-height:1.9">自建技能：<b>'+d.custom.length+'</b> 张<br>有改动的内置卡：<b>'+Object.keys(d.edits||{}).length+'</b> 张<br>有历史版本：<b>'+Object.keys(d.ver||{}).length+'</b> 张</div><div style="text-align:right;display:flex;gap:8px;justify-content:flex-end"><button class="rbtn" onclick="closeModal()">取消</button><button class="rbtn pri" id="impOk">确认导入</button></div>');
+ setTimeout(()=>{$('#impOk').onclick=()=>{SK.custom=d.custom;SK.edits=d.edits||{};SK.ver=d.ver||{};SK.grpOrder=d.grpOrder||[];SK.hidden=d.hidden||[];saveSkillStore();closeModal();renderSkillWall();toast('导入完成')}},0)
+}catch(e){toast('导入失败：文件不是有效的技能库备份')}}
+function bindSkillCopy(){$$('[data-copy]').forEach(b=>b.onclick=e=>{e.stopPropagation();const ta=document.querySelector('.sk-ta[data-id="'+b.dataset.copy+'"]');const t=ta?ta.value:'';if(!t.trim()){toast('提示词为空');return}copyText(t,'提示词已复制，发给 AI 助手即可')});
+ $$('[data-pack]').forEach(b=>b.onclick=e=>{e.stopPropagation();const s=allSkills().find(x=>x.id===b.dataset.pack);if(!s)return;const ta=document.querySelector('.sk-ta[data-id="'+s.id+'"]');const live=ta?ta.value:effPrompt(s);
+  openModal('<h2>📦 完整 Skill 包 · '+esc(s.name)+'</h2><div class="tip info">分层骨架 + 通用负面词 + 合规红线已固化，用的是你<b>当前框里的版本</b>。</div><textarea class="pack-ta" id="packTa" spellcheck="false">'+esc(skillPack(s,live))+'</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="rbtn" onclick="closeModal()">关闭</button><button class="rbtn pri" id="packCopy">📋 复制 Skill 包</button></div>');
+  setTimeout(()=>{$('#packCopy').onclick=()=>{const t=$('#packTa').value;if(!t.trim()){toast('Skill 包为空');return}copyText(t,'完整 Skill 包已复制，发给 AI 助手即可')}},0)});
+ $$('.sk-ta').forEach(ta=>{const id=ta.dataset.id;ta.addEventListener('input',()=>{SK.edits[id]=ta.value;const card=ta.closest('.sk-card');if(card)card.classList.toggle('unsaved',ta.value!==(allSkills().find(x=>x.id===id)||{}).prompt)});ta.addEventListener('blur',()=>{const v=ta.value;if(v!==(SK.ver[id]&&SK.ver[id][0]&&SK.ver[id][0].text)){pushVer(id,v);saveSkillStore()}})});
+ $$('[data-hist]').forEach(b=>b.onclick=e=>{e.stopPropagation();openSkillHistory(b.dataset.hist)});$$('[data-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();openSkillEdit(b.dataset.edit)});$$('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();deleteSkill(b.dataset.del)});
+ bindSkillDrag()}
+let SKDRAG={card:null,grp:null};
+function bindSkillDrag(){$$('.sk-card').forEach(card=>{card.addEventListener('dragstart',e=>{SKDRAG.card=card.dataset.id;card.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',card.dataset.id)}catch(err){}});card.addEventListener('dragend',()=>{card.classList.remove('dragging');$$('.sk-tab').forEach(t=>t.classList.remove('dover'));$$('.sk-card').forEach(c=>c.classList.remove('dropzone'));SKDRAG.card=null});card.addEventListener('dragover',e=>{if(!SKDRAG.card||SKDRAG.card===card.dataset.id)return;e.preventDefault();card.classList.add('dropzone')});card.addEventListener('dragleave',()=>card.classList.remove('dropzone'));card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('dropzone');if(!SKDRAG.card||SKDRAG.card===card.dataset.id)return;const dst=allSkills().find(x=>x.id===card.dataset.id);if(dst)moveSkillToGroup(SKDRAG.card,dst.grp)})});
+ $$('.sk-tab[data-g]').forEach(tab=>{tab.draggable=true;tab.addEventListener('dragstart',e=>{SKDRAG.grp=tab.dataset.g;tab.classList.add('dragging');e.dataTransfer.effectAllowed='move'});tab.addEventListener('dragend',()=>{tab.classList.remove('dragging');$$('.sk-tab').forEach(t=>t.classList.remove('dover'));SKDRAG.grp=null});tab.addEventListener('dragover',e=>{e.preventDefault();tab.classList.add('dover')});tab.addEventListener('dragleave',()=>tab.classList.remove('dover'));tab.addEventListener('drop',e=>{e.preventDefault();tab.classList.remove('dover');const g=tab.dataset.g;if(SKDRAG.card&&g!=='全部'){moveSkillToGroup(SKDRAG.card,g)}else if(SKDRAG.grp&&SKDRAG.grp!==g&&g!=='全部'&&SKDRAG.grp!=='全部'){const order=groupList().filter(x=>x!=='全部');const from=order.indexOf(SKDRAG.grp),to=order.indexOf(g);if(from>-1&&to>-1){order.splice(from,1);order.splice(to,0,SKDRAG.grp);SK.grpOrder=order;saveSkillStore();renderSkillWall();toast('分组顺序已更新')}}})})}
+function moveSkillToGroup(id,grp){const c=(SK.custom||[]).find(x=>x.id===id);if(c){if(c.grp===grp){toast('已经在这个组了');return}c.grp=grp;saveSkillStore();renderSkillWall();toast('已移到「'+grp+'」');return}const s=SKILLS.find(x=>x.id===id);if(!s)return;SK.custom.push(Object.assign({},s,{id:'own'+Date.now(),own:true,grp:grp,name:s.name+'（副本）',prompt:effPrompt(s)}));saveSkillStore();renderSkillWall();toast('内置卡已复制一份到「'+grp+'」，原卡保留')}
+function renderSkillWall(){const tri=$('#skillTri');if(!tri)return;
+ const total=allSkills().filter(s=>!(SK.hidden||[]).includes(s.id)).length;const st=$('#skTotal');if(st)st.textContent=total+' 张卡 · 可拖拽分组 · 有版本历史';
+ const bar=$('#skTopBar');bar.innerHTML='<span>拖卡片到分组标签＝换组；拖分组标签＝排序</span><span class="sp"></span><span id="skDirtyN"></span><button id="skUndoSave">↩ 回到上次保存</button><button id="skAutoGrp">🔍 未分类自动归类</button><button id="skNew">＋ 新建技能</button><button id="skTrash">♻️ 回收站'+((SK.trash||[]).length?'('+SK.trash.length+')':'')+'</button><button id="skExp">⬇ 备份</button><button id="skImp">⬆ 导入</button>';
+ const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;flex:1;min-height:0';
+ const gl=groupList();const filter=document.createElement('div');filter.className='sk-filter';
+ filter.innerHTML=gl.map(g=>{const n=g==='全部'?allSkills().filter(s=>!(SK.hidden||[]).includes(s.id)).length:allSkills().filter(s=>s.grp===g&&!(SK.hidden||[]).includes(s.id)).length;return '<button class="sk-tab '+(SK.skillGrp===g?'on':'')+'" data-g="'+esc(g)+'"><span class="dotc"></span>'+esc(g)+'<span style="opacity:.6;margin-left:4px">'+n+'</span></button>'}).join('')+'<input class="sk-search" id="skQ" placeholder="搜索技能…" value="'+esc(SK.skillQ)+'">';
+ wrap.appendChild(filter);const scroll=document.createElement('div');scroll.className='sk-scroll';scroll.appendChild(renderSkillGrid());wrap.appendChild(scroll);tri.innerHTML='';tri.appendChild(wrap);
+ setTimeout(()=>{$$('[data-g]').forEach(b=>b.onclick=()=>{SK.skillGrp=b.dataset.g;renderSkillWall()});const qi=$('#skQ');if(qi)qi.oninput=()=>{SK.skillQ=qi.value;const ng=renderSkillGrid();const old=tri.querySelector('.sk-grid');if(old)old.replaceWith(ng);bindSkillCopy()};
+  $('#skNew').onclick=()=>openSkillNew();$('#skTrash').onclick=openTrash;$('#skExp').onclick=exportSkillStore;$('#skImp').onclick=()=>$('#skillInput').click();$('#skAutoGrp').onclick=autoGroupAll;$('#skUndoSave').onclick=undoLastSave;
+  const dn=$('#skDirtyN');if(dn){const n=Object.keys(SK.edits||{}).filter(k=>{const s=allSkills().find(x=>x.id===k);return s&&isDirty(s)}).length;dn.innerHTML=n?'<span style="color:var(--amber)">'+n+' 张卡有未保存改动</span>':''}
+  bindSkillCopy()},0)}
+
+/* =====================================================================
+   批量改字（完整移植：多图 / 画布框选 / CSV / AI 改字）
+   ===================================================================== */
+const TXT_AREAS=[['sku_name','品名'],['tag_add','添加语'],['tag_first','首单礼金'],['tag_discount','立减/满减'],['price','价格'],['other','其他']];
+const TX={files:[],cur:0,rows:{},out:[],fmt:'png',busy:false,textEngine:'ai',textMode:'render',textColor:'auto',sel:-1};
+function txtCur(){return TX.files[TX.cur]||null}
+function txtRows(){const f=txtCur();if(!f)return[];if(!TX.rows[f.id])TX.rows[f.id]=[];return TX.rows[f.id]}
+function renderText(){const tri=$('#textTri');if(!tri)return;
+ const nRow=txtRows().length;const top=$('#txtEngTop');if(top){top.textContent=SVCDATA.ai?'AI 改字可用':(SVCDATA.photo?'工具服务在线 · AI 未配置':'工具服务未连接');top.className='eng-chip '+(SVCDATA.ai?'on':'off')}
+ tri.innerHTML='';const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;flex:1;min-height:0';
+ const stage=document.createElement('div');stage.className='stage-wrap';
+ const left=document.createElement('div');left.className='panel panel-canvas';left.style.cssText='display:flex;flex-direction:column;min-height:0';
+ left.innerHTML='<div class="hd"><span>🔤 模板图与文字区</span><span class="badge" id="txtHint">在图上拖出每个要改字的框</span><span style="flex:1"></span><button class="pill" id="txtAdd">＋ 加图</button><button class="pill" id="txtClear">全部清空</button></div><div class="paint-stage" id="txtStage"></div><div class="paint-foot" id="txtFoot"></div>';
+ const right=document.createElement('div');right.className='panel';const rb=document.createElement('div');rb.className='scroll';rb.id='txtPanel';right.appendChild(rb);
+ stage.appendChild(left);stage.appendChild(right);wrap.appendChild(stage);tri.appendChild(wrap);
+ setTimeout(()=>{$('#txtAdd').onclick=()=>$('#textInput').click();$('#txtClear').onclick=()=>{TX.files.forEach(f=>{try{URL.revokeObjectURL(f.url)}catch(e){}});TX.files=[];TX.cur=0;TX.rows={};TX.out=[];renderText()};renderTxtStage();renderTxtPanel()},0)}
+function renderTxtStage(){const st=$('#txtStage'),ft=$('#txtFoot');if(!st)return;const f=txtCur();
+ if(!f){st.innerHTML='<div class="paint-empty"><div class="big">🔤</div><b>上传促销模板图（可多张）</b><small style="font-size:11.5px">每张图各自框选、各自填新字</small><button class="rbtn pri" id="txtPick" style="margin-top:6px">选择图片</button></div>';
+  st.querySelector('#txtPick').onclick=()=>$('#textInput').click();st.onclick=e=>{if(e.target===st)$('#textInput').click()};st.ondragover=e=>e.preventDefault();st.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length)loadTxtFiles(e.dataTransfer.files)};
+  if(ft)ft.innerHTML='<span>先在图上框出文字区，再到右侧填新文字。</span>';return}
+ const bar=document.createElement('div');bar.style.cssText='position:absolute;top:6px;left:6px;right:6px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none';
+ TX.files.forEach((ff,i)=>{const b=document.createElement('button');b.style.cssText='pointer-events:auto;font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid '+(i===TX.cur?'var(--green)':'var(--line2)')+';background:'+(i===TX.cur?'var(--green)':'rgba(255,255,255,.94)')+';color:'+(i===TX.cur?'#fff':'var(--tx2)')+';max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';b.textContent=(i+1)+'. '+ff.file.name;b.onclick=e=>{e.stopPropagation();TX.cur=i;TX.sel=-1;renderText()};bar.appendChild(b)});
+ const host=document.createElement('div');host.className='cv-host';host.style.cssText='position:relative;display:inline-block;max-width:100%;max-height:100%';
+ const img=document.createElement('img');img.src=f.url;img.id='txtImg';host.appendChild(img);const ov=document.createElement('div');ov.className='txt-ov';ov.id='txtOv';host.appendChild(ov);
+ st.innerHTML='';st.appendChild(bar);st.appendChild(host);img.onload=()=>{drawTxtBoxes();bindTxtCanvas()};setTimeout(()=>{drawTxtBoxes();bindTxtCanvas()},0)}
+function drawTxtBoxes(){const ov=$('#txtOv'),img=$('#txtImg');if(!ov||!img||!img.naturalWidth)return;const r=img.getBoundingClientRect(),hr=img.parentNode.getBoundingClientRect();const ky=r.height/img.naturalHeight;
+ ov.style.left=(r.left-hr.left)+'px';ov.style.top=(r.top-hr.top)+'px';ov.style.width=r.width+'px';ov.style.height=r.height+'px';ov.innerHTML='';
+ txtRows().forEach((row,i)=>{const d=document.createElement('div');d.className='txt-box'+(TX.sel===i?' on':'');d.style.left=(row.x1*ky)+'px';d.style.top=(row.y1*ky)+'px';d.style.width=Math.max(6,(row.x2-row.x1)*ky)+'px';d.style.height=Math.max(6,(row.y2-row.y1)*ky)+'px';d.textContent=(i+1)+(row.text?' '+row.text:'');d.onclick=e=>{e.stopPropagation();TX.sel=i;drawTxtBoxes();renderTxtPanel()};ov.appendChild(d)});
+ const f=txtCur(),ft=$('#txtFoot');if(ft&&f)ft.innerHTML='<span>'+esc(f.file.name)+'</span><b style="color:var(--tx2)">'+img.naturalWidth+'×'+img.naturalHeight+'</b><span>已框 '+txtRows().length+' 区</span><span class="eng-chip '+(SVCDATA.ai?'on':'off')+'">'+(SVCDATA.ai?'AI 改字':'AI 改字未连接')+'</span>'}
+function bindTxtCanvas(){const ov=$('#txtOv'),img=$('#txtImg');if(!ov||!img||ov._bound||!img.naturalWidth)return;ov._bound=true;let drag=null;
+ const toNat=(cx,cy)=>{const r=img.getBoundingClientRect();return{x:Math.max(0,Math.min(img.naturalWidth,Math.round((cx-r.left)/r.width*img.naturalWidth))),y:Math.max(0,Math.min(img.naturalHeight,Math.round((cy-r.top)/r.height*img.naturalHeight)))}};
+ ov.addEventListener('mousedown',e=>{if(e.target.classList.contains('txt-box'))return;drag=toNat(e.clientX,e.clientY);e.preventDefault()});
+ window.addEventListener('mousemove',e=>{if(!drag)return;const p=toNat(e.clientX,e.clientY);const tmp={x1:Math.min(drag.x,p.x),y1:Math.min(drag.y,p.y),x2:Math.max(drag.x,p.x),y2:Math.max(drag.y,p.y)};drawTxtBoxes();const r2=img.getBoundingClientRect(),hr=img.parentNode.getBoundingClientRect();const ky=r2.height/img.naturalHeight;const d=document.createElement('div');d.className='txt-box on';d.style.left=((r2.left-hr.left)+tmp.x1*ky)+'px';d.style.top=((r2.top-hr.top)+tmp.y1*ky)+'px';d.style.width=Math.max(2,(tmp.x2-tmp.x1)*ky)+'px';d.style.height=Math.max(2,(tmp.y2-tmp.y1)*ky)+'px';ov.appendChild(d)});
+ window.addEventListener('mouseup',e=>{if(!drag)return;const p=toNat(e.clientX,e.clientY);const box={x1:Math.min(drag.x,p.x),y1:Math.min(drag.y,p.y),x2:Math.max(drag.x,p.x),y2:Math.max(drag.y,p.y)};drag=null;if(box.x2-box.x1<8||box.y2-box.y1<8){drawTxtBoxes();return}const rows=txtRows();const idx=rows.length+1;rows.push({area:idx<=5?TXT_AREAS[idx-1][0]:'other',x1:box.x1,y1:box.y1,x2:box.x2,y2:box.y2,text:''});TX.sel=rows.length-1;drawTxtBoxes();renderTxtPanel()})}
+function renderTxtPanel(){const p=$('#txtPanel');if(!p)return;const rows=txtRows();p.innerHTML='';
+ const add=html=>{const c=document.createElement('div');c.className='pcard';c.innerHTML=html;p.appendChild(c);return c};
+ if(TX.files.length)add('<div class="hd"><span>🖼</span>图片列表<span class="tag">'+TX.files.length+'</span></div><div style="max-height:150px;overflow:auto">'+TX.files.map((f,i)=>'<div style="display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:6px;margin-bottom:3px;cursor:pointer;'+(i===TX.cur?'background:var(--green-l)':'')+'" data-tf="'+i+'"><span style="font-size:10px;color:var(--tx3);width:14px">'+(i+1)+'</span><span style="flex:1;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(f.file.name)+'</span><span style="font-size:10px;color:var(--green-d)">'+(TX.rows[f.id]||[]).length+'区</span><button data-tfdel="'+i+'" style="font-size:10px;padding:0 5px;border-radius:4px;background:var(--errbg);color:var(--err)">×</button></div>').join('')+'</div><div class="tip gray" style="margin-top:6px">点一行切换；「×」删掉这张图。</div>');
+ add('<div class="hd"><span>📋</span>文字区清单<span class="tag" id="txtCnt">'+rows.length+'</span></div><div style="max-height:230px;overflow:auto"><table class="text-grid" id="txtGrid"><thead><tr><th>#</th><th>区域</th><th>新文字</th><th></th></tr></thead><tbody>'+rows.map((r,i)=>'<tr data-row="'+i+'" style="'+(TX.sel===i?'background:var(--green-l)':'')+'"><td class="idx">'+(i+1)+'</td><td style="width:76px"><select class="sel" data-area="'+i+'" style="padding:3px 4px;font-size:11px">'+TXT_AREAS.map(([k,n])=>'<option value="'+k+'" '+(r.area===k?'selected':'')+'>'+n+'</option>').join('')+'</select></td><td><input data-txt="'+i+'" value="'+esc(r.text||'')+'" placeholder="填新文字"></td><td><button class="del" data-del="'+i+'">×</button></td></tr>').join('')+'</tbody></table>'+(rows.length?'':'<div style="text-align:center;color:#9AA79E;font-size:11.5px;padding:16px">在左侧图上拖出要改字的框</div>')+'</div><div class="tip info" style="margin-top:8px">框越贴紧文字越好；底色/圆角/描边自动保留，框外一个像素都不改。</div><div class="tip warn" style="margin-top:6px"><b>框要盖住旧字</b>：旧字比框宽的部分不会被改动（安全边界），请把框拉大重框。</div>');
+ add('<div class="hd"><span>⚙️</span>改字引擎</div><div class="f"><label>改字引擎</label><div class="dsg-engine" id="txtEngine"><button data-te="ai" class="on">AI 改字<small style="display:block;font-weight:400;color:var(--tx3);font-size:10px">'+(SVCDATA.ai?'工具服务已连接 · 按原图字体样式替换':'需工具服务在线')+'</small></button></div></div>'+
+ '<div class="tip '+(SVCDATA.ai?'info':'warn')+'">'+(SVCDATA.ai?'AI 按原图字体大小样式颜色替换，适合复杂促销图；仍建议人工复核价格规格。':'AI 改字未连接：请先在「模型配置 → 工具服务」填写地址并测试连接，否则执行会报错。')+'</div>'+
+ '<div class="tip warn">价格、规格、净含量属于合规信息，成品请人工复核后再上架。</div>');
+ add('<div class="hd"><span>▶</span>执行<span class="tag">三步法</span></div><div style="font-size:11px;color:var(--tx3);line-height:1.7;margin-bottom:7px">① 先单张调稳 → ② 稳定后加第二个框 → ③ 都稳了再批量跑全图</div><button class="go" id="txtGoOne">改当前这张</button><button class="go blue" id="txtGoAll" style="margin-top:6px">批量改全部 '+TX.files.length+' 张</button><div class="row" style="margin-top:7px"><button class="rbtn" id="txtCsv" style="flex:1">⬇ 导出 CSV</button><button class="rbtn" id="txtCsvIn" style="flex:1">⬆ 导入 CSV</button></div><div class="f" style="margin-top:9px"><label>导出格式</label><div class="ratio-row" id="txtFmt"><button data-f="png" class="'+(TX.fmt==='png'?'on':'')+'">PNG（无损）</button><button data-f="jpg" class="'+(TX.fmt==='jpg'?'on':'')+'">JPG（体积小）</button></div></div><div class="trBa" style="margin-top:9px"><span>⚠️</span><div><b>必须人工复核</b>：食品图涉及价格、规格、克数、功效，自动结果不能直接上架。先拿 2–3 个 SKU 试跑，核对字号、颜色、标签形状后再跑全量。</div></div>');
+ const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>🖼</span>成品<span class="tag">'+TX.out.length+'</span>'+(TX.out.length?'<button class="pill" id="txtDlAll" style="margin-left:auto">打包下载</button><button class="pill" id="txtClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="txtOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';
+ p.appendChild(res);
+ setTimeout(()=>{
+  p.querySelectorAll('[data-txt]').forEach(inp=>inp.oninput=()=>{const r=txtRows()[+inp.dataset.txt];if(r)r.text=inp.value;const bx=document.querySelectorAll('#txtOv .txt-box')[+inp.dataset.txt];if(bx)bx.textContent=(+inp.dataset.txt+1)+(inp.value?' '+inp.value:'')});
+  p.querySelectorAll('[data-area]').forEach(sel=>sel.onchange=()=>{const r=txtRows()[+sel.dataset.area];if(r)r.area=sel.value});
+  p.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{txtRows().splice(+b.dataset.del,1);TX.sel=-1;drawTxtBoxes();renderTxtPanel()});
+  p.querySelectorAll('[data-row]').forEach(tr=>tr.onclick=e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='BUTTON')return;TX.sel=+tr.dataset.row;drawTxtBoxes();renderTxtPanel()});
+  p.querySelectorAll('[data-tf]').forEach(d=>d.onclick=e=>{if(e.target.dataset.tfdel!=null)return;TX.cur=+d.dataset.tf;TX.sel=-1;renderText()});
+  p.querySelectorAll('[data-tfdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.tfdel,f=TX.files[i];if(!f)return;try{URL.revokeObjectURL(f.url)}catch(err){}delete TX.rows[f.id];TX.files.splice(i,1);if(TX.cur>=TX.files.length)TX.cur=Math.max(0,TX.files.length-1);renderText()});
+  $$('#txtEngine button').forEach(b=>b.onclick=()=>{TX.textEngine='ai';renderTxtPanel()});$$('#txtFmt button').forEach(b=>b.onclick=()=>{TX.fmt=b.dataset.f;$$('#txtFmt button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#txtGoOne').onclick=()=>doText(false);$('#txtGoAll').onclick=()=>doText(true);$('#txtCsv').onclick=exportTxtCsv;$('#txtCsvIn').onclick=()=>$('#csvInput').click();
+  const da=$('#txtDlAll');if(da)da.onclick=zipTxtOut;const co=$('#txtClearOut');if(co)co.onclick=()=>{TX.out.forEach(o=>{try{if(o.url&&o.url.startsWith('blob:'))URL.revokeObjectURL(o.url)}catch(e){}});TX.out=[];renderTxtOut();toast('成品已清空')};
+  renderTxtOut()
+ },0)}
+function renderTxtOut(){const b=$('#txtOut');if(!b)return;if(!TX.out.length){b.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#9AA79E;font-size:11.5px;padding:14px">成品会出现在这里</div>';return}b.innerHTML='';
+ TX.out.forEach((o,i)=>{const d=document.createElement('div');d.className='out-item';d.style.cssText='border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;position:relative';
+  d.innerHTML='<img src="'+o.url+'" style="width:100%;height:92px;object-fit:contain;display:block;cursor:zoom-in;background:var(--green-x)"><button class="res-del" data-tdel="'+i+'" title="删除">×</button><div style="display:flex;gap:3px;padding:3px 4px;border-top:1px solid var(--line2)"><span style="font-size:10px;flex:1;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button style="font-size:10px;padding:1px 6px;border-radius:4px;background:var(--green-l);color:var(--green-d)" data-tdl="'+i+'">下载</button></div>';b.appendChild(d)});
+ b.querySelectorAll('[data-tdl]').forEach(x=>x.onclick=e=>{e.stopPropagation();const o=TX.out[+x.dataset.tdl];if(o)downloadUrl(o.url,o.name)});
+ b.querySelectorAll('[data-tdel]').forEach(x=>x.onclick=e=>{e.stopPropagation();const i=+x.dataset.tdel,o=TX.out[i];if(!o)return;try{if(o.url&&o.url.startsWith('blob:'))URL.revokeObjectURL(o.url)}catch(err){}TX.out.splice(i,1);renderTxtOut();toast('已删除该成品')});
+ b.querySelectorAll('img').forEach((x,i)=>x.onclick=()=>{const o=TX.out[i];openModal('<h2>成品预览 · '+esc(o.name)+'</h2><div style="background:var(--green-x);border-radius:10px;padding:10px;text-align:center"><img src="'+o.url+'" style="max-width:100%;max-height:60vh"></div><div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="rbtn" onclick="closeModal()">关闭</button><button class="rbtn pri" id="pvDl">下载</button></div>');setTimeout(()=>{$('#pvDl').onclick=()=>downloadUrl(o.url,o.name)},0)})}
+function downloadUrl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
+async function doText(all){if(!TX.files.length){toast('请先上传图片');return}const targets=all?TX.files.slice():[txtCur()];const btn=$(all?'#txtGoAll':'#txtGoOne');if(btn&&btn.disabled)return;if(btn){btn.disabled=true;btn.textContent='改字中…'}
+ let okN=0,failN=0;
+ for(const f of targets){const rows=(TX.rows[f.id]||[]).filter(r=>(r.text||'').trim());if(!rows.length){failN++;continue}
+  try{const scaled=await dataUrlScale(f.file,2400);const sc=scaled.factor||1;const items=rows.map(r=>({x1:Math.round(r.x1*sc),y1:Math.round(r.y1*sc),x2:Math.round(r.x2*sc),y2:Math.round(r.y2*sc),text:r.text}));let url;
+   /* 只使用 AI 改字引擎，本地贴合渲染已移除；未连通直接报错，不降级 */
+   TX.textEngine='ai';
+   if(!SVCDATA.ai){await svcHealth();if(!SVCDATA.ai)throw new Error('AI 改字未连接：请先在「模型配置 → 工具服务」填写图像工具服务地址并测试连接')}
+   const lines=items.map((it,i)=>'第'+(i+1)+'处（'+(it.x1)+','+(it.y1)+'–'+(it.x2)+','+(it.y2)+'）改为「'+it.text+'」');const note='只替换以下位置的文字，严格保持每处原有的字体、字号、粗细、颜色与排版，其余像素完全不变：'+lines.join('；');const d=await aiSvc('/ai_edit',{image:scaled.dataUrl,task:'retext',note,format:TX.fmt==='jpg'?'jpeg':'png'});url=d.image;
+   const base=(f.file.name||'promo').replace(/\.[^.]+$/,'');const first=(rows[0].text||'out').replace(/[\\/:*?"<>|,\s]/g,'');TX.out.unshift({url,name:'out_'+first+'.'+TX.fmt,base,srcName:f.file.name});if(TX.out.length>20)TX.out.length=20;okN++
+  }catch(e){failN++;toast('「'+f.file.name+'」失败：'+(e.message||'').slice(0,40))}}
+ renderTxtOut();if(btn){btn.disabled=false;btn.textContent=all?('批量改全部 '+TX.files.length+' 张'):'改当前这张'}
+ if(okN)toast('完成 '+okN+' 张'+(failN?'，'+failN+' 张没框或没填字':'')+'，请人工复核价格/规格');else if(failN)toast('没有可改的框：先在图上框选并填新文字')}
+async function dataUrlScale(file,maxSide){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const s=Math.min(1,maxSide/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*s));cv.height=Math.max(1,Math.round(img.height*s));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return{dataUrl:cv.toDataURL('image/jpeg',0.94),factor:s}}finally{URL.revokeObjectURL(url)}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function exportTxtCsv(){if(!TX.files.length){toast('先上传图片并框出文字区');return}const head='image_name,sku_name,x1,y1,x2,y2,new_text,output_name',lines=[];
+ TX.files.forEach(f=>{(TX.rows[f.id]||[]).forEach(r=>{if(!(r.text||'').trim())return;const outName='out_'+(r.text||'').replace(/[\\/:*?"<>|,\s]/g,'').slice(0,20)+'.'+TX.fmt;lines.push([f.file.name,r.area,Math.round(r.x1),Math.round(r.y1),Math.round(r.x2),Math.round(r.y2),'"'+String(r.text).replace(/"/g,'""')+'"',outName].join(','))})});
+ if(!lines.length){toast('还没有填了新文字的行');return}const csv='\ufeff'+head+'\n'+lines.join('\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='promo_batch_'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已导出 '+lines.length+' 行 CSV')}
+async function importTxtCsv(file){const text=(await file.text()).replace(/^\ufeff/,'');const rows=text.trim().split(/\r?\n/).filter(Boolean);if(rows.length<2){toast('CSV 没有数据行');return}const head=rows[0].split(',').map(h=>h.trim()),isA=head.includes('image_name'),col=n=>head.indexOf(n),parsed=[];
+ for(let i=1;i<rows.length;i++){const cols=[];let cur='',q=false;for(const ch of rows[i]){if(ch==='"'){q=!q;continue}if(ch===','&&!q){cols.push(cur);cur='';continue}cur+=ch}cols.push(cur);const g=n=>{const k=col(n);return k>=0?(cols[k]||'').trim():''};const src=isA?g('image_name'):g('source_img'),area=isA?g('sku_name'):g('area_name');parsed.push({src,area,x1:+g('x1'),y1:+g('y1'),x2:+g('x2'),y2:+g('y2'),text:g('new_text')})}
+ const valid=parsed.filter(r=>r.x2>r.x1&&r.y2>r.y1&&(r.text||'').length);if(!valid.length){toast('CSV 没有有效的坐标+文字行');return}let matched=0;
+ valid.forEach(r=>{const base=(r.src||'').split(/[\\/]/).pop(),f=TX.files.find(x=>x.file.name===base);if(!f)return;if(!TX.rows[f.id])TX.rows[f.id]=[];TX.rows[f.id].push({area:r.area||'other',x1:r.x1,y1:r.y1,x2:r.x2,y2:r.y2,text:r.text});matched++});
+ if(!matched){const f=txtCur();if(!f){toast('请先上传图片再导入 CSV');return}const im=$('#txtImg');const natW=im&&im.naturalWidth?im.naturalWidth:1,natH=im&&im.naturalHeight?im.naturalHeight:1,maxX=Math.max(...valid.map(r=>r.x2)),maxY=Math.max(...valid.map(r=>r.y2)),k=Math.min(1,Math.min(natW/maxX,natH/maxY));if(!TX.rows[f.id])TX.rows[f.id]=[];valid.forEach(r=>TX.rows[f.id].push({area:r.area||'other',x1:Math.round(r.x1*k),y1:Math.round(r.y1*k),x2:Math.round(r.x2*k),y2:Math.round(r.y2*k),text:r.text}));toast('已导入 '+valid.length+' 行到当前图'+(k<1?'（坐标已缩放）':''))}
+ else toast('已按文件名匹配导入 '+matched+' 行'+(matched<valid.length?'（'+(valid.length-matched)+' 行没找到对应图）':''));drawTxtBoxes();renderTxtPanel()}
+async function zipTxtOut(){if(!TX.out.length){toast('没有成品');return}const entries=[];for(let i=0;i<TX.out.length;i++){try{const b=await(await fetch(TX.out[i].url)).blob();entries.push({name:String(i+1).padStart(2,'0')+'_'+TX.out[i].name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}if(!entries.length){toast('打包失败');return}const blob=zip(entries),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='批量改字_'+Date.now()+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已打包 '+entries.length+' 张')}
+async function loadTxtFiles(list){const files=Array.from(list||[]);let added=0;for(const f of files){const ext=(f.name.split('.').pop()||'').toLowerCase();if(!['jpg','jpeg','png','webp'].includes(ext)){toast('跳过不支持格式：'+f.name);continue}if(f.size>20*1048576){toast('跳过超过 20MB：'+f.name);continue}const id='tf'+Date.now()+Math.random().toString(36).slice(2,6);TX.files.push({id,file:f,url:URL.createObjectURL(f)});TX.rows[id]=[];added++}
+ if(added){TX.cur=TX.files.length-added;TX.textEngine='ai';svcHealth().then(()=>{renderText()});renderText();toast('已加入 '+added+' 张图')}}
+$('#textInput').onchange=e=>{const fs=Array.from(e.target.files||[]);e.target.value='';if(fs.length)loadTxtFiles(fs)};
+$('#csvInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importTxtCsv(f)};
+$('#skillInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importSkillStore(f)};
+$('#gmask').onclick=e=>{if(e.target===$('#gmask'))closeModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closePreview()};const mod=e.ctrlKey||e.metaKey;if(mod&&(e.key==='z'||e.key==='Z')){const ta=document.activeElement;if(ta&&(ta.tagName==='TEXTAREA'||ta.tagName==='INPUT'))return;const card=document.querySelector('.sk-card:hover')||document.querySelector('.sk-card.unsaved');if(card&&card.dataset.id){e.preventDefault();undoEdit(card.dataset.id)}}});
+
+/* ==================== 初始化 ==================== */
+loadSkillStore();loadRoute('A');
+renderUp();renderBUp();refreshModels();refreshStatus();renderAll();
+</script>
+</body>
+</html>
