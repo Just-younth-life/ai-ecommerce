@@ -1,18 +1,11 @@
-# 创意看板 · 动态网页版（GitHub Pages 直接托管）
-
-创意部门产出看板：数据内嵌、图表为纯内联 SVG、零 CDN、零后端。上传到 GitHub 仓库并开启 Pages 后，直接用链接打开就能交互使用；也可以双击 `index.html` 本地打开。
-
-- 数据快照：2026-12-16，840 条任务，5 位执行人（区间 2026-03-06 ~ 2026-12-09）
-- 浏览器：Chrome / Edge / Safari / Firefox 近两年版本；手机可看，拖拽与复杂交互建议在电脑上
-
----
+# 创意看板 · 动态网页版
 
 ## 一、目录结构（按类别分好）
 
 ```
 creative-dashboard/
 ├── index.html                    # 站点入口（单页应用，hash 路由：#/cockpit #/people #/kanban #/report）
-├── .nojekyll                     # 告诉 GitHub Pages 不要用 Jekyll 处理，避免构建异常
+├── .nojekyll                     # 避免构建异常
 ├── .gitignore
 ├── README.md                     # 本说明
 └── assets/
@@ -35,40 +28,8 @@ creative-dashboard/
 
 ---
 
-## 二、怎么上传到 GitHub 并用链接打开
 
-1. 新建仓库，建议用**英文小写名**，例如 `creative-dashboard`（中文名也能用，但链接会被 URL 编码）。
-2. 把本目录**里面的全部内容**（不是外层文件夹）上传到仓库根目录，保持 `index.html` 与 `assets/` 同级。
-   - 网页端：仓库页 → **Add file** → **Upload files** → 把文件拖进去 → Commit。
-   - 命令行：
-     ```bash
-     git init
-     git add .
-     git commit -m "creative dashboard"
-     git branch -M main
-     git remote add origin https://github.com/你的用户名/creative-dashboard.git
-     git push -u origin main
-     ```
-3. 仓库页 → **Settings** → **Pages** → Build and deployment：
-   - Source 选 **Deploy from a branch**
-   - Branch 选 `main`，目录选 `/ (root)`，点 **Save**
-4. 等 1～2 分钟，打开：
-
-   ```
-   https://你的用户名.github.io/creative-dashboard/
-   ```
-
-免费账号的仓库需要是 **Public** 才能开 Pages；Private 仓库要 Pro 套餐。**仓库是 Public 时，数据文件 `assets/data/tasks.js` 任何人可见**——如果含敏感数据，请用 Private 仓库或只在本机使用。
-
-### Gitee Pages（备选）
-
-1. 新建仓库，上传同样内容。
-2. 仓库页 → **服务** → **Gitee Pages** → 选 `main` 分支 → 部署。
-3. 打开 `https://gitee.com/你的用户名/creative-dashboard`。首次部署通常需要实名认证与人工审核。
-
----
-
-## 三、页面上能做什么（动态功能）
+## 二、页面上能做什么
 
 ### 数据总览
 - 全局筛选：起止日期、部门、人员（多选）；口径 = 创建日期或完成日期落在区间内。
@@ -106,7 +67,7 @@ creative-dashboard/
 
 ---
 
-## 四、数据怎么更新
+## 三、数据怎么更新
 
 本仓库是**数据快照**，不会自动更新。回到工作台目录（`creative-workbench`）执行：
 
