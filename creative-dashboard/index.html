@@ -6,16 +6,34 @@
 <title>创意看板 · 部门产出与人员分析</title>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/pages.css">
+<link rel="stylesheet" href="assets/css/data.css">
 <link rel="stylesheet" href="assets/css/report.css">
 </head>
 <body>
 
 <header class="top">
-  <a class="tab" data-page="cockpit" href="#/cockpit">数据总览</a>
-  <a class="tab" data-page="people" href="#/people">人员×品牌渠道</a>
-  <a class="tab" data-page="kanban" href="#/kanban">任务进度</a>
-  <a class="tab" data-page="report" href="#/report">报表导出</a>
+  <nav class="top-nav">
+    <a class="tab" data-page="cockpit" href="#/cockpit"><i class="ti">▦</i>数据总览</a>
+    <a class="tab" data-page="people" href="#/people"><i class="ti">◈</i>人员×品牌渠道</a>
+    <a class="tab" data-page="kanban" href="#/kanban"><i class="ti">▤</i>任务进度</a>
+  </nav>
   <div class="brand">创意看板<small id="snapshot-note"></small></div>
+  <div class="top-right">
+    <button class="panel-btn" id="panel-btn">☰ 面板 <span id="panel-current"></span></button>
+    <div class="panel-pop" id="panel-pop">
+      <div class="pp-brand">◆ 创意看板</div>
+      <div class="pp-cap" id="pp-info"></div>
+      <div class="pp-line"></div>
+      <div class="pp-cap">数据管理</div>
+      <a class="pp-link" data-page="report" href="#/report">▤ 报表导出</a>
+      <a class="pp-link" data-page="rawdata" href="#/rawdata">▦ 原始明细 / 导入</a>
+      <a class="pp-link" data-page="classify" href="#/classify">◇ AI 自动归类</a>
+      <div class="pp-cap">系统</div>
+      <a class="pp-link" data-page="settings" href="#/settings">⚙ 系统设置</a>
+      <div class="pp-line"></div>
+      <button class="pp-link plain" id="pp-reset">↺ 恢复内置快照</button>
+    </div>
+  </div>
 </header>
 
 <div class="localbar" id="localbar">
@@ -24,7 +42,7 @@
 </div>
 
 <main class="wrap">
-  <!-- 全局筛选（总览 / 人员 / 任务进度共用；报表页使用自己的统计区间） -->
+  <!-- 全局筛选（总览 / 人员 / 任务进度共用；面板页使用自己的区间或全量数据） -->
   <section id="gfilter">
     <div class="fbar">
       <div><label>起始日期</label><input type="date" id="f-start"></div>
@@ -102,17 +120,19 @@
     <div id="kanban-body"></div>
   </section>
 
-  <!-- ========== 报表导出 ========== -->
+  <!-- ========== 报表导出（面板） ========== -->
   <section id="page-report" class="page" hidden>
     <div class="no-print">
       <div class="panel-title" style="margin-top:2px"><i></i>报表导出
-        <span class="csub">选起止日期出报表 · 预览即打印版 · 支持导出网页 / Excel / CSV</span></div>
+        <span class="csub">选起止日期出报表 · 打印预览即 PDF · 支持导出网页 / Excel / CSV</span></div>
       <div class="rpt-bar">
         <div class="rpt-field"><label>快捷区间</label><span class="seg" id="seg-quick"></span></div>
+      </div>
+      <div class="rpt-dates">
         <div class="rpt-field"><label>起始日期</label><input type="date" id="rp-start"></div>
         <div class="rpt-field"><label>结束日期</label><input type="date" id="rp-end"></div>
+        <div class="caliber" id="rp-range-hint"></div>
       </div>
-      <div class="caliber" id="rp-range-hint"></div>
     </div>
     <div id="report-preview"></div>
     <div class="rpt-export no-print">
@@ -125,6 +145,37 @@
       </div>
       <div class="hint">「打印 / 另存为 PDF」会打开浏览器打印框，目标打印机选「另存为 PDF」即可；导出文件会保存到浏览器默认下载目录。当前视图（图表 / 明细 / 两者都要）决定导出内容。</div>
     </div>
+  </section>
+
+  <!-- ========== 原始明细 / 导入（面板） ========== -->
+  <section id="page-rawdata" class="page" hidden>
+    <div class="panel-title" style="margin-top:2px"><i></i>原始明细 / 导入
+      <span class="csub">导入 Excel / CSV · 明细修正 · 导入批次 · 下载明细与全量工作簿</span></div>
+    <div class="rd-tabs" id="rd-tabs">
+      <div class="rd-tab on" data-t="import">导入 Excel</div>
+      <div class="rd-tab" data-t="detail">数据明细</div>
+      <div class="rd-tab" data-t="batch">导入批次</div>
+    </div>
+    <div id="rd-body"></div>
+  </section>
+
+  <!-- ========== AI 自动归类（面板） ========== -->
+  <section id="page-classify" class="page" hidden>
+    <div class="panel-title" style="margin-top:2px"><i></i>AI 自动归类维度
+      <span class="csub">从「项目需求」文本自动提取品类 / 渠道 / 任务类型 / 岗位</span></div>
+    <div class="rd-tabs" id="cl-tabs">
+      <div class="rd-tab on" data-t="pending">待归类项</div>
+      <div class="rd-tab" data-t="local">本地批量归类</div>
+      <div class="rd-tab" data-t="learn">人工确认学习</div>
+    </div>
+    <div id="cl-body"></div>
+  </section>
+
+  <!-- ========== 系统设置（面板） ========== -->
+  <section id="page-settings" class="page" hidden>
+    <div class="panel-title" style="margin-top:2px"><i></i>系统设置
+      <span class="csub">数据源 / 交付时效阈值 / 维度词典</span></div>
+    <div id="st-body"></div>
   </section>
 </main>
 
@@ -165,14 +216,19 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="assets/data/dict.js"></script>
 <script src="assets/data/tasks.js"></script>
 <script src="assets/js/core.js"></script>
 <script src="assets/js/charts.js"></script>
 <script src="assets/js/export.js"></script>
+<script src="assets/js/importer.js"></script>
 <script src="assets/js/cockpit.js"></script>
 <script src="assets/js/people.js"></script>
 <script src="assets/js/kanban.js"></script>
 <script src="assets/js/report.js"></script>
+<script src="assets/js/rawdata.js"></script>
+<script src="assets/js/classify.js"></script>
+<script src="assets/js/settings.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>
