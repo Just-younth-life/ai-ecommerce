@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>创意看板 · 部门产出与人员分析</title>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+<link rel="stylesheet" href="assets/css/data.css">
+<link rel="stylesheet" href="assets/css/report.css">
+</head>
+<body>
+
+<header class="top">
+  <nav class="top-nav">
+    <a class="tab" data-page="cockpit" href="#/cockpit"><i class="ti">▦</i>数据总览</a>
+    <a class="tab" data-page="people" href="#/people"><i class="ti">◈</i>人员×品牌渠道</a>
+    <a class="tab" data-page="kanban" href="#/kanban"><i class="ti">▤</i>任务进度</a>
+  </nav>
+  <div class="brand">创意看板<small id="snapshot-note"></small></div>
+  <div class="top-right">
+    <button class="panel-btn" id="panel-btn">☰ 面板 <span id="panel-current"></span></button>
+    <div class="panel-pop" id="panel-pop">
+      <div class="pp-brand">◆ 创意看板</div>
+      <div class="pp-cap" id="pp-info"></div>
+      <div class="pp-line"></div>
+      <div class="pp-cap">数据管理</div>
+      <a class="pp-link" data-page="report" href="#/report">▤ 报表导出</a>
+      <a class="pp-link" data-page="rawdata" href="#/rawdata">▦ 原始明细 / 导入</a>
+      <a class="pp-link" data-page="classify" href="#/classify">◇ AI 自动归类</a>
+      <div class="pp-cap">系统</div>
+      <a class="pp-link" data-page="settings" href="#/settings">⚙ 系统设置</a>
+      <div class="pp-line"></div>
+      <button class="pp-link plain" id="pp-reset">↺ 清空全部数据</button>
+    </div>
+  </div>
+</header>
+
+<div class="localbar" id="localbar">
+  <span id="localbar-text"></span>
+  <button id="btn-reset-local">恢复原始数据</button>
+</div>
+
+<main class="wrap">
+  <!-- 全局筛选（总览 / 人员 / 任务进度共用；面板页使用自己的区间或全量数据） -->
+  <section id="gfilter">
+    <div class="fbar">
+      <div><label>起始日期</label><input type="date" id="f-start"></div>
+      <div><label>结束日期</label><input type="date" id="f-end"></div>
+      <div><label>部门</label><div class="chips" id="f-dept"></div></div>
+      <div><label>人员（可多选，留空=全部）</label><div class="chips" id="f-owner"></div></div>
+    </div>
+    <div class="caliber" id="caliber"></div>
+  </section>
+
+  <!-- ========== 数据总览 ========== -->
+  <section id="page-cockpit" class="page">
+    <div class="ctl">
+      <div><span style="font-size:11px;color:#64748b;margin-right:6px">指标分组</span>
+        <span class="seg" id="seg-group"></span></div>
+      <div><span style="font-size:11px;color:#64748b;margin-right:6px">趋势粒度</span>
+        <span class="seg" id="seg-gran"></span></div>
+      <div><span style="font-size:11px;color:#64748b;margin-right:6px">占比维度</span>
+        <span class="seg" id="seg-share"></span></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="hint">点图表或数字只做「选中」；点下方选中条的「查看明细」才展开表格，不会一选就弹。</div>
+    <div class="selbar" id="selbar">
+      <span id="selbar-text"></span>
+      <span style="display:flex;gap:8px">
+        <button class="btn primary" id="btn-detail">查看明细</button>
+        <button class="btn" id="btn-clear">清除</button>
+      </span>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="chead"><div class="ctitle"><i></i>完成趋势<span class="csub">点节点选中该周期</span></div>
+          <div class="cr" id="trend-r"></div></div>
+        <div id="trend"></div>
+      </div>
+      <div class="card">
+        <div class="chead"><div class="ctitle"><i></i>人员产出排行<span class="csub">点柱条选中这个人</span></div>
+          <div class="cr">Top 6</div></div>
+        <div id="rank"></div>
+      </div>
+      <div class="card">
+        <div class="chead"><div class="ctitle"><i></i>占比分布<span class="csub">灰色 = 未标注，已计入占比</span></div>
+          <div class="cr" id="share-r"></div></div>
+        <div id="share"></div>
+      </div>
+      <div class="card">
+        <div class="chead"><div class="ctitle"><i></i>对接人产出<span class="csub">点条选中</span></div>
+          <div class="cr">Top 8</div></div>
+        <div id="contact"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 人员×品牌渠道 ========== -->
+  <section id="page-people" class="page" hidden>
+    <div class="hint" id="people-hint"></div>
+    <div class="panel-title"><i></i>人员对比<span class="csub">点执行人打开右侧抽屉：品牌 → 品类 → 规格 / 包装 分层下钻；含【品牌概览】【阻塞风险明细】【全量明细清单】</span></div>
+    <div id="people-table" style="overflow:auto"></div>
+    <div class="panel-title"><i></i>对接关系一览<span class="csub">执行人 → 对接人 → 品类概览；点任意一行打开该组合的抽屉</span></div>
+    <div id="pair-table" style="overflow:auto"></div>
+    <div class="panel-title"><i></i>维度 × 人员矩阵<span class="csub">行 = 维度，列 = 执行人，格 = 已完成/任务数</span></div>
+    <div class="ctl"><span style="font-size:11px;color:#64748b;margin-right:6px">矩阵行维度</span>
+      <span class="seg" id="seg-mdim"></span></div>
+    <div id="matrix" style="overflow:auto"></div>
+  </section>
+
+  <!-- ========== 任务进度 ========== -->
+  <section id="page-kanban" class="page" hidden>
+    <div class="statusheads" id="statusheads"></div>
+    <div class="ctl"><span style="font-size:11px;color:#64748b;margin-right:6px">视图</span>
+      <span class="seg" id="seg-kb"></span>
+      <span style="font-size:11px;color:#64748b;margin-left:10px">只看</span>
+      <span class="seg" id="seg-kbfilter"></span></div>
+    <div class="hint" id="kanban-hint"></div>
+    <div id="kanban-body"></div>
+  </section>
+
+  <!-- ========== 报表导出（面板） ========== -->
+  <section id="page-report" class="page" hidden>
+    <div class="no-print">
+      <div class="panel-title" style="margin-top:2px"><i></i>报表导出
+        <span class="csub">选起止日期出报表 · 打印预览即 PDF · 支持导出网页 / Excel / CSV</span></div>
+      <div class="rpt-bar">
+        <div class="rpt-field"><label>快捷区间</label><span class="seg" id="seg-quick"></span></div>
+      </div>
+      <div class="rpt-dates">
+        <div class="rpt-field"><label>起始日期</label><input type="date" id="rp-start"></div>
+        <div class="rpt-field"><label>结束日期</label><input type="date" id="rp-end"></div>
+        <div class="caliber" id="rp-range-hint"></div>
+      </div>
+    </div>
+    <div id="report-preview"></div>
+    <div class="rpt-export no-print">
+      <div class="panel-title"><i></i>保存与导出<span class="csub" id="rp-fname"></span></div>
+      <div class="rpt-btns">
+        <button class="btn primary" id="rp-btn-print">打印 / 另存为 PDF</button>
+        <button class="btn" id="rp-btn-html">导出网页版 HTML</button>
+        <button class="btn" id="rp-btn-xlsx">导出 Excel（多表）</button>
+        <button class="btn" id="rp-btn-csv">导出完成明细 CSV</button>
+      </div>
+      <div class="hint">「打印 / 另存为 PDF」会打开浏览器打印框，目标打印机选「另存为 PDF」即可；导出文件会保存到浏览器默认下载目录。当前视图（图表 / 明细 / 两者都要）决定导出内容。</div>
+    </div>
+  </section>
+
+  <!-- ========== 原始明细 / 导入（面板） ========== -->
+  <section id="page-rawdata" class="page" hidden>
+    <div class="panel-title" style="margin-top:2px"><i></i>原始明细 / 导入
+      <span class="csub">导入 Excel / CSV · 明细修正 · 导入批次 · 下载明细与全量工作簿</span></div>
+    <div class="rd-tabs" id="rd-tabs">
+      <div class="rd-tab on" data-t="import">导入 Excel</div>
+      <div class="rd-tab" data-t="detail">数据明细</div>
+      <div class="rd-tab" data-t="batch">导入批次</div>
+    </div>
+    <div id="rd-body"></div>
+  </section>
+
+  <!-- ========== AI 自动归类（面板） ========== -->
+  <section id="page-classify" class="page" hidden>
+    <div class="panel-title" style="margin-top:2px"><i></i>AI 自动归类维度
+      <span class="csub">从「项目需求」文本自动提取品类 / 渠道 / 任务类型 / 岗位</span></div>
+    <div class="rd-tabs" id="cl-tabs">
+      <div class="rd-tab on" data-t="pending">待归类项</div>
+      <div class="rd-tab" data-t="local">本地批量归类</div>
+      <div class="rd-tab" data-t="learn">人工确认学习</div>
+    </div>
+    <div id="cl-body"></div>
+  </section>
+
+  <!-- ========== 系统设置（面板） ========== -->
+  <section id="page-settings" class="page" hidden>
+    <div class="panel-title" style="margin-top:2px"><i></i>系统设置
+      <span class="csub">数据源 / 交付时效阈值 / 维度词典</span></div>
+    <div id="st-body"></div>
+  </section>
+</main>
+
+<!-- 通用明细弹窗 -->
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="mhead"><h3 id="m-title">明细</h3>
+      <button class="btn" id="m-close">关闭</button></div>
+    <div class="mbody" id="m-body"></div>
+  </div>
+</div>
+
+<!-- 人员侧边抽屉 -->
+<div class="drawer-mask" id="drawer-mask">
+  <aside class="drawer" id="drawer" role="dialog" aria-label="人员分层下钻">
+    <div class="dr-head">
+      <div><div class="dr-title" id="dr-title"></div><div class="dr-sub" id="dr-sub"></div></div>
+      <button class="dr-btn" id="dr-close">关闭 ×</button>
+    </div>
+    <div class="dr-chips" id="dr-chips"></div>
+    <div class="dr-tabs" id="dr-tabs">
+      <div class="dr-tab on" data-t="brand">品牌概览</div>
+      <div class="dr-tab" data-t="block">阻塞风险明细</div>
+      <div class="dr-tab" data-t="all">全量明细清单</div>
+    </div>
+    <div class="dr-body" id="dr-body"></div>
+  </aside>
+</div>
+
+<!-- 行详情浮层 -->
+<div class="modal" id="dmodal">
+  <div class="mbox" style="max-width:560px">
+    <div class="mhead"><h3 id="dm-title">详情</h3>
+      <button class="dr-btn" id="dm-close">关闭</button></div>
+    <div class="mbody dmodal-body" id="dm-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* 通过本地服务（http/https）打开时启用后端同步；file:// 或纯静态托管时自动降级为本地存储 */
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    window.CK_API_BASE = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.port === "3000") ? "" : undefined;
+  }
+</script>
+<script src="assets/data/dict.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/importer.js"></script>
+<script src="assets/js/cockpit.js"></script>
+<script src="assets/js/people.js"></script>
+<script src="assets/js/kanban.js"></script>
+<script src="assets/js/report.js"></script>
+<script src="assets/js/rawdata.js"></script>
+<script src="assets/js/classify.js"></script>
+<script src="assets/js/settings.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
