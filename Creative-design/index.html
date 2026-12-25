@@ -2238,7 +2238,7 @@ async function withTimeout(url,opt,ms){
   let cands=[];
   try{const p=new URL(url);if(!/^(127\.0\.0\.1|localhost)$/i.test(p.hostname)){
    const path=/images\/(generations|edits)/i.test(p.pathname)?('/v1/images/'+(/edits/i.test(p.pathname)?'edits':'generations')):p.pathname;
-   cands.push('/api/proxy'+path);
+   cands.push(PROXY_BASE+path);
    try{cands.push(svcBase()+path)}catch(_){}
   }}catch(_){}
   for(const c of cands){
@@ -2254,7 +2254,7 @@ function parseImgUrl(j){const g=(...a)=>{for(const x of a){if(x)return x}return 
    j&&j.data&&j.data.image_urls&&j.data.image_urls[0],j&&j.data&&j.data.url,
    j&&j.result&&j.result.images&&j.result.images[0]&&(j.result.images[0].url||j.result.images[0].image_url))}
 /* 远端图片先经本机代理中转（带 ACAO 头），否则 canvas 会被跨域图片污染，toBlob 直接报 Tainted canvases */
-function imgProxy(u){return /^https?:\/\//i.test(u)&&!/\/api\/proxy/i.test(u)?('/api/proxy/img?url='+encodeURIComponent(u)):u}
+function imgProxy(u){return /^https?:\/\//i.test(u)&&!/\/api\/proxy/i.test(u)?(PROXY_BASE+'/img?url='+encodeURIComponent(u)):u}
 async function loadImg(src){return await new Promise((res,rej)=>{
  const abs=src.indexOf('data:')===0?src:(src.indexOf('base64')>=0?'data:image/png;base64,'+src:src);
  const via=/^https?:/i.test(abs)?imgProxy(abs):abs;
@@ -2856,12 +2856,12 @@ function renderPForm(){const p=currentP(),f=$('#pform');if(!p){f.innerHTML='<div
 /* 生图供应商测试：全部交给本机代理在后端校验（前端不对外发 API、不带 Key），且不真正出图避免扣费 */
 async function testImageProvider(p){
  const ep=String(p.endpoint||'');
- if(/127\.0\.0\.1:8879|\/api\/proxy/.test(ep)){
+ if(/127\.0\.0\.1:8879|\/api\/proxy|supabase\.co\/functions/.test(ep)){
   const isMm=/\/v1\/mm\//i.test(ep);
   const kind=isMm?'minimax':(/\/v1\/pro\//i.test(ep)?'pro':'flash');
   let r=null;
   try{
-   r=await fetch('/api/proxy/v1/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind,model:p.model||''}),signal:AbortSignal.timeout(25000)});
+   r=await fetch(PROXY_BASE+'/v1/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind,model:p.model||''}),signal:AbortSignal.timeout(25000)});
   }catch(e){
    throw new Error('本机代理没连上（'+String(e&&e.message||e).slice(0,40)+'）：云端代理（/api/proxy）未响应：请确认 Vercel 已部署 api/proxy.js 并配置环境变量 ARK_KEY / ARK_KEY_FLASH / MM_KEY');
   }
@@ -2876,6 +2876,7 @@ async function testImageProvider(p){
 }
 function testResultText(o){
  const b=o.body||'',s=o.status;
+ if(/未配置\s*(ARK_KEY|MM_KEY)|未配置\s*MiniMax/i.test(b))return ['云端代理还没配 Key：到 Supabase → Edge Functions → proxy → Secrets 填入 ARK_KEY / ARK_KEY_FLASH / MM_KEY 后再测','var(--red)'];
  if(/ModelNotOpen|not activated/i.test(b))return ['模型未开通：请到火山方舟控制台开通该模型','var(--red)'];
  if(/MiniMax Key|mm_key/i.test(b))return ['代理里还没配 MiniMax Key：新建 mm_key.txt 写入 Key 后重启代理','var(--red)'];
  if(s===401||/Unauthorized|invalid.?api.?key|"status_code":1004/i.test(b))return ['Key 无效或无权限（401）：如果地址还是 api.minimaxi.com 直连，改成 /api/proxy/v1/mm/images/generations（前端不放 Key，由代理注入）','var(--red)'];

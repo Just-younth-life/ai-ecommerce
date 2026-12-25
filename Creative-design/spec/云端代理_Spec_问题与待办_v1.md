@@ -42,3 +42,13 @@
 |---|---|
 | 2026-12-25 14:50 | 写 Supabase Edge Function 版（Deno）；前端改指 Supabase + apikey 包装 |
 | 2026-12-25 15:00 | 线上验证：Supabase 函数 500 WORKER_ERROR；Vercel 多段 404；GitHub index.html 仍旧版；修 PROXY_BASE TDZ、loadCfg 前缀替换；sourceless 部署恢复线上（先后 3 次：误丢 index.html 后补回） |
+
+
+---
+
+## 15:46 更新（GitHub 已推送 + 函数 200）
+
+- **GitHub 推送完成**：commit `ad75ec1ddd`（main）：更新了 `Creative-design/index.html`（Supabase 地址 + apikey 包装 + PROXY_BASE 提前定义）、`vercel.json`、新增 `creative-design/api/[...all].js`、更新 `Creative-design/api/proxy/[[...path]].js`、新增 `Creative-design/spec/云端代理_Spec_问题与待办_v1.md`。Vercel 自动部署 `ai-ecommerce-d7bd3uqns` READY（GitHub 版固定住了，不再怕覆盖）。
+- **Supabase 函数 200**（path 解析修复生效）：`/functions/v1/proxy/health` → `{"ok":true,"ai":false,...,"minimax":false,"engine":"supabase-edge"}`。
+- ⚠️ **ai:false、minimax:false**：Edge Function 还没配置 Secrets（ARK_KEY / ARK_KEY_FLASH / MM_KEY）。需在 Supabase Dashboard → Edge Functions → `proxy` → Secrets 添加（或用 CLI `supabase secrets set`）。
+  本地 key 位置：`E://川珍-管培//CZ美工工具//美工工具creative//ark_key.txt`（ARK_KEY）、`ark_key_flash.txt`（ARK_KEY_FLASH）、`mm_key.txt`（MM_KEY）。
