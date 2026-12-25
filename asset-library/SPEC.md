@@ -216,3 +216,5 @@
    - 新增 `assetResultPids()` / `locateProductInList(pids)`：点「去产品资产库查看」自动清筛选 + 跳到刚归档产品所在分页（`PAGE_SIZE=6`，艳椒在 9 个产品的第 2 页），并给该行加 `.focus-row` 黄色高亮（`@keyframes focusRowPulse`），2.6s 后自动清掉；
    - 实测：`艳椒主图.jpg + 1_01.jpg` 归档后点「去产品资产库查看」→ `state.page=2`、`.trow.body.focus-row` 1 行、行文本 `主图 15 详情 12 标签 2`（数字已联动）。
 4. 回归：`56 / 12 / 10 / 5 / 7` 全过；页面无 JS 异常（仅 /api/ocr 404 探测，属预期）。
+5. **修复**：登录页「记住我」复选框类名 `.ck` 与全局自查项 `.ck{display:flex;padding:12px 0}`（第 449 行）冲突 → 高度被撑到 28px；改用专用类 `.ckmark`，实测 18×18。
+6. 线上已部署：`check_live.py` 15/15 通过；`www.whzmfqm.cn` 与本地字节一致（400,240 字节）。
