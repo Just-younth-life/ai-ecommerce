@@ -453,6 +453,8 @@
   .inp label{font-size:12px;font-weight:700;letter-spacing:.06em}
   .inp .box{border:2px solid #000;height:44px;display:flex;align-items:center;background:#fff;padding:0 12px;transition:background .2s ease,color .2s ease}
   .inp .box:focus-within{background:#000;color:#fff}
+  .inp input::placeholder{color:#999;font-weight:400}
+  .inp .box:focus-within input::placeholder{color:rgba(255,255,255,.45)}
   .inp input{flex:1;min-width:0;border:none;outline:none;background:transparent;padding:0;font-size:14px;font-weight:700;color:inherit}
   .confirm-grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:32px;align-items:start}
   .ch-pick{display:flex;align-items:center;gap:12px;width:100%;padding:16px 8px;border-top:1px solid #000;text-align:left;transition:background .2s ease,color .2s ease}
@@ -738,7 +740,7 @@
 .login-title{font-size:22px;font-weight:900}
 .login-sub{font-size:12px;color:#555;line-height:1.6;margin-bottom:18px}
 .login-form .inp{margin-bottom:14px}
-.login-form .box input{width:100%;padding:10px 12px;border:1px solid #000;font:inherit;font-size:14px;background:#fff}
+.login-form .box input{width:100%;padding:10px 12px;border:1px solid #000;font:inherit;font-size:14px;background:transparent;color:inherit}
 .login-btn{width:100%;padding:12px;font-size:14px}
 .login-err{margin:0 0 10px;padding:8px 10px;border:1px solid #b42318;background:#fff5f4;color:#b42318;font-size:12px}
 .login-hint{margin-top:14px;font-size:11px;color:#777;line-height:1.7}
@@ -4089,6 +4091,56 @@ function renderDashboard(){
 /* ============================================================
    视图 6 · 个人设置（账号资料 / 安全 / 通知 / 绑定）
    ============================================================ */
+/* 新增成员：弹窗表单（昵称 / 登录账号 / 密码 / 角色 / 部门）→ 写入 USERS 并同步云端 */
+let _amSeq = 0;
+function openAddMemberModal(){
+  if (currentUser().role !== 'owner'){ toast('只有超级管理员可以新增成员'); return; }
+  const box = byId('modalText'), img = byId('modalImg');
+  if (!box || !img) { toast('弹窗不可用'); return; }
+  img.hidden = true; img.removeAttribute('src');
+  hideModalActions();
+  box.hidden = false; box.classList.add('wide');
+  box.innerHTML =
+    '<h3>新增成员</h3>'
+    + '<div class="m-sub">填写后立即生成登录账号并同步云端；把账号密码发给对方即可登录。</div>'
+    + '<div class="form-grid" id="amForm">'
+    +   '<div class="inp"><label for="am_name">昵称 *</label><div class="box"><input id="am_name" placeholder="如：张运营" autocomplete="off" /></div></div>'
+    +   '<div class="inp"><label for="am_user">登录账号 *</label><div class="box"><input id="am_user" placeholder="英文/数字，如 zhangyun" autocomplete="off" /></div></div>'
+    +   '<div class="inp"><label for="am_pwd">初始密码 *</label><div class="box"><input id="am_pwd" placeholder="至少 6 位" autocomplete="off" /></div></div>'
+    +   '<div class="inp"><label for="am_role">角色</label><div class="box"><select id="am_role">'
+    +       Object.keys(ROLE_META).map(k => '<option value="'+k+'"'+(k === 'editor' ? ' selected' : '')+'>'+ROLE_META[k].name+'</option>').join('')
+    +   '</select></div></div>'
+    +   '<div class="inp"><label for="am_dept">部门</label><div class="box"><input id="am_dept" placeholder="如：电商运营部" autocomplete="off" /></div></div>'
+    + '</div>'
+    + '<div class="m-row" id="amErr" hidden style="color:#b42318"></div>'
+    + '<div class="btn-row" style="margin-top:12px"><button class="btn primary" id="amSave">'+icon('check',14)+'保存并生成账号</button>'
+    +   '<button class="btn" id="amCancel">取消</button></div>';
+  byId('modal').hidden = false;
+  const err = box.querySelector('#amErr');
+  const showErr = m => { err.hidden = false; err.textContent = m; };
+  const close = () => { closePreview(); renderTeam(); };
+  box.querySelector('#amCancel').addEventListener('click', close);
+  box.querySelector('#amSave').addEventListener('click', () => {
+    const name = (box.querySelector('#am_name').value || '').trim();
+    const username = (box.querySelector('#am_user').value || '').trim();
+    const pwd = box.querySelector('#am_pwd').value || '';
+    const role = box.querySelector('#am_role').value;
+    const dept = (box.querySelector('#am_dept').value || '').trim();
+    if (!name){ showErr('请填写昵称'); return; }
+    if (!/^[A-Za-z0-9_.-]{2,20}$/.test(username)){ showErr('登录账号需 2-20 位英文/数字（可含 _ . -）'); return; }
+    if (USERS.some(u => u.username && u.username.toLowerCase() === username.toLowerCase())){ showErr('该登录账号已存在，请换一个'); return; }
+    if (pwd.length < 6){ showErr('初始密码至少 6 位'); return; }
+    const id = 'U-' + String(100 + (++_amSeq)).padStart(3, '0');
+    const u = { id, name, role, dept: dept || '—', account: 'CZ-' + username.toUpperCase().slice(0, 6), phone: '', joined: fmtTime().slice(0, 10), username, password: pwd };
+    USERS.push(u);
+    persistAuth();      // 写云端 ck_state.asset_auth
+    persistPerms();     // 写云端 ck_state.asset_perms
+    closePreview();
+    renderTeam();
+    toast('已新增成员：' + name + '（账号 ' + username + '），已同步云端');
+  });
+}
+
 function renderTeam(){
   const me = currentUser();
   const rows = USERS.map(u => {
@@ -4122,8 +4174,13 @@ function renderTeam(){
     +   '<span class="spacer"></span><button class="btn" id="changeMyPwd">修改我的密码</button></div>'
     +   '<div class="note">登录账号 <b>'+esc(me.username || me.account || '—')+'</b> · 登录后可在「团队与权限」由管理员调整角色与密码（写云端 ck_state.asset_auth / asset_perms）。</div>'
     + '</div>'
-    + '<div class="card node"><div class="node-head"><span class="section-title">团队成员</span><span class="tag mute">'+USERS.length+' 人</span></div>'
-    +   '<div class="team-list">'+rows+'</div></div>'
+    + '<div class="card node"><div class="node-head"><span class="section-title">团队成员</span><span class="tag mute">'+USERS.length+' 人</span>'
+    +   '<span class="spacer"></span>'
+    +   (me.role === 'owner' ? '<button class="btn primary" id="addMemberBtn">'+icon('plus',14)+'新增成员</button>' : '')
+    + '</div>'
+    +   '<div class="team-list">'+rows+'</div>'
+    +   (me.role === 'owner' ? '<div class="note">新增成员会立即生成登录账号并写云端（ck_state.asset_auth），把账号密码发给对方即可登录。</div>' : '')
+    + '</div>'
     + '<div class="card node" style="margin-top:24px"><div class="node-head"><span class="section-title">角色权限说明</span></div>'+permRows+'</div>';
 
   const v = byId('view');
@@ -4131,6 +4188,10 @@ function renderTeam(){
     const id = btn.getAttribute('data-switch-user');
     if (setCurrentUser(id)){ renderTeam(); toast('当前操作人已切换为：' + currentUser().name); }
   }));
+  /* 管理员新增成员（生成登录账号 + 密码，写云端） */
+  const addBtn = v.querySelector('#addMemberBtn');
+  if (addBtn) addBtn.addEventListener('click', () => openAddMemberModal());
+
   /* 管理员重置成员密码 */
   v.querySelectorAll('[data-reset-pwd]').forEach(btn => btn.addEventListener('click', () => {
     if (currentUser().role !== 'owner'){ toast('只有超级管理员可以重置密码'); return; }
