@@ -1635,7 +1635,7 @@ function barcodeSvg(upc){
    状态与导航
    ============================================================ */
 const NAV_ITEMS = [['overview','资产总览'],['dash','数据看板'],['scan','批量入库'],['products','产品资产库'],['channels','渠道上架包']];
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 200;   /* 产品资产库不分页：一页显示全部产品（9 个 SKU 全部可见，避免「艳椒在第 2 页看不到」） */
 
 let state = {view:'overview', focus:'', q:'', fCh:'', fCat:'', page:1, pid:null, chTab:null, edit:null, editCh:null, form:null, uploads:[],
              scanStep:1, scanMode:'label', batchSel:BATCH_FILES.map(() => true), assetSel:BATCH_ASSET_FILES.map(() => true),
@@ -4016,9 +4016,11 @@ function renderProducts(){
   }).join('') : '<div class="empty">'+icon('search',28)+'<div class="big">没有符合条件的产品资产</div><div class="sub">试试切换渠道或重置筛选条件</div></div>';
 
   const pgBtns = [];
-  pgBtns.push('<button class="pg" data-page="'+(page - 1)+'"'+(page <= 1 ? ' disabled' : '')+' aria-label="上一页">'+icon('chevLeft',14)+'</button>');
-  for (let p = 1; p <= pages; p++) pgBtns.push('<button class="pg'+(p === page ? ' active' : '')+'" data-page="'+p+'">'+p+'</button>');
-  pgBtns.push('<button class="pg" data-page="'+(page + 1)+'"'+(page >= pages ? ' disabled' : '')+' aria-label="下一页">'+icon('chevRight',14)+'</button>');
+  if (pages > 1){
+    pgBtns.push('<button class="pg" data-page="'+(page - 1)+'"'+(page <= 1 ? ' disabled' : '')+' aria-label="上一页">'+icon('chevLeft',14)+'</button>');
+    for (let p = 1; p <= pages; p++) pgBtns.push('<button class="pg'+(p === page ? ' active' : '')+'" data-page="'+p+'">'+p+'</button>');
+    pgBtns.push('<button class="pg" data-page="'+(page + 1)+'"'+(page >= pages ? ' disabled' : '')+' aria-label="下一页">'+icon('chevRight',14)+'</button>');
+  }
 
   byId('view').innerHTML =
     '<div class="page-title-row">'
