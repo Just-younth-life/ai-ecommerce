@@ -93,3 +93,19 @@
   - 执行卡按钮下方加 `#tzLoad` 占位；`doTz()` 开始 `tzLoadShow('正在翻译 N 张图片…')`，每张/每轮 `tzLoadText('正在翻译第 i / N 张：文件名', 副文案)`，`finally` 里 `tzLoadHide()`。
   - `renderTzPanel` 重绘时若 `TZ.busy` 自动恢复加载器显示。
 - 提交 `605e31b0be`；Vercel 自动部署 READY；线上 CDP 实测：`.tz-orbit` 渲染（dots 20 = 5 主粒子+15 拖尾）、transform 随帧变化（粒子在动）、hide 后 rAF=0，0 异常。
+
+
+---
+
+## 16:15 「一直翻译中、没有输出」修复（第 1 轮即出图 + 线上生产恢复）
+
+- 实测（CDP 线上）：doTz 并非卡死，第 1 轮 `/ai_edit` ≈18s 成功，第 2 轮补漏 ≈45s；旧逻辑要等两轮全完才把成品 push 进 TZ.out → 用户看到「翻译中 1/1…」很久、成品区 0。
+- 修复：
+  1. 抽 `tzFinalize(t,cv,W,H,eng)`（不翻译框贴回 + 清晰度保护 + toBlob）与 `tzOutName(t,seen)`；
+  2. **第 1 轮完成即落一张成品**（用 cv 副本 cv1 避免污染补漏输入），`TZ.out.push` + `renderTzOut()` 立刻显示；
+  3. 补漏轮结束后**替换** TZ.out 同一条（revoke 旧 blob URL）；文案改为「第 1 轮已出图，补漏第 N 轮…」；
+  4. 加载器文案同步。
+- 另发现并修复：线上 16:09 出现一个 **ERROR 的 sourceless 部署**（root 不存在）抢成生产，导致 `www.智脑.tech` 一度返回「川珍 · 运营上架资料库」/脚本 undefined；已用 GitHub 最新成功部署 redeploy（`dpl_ByJj1aZ5yp9JgE4wuiNSmBQEd4jN` → READY）恢复，线上恢复为工作台。
+- 提交 `065f4cf48c`；Vercel 自动部署 `ai-ecommerce-fov1g0onf` READY。
+- CDP 复测：t+15s `out=1`（第 1 轮成品出现，按钮「补漏第 2 轮」）；t+65s `busy=false, out=1, load=no` 全部结束，0 异常。
+- 教训：**不要再对 root=Creative-design 的项目发 sourceless 部署**（文件里没带 root 结构就会 ERROR 并把生产带乱）；一律以 GitHub 提交为准。
