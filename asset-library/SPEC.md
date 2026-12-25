@@ -103,7 +103,7 @@
 - v9 16:10 合并去重为单一文档（本版）。
 
 ## 5. 尚未完成 / 待办
-- ~~上传最新 `asset-library/index.html` 到 GitHub~~ 已于 16:30 前确认线上 R1–R9 上线（401,496 字节，9/9 通过）；**R10（素材按产品名自动匹配）尚待部署**：把本地 405,012 字节版本覆盖 `asset-library/index.html` 与 `SPEC.md`，等 Vercel 部署后跑 `python .gh_work/check_live.py` 并确认 `guessAssetForFile` 出现在线上。
+- ~~上传最新 `asset-library/index.html` 到 GitHub~~ **已全部上线（16:33）**：`asset-library/index.html` 405,012 字节（R1–R10，含 `guessAssetForFile` / `batchMainPid` / `webkitRelativePath`）与 `SPEC.md` v11 已提交 main，Vercel 自动部署完成；`check_live.py` 12/12 通过。
 - 上线后建议修改 `admin` 初始密码（`cz123456`）。
 - 数据看板「近 7 天趋势」仍是静态演示数组；历史与导出能联动。
 - 云端 OCR 未部署（`/api/ocr` 404）；如需自动识别 UPC 再部署。
