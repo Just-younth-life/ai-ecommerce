@@ -863,8 +863,8 @@
 .login-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 18px;font-size:13px}
 .login-remember{display:inline-flex;align-items:center;gap:8px;color:#000;cursor:pointer;user-select:none;font-weight:700}
 .login-remember input{position:absolute;opacity:0;width:1px;height:1px}
-.login-remember .ck{width:18px;height:18px;flex:none;border:2px solid #000;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:transparent;transition:background .15s ease,border-color .15s ease}
-.login-remember input:checked + .ck{background:#000;color:#fff}
+.login-remember .ckmark{width:18px;height:18px;flex:none;border:2px solid #000;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:transparent;transition:background .15s ease,border-color .15s ease}
+.login-remember input:checked + .ckmark{background:#000;color:#fff}
 .login-forgot{color:#000;text-decoration:none;font-weight:700;background:none;border:none;cursor:pointer;font:inherit;font-size:13px;border-bottom:2px solid transparent}
 .login-forgot:hover{border-bottom-color:var(--pink);color:var(--pink)}
 .login-btn{width:100%;height:52px;border:2px solid #000;background:#000;color:#fff;font-size:16px;font-weight:900;letter-spacing:.14em;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
@@ -992,7 +992,7 @@
       </div>
       <div class="login-err" id="loginErr" hidden></div>
       <div class="login-row">
-        <label class="login-remember"><input type="checkbox" id="loginRemember" /><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>记住我</span></label>
+        <label class="login-remember"><input type="checkbox" id="loginRemember" /><span class="ckmark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>记住我</span></label>
         <button type="button" class="login-forgot" id="loginForgot">忘记密码？</button>
       </div>
       <button class="login-btn" id="loginBtn">登录</button>
