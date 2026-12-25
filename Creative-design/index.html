@@ -4011,7 +4011,8 @@ async function doTz(){
  if(!TZ.files.length){toast('请先上传图片');return}
  if(TZ.busy){ if(Date.now()-(TZ._busyAt||0)<180000){toast('翻译处理中，请稍候…');return;} TZ.busy=false; }
  const eng='svc',sel=$('#tzModel'),p=sel&&sel.value?CFG.image.find(x=>x.id===sel.value)||IM():IM();
- const prob=tzEngineProblem();if(prob){toast(prob);return}
+ /* 翻译固定走工具服务 /ai_edit（云端代理，已在线）：先刷新健康状态，避免 localStorage 遗留的 mock/model 设置让翻译误走演示或 MiniMax */
+ if(eng==='svc'){try{const _r=await fetch(svcBase()+'/health',{signal:AbortSignal.timeout(2200)});const _d=await _r.json();SVCDATA.ai=!!(_d.ai===true||(_d.ai&&_d.ai.available))}catch(e){}}
  const engMsg=eng==='mock'?'Mock 演示（不调用 API）':(eng==='svc'?'工具服务 /ai_edit':(eng==='auto'?'自动（工具服务优先 → 失败回退模型）':'模型 · '+(p?p.name+' / '+p.model:'未配置')));
  console.log('[图片翻译] 本次引擎：'+engMsg);toast('翻译引擎：'+engMsg);
  if(eng!=='svc'&&eng!=='mock'&&!p){toast('请先在「模型配置」启用生图模型，或改用工具服务引擎');return}
