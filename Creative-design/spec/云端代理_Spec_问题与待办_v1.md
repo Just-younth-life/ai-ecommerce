@@ -52,3 +52,17 @@
 - **Supabase 函数 200**（path 解析修复生效）：`/functions/v1/proxy/health` → `{"ok":true,"ai":false,...,"minimax":false,"engine":"supabase-edge"}`。
 - ⚠️ **ai:false、minimax:false**：Edge Function 还没配置 Secrets（ARK_KEY / ARK_KEY_FLASH / MM_KEY）。需在 Supabase Dashboard → Edge Functions → `proxy` → Secrets 添加（或用 CLI `supabase secrets set`）。
   本地 key 位置：`E://川珍-管培//CZ美工工具//美工工具creative//ark_key.txt`（ARK_KEY）、`ark_key_flash.txt`（ARK_KEY_FLASH）、`mm_key.txt`（MM_KEY）。
+
+
+---
+
+## 15:50 修复：测试连接走错地址（/api/proxy → PROXY_BASE）
+
+- 截图报「Key 无效或无权限（401）…改成 /api/proxy/...」的原因：`testImageProvider` 里 fetch 地址是**硬编码 `/api/proxy/v1/test`**（早先把 8879 替换为 `/api/proxy` 时留下的），没走 `PROXY_BASE` → 打到 Vercel 多段 404，被误判成 401 文案。
+- 已修：
+  - `testImageProvider` 的判定加 `supabase.co/functions`；fetch 改为 `PROXY_BASE+'/v1/test'`
+  - `imgProxy`、`cands.push` 同样改走 `PROXY_BASE`
+  - `testResultText` 加分支：`未配置 ARK_KEY/MM_KEY` → 「云端代理还没配 Key：到 Supabase → Edge Functions → proxy → Secrets 填入…」
+- 提交 `bcf4689288`（GitHub main），Vercel 自动部署 `ai-ecommerce-6x9klqsdt` READY。
+- CDP 线上验证：`testImageProvider(CFG.image[0])` → `{status:0,body:"未配置 ARK_KEY"}`，文案为「云端代理还没配 Key…」，0 异常。
+- **当前唯一待办**：Supabase → Edge Functions → `proxy` → Secrets 填入 `ARK_KEY` / `ARK_KEY_FLASH` / `MM_KEY`（值在 `E://川珍-管培//CZ美工工具//美工工具creative//` 的 3 个 txt 里）。填完 `health` 会返回 `ai:true,minimax:true`。
