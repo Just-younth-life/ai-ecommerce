@@ -1841,7 +1841,19 @@ aside.tasks,#tkTab{display:none!important}
       #pane-bulk .bsteps .step-gap{flex:1;min-width:20px;border:none;background:transparent;box-shadow:none;padding:0}
       #pane-bulk .bsteps .step-gap b{display:none}
       @media(max-width:760px){#pane-bulk .stage-head{flex-wrap:wrap}.#pane-bulk .stage-head .stage-s{margin-left:0;width:100%}}
-    </style>
+    
+    /* ===== 图片翻译 · 加载中（uibits.cn/component/orbit-dots 轨道粒子加载器） ===== */
+    .tz-orbit{position:relative;width:72px;height:72px;display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+    .tz-orbit .ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1px dashed rgba(139,92,246,.35);width:44px;height:44px;margin:-22px 0 0 -22px}
+    .tz-orbit .core{width:5px;height:5px;border-radius:50%;background:#8b5cf6;box-shadow:0 0 10px rgba(139,92,246,.75),0 0 22px rgba(139,92,246,.35)}
+    .tz-orbit .p{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#8b5cf6;box-shadow:0 0 8px rgba(139,92,246,.7),0 0 18px rgba(139,92,246,.3)}
+    .tz-orbit .p.ghost{background:transparent;border:1px solid rgba(139,92,246,.3);box-shadow:none}
+    .tz-load{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:8px}
+    .tz-load .tl-txt{font-size:12px;line-height:1.55;color:var(--tx2);flex:1;min-width:0}
+    .tz-load .tl-txt b{color:var(--tx)}
+    .tz-load .tl-sub{font-size:11px;color:var(--tx3);margin-top:2px}
+    @media (prefers-reduced-motion: reduce){.tz-orbit .p{display:none}}
+</style>
 
     <!-- ============ 批量处理 · 换产品图 + 改产品名 ============ -->
     <div id="pane-bulk" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
@@ -3807,6 +3819,56 @@ function renderTzOut(){const b=$('#tzOut');if(!b)return;if(!TZ.out.length){b.inn
  b.querySelectorAll('[data-tzdl]').forEach(x=>x.onclick=e=>{e.stopPropagation();const o=TZ.out[+x.dataset.tzdl];if(o)downloadUrl(o.url,o.name)});
  b.querySelectorAll('img').forEach((x,i)=>x.onclick=()=>{const o=TZ.out[i];if(!o)return;openModal('<h2>成品预览 · '+esc(o.name)+'</h2><div style="background:var(--green-x);border-radius:10px;padding:10px;text-align:center"><img src="'+o.url+'" style="max-width:100%;max-height:60vh"></div><div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="rbtn" onclick="closeModal()">关闭</button><button class="rbtn pri" id="tzPrevDl">下载</button></div>');setTimeout(()=>{$('#tzPrevDl').onclick=()=>downloadUrl(o.url,o.name)},0)})}
 async function zipTzOut(){if(!TZ.out.length){toast('没有成品');return}const entries=[];for(const o of TZ.out){try{const b=o.blob||await(await fetch(o.url)).blob();entries.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}if(!entries.length){toast('打包失败');return}const blob=zip(entries),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='图片翻译_'+Date.now()+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已打包 '+entries.length+' 张')}
+/* ===== 图片翻译 · 加载中（uibits.cn/component/orbit-dots 轨道粒子加载器） =====
+   DOM: .tz-orbit(.ring/.core/.p)+.tl-txt；rAF 驱动粒子公转+拖尾；结束 cancelAnimationFrame 防残留。 */
+const TZ_ORBIT={ raf:0, host:null, angle:0, dots:[], ghosts:[], cfg:{dots:5,radius:22,speed:1.6,trail:true,ring:true} };
+function tzOrbitLayout(host){
+ const o=TZ_ORBIT; if(!host)return;
+ host.innerHTML='';
+ const orbit=document.createElement('div'); orbit.className='tz-orbit';
+ const core=document.createElement('div'); core.className='core'; orbit.appendChild(core);
+ if(o.cfg.ring){const ring=document.createElement('div');ring.className='ring';ring.style.width=ring.style.height=(o.cfg.radius*2)+'px';ring.style.margin=(-o.cfg.radius)+'px 0 0 '+(-o.cfg.radius)+'px';orbit.appendChild(ring)}
+ o.dots=[];o.ghosts=[];
+ for(let i=0;i<o.cfg.dots;i++){
+  const d=document.createElement('div');d.className='p';orbit.appendChild(d);o.dots.push(d);
+  if(o.cfg.trail){for(let g=1;g<=3;g++){const gh=document.createElement('div');gh.className='p ghost';gh.style.opacity=String(0.32/g);gh.style.transform='scale('+(1-g*0.22)+')';orbit.appendChild(gh);o.ghosts.push({el:gh,lag:(g+1)*0.06,idx:i})}}
+ }
+ host.appendChild(orbit);
+}
+function tzOrbitTick(){
+ const o=TZ_ORBIT;
+ const tick=()=>{
+  if(!o.host||!document.body.contains(o.host)){o.raf=0;return}
+  o.angle+=1*0.016*o.cfg.speed;
+  const n=o.cfg.dots;
+  o.dots.forEach((d,i)=>{const a=o.angle+(i/n)*Math.PI*2;d.style.transform='translate('+(Math.cos(a)*o.cfg.radius).toFixed(2)+'px,'+(Math.sin(a)*o.cfg.radius).toFixed(2)+'px)'});
+  o.ghosts.forEach(g=>{const a=o.angle+(g.idx/n)*Math.PI*2-g.lag;g.el.style.transform='translate('+(Math.cos(a)*o.cfg.radius).toFixed(2)+'px,'+(Math.sin(a)*o.cfg.radius).toFixed(2)+'px)'});
+  o.raf=requestAnimationFrame(tick);
+ };
+ o.raf=requestAnimationFrame(tick);
+}
+/* 显示加载器（text：主文案，sub：副文案） */
+function tzLoadShow(text,sub){
+ try{
+  const box=$('#tzLoad'); if(!box)return;
+  let w=box.querySelector('.tz-load');
+  if(!w){w=document.createElement('div');w.className='tz-load';box.appendChild(w)}
+  w.innerHTML='<div id="tzOrbitHost"></div><div class="tl-txt"><b id="tzLoadTxt"></b><div class="tl-sub" id="tzLoadSub"></div></div>';
+  const host=w.querySelector('#tzOrbitHost');
+  TZ_ORBIT.host=host; TZ_ORBIT.angle=0; tzOrbitLayout(host);
+  if(TZ_ORBIT.raf)cancelAnimationFrame(TZ_ORBIT.raf); TZ_ORBIT.raf=0; tzOrbitTick();
+  $('#tzLoadTxt').textContent=text||'翻译中…';
+  $('#tzLoadSub').textContent=sub||'';
+ }catch(e){}
+}
+/* 更新文案（不重建粒子） */
+function tzLoadText(text,sub){
+ try{const a=$('#tzLoadTxt'),b=$('#tzLoadSub');if(a)a.textContent=text||'';if(b)b.textContent=sub||''}catch(e){}
+}
+function tzLoadHide(){
+ try{const box=$('#tzLoad');if(box)box.innerHTML='';}catch(e){}
+ TZ_ORBIT.host=null; if(TZ_ORBIT.raf){cancelAnimationFrame(TZ_ORBIT.raf);TZ_ORBIT.raf=0} TZ_ORBIT.dots=[];TZ_ORBIT.ghosts=[];
+}
 function tzSourceData(src){
  try{
   if(src&&src.tagName==='CANVAS')return src.toDataURL('image/png');
@@ -3930,6 +3992,7 @@ async function doTz(){
  console.log('[图片翻译] 本次引擎：'+engMsg);toast('翻译引擎：'+engMsg);
  if(eng!=='svc'&&eng!=='mock'&&!p){toast('请先在「模型配置」启用生图模型，或改用工具服务引擎');return}
  TZ.busy=true;TZ._busyAt=Date.now();const btn=$('#tzGo');if(btn){btn.disabled=true;btn.textContent='翻译中…'}
+ try{tzLoadShow('正在翻译 '+TZ.files.length+' 张图片…','模型正在按原版式重绘英文文字，通常每张 30–90 秒，请勿关闭页面')}catch(e){}
  if(eng!=='mock')await svcHealth();
  const rounds=Math.max(1,Math.min(3,+TZ.rounds||2));
  const fails=[];
@@ -3937,6 +4000,7 @@ async function doTz(){
   clearTzOut();const seen={};
   for(let i=0;i<TZ.files.length;i++){
    const t=TZ.files[i];if(btn)btn.textContent='翻译中 '+(i+1)+'/'+TZ.files.length+'…';
+   try{tzLoadText('正在翻译第 '+(i+1)+' / '+TZ.files.length+' 张：'+t.name,'模型正在按原版式重绘英文文字，请稍候…')}catch(e){}
    await new Promise(r=>setTimeout(r,0));
    let prompt='';try{prompt=tzPromptFor(t)}catch(err){prompt=tzPrompt()}
    console.log('[图片翻译] 开始：'+t.name+' · 引擎 '+eng+' · 轮次 '+rounds+' · 不翻译框 '+tzProtect(t).length+' 个');
@@ -3945,6 +4009,7 @@ async function doTz(){
     let cv;
     if(eng==='mock'){
      if(btn)btn.textContent='模拟翻译 '+(i+1)+'/'+TZ.files.length+'…';
+     try{tzLoadText('模拟翻译第 '+(i+1)+' / '+TZ.files.length+' 张：'+t.name,'Mock 演示：不调用 API')}catch(e){}
      await new Promise(r=>setTimeout(r,600));
      cv=tzMockImg(t);console.log('[图片翻译] MOCK 模拟完成（未调用 API）：'+t.name);
     }else{
@@ -3953,6 +4018,7 @@ async function doTz(){
     console.log('[图片翻译] 第 1 轮完成：'+t.name);
     for(let rd=2;rd<=rounds;rd++){
      if(btn)btn.textContent='补漏第 '+rd+' 轮 ('+(i+1)+'/'+TZ.files.length+')…';
+     try{tzLoadText('第 '+(i+1)+' / '+TZ.files.length+' 张：补漏第 '+rd+' 轮…','检查英文是否漏译/残留中文，再重绘一次')}catch(e){}
      await new Promise(r=>setTimeout(r,0));
      try{
       const im2=await tzOnce(cv,tzPromptPass2(t),p,eng,m=>console.log('[图片翻译] '+m));
@@ -3984,7 +4050,7 @@ async function doTz(){
   renderTz();
   if(fails.length){console.warn('[图片翻译] 未成功：\n'+fails.join('\n'));toast('有 '+fails.length+' 张未处理成功：已自动尝试图片编辑模式，请稍后重试，或在「高级设置」里检查模型')}
   else toast('翻译完成 '+TZ.out.length+'/'+TZ.files.length+' 张，请人工复核英文文案');
- }finally{TZ.busy=false;const g=$('#tzGo');if(g){g.disabled=false;g.textContent='批量翻译并生成 '+TZ.files.length+' 张'}}
+ }finally{TZ.busy=false;try{tzLoadHide()}catch(e){};const g=$('#tzGo');if(g){g.disabled=false;g.textContent='批量翻译并生成 '+TZ.files.length+' 张'}}
 }
 $('#tzInput').onchange=e=>{tzRead(e.target.files);e.target.value=''};
 function renderTzPanel(){const p=$('#tzPanel');if(!p)return;p.innerHTML='';
@@ -4005,9 +4071,10 @@ function renderTzPanel(){const p=$('#tzPanel');if(!p)return;p.innerHTML='';
   '<div class="tip warn" style="margin-top:6px">翻译只改文字内容与字形，不改商品、包装图案与构图；英文译法、规格与合规信息请人工复核后再上架。</div>');
  const curTz=tzCur(),pr=curTz?tzProtect(curTz):[];
  add('<div class="hd"><span>🛡️</span>不翻译选框<span class="tag">框内保持原样</span></div>'+(curTz?(pr.length?'<div style="max-height:150px;overflow:auto">'+pr.map((b,i)=>'<div style="display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:6px;margin-bottom:3px;background:var(--card)"><span style="font-size:12px;font-weight:700;color:#b23c00">不译'+(i+1)+'</span><span style="flex:1;font-size:12px;color:var(--tx3)">'+Math.round(b.x1*100)+'%,'+Math.round(b.y1*100)+'% → '+Math.round(b.x2*100)+'%,'+Math.round(b.y2*100)+'%</span><button data-tzprdel="'+i+'" style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--errbg);color:var(--err)">删除</button></div>').join('')+'</div>':'<div style="font-size:12px;color:var(--tx3);padding:6px 2px">还没有选框；在左侧图上按住拖动即可框选（可多个）。</div>')+'<div class="row" style="margin-top:6px"><button class="rbtn" id="tzPrSync">同步到全部图片</button><button class="rbtn" id="tzPrClear">清空本图</button><button class="rbtn danger" id="tzPrClearAll">清空全部</button></div>':'<div style="font-size:12px;color:var(--tx3);padding:6px 2px">先上传并选中一张图片。</div>')+'<div class="tip gray" style="margin-top:6px">在左侧图上拖框标记「不翻译」区域：提示词会要求 AI 保持不动，成品还会把该区域原图像素贴回，确保框内完全不改动。</div>');
- add('<div class="hd"><span>▶</span>执行<span class="tag">按原文件名 + 后缀输出</span></div><button class="go" id="tzGo">批量翻译并生成 '+TZ.files.length+' 张</button><div class="tip gray" style="margin-top:6px">输出文件名 = 原文件名（去扩展名）+ 后缀 + .'+TZ.fmt+'。</div>');
+ add('<div class="hd"><span>▶</span>执行<span class="tag">按原文件名 + 后缀输出</span></div><button class="go" id="tzGo">批量翻译并生成 '+TZ.files.length+' 张</button><div id="tzLoad"></div><div class="tip gray" style="margin-top:6px">输出文件名 = 原文件名（去扩展名）+ 后缀 + .'+TZ.fmt+'。</div>');
  const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>✅</span>成品<span class="tag">'+TZ.out.length+'</span>'+(TZ.out.length?'<button class="pill" id="tzZip" style="margin-left:auto">打包下载</button><button class="pill" id="tzClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="tzOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';p.appendChild(res);
  setTimeout(()=>{
+  if(TZ.busy){try{tzLoadShow('正在翻译 '+TZ.files.length+' 张图片…','模型正在按原版式重绘英文文字，请勿关闭页面')}catch(e){}}
   const a2=$('#tzAdd2');if(a2)a2.onclick=()=>$('#tzInput').click();
   p.querySelectorAll('[data-tzf]').forEach(d=>d.onclick=e=>{if(e.target.dataset.tzdel!=null)return;TZ.cur=+d.dataset.tzf;renderTz()});
   p.querySelectorAll('[data-tzdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.tzdel;TZ.files.splice(i,1);TZ.cur=Math.max(0,Math.min(TZ.cur,TZ.files.length-1));renderTz()});
