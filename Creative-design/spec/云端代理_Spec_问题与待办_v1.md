@@ -81,3 +81,15 @@
   - minimax → `ok:true`（上游返回 200）
 - 线上工作台 CDP 验证：`testImageProvider(CFG.image[0])` → 状态 400 → 文案「连通（HTTP 400）：空 prompt 被拒属正常，模型可用」（绿色）。
 - 至此云端代理全链路可用：`www.智脑.tech` → Supabase Edge Function `proxy`（带 apikey）→ 方舟/MiniMax。
+
+
+---
+
+## 16:05 图片翻译加载动画（orbit-dots）
+
+- 需求：图片翻译慢，加加载 UI（用 uibits.cn/component/orbit-dots 组件代码）。
+- 实现（`Creative-design/index.html`）：
+  - 新增 `TZ_ORBIT` + `tzOrbitLayout/tzOrbitTick/tzLoadShow/tzLoadText/tzLoadHide`：rAF 驱动，5 粒子 + 3 拖尾 + 虚环 + 霓虹紫 core（浅色页面版配色）；结束 `cancelAnimationFrame` 防残留；`prefers-reduced-motion` 隐藏粒子。
+  - 执行卡按钮下方加 `#tzLoad` 占位；`doTz()` 开始 `tzLoadShow('正在翻译 N 张图片…')`，每张/每轮 `tzLoadText('正在翻译第 i / N 张：文件名', 副文案)`，`finally` 里 `tzLoadHide()`。
+  - `renderTzPanel` 重绘时若 `TZ.busy` 自动恢复加载器显示。
+- 提交 `605e31b0be`；Vercel 自动部署 READY；线上 CDP 实测：`.tz-orbit` 渲染（dots 20 = 5 主粒子+15 拖尾）、transform 随帧变化（粒子在动）、hide 后 rAF=0，0 异常。
