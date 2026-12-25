@@ -745,6 +745,13 @@
 .avatar-wrap{display:flex;align-items:center;gap:6px}
 .logout-link{padding:4px 8px;border:1px solid #000;background:#fff;font:inherit;font-size:11px;cursor:pointer}
 .logout-link:hover{background:#000;color:#fff}
+
+.login-links{margin-top:10px;text-align:right}
+.linkbtn{border:none;background:none;padding:2px 0;font:inherit;font-size:12px;color:#555;text-decoration:underline;cursor:pointer}
+.linkbtn:hover{color:#000}
+.login-forgot{margin-top:10px;padding:10px 12px;border:1px dashed #999;background:#fffdf6;font-size:11px;line-height:1.8;color:#444;text-align:left}
+.login-forgot b{display:block;margin-bottom:4px;color:#000}
+.login-forgot code{background:#000;color:#fff;padding:1px 4px;font-size:11px}
 </style>
 </head>
 <body>
@@ -4232,12 +4239,16 @@ function renderAccount(){
   });
   v.querySelector('#savePwd').addEventListener('click', () => {
     const pw = k => v.querySelector('[data-pw="'+k+'"]').value;
+    const u = currentUser();
     if (!pw('old')){ toast('请输入当前密码'); return; }
+    if (pw('old') !== u.password){ toast('当前密码不正确'); return; }
     if (pw('new').length < 8){ toast('新密码至少 8 位'); return; }
     if (pw('new') !== pw('new2')){ toast('两次输入的新密码不一致'); return; }
     if (pw('new') === pw('old')){ toast('新密码不能与当前密码相同'); return; }
+    u.password = pw('new');
+    persistAuth();
     v.querySelectorAll('[data-pw]').forEach(i => { i.value = ''; });
-    toast('密码已更新（原型演示，不写入真实账号）');
+    toast('密码已更新并同步云端，其他设备下次登录用新密码');
   });
   v.querySelector('[data-twofa]').addEventListener('change', e => {
     state.account.twofa = e.target.checked;
@@ -4854,6 +4865,8 @@ function initLoginGate(){
     if (typeof go === 'function') go({ view: 'overview' });
   };
   if (btn) btn.addEventListener('click', submit);
+  const fg = byId('forgotPwdBtn'), fb = byId('forgotBox');
+  if (fg && fb) fg.addEventListener('click', () => { fb.hidden = !fb.hidden; });
   if (p) p.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
   if (u) u.addEventListener('keydown', e => { if (e.key === 'Enter' && p) p.focus(); });
   /* 已登录（localStorage 有登录态）直接进主界面，否则显示登录页 */
@@ -4880,7 +4893,14 @@ function initLoginGate(){
       <div class="inp"><label for="loginPwd">密码</label><div class="box"><input id="loginPwd" type="password" autocomplete="current-password" placeholder="输入密码" /></div></div>
       <div class="login-err" id="loginErr" hidden></div>
       <button class="btn primary login-btn" id="loginBtn">登录</button>
-      <div class="login-hint">初始账号：admin（管理员）/ xiaochuan（编辑者）/ chenyun（只读），初始密码 cz123456；管理员登录后可在「团队与权限」修改密码与角色。</div>
+      <div class="login-links"><button class="linkbtn" id="forgotPwdBtn" type="button">忘记密码？</button></div>
+      <div class="login-hint">初始账号：admin（管理员）/ xiaochuan（编辑者）/ wanggong / lisheji（编辑者）/ chenyun（只读），初始密码 cz123456。<br>登录后：顶栏头像 →「个人设置」修改密码；管理员：「团队」→ 团队成员的「重置密码」。</div>
+      <div class="login-forgot" id="forgotBox" hidden>
+        <b>忘记密码怎么办？</b>
+        <div>· 管理员已登录：在「团队」页为任意成员 <b>重置密码</b>（同步云端，立刻生效）。</div>
+        <div>· 管理员自己忘了：联系超级管理员账号，或让能登录的人进「团队」页重置。</div>
+        <div>· 都没法登录时：可在 Supabase 控制台把 <code>ck_state</code> 里 <code>key='asset_auth'</code> 这一行删掉，刷新后恢复默认密码 <code>cz123456</code>。</div>
+      </div>
     </div>
   </div>
 </div>
