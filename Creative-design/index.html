@@ -3895,6 +3895,31 @@ function seedreamProvider(){
  const list=CFG.image||[];
  return list.find(p=>p.enabled&&p.endpoint&&/seedream/i.test((p.name||'')+' '+(p.model||'')))||null;
 }
+/* 成品收尾（每轮都调用）：不翻译框贴回原图像素 + 清晰度保护 + 编码 blob */
+async function tzFinalize(t,cv,W,H,eng){
+ const cx=cv.getContext('2d');
+ const pr=typeof tzProtect==='function'?tzProtect(t):[];
+ if(pr.length){
+  try{pr.forEach(b=>{const x1=Math.max(0,Math.round(b.x1*W)),y1=Math.max(0,Math.round(b.y1*H)),x2=Math.min(W,Math.round(b.x2*W)),y2=Math.min(H,Math.round(b.y2*H)),bw=Math.max(2,x2-x1),bh=Math.max(2,y2-y1);const pc=document.createElement('canvas');pc.width=bw;pc.height=bh;pc.getContext('2d').drawImage(t.img,x1,y1,bw,bh,0,0,bw,bh);if(typeof repFeatherMask==='function')repFeatherMask(pc,Math.max(2,Math.round(Math.min(bw,bh)*0.03)));cx.drawImage(pc,x1,y1)});console.log('[图片翻译] 已贴回 '+pr.length+' 个不翻译框：'+t.name)}catch(err){console.warn('[图片翻译] 贴回不翻译框失败：'+err)}
+ }
+ /* 清晰度对齐：右侧图 40% 起 + 左上角用上传原图像素，右侧再做 USM */
+ try{
+  const cxp=cv.getContext('2d');
+  const tpX=Math.round(W*0.40);
+  if(tpX<W){cxp.drawImage(t.img,tpX,0,W-tpX,H,tpX,0,W-tpX,H);if(typeof txmSharpenRect==='function')txmSharpenRect(cv,tpX,0.55)}
+  const tlW2=Math.round(W*0.40),tlH2=Math.round(H*0.20);
+  if(tlW2>0&&tlH2>0)cxp.drawImage(t.img,0,0,tlW2,tlH2,0,0,tlW2,tlH2);
+  console.log('[图片翻译] 已按原图像素保护右侧图与左上角：'+t.name);
+ }catch(err){console.warn('[图片翻译] 清晰度保护失败：'+err)}
+ const mime=TZ.fmt==='jpg'?'image/jpeg':'image/png';
+ const blob=await new Promise(res=>cv.toBlob(res,mime,0.94));
+ return {cv,blob};
+}
+function tzOutName(t,seen){
+ const base=String(t.name||'image').replace(/\.[^.]+$/,'')||'image';let name=base+(TZ.suffix||'')+'.'+TZ.fmt;
+ seen=seen||{};seen[name]=(seen[name]||0)+1;if(seen[name]>1)name=base+(TZ.suffix||'')+'_'+seen[name]+'.'+TZ.fmt;
+ return name;
+}
 async function tzOnce(src,prompt,p,eng,log){
  log=log||function(){};
  if(TZ.guard!==false)prompt+='\n【强制约束】完整保留原图构图、瓶身、分级图表、数字图形、背景光影；仅将「不翻译框」外的中文按术语表替换为对应英文；字体、位置、大小、色调与原图完全对齐；禁止新增或篡改主体元素；负向：禁止变形、重绘产品、图表、标识、Logo。参考权重 '+(TZ.fidelity||0.9)+'，编辑强度 0.25。';
@@ -4016,9 +4041,20 @@ async function doTz(){
     const im1=await tzOnce(t,prompt,p,eng,m=>console.log('[图片翻译] '+m));
     cv=tzFitCanvas(im1,W,H);
     console.log('[图片翻译] 第 1 轮完成：'+t.name);
+    /* 第 1 轮完成即先落地一张成品（用户不用等补漏轮），补漏轮结束后再替换为最终版 */
+    let outIdx=-1,outName='';
+    try{
+     const cv1=document.createElement('canvas');cv1.width=W;cv1.height=H;cv1.getContext('2d').drawImage(cv,0,0);
+     const r1=await tzFinalize(t,cv1,W,H,eng);
+     outName=tzOutName(t,seen);
+     TZ.out.push({name:outName,url:URL.createObjectURL(r1.blob),blob:r1.blob,srcName:t.name});outIdx=TZ.out.length-1;
+     console.log('[图片翻译] 第 1 轮成品已显示：'+outName);
+     renderTzOut();
+     if(btn)btn.textContent='已出图 · 补漏中 ('+(i+1)+'/'+TZ.files.length+')…';
+    }catch(e){console.warn('[图片翻译] 第 1 轮落盘失败：'+(e&&e.message||e))}
     for(let rd=2;rd<=rounds;rd++){
      if(btn)btn.textContent='补漏第 '+rd+' 轮 ('+(i+1)+'/'+TZ.files.length+')…';
-     try{tzLoadText('第 '+(i+1)+' / '+TZ.files.length+' 张：补漏第 '+rd+' 轮…','检查英文是否漏译/残留中文，再重绘一次')}catch(e){}
+     try{tzLoadText('第 '+(i+1)+' / '+TZ.files.length+' 张：第 1 轮已出图，补漏第 '+rd+' 轮…','检查英文是否漏译/残留中文，再重绘一次（成品区已显示第 1 轮结果）')}catch(e){}
      await new Promise(r=>setTimeout(r,0));
      try{
       const im2=await tzOnce(cv,tzPromptPass2(t),p,eng,m=>console.log('[图片翻译] '+m));
@@ -4041,10 +4077,18 @@ async function doTz(){
      if(tlW2>0&&tlH2>0)cxp.drawImage(t.img,0,0,tlW2,tlH2,0,0,tlW2,tlH2);
      console.log('[图片翻译] 已按原图像素保护右侧图与左上角：'+t.name);
     }catch(err){console.warn('[图片翻译] 清晰度保护失败：'+err)}
-    const mime=TZ.fmt==='jpg'?'image/jpeg':'image/png',blob=await new Promise(res=>cv.toBlob(res,mime,0.94));
+    const fin=await tzFinalize(t,cv,W,H,eng);cv=fin.cv;const blob=fin.blob;
+    const mime=TZ.fmt==='jpg'?'image/jpeg':'image/png';
     if(eng!=='mock'){const dr=tzDiffRatio(cv,t.img);console.log('[图片翻译] 与原图差异率 '+dr.toFixed(4));if(dr<0.004)toast('第 '+(i+1)+' 张返回与原图几乎一致：模型可能没有执行翻译（请确认选的是编辑协议模型，而不是文生图/占位）')}
-    const base=String(t.name||'image').replace(/\.[^.]+$/,'')||'image';let name=base+(TZ.suffix||'')+'.'+TZ.fmt;seen[name]=(seen[name]||0)+1;if(seen[name]>1)name=base+(TZ.suffix||'')+'_'+seen[name]+'.'+TZ.fmt;
-    TZ.out.push({name:name,url:URL.createObjectURL(blob),blob:blob,srcName:t.name});console.log('[图片翻译] 完成：'+t.name+' → '+name);
+    const base=String(t.name||'image').replace(/\.[^.]+$/,'')||'image';let name=outName||tzOutName(t,seen);
+    if(outIdx>=0&&TZ.out[outIdx]){
+     /* 补漏轮后替换第 1 轮的临时成品（同一文件名），释放旧 blob URL */
+     try{URL.revokeObjectURL(TZ.out[outIdx].url)}catch(e){}
+     TZ.out[outIdx]={name:name,url:URL.createObjectURL(blob),blob:blob,srcName:t.name};
+     console.log('[图片翻译] 补漏完成，已替换成品：'+t.name+' → '+name);
+    }else{
+     TZ.out.push({name:name,url:URL.createObjectURL(blob),blob:blob,srcName:t.name});console.log('[图片翻译] 完成：'+t.name+' → '+name);
+    }
    }catch(e){const msg=String(e&&e.message||e).slice(0,160);fails.push(t.name+'：'+msg);console.error('[图片翻译] 失败：'+t.name,e)}
   }
   renderTz();
