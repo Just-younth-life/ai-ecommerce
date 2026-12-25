@@ -228,8 +228,8 @@
   .reset-link:hover{border-bottom-color:#000}
 
   .table-card{overflow-x:auto;border:2px solid #000}
-  .trow{display:grid;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid #000;min-height:72px;background:#fff;transition:background .2s ease,color .2s ease}
-  .trow.head{height:48px;min-height:48px;border-top:none;border-bottom:2px solid #000;background:#000;color:#fff}
+  .trow{display:grid;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #000;min-height:58px;background:#fff;transition:background .2s ease,color .2s ease}
+  .trow.head{height:44px;min-height:44px;border-top:none;border-bottom:2px solid #000;background:#000;color:#fff}
   .trow.head > div{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
   .trow.body{cursor:pointer}
   .trow.body:hover{background:#000;color:#fff}
@@ -237,7 +237,7 @@
   .trow.body:hover .tag.mute{border-color:#fff;background:#000}
   .trow.body:hover .thumb{border-color:#fff}
   .trow.body:last-child{border-bottom:none}
-  .trow > div{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .trow > div{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .trow .nm{font-weight:700}
   .trow .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.02em}
   .trow .ch-cell,.trow .asset-mini,.trow .cell-prog{white-space:normal;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -339,6 +339,9 @@
 .trow.body:hover .prod-del{border-color:#fff;background:transparent;color:#fff}
 .trow.body:hover .prod-del:hover{background:#e60012;border-color:#e60012;color:#fff}
 .trow.body.dragging{opacity:.4}
+.trow.body.focus-row{background:var(--yellow);animation:focusRowPulse 1.2s ease 1}
+.trow.body.focus-row:hover{background:#000;color:#fff}
+@keyframes focusRowPulse{0%,100%{background:var(--yellow)}50%{background:#fff}}
 .trash-btn.drop-hover{background:#e60012;color:#fff;border-color:#e60012;transform:scale(1.08)}
 .trash-btn{position:relative}
 .trash-btn .badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;background:var(--pink);color:#fff;font-size:10px;font-weight:900;line-height:18px;text-align:center;letter-spacing:0;border:2px solid #fff}
@@ -830,43 +833,47 @@
 .dash-alert .btn.tiny{flex:none;padding:3px 8px;font-size:11px}
 .panel-head .btn.tiny{padding:3px 8px;font-size:11px}
 
-/* 登录页（深色企业登录卡：头像图标 + 用户名/密码 + 记住我 + 忘记密码 + 蓝色登录按钮） */
-.login-view{position:fixed;inset:0;z-index:9999;background:#0b1626;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+/* 登录页：与进入页同一套视觉语言（黑白粗边 + 黄色高亮 + 粉/黄点缀） */
+.login-view{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
 .login-view[hidden]{display:none !important}
 .login-view::before{content:'';position:absolute;inset:0;background:
-  radial-gradient(720px 420px at 18% 12%, rgba(31,99,255,.28), transparent 62%),
-  radial-gradient(620px 380px at 86% 88%, rgba(0,194,255,.18), transparent 60%);pointer-events:none}
-.login-card{position:relative;width:min(460px,100%);background:linear-gradient(180deg,#132540 0%,#0d1a2e 100%);border:1px solid rgba(120,170,255,.28);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);padding:38px 38px 30px;color:#e8f0ff}
-.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
-.login-brand .brand-mark{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2f6bff,#1aa7ff);color:#fff;font-size:16px;font-weight:900;letter-spacing:.02em;box-shadow:0 8px 22px rgba(47,107,255,.45)}
-.login-brand .login-title{font-size:16px;font-weight:700;color:#cfe0ff;letter-spacing:.04em}
-.login-view h1.login-h1{font-size:34px;font-weight:900;color:#fff;letter-spacing:.02em;margin:0 0 8px;line-height:1.15}
-.login-view .login-sub{font-size:13px;color:#8ea4c9;line-height:1.6;margin:0 0 26px}
-.login-form .inp{margin-bottom:16px}
+  linear-gradient(90deg,#000 2px,transparent 2px) 0 0/100% 100% no-repeat;pointer-events:none}
+.login-card{position:relative;width:min(460px,100%);background:#fff;border:2px solid #000;box-shadow:10px 10px 0 #000;color:#000;overflow:hidden}
+.login-brand{display:flex;align-items:center;gap:12px;padding:16px 22px;background:#000;color:#fff}
+.login-brand .brand-mark{width:40px;height:40px;border:2px solid #fff;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;letter-spacing:-.02em;flex:none}
+.login-brand .login-title{font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.login-body{padding:28px 28px 26px}
+.login-view h1.login-h1{font-size:40px;font-weight:900;color:#000;letter-spacing:-.03em;line-height:1.05;margin:0 0 10px}
+.login-view h1.login-h1 mark{background:var(--yellow);color:#000;padding:0 6px}
+.login-view .login-sub{font-size:13px;color:#000;line-height:1.6;margin:0 0 22px;font-weight:700;display:flex;align-items:center;gap:8px}
+.login-view .login-sub::before{content:'';width:24px;height:2px;background:#000;flex:none}
+.login-form .inp{margin-bottom:12px}
 .login-form .inp > label{display:none}
-.login-form .box{display:flex;align-items:center;gap:12px;height:54px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(120,170,255,.26);transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
-.login-form .box:focus-within{border-color:#2f8bff;background:rgba(255,255,255,.07);box-shadow:0 0 0 4px rgba(47,139,255,.16)}
-.login-form .box .ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:#7fb2ff}
-.login-form .box input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:none;outline:none;background:transparent;color:#eaf1ff;font:inherit;font-size:15px;font-weight:600;letter-spacing:.02em}
-.login-form .box input::placeholder{color:#6b82ab;font-weight:500}
-.login-form .box input:-webkit-autofill{-webkit-text-fill-color:#eaf1ff !important;caret-color:#eaf1ff;transition:background-color 9999s ease 0s}
-.login-form .box input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px #1b3152 inset}
-.login-form .box .pwd-eye{flex:none;width:30px;height:30px;border:none;background:transparent;color:#6f88b3;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px}
-.login-form .box .pwd-eye:hover{color:#cfe0ff;background:rgba(255,255,255,.07)}
-.login-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 20px;font-size:13px}
-.login-remember{display:inline-flex;align-items:center;gap:8px;color:#b9c9e6;cursor:pointer;user-select:none}
+.login-form .box{display:flex;align-items:center;gap:12px;height:52px;padding:0 14px;border:2px solid #000;background:#fff;transition:background .2s ease,color .2s ease}
+.login-form .box:focus-within{background:#000;color:#fff}
+.login-form .box .ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:currentColor}
+.login-form .box input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:none;outline:none;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:700;letter-spacing:.02em}
+.login-form .box input::placeholder{color:inherit;opacity:.5;font-weight:500}
+.login-form .box input:-webkit-autofill{-webkit-text-fill-color:currentColor;caret-color:currentColor;transition:background-color 9999s ease 0s}
+.login-form .box .pwd-eye{flex:none;width:32px;height:32px;border:2px solid currentColor;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s ease,color .15s ease}
+.login-form .box .pwd-eye:hover{background:currentColor}
+.login-form .box .pwd-eye:hover svg{stroke:#fff}
+.login-form .box:focus-within .pwd-eye:hover{background:#fff}
+.login-form .box:focus-within .pwd-eye:hover svg{stroke:#000}
+.login-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 18px;font-size:13px}
+.login-remember{display:inline-flex;align-items:center;gap:8px;color:#000;cursor:pointer;user-select:none;font-weight:700}
 .login-remember input{position:absolute;opacity:0;width:1px;height:1px}
-.login-remember .ck{width:18px;height:18px;border-radius:5px;border:1px solid rgba(120,170,255,.5);background:rgba(255,255,255,.04);display:inline-flex;align-items:center;justify-content:center;color:#fff;transition:background .15s ease,border-color .15s ease}
-.login-remember input:checked + .ck{background:#2f7bff;border-color:#2f7bff}
-.login-forgot{color:#3f9dff;text-decoration:none;font-weight:600;background:none;border:none;cursor:pointer;font:inherit;font-size:13px}
-.login-forgot:hover{text-decoration:underline}
-.login-btn{width:100%;height:52px;border:none;border-radius:12px;background:linear-gradient(135deg,#2f6bff 0%,#2fb6ff 100%);color:#fff;font-size:16px;font-weight:800;letter-spacing:.12em;cursor:pointer;box-shadow:0 10px 26px rgba(47,107,255,.38);transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
-.login-btn:hover{filter:brightness(1.08);box-shadow:0 14px 34px rgba(47,107,255,.5)}
-.login-btn:active{transform:translateY(1px)}
-.login-btn:disabled{opacity:.65;cursor:not-allowed}
-.login-err{margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,90,90,.5);background:rgba(255,70,70,.12);color:#ff9d9d;font-size:12px;line-height:1.6}
-.login-hint{margin-top:16px;font-size:12px;color:#7f95bc;line-height:1.7;text-align:center}
-.login-hint b{color:#b9cdee}
+.login-remember .ck{width:18px;height:18px;flex:none;border:2px solid #000;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:transparent;transition:background .15s ease,border-color .15s ease}
+.login-remember input:checked + .ck{background:#000;color:#fff}
+.login-forgot{color:#000;text-decoration:none;font-weight:700;background:none;border:none;cursor:pointer;font:inherit;font-size:13px;border-bottom:2px solid transparent}
+.login-forgot:hover{border-bottom-color:var(--pink);color:var(--pink)}
+.login-btn{width:100%;height:52px;border:2px solid #000;background:#000;color:#fff;font-size:16px;font-weight:900;letter-spacing:.14em;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.login-btn:hover{background:#fff;color:#000}
+.login-btn:active{background:var(--pink);border-color:var(--pink);color:#fff}
+.login-btn:disabled{opacity:.5;cursor:not-allowed}
+.login-err{margin:0 0 12px;padding:10px 12px;border:2px solid #000;background:var(--yellow);color:#000;font-size:12px;line-height:1.6;font-weight:700}
+.login-hint{margin-top:14px;font-size:12px;color:#000;line-height:1.7;text-align:center;opacity:.75}
+.login-hint b{color:#000;font-weight:900}
 .account-chip{display:inline-flex;align-items:center;gap:6px}
 .account-chip .ac-dot{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 2px #fff;flex:none}
 .avatar-wrap{display:flex;align-items:center;gap:6px}
@@ -969,8 +976,9 @@
 
 <div class="login-view" id="loginView" hidden>
   <div class="login-card">
-    <div class="login-brand"><span class="brand-mark">川珍</span><span class="login-title">运营上架资料库</span></div>
-    <h1 class="login-h1">欢迎登录</h1>
+    <div class="login-brand"><span class="brand-mark">川珍</span><span class="login-title">运营上架资料库 · 登录</span></div>
+    <div class="login-body">
+    <h1 class="login-h1">欢迎<mark>登录</mark></h1>
     <div class="login-sub">请使用企业账号登录系统</div>
     <div class="login-form">
       <div class="inp">
@@ -989,6 +997,7 @@
       </div>
       <button class="login-btn" id="loginBtn">登录</button>
       <div class="login-hint">账号由管理员在「团队权限」里统一分配 · 登录状态保存在本机浏览器</div>
+    </div>
     </div>
   </div>
 </div>
@@ -3741,7 +3750,7 @@ function bindScan(){
       v.querySelector('#assetAgain').addEventListener('click', resetAssetIntake);
       const rst = v.querySelector('#assetReset');
       if (rst) rst.addEventListener('click', resetAssetIntake);
-      v.querySelector('#assetToProducts').addEventListener('click', () => go({view:'products', page:1, q:'', fCh:'', fCat:''}));
+      v.querySelector('#assetToProducts').addEventListener('click', () => locateProductInList(assetResultPids()));
       v.querySelectorAll('[data-gotoasset]').forEach(el => el.addEventListener('click', () => {
         const pid = el.getAttribute('data-gotoasset');
         const p = PRODUCTS.find(x => x.id === pid);
@@ -3911,7 +3920,7 @@ function bindScan(){
 /* ============================================================
    视图 3 · 产品资产库
    ============================================================ */
-const P_COLS = [['主图',56],['UPC 码',146],['商品名称','1fr'],['规格',72],['已标注渠道',252],['创意素材',168],['更新时间',92],['操作',60]];
+const P_COLS = [['主图',52],['UPC 码',132],['商品名称','minmax(150px,1fr)'],['规格',64],['已标注渠道','minmax(88px,132px)'],['创意素材','minmax(150px,196px)'],['更新时间',86],['操作',44]];
 const FR_FLOOR = 200;
 
 function filteredProducts(){
@@ -3933,8 +3942,37 @@ function searchHay(p){
   return parts.join(' ').toLowerCase();
 }
 
+/* 批量入库后「去产品资产库查看」：自动跳到刚归档产品所在的分页，并高亮该行，避免在第 1 页找不到 */
+function assetResultPids(){
+  const set = [];
+  (state.assetResult || []).forEach(r => { if (r && r.status === 'ok' && r.p && set.indexOf(r.p.id) === -1) set.push(r.p.id); });
+  return set;
+}
+function locateProductInList(pids){
+  pids = pids || [];
+  if (!pids.length){ go({view:'products', page:1, q:'', fCh:'', fCat:''}); return; }
+  const first = PRODUCTS.find(p => pids.indexOf(p.id) !== -1);
+  if (!first){ go({view:'products', page:1, q:'', fCh:'', fCat:''}); return; }
+  /* 清掉筛选条件，保证目标产品一定在结果里 */
+  state.q = ''; state.fCh = ''; state.fCat = '';
+  const rows = filteredProducts();
+  const idx = rows.findIndex(p => pids.indexOf(p.id) !== -1);
+  state.page = Math.max(1, Math.floor((idx < 0 ? 0 : idx) / PAGE_SIZE) + 1);
+  state.focusPid = first.id;
+  go({view:'products', page:state.page, q:'', fCh:'', fCat:''});
+  const row = byId('view').querySelector('.trow.body[data-pid="' + first.id + '"]');
+  if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  /* 高亮只在这次跳转生效：稍后清掉，避免下次正常浏览产品库时还亮着 */
+  setTimeout(() => { state.focusPid = null; }, 2600);
+}
+
 function renderProducts(){
-  const minW = P_COLS.reduce((a, c) => a + (typeof c[1] === 'number' ? c[1] : FR_FLOOR), 0) + 16 * (P_COLS.length - 1) + 32;
+  const colMin = c => {
+    if (typeof c === 'number') return c;
+    const m = /minmax\(\s*(\d+)px/.exec(c);
+    return m ? parseInt(m[1], 10) : 90;
+  };
+  const minW = P_COLS.reduce((a, c) => a + colMin(c[1]), 0) + 12 * (P_COLS.length - 1) + 32;
   const tmpl = 'grid-template-columns:' + P_COLS.map(c => typeof c[1] === 'number' ? c[1] + 'px' : c[1]).join(' ') + ';min-width:' + minW + 'px';
 
   const cats = [];
@@ -3964,7 +4002,7 @@ function renderProducts(){
       + '<div class="asset-mini">'+assetMiniHtml(p)+'</div>'
       + '<div>'+esc(p.updated)+'</div>'
       + '<div><button class="prod-del" data-pdel="'+p.id+'" title="删除：移入回收站" aria-label="删除 '+esc(p.name)+'">'+icon('close',14)+'</button></div>';
-    return '<div class="trow body" data-pid="'+p.id+'" draggable="true" title="点击查看详情 · 可拖到右上角回收站删除" style="'+tmpl+'">'+cells+'</div>';
+    return '<div class="trow body'+(state.focusPid === p.id ? ' focus-row' : '')+'" data-pid="'+p.id+'" draggable="true" title="点击查看详情 · 可拖到右上角回收站删除" style="'+tmpl+'">'+cells+'</div>';
   }).join('') : '<div class="empty">'+icon('search',28)+'<div class="big">没有符合条件的产品资产</div><div class="sub">试试切换渠道或重置筛选条件</div></div>';
 
   const pgBtns = [];
