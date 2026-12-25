@@ -862,7 +862,7 @@
       <div class="avatar" title="个人设置" aria-label="打开个人设置">川</div>
       <button class="logout-link" id="logoutBtn" title="退出登录" aria-label="退出登录">退出</button>
     </header>
-    <div class="asset-cloudbar"><span id="asset-ocr-cloud" class="asset-cloud" title="包装标签 OCR 文字识别服务：线上部署后自动识别标签字段；未部署时可在人工校对里对照标签图补全">🔎 OCR 检测中…</span><span id="asset-cloud" class="asset-cloud">☁ 连接中…</span></div>
+    <div class="asset-cloudbar"><span id="asset-ocr-cloud" class="asset-cloud" hidden title="包装标签 OCR 文字识别服务：线上部署后自动识别标签字段；未部署时可在人工校对里对照标签图补全">🔎 OCR 检测中…</span><span id="asset-cloud" class="asset-cloud">☁ 连接中…</span></div>
     <main class="content" id="view"></main>
     <div class="drag-del-tip" id="dragDelTip">拖到右上角回收站即可删除</div>
   </div>
@@ -881,7 +881,7 @@
   </div>
 </div>
 
-<input type="file" id="fileInput" accept="image/*" multiple hidden />
+<input type="file" id="fileInput" accept="image/*,.zip,application/zip" multiple hidden />
 <div class="toast" id="toast"></div>
 
 <div class="login-view" id="loginView" hidden>
@@ -2190,17 +2190,13 @@ async function probeOcr(){
     const el = document.getElementById('asset-ocr-cloud');
     if (el){
       if (OCR_STATE.ok){
+        el.hidden = false;
         el.textContent = '🔎 OCR 已连接（' + (OCR_STATE.engine || 'ocr') + '）';
         el.className = 'asset-cloud ok';
         el.title = '标签 OCR 服务在线：上传包装标签后可自动识别字段';
-      } else if (OCR_RUNTIME === 'local'){
-        el.textContent = '🔎 本机 OCR 未启动（127.0.0.1:8868）';
-        el.className = 'asset-cloud warn';
-        el.title = '仅在本机开发时需要：先运行本机 OCR 服务（127.0.0.1:8868）后刷新即可自动识别标签；不启动也能在人工校对里补全';
       } else {
-        el.textContent = '🔎 标签自动识别未开通 · 上传后人工补全';
-        el.className = 'asset-cloud warn';
-        el.title = '线上标签 OCR 服务尚未部署：上传标签后不会自动识别字段，可在人工校对里对照标签图补全，流程不受影响';
+        /* OCR 未部署时不再在界面顶部显示黄色提示条（用户要求）；识别链路本身保留 */
+        el.hidden = true;
       }
     }
   }catch(e){}
@@ -2378,6 +2374,15 @@ function scanLinkBar(isAsset){
     + '</div>';
 }
 function renderScan(){
+  try { return renderScanInner(); }
+  catch (e) {
+    try { console.error('[renderScan]', e); } catch (e2) {}
+    const v = byId('view');
+    if (v) v.innerHTML = '<div class="card" style="padding:24px"><div class="section-title">批量入库渲染出错</div><div class="note">' + esc(String(e && e.stack || e)).replace(/\n/g, '<br/>') + '</div></div>';
+    try { toast('批量入库渲染出错：' + (e && e.message || e)); } catch (e2) {}
+  }
+}
+function renderScanInner(){
   const isAsset = state.scanMode === 'asset';
   let html = '<div class="page-title-row">'
     + '<div class="title-col"><div class="kicker">03 / Batch Intake</div><h1>批量入库</h1>'
@@ -2402,12 +2407,14 @@ function renderScan(){
   if (!isAsset){
     const note = byId('view').querySelector('#ocrStateNote');
     if (note){
-      note.textContent = OCR_STATE.ok
-        ? 'OCR 已连接（引擎：' + (OCR_STATE.engine || 'ocr') + '）——上传真实标签后会自动识别字段。'
-        : (OCR_RUNTIME === 'cloud'
-            ? '线上标签自动识别暂未开通：上传真实标签后不会自动识别，下一步进入人工校对对照标签图补全字段即可，不影响入库。'
-            : '本机 OCR 未启动（127.0.0.1:8868）：上传真实标签后进入人工校对对照标签图补全字段即可。');
-      note.style.background = OCR_STATE.ok ? '#e9f7e9' : '#fff3d6';
+      if (OCR_STATE.ok){
+        note.hidden = false;
+        note.textContent = 'OCR 已连接（引擎：' + (OCR_STATE.engine || 'ocr') + '）——上传真实标签后会自动识别字段。';
+        note.style.background = '#e9f7e9';
+      } else {
+        note.hidden = true;
+        note.textContent = '';
+      }
     }
   }
   bindScan();
@@ -2601,12 +2608,12 @@ function assetIntakeHtml(){
            : 'UPC ' + d.upc + ' 未在资产库 · ' + ASSET_KIND_NAME[d.kind])
       : '命名不符合规范（需 UPC_类型_序号.jpg）';
     const ph2 = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#222"/><text x="40" y="40" font-size="10" fill="#fff" text-anchor="middle">预览失败</text></svg>');
+    const key = it.type + ':' + it.idx;
     const thumb = it.thumb
       ? (it.previewError
           ? '<img src="'+ph2+'" alt="'+esc(it.file)+' 预览失败" />'
           : '<img src="'+it.thumb+'" data-aimg="'+key+'" alt="'+esc(it.file)+' 预览" onerror="this.onerror=null;this.src=\''+ph2+'\'" />')
       : '<img src="'+artSvg(d ? d.kind : 'main', p || {hue:12, short:'素材'}, 0)+'" alt="'+esc(it.file)+' 预览" />';
-    const key = it.type + ':' + it.idx;
     return '<div class="sample-tile-wrap">'
       + '<div class="sample-tile'+(it.sel ? ' active' : '')+'" data-afile="'+key+'" role="button" tabindex="0" aria-pressed="'+(it.sel ? 'true' : 'false')+'">'
       +   '<button type="button" class="ck-hit" data-atoggle="'+key+'" aria-label="选择或取消选择 '+esc(it.file)+'"><span class="ck-box">'+(it.sel ? icon('check',12) : '')+'</span></button>'
@@ -2641,10 +2648,11 @@ function assetIntakeHtml(){
     + '<div class="section-title">上传主图 / 详情图 / 标签 JPG 文件包</div>'
     + '<div class="dropzone" id="assetDropzone" role="button" tabindex="0" aria-label="点击或拖拽上传主图、详情图、标签文件包">'+icon('image',24)
     +   '<div class="dz-t">把素材文件夹 / 文件包（主图 / 详情图 / 标签）整夹拖到这里，或点击选择</div>'
-    +   '<div class="dz-s">支持 JPG / PNG 多选；<b>整文件夹一键上传</b>：选中文件夹，里面的图片全部带入，按文件名自动识别 UPC 与素材类型</div></div>'
-    + '<div class="btn-row"><button class="btn" id="assetFolderBtn" title="一次选中整个文件夹，自动带入文件夹里所有子目录的图片">'+icon('inbox',14)+'上传整个文件夹</button>'
+    +   '<div class="dz-s">支持 JPG / PNG 多选、<b>整个文件夹（含两层子目录）</b>、<b>.zip 压缩包</b>：解压后按文件名自动识别 UPC 与素材类型</div></div>'
+    + '<div class="btn-row"><button class="btn" id="assetFolderBtn" title="一次选中整个文件夹（可含两层子目录），带入里面所有 JPG / PNG">'+icon('inbox',14)+'上传整个文件夹</button>'
+    +   '<button class="btn" id="assetZipBtn" title="选一个 .zip 压缩包，自动解压并带入里面的 JPG / PNG">'+icon('box',14)+'上传 ZIP 压缩包</button>'
     +   '<button class="btn" id="assetAddQuick">'+icon('plus',14)+'添加图片</button>'
-    +   '<span class="spacer"></span><span class="note">整夹上限 120 张/次</span></div>'
+    +   '<span class="spacer"></span><span class="note">上限 120 张/次 · 支持多层文件夹与 ZIP</span></div>'
     + rules + noteHtml
     + '<div class="btn-row"><button class="btn tiny" id="assetAllOn" title="全选">全选</button>'
     +   '<button class="btn tiny" id="assetAllOff" title="取消全选">取消全选</button>'
@@ -2790,8 +2798,11 @@ function scanStep1Html(){
     + '<div class="card scan-card">'
     +   '<div class="section-title">01 批量上传包装标签 JPG</div>'
     +   '<div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="点击或拖拽上传标签图片">'+icon('camera',24)
-    +     '<div class="dz-t">把包装标签 JPG 批量拖到这里，或点击选择本地文件</div>'
-    +     '<div class="dz-s">支持 JPG / PNG 多选；真实文件自动识别 UPC / 执行标准 / 配料表，识别不到或 OCR 未部署时进入人工校对（对照标签图补全即可）</div></div>'
+    +     '<div class="dz-t">把包装标签 JPG 批量拖到这里，或点击选择本地文件 / 文件夹 / ZIP</div>'
+    +     '<div class="dz-s">支持 JPG / PNG 多选、整个文件夹（含两层子目录）与 .zip 压缩包；真实文件自动识别 UPC / 执行标准 / 配料表，识别不到时进入人工校对（对照标签图补全即可）</div></div>'
+    +   '<div class="btn-row"><button class="btn" id="tagFolderBtn" title="一次选中整个文件夹（可含两层子目录），带入里面所有 JPG / PNG">'+icon('inbox',14)+'上传整个文件夹</button>'
+    +     '<button class="btn" id="tagZipBtn" title="选一个 .zip 压缩包，自动解压并带入里面的 JPG / PNG">'+icon('box',14)+'上传 ZIP 压缩包</button>'
+    +     '<span class="spacer"></span><span class="note">上限 60 张/次 · 支持多层文件夹与 ZIP</span></div>'
     +   '<div class="note" id="ocrStateNote"></div>'
     +   '<div class="note">自动流程：<b>OCR 提取标签字段</b>（UPC 取条形码下方 13 位数字、执行标准取「产品标准代号」、SC 取 14 位编号）→ <b>UPC 校验与资产库去重</b> → 新品自动入库并归档标签 JPG；重复 UPC 一律自动跳过并关联已有资产，不覆盖更新；只有低置信度/未识别到 UPC 的标签才进入人工校对。</div>'
     +   '<div class="section-title">入库后自动标注渠道（可选，作用于本批新品）</div>'
@@ -2932,14 +2943,16 @@ function addProductFromData(d, chFlags){
   return p;
 }
 
-function addUploadFiles(files){
+function addUploadFiles(files, opts){
   if (!requireCan('import', '导入标签图')) return;
-  const imgs = Array.from(files || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
-  if (!imgs.length){ toast('请选择 JPG / PNG 图片'); return; }
-  if (imgs.length > 60){ toast('单次最多上传 60 张标签，请分批'); return; }
+  const all = Array.from(files || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
+  if (!all.length){ toast('请选择 JPG / PNG 图片'); return; }
+  let imgs = all;
+  if (imgs.length > 60){ imgs = imgs.slice(0, 60); toast('单次最多 60 张标签：已带入前 60 张，其余请分批上传'); }
   imgs.forEach(f => state.uploads.push({name:f.name, url:fileUrl(f), file:f, sel:true, previewError:false}));
   if (state.view === 'scan') { if (state.scanStep !== 1) state.scanStep = 1; renderScan(); }
-  toast('已添加 ' + imgs.length + ' 张标签 JPG，等待批量识别');
+  const src = (opts && opts.fromZip) ? 'ZIP 已解压并带入 ' : ((opts && opts.folder) ? '文件夹已带入 ' : '已添加 ');
+  toast(src + imgs.length + ' 张标签 JPG，等待批量识别');
 }
 
 /* 给 blob: URL 重新生成对象 URL（若旧 URL 失效或创建失败时兜底） */
@@ -2956,9 +2969,9 @@ function refreshUploadUrl(u){
 function addAssetFiles(files, opts){
   if (!requireCan('import', '导入素材图')) return;
   const replace = !!(opts && opts.replace);
-  const imgs = Array.from(files || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
+  let imgs = Array.from(files || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
   if (!imgs.length){ toast('请选择 JPG / PNG 图片文件包'); return; }
-  if (imgs.length > 120){ toast('单次最多上传 120 张素材，请分批'); return; }
+  if (imgs.length > 120){ imgs = imgs.slice(0, 120); toast('单次最多 120 张素材：已带入前 120 张，其余请分批上传'); }
   if (replace){
     (state.assetUploads || []).forEach(u => { try { URL.revokeObjectURL(u.url); } catch (e) {} });
     state.assetUploads = [];
@@ -2971,7 +2984,138 @@ function addAssetFiles(files, opts){
   /* 进入素材批量入库模式时如果还停在标签模式的扫描页，重新渲染当前模式（否则显示的仍是旧步骤） */
   if (state.view === 'scan'){ state.scanMode = 'asset'; state.scanStep = 1; }
   renderScan();
-  toast((opts && opts.folder ? '整夹已带入 ' : '已添加 ') + imgs.length + ' 张素材，等待解析文件名');
+  toast(((opts && opts.fromZip) ? 'ZIP 已解压并带入 ' : ((opts && opts.folder) ? '文件夹已带入 ' : '已添加 ')) + imgs.length + ' 张素材，等待解析文件名');
+}
+
+/* ============================================================
+   ZIP 解压（纯前端、无第三方库）：读中央目录 → 取图片条目 → deflate 解压
+   支持 store(0) 与 deflate(8)；解压用浏览器原生 DecompressionStream('deflate-raw')
+   （Chrome 80+ / Edge 80+ / Safari 16.4+ / Firefox 113+）。
+   返回 [{name, file}]，只保留 JPG / PNG，跳 __MACOSX、.DS_Store、隐藏文件。
+   ============================================================ */
+function unzipImages(arrayBuffer, cb){
+  try {
+    const u8 = new Uint8Array(arrayBuffer);
+    const dv = new DataView(arrayBuffer);
+    /* 1) 找 End of Central Directory (EOCD)：从尾部往前找签名 0x06054b50 */
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65535); i--){
+      if (dv.getUint32(i, true) !== 0x06054b50) continue;
+      /* 必须确认该位置 + 22 + 注释长度 == 文件尾，避免把图片数据里的巧合字节当成 EOCD */
+      const clen = dv.getUint16(i + 20, true);
+      if (i + 22 + clen === u8.length){ eocd = i; break; }
+    }
+    if (eocd < 0){
+      /* 再宽松兜底一次：任意位置的签名（有些工具会带额外尾注） */
+      for (let i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65535); i--){
+        if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+      }
+    }
+    if (eocd < 0) return cb(null, '不是有效的 ZIP 文件（找不到目录结尾）');
+    const total = dv.getUint16(eocd + 10, true);
+    let off = dv.getUint32(eocd + 16, true);
+    /* 有些 ZIP（zip64）中央目录偏移在 0xFFFFFFFF，此时按本地头顺序扫描兜底 */
+    if (off === 0xFFFFFFFF || (off >= 4 && dv.getUint32(off, true) !== 0x02014b50)){
+      const ents = [];
+      let p2 = 0;
+      while (p2 + 30 <= u8.length){
+        if (dv.getUint32(p2, true) !== 0x04034b50) break;
+        const flags = dv.getUint16(p2 + 6, true), method = dv.getUint16(p2 + 8, true);
+        const cs = dv.getUint32(p2 + 18, true), us = dv.getUint32(p2 + 22, true);
+        const nl = dv.getUint16(p2 + 26, true), el = dv.getUint16(p2 + 28, true);
+        const nm = new TextDecoder('utf-8').decode(u8.subarray(p2 + 30, p2 + 30 + nl));
+        ents.push({name:nm, flags, method, crc:0, compSize:cs, localOff:p2});
+        p2 += 30 + nl + el + cs;
+        if (cs === 0) break;
+      }
+      if (ents.length){ entries = ents; }
+    }
+    const decoder = new TextDecoder('utf-8');
+    let entries = [];
+    /* 2) 读中央目录：每条 46 字节固定头 + 文件名 + 扩展字段 + 注释 */
+    for (let k = 0; k < total; k++){
+      if (dv.getUint32(off, true) !== 0x02014b50) break;
+      const flags = dv.getUint16(off + 8, true);
+      const method = dv.getUint16(off + 10, true);
+      const crc = dv.getUint32(off + 16, true);
+      const compSize = dv.getUint32(off + 20, true);
+      const nameLen = dv.getUint16(off + 28, true);
+      const extraLen = dv.getUint16(off + 30, true);
+      const commentLen = dv.getUint16(off + 32, true);
+      const localOff = dv.getUint32(off + 42, true);
+      const name = decoder.decode(u8.subarray(off + 46, off + 46 + nameLen));
+      entries.push({name, flags, method, crc, compSize, localOff});
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    /* 3) 过滤：只取图片，跳过目录条目与系统垃圾 */
+    const want = entries.filter(e => {
+      const n = e.name.replace(/\\/g, '/');
+      if (/\/$/.test(n)) return false;
+      const base = n.split('/').pop();
+      if (!base || base.startsWith('.') || n.startsWith('__MACOSX/') || n.split('/').some(x => x === '__MACOSX')) return false;
+      return /\.(jpe?g|png)$/i.test(base);
+    });
+    if (!want.length) return cb({images: [], skipped: entries.length});
+    const out = [];
+    let pending = want.length;
+    const finish = () => { if (--pending === 0) cb({images: out.sort((a, b) => a.name.localeCompare(b.name, 'zh')), skipped: entries.length - out.length}); };
+    const fail = (msg) => { if (!out.err) { out.err = msg; cb(null, msg); } };
+    want.forEach(e => {
+      try {
+        /* 本地文件头 30 字节 + 文件名 + 扩展字段，之后是压缩数据 */
+        const lo = e.localOff;
+        if (dv.getUint32(lo, true) !== 0x04034b50){ return fail('ZIP 本地文件头损坏：' + e.name); }
+        const ln = dv.getUint16(lo + 26, true), lex = dv.getUint16(lo + 28, true);
+        const dataStart = lo + 30 + ln + lex;
+        const comp = u8.subarray(dataStart, dataStart + e.compSize);
+        const base = e.name.split('/').pop();
+        const build = (bytes) => {
+          const mime = /\.png$/i.test(base) ? 'image/png' : 'image/jpeg';
+          const file = new File([bytes], base, {type: mime});
+          out.push({name: base, file});
+          finish();
+        };
+        if (e.method === 0){
+          build(comp);
+        } else if (e.method === 8){
+          if (typeof DecompressionStream === 'undefined') return fail('当前浏览器不支持 ZIP 解压，请升级到新版 Chrome / Edge / Safari 后重试');
+          const ds = new DecompressionStream('deflate-raw');
+          const stream = new Blob([comp]).stream().pipeThrough(ds);
+          new Response(stream).arrayBuffer().then(buf => build(new Uint8Array(buf))).catch(err => fail('解压失败（' + base + '）：' + (err && err.message || err)));
+        } else {
+          fail('不支持的 ZIP 压缩方式（method=' + e.method + '）：' + base);
+        }
+      } catch (err) {
+        fail('解压异常：' + (err && err.message || err));
+      }
+    });
+  } catch (err) {
+    cb(null, '读取 ZIP 失败：' + (err && err.message || err));
+  }
+}
+
+/* 拖动进来的 File 若是 .zip，解压出图片；否则原样返回 */
+function imagesFromDroppedFiles(files, cb){
+  const arr = Array.from(files || []);
+  const zips = arr.filter(f => /\.zip$/i.test(f.name || ''));
+  const others = arr.filter(f => !/\.zip$/i.test(f.name || ''));
+  const direct = others.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
+  if (!zips.length){ cb(direct, []); return; }
+  const fromZip = [];
+  let pending = zips.length;
+  const errors = [];
+  zips.forEach(z => {
+    const rd = new FileReader();
+    rd.onload = () => {
+      unzipImages(rd.result, (res, err) => {
+        if (err) errors.push(z.name + '：' + err);
+        else if (res) res.images.forEach(x => fromZip.push(x.file));
+        if (--pending === 0) cb(direct.concat(fromZip), errors);
+      });
+    };
+    rd.onerror = () => { errors.push(z.name + '：读取失败'); if (--pending === 0) cb(direct.concat(fromZip), errors); };
+    rd.readAsArrayBuffer(z);
+  });
 }
 
 /* 拖拽文件夹时，dataTransfer.items 里是目录条目；递归取出所有图片文件 */
@@ -3005,6 +3149,40 @@ function pickAssetFolder(){
     addAssetFiles(files, {replace:true, folder:true});
   }, true);
 }
+/* 选一个 ZIP 压缩包 → 解压出图片 → 走素材批量入库（mode: 'asset' / 'label'） */
+function pickZip(mode){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.zip,application/zip'; inp.multiple = false;
+  inp.style.position = 'fixed'; inp.style.opacity = '0'; inp.style.pointerEvents = 'none';
+  document.body.appendChild(inp);
+  inp.addEventListener('change', () => {
+    const f = (inp.files || [])[0];
+    if (inp.parentNode) document.body.removeChild(inp);
+    if (!f){ toast('未选择 ZIP 文件，已取消'); return; }
+    toast('正在解压 ' + f.name + ' …');
+    const rd = new FileReader();
+    rd.onload = () => {
+      unzipImages(rd.result, (res, err) => {
+        if (err){ toast('ZIP 解压失败：' + err); return; }
+        const imgs = (res && res.images || []).map(x => x.file);
+        if (!imgs.length){ toast('ZIP 里没有可用的 JPG / PNG 图片'); return; }
+        if (mode === 'label') addUploadFiles(imgs, {folder:true, fromZip:true});
+        else addAssetFiles(imgs, {replace:false, folder:true, fromZip:true});
+        if (res.skipped) toast('已跳过 ' + res.skipped + ' 个非图片 / 系统文件');
+      });
+    };
+    rd.onerror = () => toast('读取 ZIP 失败，请重试');
+    rd.readAsArrayBuffer(f);
+  });
+  inp.click();
+}
+/* 标签批量入库：上传整个文件夹 */
+function pickTagFolder(){
+  pickFiles(true, files => {
+    if (!files.length){ toast('该文件夹里没有 JPG / PNG 图片'); return; }
+    addUploadFiles(files, {folder:true});
+  }, true);
+}
 
 /* 本次上传的整夹结果汇总（入库后在结果页顶部展示） */
 function assetBatchSummary(res){
@@ -3031,7 +3209,7 @@ async function startBatch(){
   /* OCR 不可用时不阻塞：直接进入人工校对，字段空白待补全 */
   try {
     const ocrEl = document.getElementById('asset-ocr-cloud');
-    if (ocrEl && !ocrReady) ocrEl.textContent = OCR_RUNTIME === 'cloud' ? '🔎 标签自动识别未开通 · 上传后人工补全' : '🔎 本机 OCR 未启动（127.0.0.1:8868）';
+    if (ocrEl && !ocrReady) ocrEl.hidden = true;
   } catch (e) {}
   let i = 0;
   for (const it of active){
@@ -3244,6 +3422,8 @@ function bindScan(){
     if (addBtn) addBtn.addEventListener('click', () => pickFiles(true, files => { if (files.length) addAssetFiles(files); }));
     const folderBtn = v.querySelector('#assetFolderBtn');
     if (folderBtn) folderBtn.addEventListener('click', pickAssetFolder);
+    const zipBtn = v.querySelector('#assetZipBtn');
+    if (zipBtn) zipBtn.addEventListener('click', () => pickZip('asset'));
     const allOn = v.querySelector('#assetAllOn'); if (allOn) allOn.addEventListener('click', () => toggleAssetAll(true));
     const allOff = v.querySelector('#assetAllOff'); if (allOff) allOff.addEventListener('click', () => toggleAssetAll(false));
     const pkgBtn = v.querySelector('#assetPkgBtn');
@@ -3261,7 +3441,10 @@ function bindScan(){
       listPanel.addEventListener('dragleave', e => { if (!listPanel.contains(e.relatedTarget)) listPanel.classList.remove('dragging'); });
       listPanel.addEventListener('drop', e => {
         e.preventDefault(); listPanel.classList.remove('dragging');
-        collectDroppedFiles(e, files => addAssetFiles(files, {replace:false, folder:files.length > 1}));
+        collectDroppedFiles(e, files => imagesFromDroppedFiles(files, (imgs, errs) => {
+          if (errs && errs.length) toast('ZIP 解压失败：' + errs[0]);
+          addAssetFiles(imgs, {replace:false, folder:files.length > 1, fromZip:files.some(f => /\.zip$/i.test(f.name||''))});
+        }));
       });
     }
     const adz = v.querySelector('#assetDropzone');
@@ -3271,7 +3454,10 @@ function bindScan(){
       adz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fi.click(); } });
       adz.addEventListener('dragover', e => { e.preventDefault(); adz.style.borderColor = 'var(--pink)'; });
       adz.addEventListener('dragleave', () => { adz.style.borderColor = ''; });
-      adz.addEventListener('drop', e => { e.preventDefault(); adz.style.borderColor = ''; collectDroppedFiles(e, files => addAssetFiles(files, {replace:false, folder:files.length > 1})); });
+      adz.addEventListener('drop', e => { e.preventDefault(); adz.style.borderColor = ''; collectDroppedFiles(e, files => imagesFromDroppedFiles(files, (imgs, errs) => {
+        if (errs && errs.length) toast('ZIP 解压失败：' + errs[0]);
+        addAssetFiles(imgs, {replace:false, folder:files.length > 1, fromZip:files.some(f => /\.zip$/i.test(f.name||''))});
+      })); });
       fi.onchange = () => { addAssetFiles(fi.files); fi.value = ''; };
     }
     v.querySelectorAll('[data-mp-dl]').forEach(el => el.addEventListener('click', () => {
@@ -3320,9 +3506,17 @@ function bindScan(){
       dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fi.click(); } });
       dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor = 'var(--ink)'; });
       dz.addEventListener('dragleave', () => { dz.style.borderColor = ''; });
-      dz.addEventListener('drop', e => { e.preventDefault(); dz.style.borderColor = ''; addUploadFiles(e.dataTransfer.files); });
+      dz.addEventListener('drop', e => { e.preventDefault(); dz.style.borderColor = '';
+        collectDroppedFiles(e, files => imagesFromDroppedFiles(files, (imgs, errs) => {
+          if (errs && errs.length) toast('ZIP 解压失败：' + errs[0]);
+          addUploadFiles(imgs, {folder:files.length > 1, fromZip:files.some(f => /\.zip$/i.test(f.name||''))});
+        })); });
       fi.onchange = () => { addUploadFiles(fi.files); fi.value = ''; };
     }
+    const tagFolderBtn = v.querySelector('#tagFolderBtn');
+    if (tagFolderBtn) tagFolderBtn.addEventListener('click', pickTagFolder);
+    const tagZipBtn = v.querySelector('#tagZipBtn');
+    if (tagZipBtn) tagZipBtn.addEventListener('click', () => pickZip('label'));
     const goBtn = v.querySelector('#batchGo');
     if (goBtn) goBtn.addEventListener('click', startBatch);
     const tagSeries = v.querySelector('#tagSeriesGo');
@@ -3424,7 +3618,7 @@ function renderProducts(){
 
   const headHtml = P_COLS.map(c => '<div>'+esc(c[0])+'</div>').join('');
   const bodyHtml = slice.length ? slice.map(p => {
-    const cells = '<div><img class="thumb" src="'+thumbSrc(p, 0)+'" alt="'+esc(p.name)+' 白底主图缩略图" /></div>'
+    const cells = '<div><img class="thumb" loading="lazy" decoding="async" src="'+thumbSrc(p, 0)+'" alt="'+esc(p.name)+' 白底主图缩略图" /></div>'
       + '<div class="mono">'+(p.upc ? esc(p.upc) : '<span class="upc-none" title="标签上没有条码，待补录">无 UPC</span>')+'</div>'
       + '<div class="nm">'+esc(p.name)+'</div>'
       + '<div>'+esc(p.spec)+'</div>'
@@ -3705,7 +3899,7 @@ function assetGroupHtml(title, kind, count, need, p){
       const cap = title + ' ' + String(i + 1).padStart(2, '0') + '.jpg';
       imgs += '<button class="asset" data-preview data-dl-name="'+esc(assetSeqName(p, kind, i))+'" data-dl-kind="'+kind+'" aria-label="预览 '+esc(p.name)+' '+title+' '+(i + 1)+'">'
         + (kind === 'main' && i === 0 ? '<span class="crown-badge asset-crown">'+crownSvg()+'白底主图</span>' : '')
-        + '<img src="'+src+'" alt="'+esc(p.name)+' '+title+' '+(i + 1)+'" />'
+        + '<img src="'+src+'" alt="'+esc(p.name)+' '+title+' '+(i + 1)+'" loading="lazy" decoding="async" />'
         + '<span>'+cap+'</span></button>';
     }
     if (!count) imgs = '<div class="asset-ph">'+icon('image',20)+'<span>待创意部交付</span></div>';
