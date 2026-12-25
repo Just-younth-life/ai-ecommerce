@@ -288,3 +288,31 @@
 2. 分页按钮数为 0，显示「共 9 个 SKU」；
 3. `locateProductInList(['CZ-JSW-YJ150'])` → page=1、目标行存在、高亮 1 行；
 4. 回归 56/12/10/5/7 全过。
+
+---
+
+# 规格 v16（2026-12-25 17:20）· R15 产品详情页上传标签图自动识别（OCR）+ 线上启用 OCR.space
+
+## 用户反馈（17:13）
+> 为撒我在产品库单独上传标签没有识别??（截图：详情页「标签信息」区标签图上仍是「UPC 待识别」）
+
+## 查实根因
+1. 详情页「管理素材」里给「标签 JPG」分组**添加 / 替换 / 拖拽**图片时，只把图片放进草稿，**完全没有调用 OCR**，也不会回填 `p.upc / p.std / p.sc` 等字段；
+2. 线上 OCR 服务未部署：`/api/ocr` 404，`OCR_SPACE_KEY = ''`，所以 `ocrImage()` 无可用引擎。
+
+## 需求 R15
+### A. 详情页标签图上传 → 自动识别
+- 新增 `runLabelOcrForProduct(p, srcUrl, fileName)`：对上传/替换/拖入的标签图跑 `ocrImage()` → `ocrParseFields()`；
+- 识别结果暂存 `state.assetOcr`，素材编辑区顶部显示提示条 `#assetOcrHint`（成功绿：识别到 N 项；失败黄：OCR 未接入，请手动补全）；
+- `saveAssetDraft()` 保存素材时把识别字段**只填空值**写回产品（不覆盖已有值），toast 提示「已回填标签识别 N 项」；
+- 三处入口接入：`data-as-add`（添加标签 JPG）、`data-as-replace`（替换标签图）、`data-as-drop`（拖拽到标签 JPG 分组）。
+
+### B. 线上启用 OCR.space 免费 key 作为识别兜底
+- `OCR_SPACE_KEY = 'helloworld'`（OCR.space 官方演示 key，测试可用；有正式 key 替换即可）；
+- `ocrSpace()` 过滤 demo key 返回的 `[Note: ...]` 提示行；
+- `ocrImage()` 在 `/api/ocr` 不可用时自动落到 `ocrSpace()`，`probeOcr()` 识别为 `ocr.space` 在线。
+
+## 验收（实测）
+1. 真实标签图（红花椒 180g）走 `ocrImage → ocrParseFields`：`{upc:"6922547694143", std:"GB/T 15691", shelfLife:"18个月", storage:"…", maker:"四川省青川县川珍实业有限公司", origin:"四川省广元市青川县", name:"红花椒"}`，engine=ocr.space；
+2. 详情页素材编辑 → 上传标签图 → 提示条显示「✓ 标签识别成功（N 项）…」→ 保存素材 → `upc/std/sc` 写回产品（mock 场景验证 9 项全部回填）；
+3. 回归 56/12/10/5/7 全过，JS 语法 OK。
