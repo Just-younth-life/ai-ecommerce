@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>川珍 · 运营上架资料库</title>
@@ -748,12 +750,6 @@
 .logout-link{padding:4px 8px;border:1px solid #000;background:#fff;font:inherit;font-size:11px;cursor:pointer}
 .logout-link:hover{background:#000;color:#fff}
 
-.login-links{margin-top:10px;text-align:right}
-.linkbtn{border:none;background:none;padding:2px 0;font:inherit;font-size:12px;color:#555;text-decoration:underline;cursor:pointer}
-.linkbtn:hover{color:#000}
-.login-forgot{margin-top:10px;padding:10px 12px;border:1px dashed #999;background:#fffdf6;font-size:11px;line-height:1.8;color:#444;text-align:left}
-.login-forgot b{display:block;margin-bottom:4px;color:#000}
-.login-forgot code{background:#000;color:#fff;padding:1px 4px;font-size:11px}
 </style>
 </head>
 <body>
@@ -4915,21 +4911,32 @@ function initLoginGate(){
   const lv = byId('loginView');
   if (!lv) return;
   const btn = byId('loginBtn'), u = byId('loginUser'), p = byId('loginPwd'), err = byId('loginErr');
+  let submitting = false;
   const submit = () => {
+    if (submitting) return;
     if (err) err.hidden = true;
-    const ok = doLogin(u ? u.value : '', p ? p.value : '');
-    if (!ok){
-      if (err){ err.hidden = false; err.textContent = '账号或密码不正确，请重新输入（忘记密码请联系管理员重置）'; }
-      return;
-    }
-    hideLogin();
-    if (typeof go === 'function') go({ view: 'overview' });
+    submitting = true;
+    try {
+      const ok = doLogin(u ? u.value : '', p ? p.value : '');
+      if (!ok){
+        if (err){ err.hidden = false; err.textContent = '账号或密码不正确，请重新输入或联系管理员'; }
+        return;
+      }
+      hideLogin();
+      if (typeof go === 'function') go({ view: 'overview' });
+    } finally { submitting = false; }
   };
   if (btn) btn.addEventListener('click', submit);
-  const fg = byId('forgotPwdBtn'), fb = byId('forgotBox');
-  if (fg && fb) fg.addEventListener('click', () => { fb.hidden = !fb.hidden; });
-  if (p) p.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
-  if (u) u.addEventListener('keydown', e => { if (e.key === 'Enter' && p) p.focus(); });
+  const onEnter = (el) => {
+    if (!el) return;
+    const handler = (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); submit(); }
+    };
+    el.addEventListener('keydown', handler);
+    el.addEventListener('keyup', handler);
+  };
+  onEnter(u);
+  onEnter(p);
   /* 已登录（localStorage 有登录态）直接进主界面，否则显示登录页 */
   if (loggedInUser()){ hideLogin(); }
   else { showLogin(); }
@@ -4950,18 +4957,11 @@ function initLoginGate(){
     <div class="login-brand"><span class="brand-mark">川珍</span><span class="login-title">运营上架资料库</span></div>
     <div class="login-sub">请使用公司分配的账号登录 · 权限由管理员在云端配置</div>
     <div class="login-form">
-      <div class="inp"><label for="loginUser">账号</label><div class="box"><input id="loginUser" autocomplete="username" placeholder="如 admin / xiaochuan / CZ-OPS-001" /></div></div>
+      <div class="inp"><label for="loginUser">账号</label><div class="box"><input id="loginUser" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="输入账号" /></div></div>
       <div class="inp"><label for="loginPwd">密码</label><div class="box"><input id="loginPwd" type="password" autocomplete="current-password" placeholder="输入密码" /></div></div>
       <div class="login-err" id="loginErr" hidden></div>
       <button class="btn primary login-btn" id="loginBtn">登录</button>
-      <div class="login-links"><button class="linkbtn" id="forgotPwdBtn" type="button">忘记密码？</button></div>
-      <div class="login-hint">账号由管理员统一分配；忘记密码请联系管理员重置。</div>
-      <div class="login-forgot" id="forgotBox" hidden>
-        <b>忘记密码怎么办？</b>
-        <div>· 管理员已登录：在「团队」页为任意成员 <b>重置密码</b>（同步云端，立刻生效）。</div>
-        <div>· 管理员自己忘了：联系超级管理员账号，或让能登录的人进「团队」页重置。</div>
-        <div>· 都没法登录时：可在 Supabase 控制台把 <code>ck_state</code> 里 <code>key='asset_auth'</code> 这一行删掉，刷新后恢复初始密码（由管理员统一提供）。</div>
-      </div>
+      <div class="login-hint">账号由管理员统一分配。</div>
     </div>
   </div>
 </div>
