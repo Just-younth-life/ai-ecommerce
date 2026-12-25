@@ -316,3 +316,28 @@
 1. 真实标签图（红花椒 180g）走 `ocrImage → ocrParseFields`：`{upc:"6922547694143", std:"GB/T 15691", shelfLife:"18个月", storage:"…", maker:"四川省青川县川珍实业有限公司", origin:"四川省广元市青川县", name:"红花椒"}`，engine=ocr.space；
 2. 详情页素材编辑 → 上传标签图 → 提示条显示「✓ 标签识别成功（N 项）…」→ 保存素材 → `upc/std/sc` 写回产品（mock 场景验证 9 项全部回填）；
 3. 回归 56/12/10/5/7 全过，JS 语法 OK。
+
+---
+
+# 规格 v17（2026-12-25 17:25）· R16 详情页标签 OCR 不落库修复 + 青红花椒粉 UPC 补录
+
+## 用户反馈（17:20）
+> 目前没有识别标签上的 UPC 哇，并在对应的产品信息的 UPC 处修改（截图：青红花椒粉详情页 UPC 处显示「无 UPC · 标签无条码，待补录」，右上角 OCR 已连接 ocr.space）
+
+## 查实
+1. OCR 引擎本身可用：用用户上传的同一张标签图走 `ocrImage → ocrParseFields` 得到
+   `{upc:"6922547693344"(EAN-13 校验通过), std:"GB/T 30391", sc:"SC10251082200016", ingredients:"红花椒", shelfLife:"18个月", storage:"…", spec:"100克", maker:"…", origin:"…", name:"红花椒粉"}`；
+2. **根因：`saveAssets` 点击处理把 `state.assetOcr` 同步清空**，而 `saveAssetDraft` 的 `apply()` 在
+   「有 blob 图片待上传云端」时是 **Promise.then 里异步执行** → 写回时 `state.assetOcr` 已是 null → UPC 等字段写不进产品；
+3. 该产品云端 `upc` 本来就是空（`""`），`std` 是旧值 GB/T 15691（标签图上是 GB/T 30391）。
+
+## 修复
+- `apply()` 内写回 OCR 字段后**立刻** `state.assetOcr = null`（写回完成即清，避免二次写回）；
+- `saveAssets` 点击处理不再同步清 `state.assetOcr`，只读取 `ocrKeys` 用于 toast；
+- 云端 `CZ-JSW-QHFP100`（青红花椒粉 100g）补录 `upc = 6922547693344`（EAN-13 校验通过）、`std = GB/T 30391`、`updated = 12-25 17:20`。
+
+## 验收（实测）
+1. 详情页「管理素材」→ 添加标签 JPG → 选真实标签图 → `state.assetOcr.fields.upc = 6922547693344`，提示条「✓ 标签识别成功（10 项）· UPC：6922547693344…」；
+2. 保存素材（含异步上传路径，mock uploadImage）→ 产品 `upc = 6922547693344`，`state.assetOcr` 清空；
+3. 云端：`CZ-JSW-QHFP100` 的 upc 已补录，详情页 UPC 处显示 `6922547693344`；
+4. 回归 56/12/10/5/7 全过。

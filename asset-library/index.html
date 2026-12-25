@@ -4283,6 +4283,7 @@ function saveAssetDraft(p){
         const v = state.assetOcr.fields[k];
         if (v && (p[k] == null || p[k] === '')){ p[k] = v; ocrFilled++; }
       });
+      state.assetOcr = null;          /* 写回完成即清，避免下一次保存又写回旧识别结果 */
     }
     p.labelUrl = null;
     delete p.labelUrls;
@@ -4887,10 +4888,9 @@ function renderDetail(){
   const saveAssetsBtn = v.querySelector('#saveAssets');
   if (saveAssetsBtn) saveAssetsBtn.addEventListener('click', () => {
     const delN = (state.assetDeleted || []).length;
-    saveAssetDraft(p);
-    state.edit = null; state.assetDraft = null; state.assetDraftNames = null;
     const ocrKeys = state.assetOcr && state.assetOcr.fields ? Object.keys(state.assetOcr.fields).filter(k => state.assetOcr.fields[k]).length : 0;
-    state.assetOcr = null;
+    saveAssetDraft(p);   /* apply() 里会把识别字段写回产品并清掉 state.assetOcr（同步或异步上传后都会执行） */
+    state.edit = null; state.assetDraft = null; state.assetDraftNames = null;
     renderDetail();
     updateTrashBadge();
     toast('素材已保存：主图 ' + p.assets.main + ' · 详情图 ' + p.assets.detail + ' · 标签 ' + p.assets.label + ' 张' + (delN ? '；已删除 ' + delN + ' 张移入回收站' : '') + (ocrKeys ? ' · 已回填标签识别 ' + ocrKeys + ' 项' : ''));
