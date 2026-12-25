@@ -1,103 +1,163 @@
-# 川珍食品电商上架资产库 · 规格 v1（2026-12-25）
+# 川珍 · 运营上架资料库 · 规格 v9（2026-12-25 16:10）
 
-## 背景
+> 单文件前端 `asset-library/index.html`，线上 `https://www.whzmfqm.cn/`，后端 Supabase `ybwwdogsduxizahjggtr`。
+> 本文件是需求 + 验收 + 实施记录的唯一口径；每次改动先写规格（RED），再写测试，再实现（GREEN）。
 
-- 原型文件：`E:\川珍-管培\CZ美工工具\美工工具历史\素材库\川珍食品电商上架资产库_原型.html`（240KB / 3888 行），已复制为 `asset-library/index.html`。
-- 用户需求（2026-12-25）：
-  1. 产品要换成**真实产品**（当前 `PRODUCTS` 是 8 条演示数据）。
-  2. 图片容量：一台电脑约 20G，长期约 100G，目前先跑通少量。
-  3. **独立新站**，域名 `whzmfqm.cn`。
-  4. 放现有 `Just-younth-life/ai-ecommerce` 仓库的**新子目录** `asset-library/`。
-  5. DNS 记录等 Vercel 项目建好后再定；最终用户在阿里云加 `A @` / `CNAME www`。
-  6. 用户是单人使用，现阶段「基本跑通」优先于完备。
+---
 
-## 容量与后端结论（先定结论，再做）
+## 0. 当前基线（2026-12-25 16:10）
 
-| 方案 | 免费容量 | 100G 预估成本 | 结论 |
-|---|---|---|---|
-| **Cloudflare R2** | 10 GB 存储 + 出站流量免费 | 约 **$1.6/月**（90GB 超出 × $0.015） | ✅ **推荐**：容量与成本都对得上 |
-| Supabase Storage | 免费 1 GB；Pro $25/月含 100 GB | Pro 约 ¥180/月 | 仅当不介意付费才可用，免费不够 |
-| 直接进 Git 仓库 | — | — | ❌ 仓库会膨胀到不可用 |
+| 项 | 值 |
+|---|---|
+| 线上域名 | `https://www.whzmfqm.cn/`（根域 308 → www） |
+| 部署方式 | GitHub `Just-younth-life/ai-ecommerce` 的 `asset-library/index.html` → Vercel 自动部署 |
+| 本地文件 | `D:/创意美工/asset-library/index.html`（400,409 字节） |
+| 后端 | Supabase 项目 `ybwwdogsduxizahjggtr`；表 `asset_products` / `asset_files` / `ck_state`；桶 `asset-library`（public，50MB/文件） |
+| 产品数据 | 9 个真实产品（白芷 255g、干辣椒 105g、黑胡椒酱 250g、大红袍红花椒 105g、红花椒 180g、青红花椒粉 100g、艳椒 150g、孜然粒 50g、香叶 10g） |
+| 账号（云端 `ck_state.asset_auth`） | `admin`(超级管理员) / `xiaochuan`、`wanggong`、`lisheji`(编辑者) / `chenyun`(只读)；初始密码均为 `cz123456` |
+| 测试脚本 | `.gh_work/test_asset_search.cjs`(56) / `test_upload_zip.cjs`(12) / `test_preview_modal.cjs`(10) / `test_tag_autopush.cjs`(5) / `test_r5.cjs`(7) |
+| 线上核验 | `python .gh_work/check_live.py`（检查 9 项新功能是否已上线） |
 
-- 跑通阶段（少图、验证链路）：**先用 Supabase Storage 免费 1 GB** 即可（与看板同项目/同密钥，零成本最快落地）。
-- 上量阶段（>1GB）：**切 Cloudflare R2**，代码里只换一个存储适配器（adapter），页面不改。
-- 图片访问必须走**公开读**（bucket public / public URL），否则页面每张图都要鉴权。
-- 图片上传需要「写权限」凭据：**不能把 service_role / secret 放前端**。跑通阶段用 Supabase publishable key + RLS/Storage policy；R2 用预签名或 Worker 代理（后话）。
+---
 
-## 核心架构
+## 1. 需求与实施记录（按时间，R1 → R8）
 
-```
-asset-library/
-├── index.html          # 单页应用（由原型改造）
-├── SPEC.md             # 本规格
-└── assets/             # （可选）拆出的 js/css，先保持单文件
-```
+### R1 · 去掉顶部「标签自动识别未开通」黄色提示（15:20 反馈）
+- **问题**：截图顶部出现「🔎 标签自动识别未开通 · 上传后人工补全」横幅。
+- **规格**：线上未部署 OCR 时隐藏提示条（`#asset-ocr-cloud` `hidden=true` + 不再写文案），批量入库页 `#ocrStateNote` 同步隐藏；**OCR 识别链路代码保留**（以后部署云端 OCR 无需改前端）。
+- **实现**：`probeOcr()` 未连接时 `el.hidden = true`；`ocrStateNote` 未连接时隐藏；顶栏占位默认 `hidden`。
+- **验收**：线上无该文案。
 
-改造目标：
+### R2 · 批量上传：整个文件夹（含两层目录）+ ZIP 压缩包（15:16 反馈）
+- **问题**：前端只能一张张选图，不能批量。
+- **规格**：两个上传区（标签批量入库 / 素材批量入库）都支持：
+  - 选**整个文件夹**（`webkitdirectory`，两层及更深子目录全带入）；
+  - 选 **`.zip`**（纯前端解压，不依赖第三方库；只取 jpg/png，跳 `__MACOSX`、隐藏文件）；
+  - 拖拽：文件夹（`collectDroppedFiles` 递归）与 `.zip`（`imagesFromDroppedFiles`）；
+  - 上限：素材 120 / 标签 60，超限改「带入前 N 张，其余请分批」；
+  - 反馈：toast 区分「ZIP 已解压并带入 / 文件夹已带入 / 已添加」。
+- **实现**：`unzipImages(arrayBuffer, cb)`（EOCD → 中央目录 → `DecompressionStream('deflate-raw')`，含本地头顺序兜底）、`imagesFromDroppedFiles(files, cb)`、按钮 `assetFolderBtn / assetZipBtn / tagFolderBtn / tagZipBtn`、`fileInput accept` 加 `.zip`。
+- **修复**：`assetIntakeHtml` 中 `key` 在声明前使用导致 `renderScan` ReferenceError 白屏 → 调整声明顺序 + `renderScan` 包 try/catch 把错误显示在页面上。
+- **测试**：`test_upload_zip.cjs` 12/12；CDP 实测两层 ZIP 3 图进入两个上传区。
 
-1. **数据层**：`PRODUCTS` 演示数据 → 从 Supabase 读（新表 `asset_products` + `asset_files` 元数据），没有数据时保留演示 Seed 或空态。
-2. **图片层**：`assetSrc()` / `ensureImgs()` / `saveAssetDraft()` 改走 Storage 公开 URL；上传走 Storage API；不再用 `blob:` 或 `artSvg` 占位（无图时显示空态）。
-3. **持久化**：当前原型无 localStorage/后端，刷新即丢 → 改为 Supabase 持久化。
-4. **真实产品**：等用户提供真实产品清单（CSV/Excel 或口述字段），入 `asset_products`。
+### R3 · 上传后的文件预览改为弹窗网格（15:29 反馈）
+- **问题**：上传 23 张后「文件包解析预览」纵向一条条铺开，页面非常长。
+- **规格**：主页不再渲染长列表，上传后**自动弹出** `#assetPreviewModal`（遮罩 + 网格，`min(1100px,94vw)`，最大 88vh 滚动）；网格每张卡片：缩略图 + 文件名 + 匹配结果（红字标注命名不规范/UPC 未入库）+ 替换/删除；顶部全选/取消全选/已选 N/M/打包下载；ESC/遮罩/✕ 关闭；主页只留「查看已上传图片（N 张）」按钮。标签批量入库同样改弹窗（保留删除 + 查看）。
+- **实现**：`openAssetPreviewModal(mode)` / `renderAssetPreviewModal()` / `closeAssetPreviewModal()` / `deleteUploadFile(idx)` / `APV_MODE`；上传成功（多选/文件夹/ZIP/拖拽）后自动弹窗；`bindAssetPreviewModal()` 绑全局事件。
+- **验收**：1440×900 下页面高度 before=after=900；勾选/删除后弹窗计数即时变化。
+- **测试**：`test_preview_modal.cjs` 10/10。
 
-## 数据库（Supabase 新建表，与看板 ck_* 表同项目）
+### R4 · 标签入库直接入库，不用手点（15:32 反馈）
+- **问题**：截图结果页 3 条都是「已跳过/未入库 · UPC 待补全」，要点「保存并入库」才入库。
+- **规格**：`finishBatch()` 中能入库就入库：
+  1. 识别到 UPC 且库里没有 → 自动入库（资产卡 + 标签 JPG 归档 + 云端同步）；
+  2. 没识别到 UPC → 不再停在人工校对：`guessNameFromFile()` 按文件名猜商品名（去日期 2026.12.16、转曲/拷贝/副本、末尾序号）与规格（105g/150g/50g）后**也直接入库**（UPC 待补），结果行写明「未识别到 UPC · 已按文件名自动入库（UPC 待补）」；
+  3. `state.batchEditing = -1`，人工校对表单不再自动弹出（只能手动进）；
+  4. `startBatch / applyAssetBatch / finishBatch` 自动关闭预览弹窗，避免盖住结果页。
+- **测试**：`test_tag_autopush.cjs` 5/5；CDP 实测 2 张无 UPC 标签 → step=3、editing=-1、auto=2。
 
-```sql
--- 产品主数据
-create table if not exists public.asset_products (
-  id text primary key,               -- 如 CZ-2601
-  upc text, name text, short text, cat text, spec text,
-  hue integer default 14,
-  sellpoint text, cost text, size text, weight text, carton text,
-  skus jsonb default '[]',           -- [[规格名, 价格, 库存, true], ...]
-  ingredients text, allergen text, shelf_life text, storage text, std text,
-  sc text, maker text, origin text,
-  assets jsonb default '{"main":0,"detail":0,"label":0}',
-  imgs jsonb default '{"main":[],"detail":[],"label":[]}',   -- 存 Storage 对象路径
-  ch jsonb default '{}',             -- 渠道状态
-  updated text,
-  created_at timestamptz default now()
-);
+### R5 · 标签单独上传要对上产品 + 账号设置入口（15:35 反馈）
+- **A 标签挂产品**：新增
+  - `normProdName()` / `findProductForLabel(file)`：文件名含 13 位 UPC → 精确匹配；否则按产品名（去品牌前缀/日期/转曲/规格/序号）包含匹配；
+  - `appendLabelToProduct(p, src, filename)`：把标签追加到该产品「标签 JPG」分组（`imgs.label` push + `assets.label` 计数 + 上传 Storage + `syncProductCloud`）。
+  - `finishBatch` 的 review / UPC 已存在 / 无 UPC 样本分支都**先匹配已有产品**，命中则 `linked:true`（「已关联到已有产品「…」· 标签 JPG 已追加（当前 N 张）」）不新建；`unifiedGroups` 复用同一匹配。
+  - 新建产品 id 从 `CZ-2600+N` 改 `CZ-T<时间戳尾6位>`，避免与云端旧 id CZ-2605/2606/2607 冲突覆盖。
+  - 实测：`聚山味大红袍红花椒105g标签.jpg` → 挂到 `CZ-JSW-DHP105`（label 1→2）；完全对不上的文件名 → 新建。
+- **B 账号设置入口**：顶栏新增 `#accountBtn`（团队旁）；`@media (max-width:1024px)` 不再隐藏 `.side-foot-links`。
+- **测试**：`test_r5.cjs` 7/7。
 
--- 图片元数据（可选：方便统计/回收站）
-create table if not exists public.asset_files (
-  path text primary key,             -- Storage 对象路径 e.g. products/CZ-2601/main/01.jpg
-  product_id text, kind text,        -- main/detail/label
-  size bigint, mime text,
-  created_at timestamptz default now()
-);
-```
+### R5-B 追加（16:10）· 顶栏显示当前账号
+- 反馈「点开还是没有账号」。线上当时是旧版；同时把入口做得更明显：
+  - 顶栏 `#accountBtn` = 绿点 + 当前登录账号名 + 「· 账号设置」（由 `setCurrentUser()` 写 `#accountChip`，如 `admin · 账号设置`）；
+  - 「个人设置」页统一改名 **账号设置**（标题、面包屑、侧栏文案同步），页面顶部显示「登录账号：admin · 角色：超级管理员」。
+- 实测：登录后顶栏 chip 显示 `admin · 账号设置`，点进账号设置页。
 
-- RLS：匿名只读 `select`；写（insert/update/delete）先对 anon 开放（单人用，与看板同样先跑通，后面收紧）。
-- Storage bucket：`asset-library`（public）。
+### R6 / R7 · 账号密码登录页（16:20～16:25 反馈）
+- 用户明确「主要是账号密码登录」。曾短暂加过「查看可用账号」列表（5 个账号 + 角色），随后按用户意思**去掉**（不在前端暴露账号清单/初始密码提示），改为一句「还没有账号？请找管理员在「团队与权限」里新增成员并分配账号和密码」。
+- 云端 `ck_state.asset_auth` 现状：5 个账号密码均为 `cz123456`（updated 2026-12-25 13:53）。
 
-## 前端改造清单（按文件/函数）
+### R8 · 深色企业登录页（按截图，16:35 反馈）
+- 按用户截图落地：
+  - 整屏深蓝背景 + 光晕，卡片深蓝渐变圆角 18px、细边框、阴影；
+  - 品牌行：红方块「川珍」+ 运营上架资料库；大标题「**欢迎登录**」；副标题「**请使用企业账号登录系统**」；
+  - 输入框：圆角、左图标（用户 / 锁）、占位「用户名 / 账号」「密码」；密码框右侧**眼睛按钮**（`#loginEye` 切换 `type=text/password`）；
+  - 左下「**记住我**」（`#loginRemember`，只记账号名存 `ck_asset_remember_v1`，不存密码；下次打开自动回填）；右下蓝色「**忘记密码？**」（`#loginForgot`，提示找管理员在「团队与权限」重置）；
+  - 蓝色渐变「**登录**」按钮；回车/点击都能登；底部管理员分配说明。
+- 实测：全新访客可见深色登录卡；点眼睛 `type=text`；`admin/cz123456` 登录成功、退出后回填账号。
+- 测试：全量回归 7/56/12/10/5 全过。
 
-| 位置 | 现状 | 目标 |
-|---|---|---|
-| `PRODUCTS`（L925） | 硬编码 8 条演示 | 启动时 `GET /rest/v1/asset_products`，为空则显示空态并保留演示 |
-| `assetSrc(p, kind, i)`（L2536） | 返回内存 `p.imgs` 或 `artSvg` | 返回 Storage 公开 URL（`p.imgs[kind][i]` 已存路径时拼 base） |
-| `ensureImgs(p)` | 内存补位 | 不变或改为读 `p.imgs` |
-| `saveAssetDraft(p)`（L2565） | 写 `p.imgs` 为 blob URL | 上传到 Storage，存**对象路径**，再 upsert `asset_products.imgs` |
-| `addAssetFiles` / `addUploadFiles`（L2151/2160） | 只 push 内存 | 上传 Storage 后写库 |
-| 启动入口 | 无初始化 | `bootAsset()`：读 products → 渲染 |
+---
 
-## 里程碑（先跑通，后上量）
+## 2. 非目标
+- 不部署云端 OCR（只隐藏提示，不改识别链路）；
+- 不做服务端解压（ZIP 在前端解）；
+- 不改数据模型、不改云端表结构、不动 RLS。
 
-**M1（跑通，本次）**
-- 建表 `asset_products` + bucket `asset-library`（public）；
-- 前端接 Supabase 读产品 + 上传/替换/删除图片到 Storage；
-- 部署：`asset-library/` 推 GitHub → Vercel 新项目（Root=asset-library）→ 绑 `whzmfqm.cn` → 用户加 DNS；
-- 验收：打开 `https://whzmfqm.cn/` 能看到产品列表；上传 1 张图刷新后还在；`asset_products.imgs` 有路径记录。
+## 3. 已知限制
+- 文件夹多选不支持（浏览器限制，一次一个）；文件夹/ZIP 超 120/60 张时只带入前 N 张并提示；
+- ZIP 一次只取一个；`DecompressionStream` 需 Chrome/Edge 80+ 或 Safari 16.4+/Firefox 113+；
+- 登录页不提供自助找回密码（找管理员重置）。
 
-**M2（真实产品）**
-- 用户给真实产品清单 → 导入 `asset_products`；演示数据清掉或归档。
+## 4. 变更记录（本文件）
+- v2 15:20 初版（R1/R2 需求 + 计划）；v3 15:35 R3 弹窗；v4 15:35 R4 标签自动入库；v5 15:50 R5 标签匹配 + 账号设置；R5-B 16:10 账号 chip；R6/R7 16:20 登录页文案与去清单；R8 16:35 深色登录页（按截图）。
+- v9 16:10 合并去重为单一文档（本版）。
 
-**M3（上量）**
-- 超过 1GB 时切 Cloudflare R2（存储适配器替换）；缩略图生成；批量上传队列/进度。
+## 5. 尚未完成 / 待办
+- **上传最新 `asset-library/index.html` 到 GitHub**（连接器只读 403，需手动网页覆盖）：线上仍是 15:26 版本（341,853 字节，只有 ZIP 上传），R3~R8 均未上线。上传后跑 `python .gh_work/check_live.py` 应为 9/9。
+- 上线后建议修改 `admin` 初始密码（`cz123456`）。
+- 数据看板「近 7 天趋势」仍是静态演示数组；历史与导出能联动。
+- 云端 OCR 未部署（`/api/ocr` 404）；如需自动识别 UPC 再部署。
 
-## 未决/需确认
+---
 
-- 真实产品清单还没给（等 CSV/Excel 或字段）。
-- 跑通阶段确定用 Supabase Storage 免费 1GB（等用户确认；不介意 $25/月也可直接上 Pro）。
-- Vercel 新项目名：建议 `asset-library`（与目录同名）。
+# 规格 v10（2026-12-25 16:20）· R9 标签上传后联动到各板块
+
+## 用户反馈（16:13，截图「本次批量文件 0 张」）
+> 我上传了标签，但这里标签没有和其他板块联动在一起，标签页历史记录也没有，产品资料里也没有，不知道上传在哪里。
+
+根因（逐项查实）：
+1. 线上跑的仍是旧版 index.html（341,855B），**没有** R3 弹窗 / R5 标签匹配 / R8 深色登录页；这次提交的 401KB 新版未上线。
+2. 旧版里三条让「不知道去哪了」的链路：
+   - 侧边栏点「批量入库」执行 `resetScan()` → **清空已上传的标签**（`state.uploads=[]`），页面回到「本次批量文件 0 张」；
+   - 串联入库后 `appendUnifiedAssets()` 把 `state.uploads` 清空但仍以 `scanMode='label'` 渲染 → 又是「0 张」，而结果（assetResult）只在素材模式显示；
+   - 之前串联按钮 `tagSeriesGo` 只在 `assetUploads` 有内容时出现，单独上传标签时只有一个同名按钮但文案没指向「挂到已有产品」。
+
+## 需求 R9
+- 标签批量入库上传后，主页「本次批量文件」栏位显示：已带入 N 张 + 两个按钮：
+  - 「查看已上传标签（N 张）」→ 弹窗网格；
+  - 「**直接挂到已有产品（串联）**」→ `appendUnifiedAssets()`，按 UPC / 产品名把标签挂到已有产品的「标签 JPG」分组，**测试**不 OCR 也能挂。
+- 串联完成后切到素材结果页（「解析与入库结果」）显示每张去向 + 「查看资产」按钮；不再回到「0 张」。
+- 点侧边栏「批量入库」再次进入时不丢弃已上传文件（仅回第 1 步）。
+- 串联/入库都会写 `pushHistory`（历史入库记录可见：标签入库 / 素材入库 两类）；产品资产库对应产品的标签张数 +1、详情页「标签 JPG」分组 +1。
+
+## 验收
+1. 标签模式上传 `聚山味大红袍红花椒105g标签.jpg` → 点「直接挂到已有产品（串联）」→ 结果页显示「聚山味 大红袍红花椒 105g · 已串联 1 张素材」+「查看资产」按钮；该产品 `assets.label` 1→2；历史入库记录新增一条。
+2. 侧边栏点「批量入库」不再清空上传列表。
+3. 全量回归 7/56/12/10/5 全过。
+
+---
+
+# 规格 v10（2026-12-25 16:20）· R9 标签上传后联动到各板块
+
+## 用户反馈（16:13，截图「本次批量文件 0 张」）
+> 我上传了标签，但这里标签没有和其他板块联动在一起，标签页历史记录也没有，产品资料里也没有，不知道上传在哪里。
+
+根因（逐项查实）：
+1. 线上跑的仍是旧版 index.html（341,855B），**没有** R3 弹窗 / R5 标签匹配 / R8 深色登录页；这次提交的 401KB 新版未上线。
+2. 旧版里三条让「不知道去哪了」的链路：
+   - 侧边栏点「批量入库」执行 `resetScan()` → **清空已上传的标签**（`state.uploads=[]`），页面回到「本次批量文件 0 张」；
+   - 串联入库后 `appendUnifiedAssets()` 把 `state.uploads` 清空但仍以 `scanMode='label'` 渲染 → 又是「0 张」，而结果（assetResult）只在素材模式显示；
+   - 之前串联按钮 `tagSeriesGo` 只在 `assetUploads` 有内容时出现，单独上传标签时只有一个同名按钮但文案没指向「挂到已有产品」。
+
+## 需求 R9
+- 标签批量入库上传后，主页「本次批量文件」栏位显示：已带入 N 张 + 两个按钮：
+  - 「查看已上传标签（N 张）」→ 弹窗网格；
+  - 「**直接挂到已有产品（串联）**」→ `appendUnifiedAssets()`，按 UPC / 产品名把标签挂到已有产品的「标签 JPG」分组，**测试**不 OCR 也能挂。
+- 串联完成后切到素材结果页（「解析与入库结果」）显示每张去向 + 「查看资产」按钮；不再回到「0 张」。
+- 点侧边栏「批量入库」再次进入时不丢弃已上传文件（仅回第 1 步）。
+- 串联/入库都会写 `pushHistory`（历史入库记录可见：标签入库 / 素材入库 两类）；产品资产库对应产品的标签张数 +1、详情页「标签 JPG」分组 +1。
+
+## 验收
+1. 标签模式上传 `聚山味大红袍红花椒105g标签.jpg` → 点「直接挂到已有产品（串联）」→ 结果页显示「聚山味 大红袍红花椒 105g · 已串联 1 张素材」+「查看资产」按钮；该产品 `assets.label` 1→2；历史入库记录新增一条。
+2. 侧边栏点「批量入库」不再清空上传列表。
+3. 全量回归 7/56/12/10/5 全过。

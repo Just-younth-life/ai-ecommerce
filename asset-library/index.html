@@ -299,6 +299,38 @@
   .asset-add{aspect-ratio:4/3;border:2px dashed #000;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:background .2s ease,color .2s ease}
   .asset-add:hover{background:#000;color:#fff}
   .sample-tile-wrap{position:relative;display:flex;align-items:stretch}
+  /* ---------- 上传预览弹窗（素材 / 标签） ---------- */
+  .asset-preview-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:24px}
+  .asset-preview-modal[hidden]{display:none !important}
+  .apv-mask{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+  .apv-body{position:relative;z-index:1;width:min(1100px,94vw);max-height:88vh;background:#fff;border:2px solid #000;box-shadow:0 14px 0 #000;display:flex;flex-direction:column;overflow:hidden}
+  .apv-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:2px solid #000;background:#fffdf6;flex-wrap:wrap}
+  .apv-head .section-title{margin:0}
+  .apv-head .spacer{flex:1}
+  .apv-x{width:34px;height:34px;border:2px solid #000;background:#fff;color:#000;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .2s ease,color .2s ease}
+  .apv-x:hover{background:#000;color:#fff}
+  .apv-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid #000}
+  .apv-scroll{overflow:auto;padding:16px 18px;background:#fff}
+  .preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .pv-card{border:2px solid #000;background:#fff;display:flex;flex-direction:column;min-width:0}
+  .pv-card.off{opacity:.45}
+  .pv-thumb{position:relative;aspect-ratio:1/1;background:#fff;overflow:hidden;cursor:zoom-in}
+  .pv-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pv-check{position:absolute;top:6px;left:6px;width:22px;height:22px;border:2px solid #000;background:#fff;color:#000;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}
+  .pv-card:not(.off) .pv-check{background:#000;color:#fff}
+  .pv-info{padding:6px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .pv-name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-meta{font-size:10px;line-height:1.4;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-meta.bad{color:#b42318;opacity:1;font-weight:700}
+  .pv-acts{display:flex;border-top:1px solid #000}
+  .pv-acts button{flex:1;padding:5px 2px;font-size:11px;font-weight:700;border:none;border-right:1px solid #000;background:#fff;color:#000;cursor:pointer}
+  .pv-acts button:last-child{border-right:none}
+  .pv-acts button:hover{background:#000;color:#fff}
+  .pv-acts button.del:hover{background:var(--pink);color:#fff}
+  .apv-foot{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:2px solid #000;background:#fffdf6;flex-wrap:wrap}
+  .apv-foot .spacer{flex:1}
+  .apv-empty{padding:38px 12px;text-align:center;font-size:13px;font-weight:700}
+
   .sample-tile-wrap .sample-tile{flex:1;min-width:0}
   .sample-del{flex:none;width:40px;border:2px solid #000;border-left:none;background:#fff;color:#000;font-size:16px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;margin:8px 0;transition:background .2s ease,color .2s ease}
   .sample-del:hover{background:var(--pink);color:#fff}
@@ -729,6 +761,8 @@
     .brand{padding:24px 12px;align-items:center}
     .brand-mark{font-size:22px}
     .brand-sub,.side-foot,.group-label{display:none}
+    .side-foot-links{padding:0 10px 12px}
+    .side-link{font-size:11px;padding:6px 4px;text-align:center}
     .nav{padding:8px}
     .nav-caption{display:none}
     .comic-nav{border-width:3px;box-shadow:4px 4px 0 #000}
@@ -796,24 +830,45 @@
 .dash-alert .btn.tiny{flex:none;padding:3px 8px;font-size:11px}
 .panel-head .btn.tiny{padding:3px 8px;font-size:11px}
 
-/* 登录页 */
-.login-view{position:fixed;inset:0;z-index:9999;background:#fffdf6;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
-.login-view .login-form .box{border:2px solid #000;background:#fff;color:#000}
-/* 聚焦时高亮边框而不是整块反黑：多人试用时输入框不刺眼，也能看清输入的字符 */
-.login-view .login-form .box:focus-within{background:#fff;color:#000;border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
-.login-view .login-form .inp .box{padding:0 12px}
+/* 登录页（深色企业登录卡：头像图标 + 用户名/密码 + 记住我 + 忘记密码 + 蓝色登录按钮） */
+.login-view{position:fixed;inset:0;z-index:9999;background:#0b1626;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
 .login-view[hidden]{display:none !important}
-.login-card{width:min(420px,100%);border:2px solid #000;background:#fff;box-shadow:0 12px 0 #000;padding:28px 28px 22px}
-.login-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.login-title{font-size:22px;font-weight:900}
-.login-sub{font-size:12px;color:#555;line-height:1.6;margin-bottom:18px}
-.login-form .inp{margin-bottom:14px}
-.login-form .box input{width:100%;padding:0;border:none;outline:none;font:inherit;font-size:14px;font-weight:700;background:transparent;color:inherit;flex:1;min-width:0}
-.login-form .box input:-webkit-autofill{-webkit-text-fill-color:currentColor !important;transition:background-color 9999s ease 0s}
-.login-view .login-form .box:focus-within input:-webkit-autofill{-webkit-text-fill-color:#000 !important}
-.login-btn{width:100%;padding:12px;font-size:14px}
-.login-err{margin:0 0 10px;padding:8px 10px;border:1px solid #b42318;background:#fff5f4;color:#b42318;font-size:12px}
-.login-hint{margin-top:14px;font-size:11px;color:#777;line-height:1.7}
+.login-view::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(720px 420px at 18% 12%, rgba(31,99,255,.28), transparent 62%),
+  radial-gradient(620px 380px at 86% 88%, rgba(0,194,255,.18), transparent 60%);pointer-events:none}
+.login-card{position:relative;width:min(460px,100%);background:linear-gradient(180deg,#132540 0%,#0d1a2e 100%);border:1px solid rgba(120,170,255,.28);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);padding:38px 38px 30px;color:#e8f0ff}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.login-brand .brand-mark{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2f6bff,#1aa7ff);color:#fff;font-size:16px;font-weight:900;letter-spacing:.02em;box-shadow:0 8px 22px rgba(47,107,255,.45)}
+.login-brand .login-title{font-size:16px;font-weight:700;color:#cfe0ff;letter-spacing:.04em}
+.login-view h1.login-h1{font-size:34px;font-weight:900;color:#fff;letter-spacing:.02em;margin:0 0 8px;line-height:1.15}
+.login-view .login-sub{font-size:13px;color:#8ea4c9;line-height:1.6;margin:0 0 26px}
+.login-form .inp{margin-bottom:16px}
+.login-form .inp > label{display:none}
+.login-form .box{display:flex;align-items:center;gap:12px;height:54px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(120,170,255,.26);transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.login-form .box:focus-within{border-color:#2f8bff;background:rgba(255,255,255,.07);box-shadow:0 0 0 4px rgba(47,139,255,.16)}
+.login-form .box .ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:#7fb2ff}
+.login-form .box input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:none;outline:none;background:transparent;color:#eaf1ff;font:inherit;font-size:15px;font-weight:600;letter-spacing:.02em}
+.login-form .box input::placeholder{color:#6b82ab;font-weight:500}
+.login-form .box input:-webkit-autofill{-webkit-text-fill-color:#eaf1ff !important;caret-color:#eaf1ff;transition:background-color 9999s ease 0s}
+.login-form .box input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px #1b3152 inset}
+.login-form .box .pwd-eye{flex:none;width:30px;height:30px;border:none;background:transparent;color:#6f88b3;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px}
+.login-form .box .pwd-eye:hover{color:#cfe0ff;background:rgba(255,255,255,.07)}
+.login-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 20px;font-size:13px}
+.login-remember{display:inline-flex;align-items:center;gap:8px;color:#b9c9e6;cursor:pointer;user-select:none}
+.login-remember input{position:absolute;opacity:0;width:1px;height:1px}
+.login-remember .ck{width:18px;height:18px;border-radius:5px;border:1px solid rgba(120,170,255,.5);background:rgba(255,255,255,.04);display:inline-flex;align-items:center;justify-content:center;color:#fff;transition:background .15s ease,border-color .15s ease}
+.login-remember input:checked + .ck{background:#2f7bff;border-color:#2f7bff}
+.login-forgot{color:#3f9dff;text-decoration:none;font-weight:600;background:none;border:none;cursor:pointer;font:inherit;font-size:13px}
+.login-forgot:hover{text-decoration:underline}
+.login-btn{width:100%;height:52px;border:none;border-radius:12px;background:linear-gradient(135deg,#2f6bff 0%,#2fb6ff 100%);color:#fff;font-size:16px;font-weight:800;letter-spacing:.12em;cursor:pointer;box-shadow:0 10px 26px rgba(47,107,255,.38);transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+.login-btn:hover{filter:brightness(1.08);box-shadow:0 14px 34px rgba(47,107,255,.5)}
+.login-btn:active{transform:translateY(1px)}
+.login-btn:disabled{opacity:.65;cursor:not-allowed}
+.login-err{margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,90,90,.5);background:rgba(255,70,70,.12);color:#ff9d9d;font-size:12px;line-height:1.6}
+.login-hint{margin-top:16px;font-size:12px;color:#7f95bc;line-height:1.7;text-align:center}
+.login-hint b{color:#b9cdee}
+.account-chip{display:inline-flex;align-items:center;gap:6px}
+.account-chip .ac-dot{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 2px #fff;flex:none}
 .avatar-wrap{display:flex;align-items:center;gap:6px}
 .logout-link{padding:4px 8px;border:1px solid #000;background:#fff;font:inherit;font-size:11px;cursor:pointer}
 .logout-link:hover{background:#000;color:#fff}
@@ -830,7 +885,7 @@
     <div class="divider"></div>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot"><b>面向 0-1 新手运营</b>按 UPC 码领素材、抄上架信息，直接去后台发布</div>
-    <div class="side-foot-links"><button class="side-link" id="sideTeamBtn">团队与权限</button><button class="side-link" id="sideAccountBtn">个人设置</button></div>
+    <div class="side-foot-links"><button class="side-link" id="sideTeamBtn">团队与权限</button><button class="side-link" id="sideAccountBtn">账号设置</button></div>
   </aside>
 
   <div class="main">
@@ -858,8 +913,9 @@
         </svg>
       </button>
       <div class="vdiv"></div>
+      <button class="team-btn account-chip" id="accountBtn" title="账号设置（资料 / 改密码）" aria-label="打开账号设置"><span class="ac-dot"></span><span id="accountChip">账号设置</span></button>
       <button class="team-btn" id="teamBtn" title="团队与权限" aria-label="打开团队与权限">团队</button>
-      <div class="avatar" title="个人设置" aria-label="打开个人设置">川</div>
+      <div class="avatar" title="账号设置" aria-label="打开账号设置">川</div>
       <button class="logout-link" id="logoutBtn" title="退出登录" aria-label="退出登录">退出</button>
     </header>
     <div class="asset-cloudbar"><span id="asset-ocr-cloud" class="asset-cloud" hidden title="包装标签 OCR 文字识别服务：线上部署后自动识别标签字段；未部署时可在人工校对里对照标签图补全">🔎 OCR 检测中…</span><span id="asset-cloud" class="asset-cloud">☁ 连接中…</span></div>
@@ -881,19 +937,58 @@
   </div>
 </div>
 
+<div class="asset-preview-modal" id="assetPreviewModal" hidden>
+  <div class="apv-mask" data-apv-close></div>
+  <div class="apv-body">
+    <div class="apv-head">
+      <span class="section-title" id="apvTitle">已上传文件</span>
+      <span class="tag brand" id="apvCount">0 张</span>
+      <span class="spacer"></span>
+      <button class="btn" id="apvPkgBtn" style="padding:8px 14px">打包下载已选</button>
+      <button class="apv-x" data-apv-close aria-label="关闭预览弹窗">✕</button>
+    </div>
+    <div class="apv-tools">
+      <button class="btn tiny" data-apv-all>全选</button>
+      <button class="btn tiny" data-apv-none>取消全选</button>
+      <span class="note" id="apvSelNote"></span>
+      <span class="spacer"></span>
+      <span class="note">点击任意文件查看大图与详情 · 点左上角方块选中 / 取消选中</span>
+    </div>
+    <div class="apv-scroll">
+      <div class="preview-grid" id="apvGrid"></div>
+    </div>
+    <div class="apv-foot">
+      <span class="note">命名规范：UPC_主图_01 / UPC_详情_01 / UPC_标签_01.jpg；不符合规范或 UPC 未入库的文件会被跳过并提示原因。</span>
+      <span class="spacer"></span>
+      <button class="btn" data-apv-close>关闭</button>
+    </div>
+  </div>
+</div>
 <input type="file" id="fileInput" accept="image/*,.zip,application/zip" multiple hidden />
 <div class="toast" id="toast"></div>
 
 <div class="login-view" id="loginView" hidden>
   <div class="login-card">
     <div class="login-brand"><span class="brand-mark">川珍</span><span class="login-title">运营上架资料库</span></div>
-    <div class="login-sub">请使用公司分配的账号登录 · 权限与账号由管理员在云端统一配置</div>
+    <h1 class="login-h1">欢迎登录</h1>
+    <div class="login-sub">请使用企业账号登录系统</div>
     <div class="login-form">
-      <div class="inp"><label for="loginUser">账号</label><div class="box"><input id="loginUser" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="输入账号" /></div></div>
-      <div class="inp"><label for="loginPwd">密码</label><div class="box"><input id="loginPwd" type="password" autocomplete="current-password" placeholder="输入密码" /></div></div>
+      <div class="inp">
+        <div class="box"><span class="ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.4 4.5-5 8-5s6.4 1.6 8 5"/></svg></span>
+          <input id="loginUser" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="用户名 / 账号" aria-label="用户名或账号" /></div>
+      </div>
+      <div class="inp">
+        <div class="box"><span class="ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 017 0v2.7"/></svg></span>
+          <input id="loginPwd" type="password" autocomplete="current-password" placeholder="密码" aria-label="密码" />
+          <button type="button" class="pwd-eye" id="loginEye" title="显示 / 隐藏密码" aria-label="显示或隐藏密码"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></div>
+      </div>
       <div class="login-err" id="loginErr" hidden></div>
-      <button class="btn primary login-btn" id="loginBtn">登录</button>
-      <div class="login-hint">账号由管理员在「团队」里统一分配；登录态保存在本机浏览器，公共电脑用完请点右上角「退出」。</div>
+      <div class="login-row">
+        <label class="login-remember"><input type="checkbox" id="loginRemember" /><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>记住我</span></label>
+        <button type="button" class="login-forgot" id="loginForgot">忘记密码？</button>
+      </div>
+      <button class="login-btn" id="loginBtn">登录</button>
+      <div class="login-hint">账号由管理员在「团队权限」里统一分配 · 登录状态保存在本机浏览器</div>
     </div>
   </div>
 </div>
@@ -1619,6 +1714,10 @@ function setCurrentUser(id){
   try { localStorage.setItem(USER_LS_KEY, id); } catch (e) {}
   state.account.name = u.name; state.account.role = ROLE_META[u.role].name;
   state.account.dept = u.dept; state.account.account = u.account; state.account.phone = u.phone;
+  try {
+    const chip = document.getElementById('accountChip');
+    if (chip) chip.textContent = (u.username || '账号') + ' · 账号设置';
+  } catch (e) {}
   return true;
 }
 /* 权限持久化：成员角色写云端 ck_state.asset_perms（管理员在「团队与权限」里改） */
@@ -1701,7 +1800,7 @@ function navActiveIndex(){
 function navGo(id){
   if (id === 'overview') go({view:'overview', focus:''});
   else if (id === 'dash') go({view:'dash'});
-  else if (id === 'scan'){ resetScan(); go({view:'scan'}); }
+  else if (id === 'scan'){ go({view:'scan'}); }
   else if (id === 'products') go({view:'products', page:1, q:'', fCh:'', fCat:''});
   else go({view:'channels'});
 }
@@ -1738,7 +1837,7 @@ function renderCrumb(){
   } else if (state.view === 'channels'){
     parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i><span class="now">渠道上架包 · '+esc(CH[state.chanSel].name)+'</span>');
   } else if (state.view === 'account'){
-    parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i><span class="now">个人设置</span>');
+    parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i><span class="now">账号设置</span>');
   } else {
     const p = PRODUCTS.find(x => x.id === state.pid);
     parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i>'
@@ -2271,26 +2370,15 @@ function unifiedGroups(){
       map['__no__' + it.file].items.push(it);
     }
   });
-  /* 标签原图按文件名与产品匹配（如 川珍干辣椒标签.jpg ↔ 川珍 干辣椒），匹配不到再归到未识别 */
-  const normName = (x) => String(x || '').replace(/\.[^.]+$/, '').replace(/（[^）]*）/g, '').replace(/[\s_\-（）()【】\[\]·.]/g, '');
+  /* 标签原图统一走 findProductForLabel：UPC → 产品名（含规格/去规格/去品牌前缀）→ 匹配不到再归未识别 */
   unassigned.forEach(it => {
-    const base = normName(it.file);
-    const hit = PRODUCTS.find(x => {
-      const full = normName(x.name);
-      const n = full.replace(/^川珍/, '');
-      if (!base || !n) return false;
-      if (base.indexOf(n) !== -1 || n.indexOf(base) !== -1) return true;
-      /* 文件名里带规格（如 干辣椒105g）时去掉规格再比一次 */
-      const nNoSpec = n.replace(/\d+[a-zA-Z]*/g, '');
-      if (nNoSpec && (base.indexOf(nNoSpec) !== -1 || nNoSpec.indexOf(base) !== -1)) return true;
-      return false;
-    });
-    if (hit){
-      if (!map[hit.id]) map[hit.id] = {key:hit.id, p:hit, items:[]};
-      map[hit.id].items.push(Object.assign({}, it, {kind:'label', seq:'01'}));
+    const mp = findProductForLabel(it.file);
+    if (mp && mp.p){
+      if (!map[mp.p.id]) map[mp.p.id] = {key:mp.p.id, p:mp.p, items:[]};
+      map[mp.p.id].items.push(Object.assign({}, it, {kind:'label', seq:'01'}));
     } else {
       if (!map['__no__' + it.file]) map['__no__' + it.file] = {key:'__no__' + it.file, p:null, items:[]};
-      map['__no__' + it.file].items.push(it);
+      map['__no__' + it.file].items.push(Object.assign({}, it, {kind:'label', seq:'01'}));
     }
   });
   return Object.keys(map).map(k => map[k]);
@@ -2335,9 +2423,12 @@ async function appendUnifiedAssets(){
   state.assetUploads = [];
   state.uploads = [];
   state.assetResult = groups.map(g => ({file:g.p ? g.p.name : '未匹配', status:g.p ? 'ok' : 'skip', p:g.p, thumb:g.p ? thumbSrc(g.p, 0) : null,
+    data: g.p ? {upc:g.p.upc || '', kind:'label', __folder:true} : null,
     msg:g.p ? (g.p.name + ' · 已串联 ' + g.items.length + ' 张素材（' + partsOf(g.p) + '）') : '未匹配到产品：请确认 UPC 已在资产库，且文件名符合 UPC_主图/详情/标签_序号.jpg'}));
+  /* 串联后切到素材结果页（含「查看资产」按钮），避免标签清空后页面回到「本次批量文件 0 张」让人以为没上传 */
+  state.scanMode = 'asset';
   renderScan();
-  toast('同品串联完成：归档 ' + okN + ' 张' + (skipN ? ' · 跳过 ' + skipN + ' 张' : ''));
+  toast('同品串联完成：归档 ' + okN + ' 张' + (skipN ? ' · 跳过 ' + skipN + ' 张' : '') + (okN ? ' · 已挂到对应产品，可在结果页点「查看资产」' : ''));
 }
 function partsOf(p){
   return ['main','detail','label'].filter(k => (p.assets[k] || 0) > 0).map(k => ASSET_KIND_NAME[k] + ' ' + p.assets[k] + ' 张').join(' · ') || '—';
@@ -2515,6 +2606,122 @@ function deleteAssetFile(type, idx){
   }
 }
 
+/* ============================================================
+   上传预览弹窗：网格展示已上传文件（替代页面里的长列表）
+   - mode: 'asset' 用 state.assetUploads；'label' 用 state.uploads
+   - 勾选 / 删除 / 替换 / 查看详情 后立即重渲弹窗（保持打开）
+   ============================================================ */
+let APV_MODE = 'asset';
+function pvItems(mode){
+  if (mode === 'label'){
+    return (state.uploads || []).map((u, i) => ({mode:'label', idx:i, file:u.name, thumb:u.url, sel:u.sel !== false, previewError:u.previewError, p:null}));
+  }
+  return assetFileItems().filter(x => x.type === 'upload').map(x => ({mode:'asset', idx:x.idx, file:x.file, thumb:x.thumb, sel:x.sel, previewError:x.previewError, d:x.data}));
+}
+function pvInfo(it){
+  if (it.mode === 'label') return {txt:'包装标签 JPG · 等待批量识别', bad:false};
+  const d = it.d;
+  const p = d ? PRODUCTS.find(x => x.upc === d.upc) : null;
+  if (!d) return {txt:'命名不符合规范（需 UPC_类型_序号.jpg）', bad:true};
+  if (p) return {txt:p.name + ' · ' + ASSET_KIND_NAME[d.kind], bad:false};
+  return {txt:'UPC ' + d.upc + ' 未在资产库 · ' + ASSET_KIND_NAME[d.kind], bad:true};
+}
+function renderAssetPreviewModal(){
+  const el = byId('assetPreviewModal');
+  if (!el || el.hidden) return;
+  const mode = APV_MODE;
+  const items = pvItems(mode);
+  const selN = items.filter(x => x.sel).length;
+  const title = byId('apvTitle'), cnt = byId('apvCount'), sel = byId('apvSelNote'), grid = byId('apvGrid');
+  if (title) title.textContent = mode === 'label' ? '已上传标签 JPG' : '已上传素材图片';
+  if (cnt) cnt.textContent = items.length + ' 张';
+  if (sel) sel.textContent = '已选 ' + selN + ' / ' + items.length + ' 张';
+  if (!grid) return;
+  const ph2 = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#222"/><text x="40" y="40" font-size="10" fill="#fff" text-anchor="middle">预览失败</text></svg>');
+  if (!items.length){ grid.innerHTML = '<div class="apv-empty">还没有上传文件</div>'; return; }
+  grid.innerHTML = items.map(it => {
+    const info = pvInfo(it);
+    const key = it.mode + ':' + it.idx;
+    const thumb = it.thumb
+      ? (it.previewError ? '<img src="'+ph2+'" alt="'+esc(it.file)+' 预览失败" />'
+                         : '<img src="'+it.thumb+'" alt="'+esc(it.file)+' 预览" />')
+      : '<img src="'+artSvg('main', {hue:12, short:'素材'}, 0)+'" alt="'+esc(it.file)+' 预览" />';
+    return '<div class="pv-card'+(it.sel ? '' : ' off')+'" data-pv-card="'+key+'">'
+      + '<div class="pv-thumb" data-pv-view="'+key+'" role="button" tabindex="0" aria-label="查看 '+esc(it.file)+'">'
+      +   '<button type="button" class="pv-check" data-pv-toggle="'+key+'" aria-label="选择或取消选择 '+esc(it.file)+'">'+(it.sel ? icon('check',12) : '')+'</button>'
+      +   thumb
+      + '</div>'
+      + '<div class="pv-info"><span class="pv-name" title="'+esc(it.file)+'">'+esc(it.file)+'</span>'
+      +   '<span class="pv-meta'+(info.bad ? ' bad' : '')+'" title="'+esc(info.txt)+'">'+esc(info.txt)+'</span></div>'
+      + '<div class="pv-acts">'
+      +   (it.mode === 'asset' ? '<button type="button" data-pv-replace="'+key+'" title="替换图片">替换</button>' : '')
+      +   '<button type="button" class="del" data-pv-del="'+key+'" title="删除">删除</button>'
+      + '</div></div>';
+  }).join('');
+  /* 事件（重渲后重新绑） */
+  grid.querySelectorAll('[data-pv-toggle]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const p = b.getAttribute('data-pv-toggle').split(':');
+    const idx = parseInt(p[1], 10);
+    if (p[0] === 'label'){ if (state.uploads[idx]) state.uploads[idx].sel = !state.uploads[idx].sel; }
+    else if (state.assetUploads[idx]) state.assetUploads[idx].sel = !state.assetUploads[idx].sel;
+    renderAssetPreviewModal();
+    if (state.view === 'scan') { try { renderScan(); } catch (e) {} }
+  }));
+  grid.querySelectorAll('[data-pv-del]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const p = b.getAttribute('data-pv-del').split(':');
+    const idx = parseInt(p[1], 10);
+    if (p[0] === 'label'){ deleteUploadFile(idx); }
+    else { deleteAssetFile('upload', idx); }
+    renderAssetPreviewModal();
+  }));
+  grid.querySelectorAll('[data-pv-replace]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const p = b.getAttribute('data-pv-replace').split(':');
+    const idx = parseInt(p[1], 10);
+    pickFiles(false, files => {
+      if (!files.length){ toast('未选择图片，已取消替换'); return; }
+      replaceAssetFile('upload', idx, files[0]);
+      renderAssetPreviewModal();
+    });
+  }));
+  grid.querySelectorAll('[data-pv-view]').forEach(el => {
+    const open = () => {
+      const p = el.getAttribute('data-pv-view').split(':');
+      const idx = parseInt(p[1], 10);
+      if (p[0] === 'label'){
+        const u = (state.uploads || [])[idx];
+        if (u) openPreview(u.url, u.name + ' · 包装标签 JPG', {name:u.name, kind:'label'});
+      } else {
+        openAssetFileModal('upload', idx);
+      }
+    };
+    el.addEventListener('click', e => { if (e.target.closest('[data-pv-toggle]')) return; open(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+  });
+}
+function openAssetPreviewModal(mode){
+  APV_MODE = mode === 'label' ? 'label' : 'asset';
+  const el = byId('assetPreviewModal');
+  if (!el) return;
+  el.hidden = false;
+  renderAssetPreviewModal();
+}
+function closeAssetPreviewModal(){
+  const el = byId('assetPreviewModal');
+  if (el) el.hidden = true;
+}
+/* 标签模式删除一张上传图 */
+function deleteUploadFile(idx){
+  const u = (state.uploads || [])[idx];
+  if (!u) return;
+  try { URL.revokeObjectURL(u.url); } catch (e) {}
+  state.uploads.splice(idx, 1);
+  if (state.view === 'scan'){ try { renderScan(); } catch (e) {} }
+  toast('已删除：' + (u.name || '标签图'));
+}
+
 function openAssetFileModal(type, idx){
   const it = assetFileItems().find(x => x.type === type && x.idx === idx);
   if (!it){ toast('该文件已不存在'); return; }
@@ -2665,11 +2872,12 @@ function assetIntakeHtml(){
     +   '<span class="spacer"></span>'
     +   '<button class="btn" id="assetPkgBtn">'+icon('inbox',14)+'打包下载已选</button>'
     + '</div>'
-    + '<div class="note">点击任意文件查看 <b>图片详情</b>，可单张替换或删除；也可以把本地图片<b>直接拖拽</b>到这个列表里上传。</div>'
-    + (state.assetUploads.length ? '<div class="note">本次上传的真实文件</div>' : '')
-    + '<div class="sample-list">'+rows+'</div>'
-    + '<div class="drop-hint">拖拽 JPG / PNG 图片到此处即可追加到文件包</div>'
-    + (items.length === 0 ? '<div class="note">还没有上传素材：把主图 / 详情图 / 标签 JPG 拖到左侧上传区，或点「上传整个文件夹」。</div>' : '')
+    + (items.length
+        ? '<div class="note">已带入 <b>'+items.length+'</b> 张图片（已选 '+selN+' 张）。列表已改为弹窗网格展示，点下面按钮打开查看 / 勾选 / 替换 / 删除。</div>'
+          + '<div class="btn-row"><button class="btn primary" id="assetPreviewBtn" data-open-preview="asset">'+icon('image',14)+'查看已上传图片（'+items.length+' 张）</button>'
+          +   '<span class="note">也可以继续把本地图片 / 文件夹 / ZIP 直接拖到这里追加</span></div>'
+        : '<div class="note">还没有上传素材：把主图 / 详情图 / 标签 JPG、整个文件夹或 ZIP 拖到上传区，或点上面的按钮。</div>')
+    + '<div class="drop-hint">拖拽 JPG / PNG / 文件夹 / ZIP 到此处即可追加到文件包</div>'
     + '</div>';
 
   const showcase = mainShowcaseHtml(items);
@@ -2694,6 +2902,7 @@ function toggleAssetAll(on){
 
 function applyAssetBatch(){
   if (!requireCan('import', '导入 / 归档素材')) return;
+  try { closeAssetPreviewModal(); } catch (e) {}
   const items = assetFileItems().filter(it => it.sel);
   if (!items.length){ toast('请先选择要入库的素材文件'); return; }
   const res = [];
@@ -2809,12 +3018,18 @@ function scanStep1Html(){
     +   '<div class="chips">'+chPicks+'</div>'
     +   '<div class="btn-row"><span class="note">已选 <b>'+selN+'</b> / '+totalN+' 张</span>'
     +     '<span class="spacer"></span>'
-    +     ((state.assetUploads || []).length ? '<button class="btn" id="tagSeriesGo" title="把已选标签原图与素材批量入库里的主图 / 详情图按 UPC 合并到同一产品">'+icon('link',14)+'同品串联入库（含已选素材 '+state.assetUploads.length+' 张）</button>' : '')
+    +     (((state.uploads && state.uploads.length) || (state.assetUploads || []).length)
+            ? '<button class="btn" id="tagSeriesGo" title="把已选标签原图（和素材批量入库里的主图 / 详情图）按 UPC 匹配到已有产品并合并">'+icon('link',14)
+              + ((state.assetUploads || []).length ? '同品串联入库（标签 + 素材 '+state.assetUploads.length+' 张）' : '同品串联入库（把标签挂到已有产品）')
+              + '</button>' : '')
     +     '<button class="btn primary" id="batchGo"'+(selN ? '' : ' disabled')+'>'+icon('scan',14)+'开始批量识别并入库</button></div>'
     + '</div>'
     + '<div class="card scan-card">'
     +   '<div class="card-head"><span class="section-title">本次批量文件</span><span class="tag brand">'+totalN+' 张</span></div>'
-    +   (uploads ? '<div class="note">本次上传的真实标签</div><div class="sample-list">'+uploads+'</div>' : '')
+    +   (uploads ? '<div class="note">已带入 <b>'+totalN+'</b> 张标签图（已选 <b>'+selN+'</b> 张），点下面按钮在弹窗网格里查看 / 勾选 / 预览。</div>'
+        + '<div class="btn-row"><button class="btn primary" id="tagPreviewBtn" data-open-preview="label">'+icon('camera',14)+'查看已上传标签（'+totalN+' 张）</button>'
+        +   '<button class="btn" id="tagQuickLink" title="不OCR，直接把已选标签按 UPC / 产品名挂到已有产品（匹配不到会提示）">'+icon('link',14)+'直接挂到已有产品（串联）</button></div>'
+        + '<div class="note">挂到产品后可在「产品资产库」对应产品详情里看到标签 JPG，并记录在「历史入库记录」。</div>' : '')
     +   (uploads ? '' : '<div class="empty" style="padding:28px 0"><div class="big">还没有上传文件</div><div class="sub">把包装标签 JPG 拖到左侧，或点击选择本地文件</div></div>')
     + '</div>'
     + '</div>';
@@ -2927,8 +3142,10 @@ function scanStep3Html(){
 }
 
 function addProductFromData(d, chFlags){
-  let idN = 2600 + PRODUCTS.length + 1, id = 'CZ-' + idN;
-  while (PRODUCTS.some(x => x.id === id)) { idN++; id = 'CZ-' + idN; }
+  /* 新品 id 用 CZ-T 前缀 + 时间戳尾号：避免与云端旧产品 CZ-2605/2606/2607 撞名覆盖 */
+  let id = 'CZ-T' + String(Date.now()).slice(-6);
+  let n = 0;
+  while (PRODUCTS.some(x => x.id === id)) { n++; id = 'CZ-T' + String(Date.now()).slice(-6) + n; }
   const p = {
     id, upc:d.upc, name:d.name, short:d.short || d.name.replace(/^川珍\s*/, '').slice(0, 4),
     cat:d.cat, spec:d.spec, hue:d.hue == null ? 14 : d.hue,
@@ -2951,6 +3168,7 @@ function addUploadFiles(files, opts){
   if (imgs.length > 60){ imgs = imgs.slice(0, 60); toast('单次最多 60 张标签：已带入前 60 张，其余请分批上传'); }
   imgs.forEach(f => state.uploads.push({name:f.name, url:fileUrl(f), file:f, sel:true, previewError:false}));
   if (state.view === 'scan') { if (state.scanStep !== 1) state.scanStep = 1; renderScan(); }
+  try { openAssetPreviewModal('label'); } catch (e) {}
   const src = (opts && opts.fromZip) ? 'ZIP 已解压并带入 ' : ((opts && opts.folder) ? '文件夹已带入 ' : '已添加 ');
   toast(src + imgs.length + ' 张标签 JPG，等待批量识别');
 }
@@ -2984,6 +3202,8 @@ function addAssetFiles(files, opts){
   /* 进入素材批量入库模式时如果还停在标签模式的扫描页，重新渲染当前模式（否则显示的仍是旧步骤） */
   if (state.view === 'scan'){ state.scanMode = 'asset'; state.scanStep = 1; }
   renderScan();
+  /* 上线后文件多时列表很长：直接弹窗网格展示，不占页面 */
+  try { openAssetPreviewModal('asset'); } catch (e) {}
   toast(((opts && opts.fromZip) ? 'ZIP 已解压并带入 ' : ((opts && opts.folder) ? '文件夹已带入 ' : '已添加 ')) + imgs.length + ' 张素材，等待解析文件名');
 }
 
@@ -3194,6 +3414,7 @@ function assetBatchSummary(res){
 
 async function startBatch(){
   if (!requireCan('import', '运行批量入库')) return;
+  try { closeAssetPreviewModal(); } catch (e) {}
   const active = batchItems().filter(it => it.sel).map(it => Object.assign({}, it, {data:Object.assign({}, it.data)}));
   if (!active.length){ toast('请至少选择或上传一张标签 JPG'); return; }
   state.batchActive = active;
@@ -3244,6 +3465,77 @@ function ocrReadyMsg(){
   if (noUpc) return '真实上传文件 · OCR 已识别 ' + noUpc.ocr.texts.length + ' 行文本，但没识别到 UPC 条码（条码模糊/被遮挡），请照标签图补充 UPC 后确认入库';
   return '';
 }
+/* 自动从文件名里猜商品名/规格（如 聚山味川珍大红袍花椒105g2026.12.16转曲-01.jpg → 川珍 大红袍花椒 105g） */
+/* 把「标签原图」匹配到资产库里已有的产品：
+   1) 文件名里 13 位 UPC → 精确匹配
+   2) 文件名去掉 品牌/日期/转曲/规格/序号 后与产品名做包含匹配（去空格，带/不带规格都试） */
+function normProdName(x){
+  return String(x || '').replace(/\.[^.]+$/, '').replace(/[\s_\-（）()【】\[\]·.,，、]/g, '')
+    .replace(/^川珍|^聚山味|^聚山味川珍/g, '').replace(/\d{4}[.\-年]?\d{1,2}[.\-月]?\d{1,2}日?/g, '')
+    .replace(/\d{6,}\s*转曲|转曲|拷贝|副本|final|copy/gi, '')
+    .replace(/\d+(?:\.\d+)?(?:g|kg|克|千克|ml|mL|毫升|L|升)/gi, '')
+    .replace(/[$\d]+$/g, '');
+}
+function findProductForLabel(file){
+  const fn = String(file || '');
+  const upcM = fn.match(/(?:^|\D)(\d{13})(?:\D|$)/);
+  if (upcM){
+    const hit = PRODUCTS.find(p => p.upc === upcM[1]);
+    if (hit) return {p:hit, by:'UPC ' + upcM[1]};
+  }
+  const base = normProdName(fn);
+  if (base.length >= 2){
+    let best = null, bestLen = 0;
+    PRODUCTS.forEach(p => {
+      const n = normProdName(p.name);
+      if (!n || n.length < 2) return;
+      if (base.indexOf(n) !== -1 || n.indexOf(base) !== -1){
+        if (n.length > bestLen){ best = p; bestLen = n.length; }
+      }
+    });
+    if (best) return {p:best, by:'产品名匹配'};
+  }
+  return null;
+}
+/* 把标签原图追加到已有产品的「标签 JPG」分组，并上传云端 */
+function appendLabelToProduct(p, src, filename){
+  ensureImgs(p);
+  if (!Array.isArray(p.imgs.label)) p.imgs.label = [];
+  p.imgs.label.push(null);
+  p.assets.label = p.imgs.label.length;
+  p.updated = fmtTimeShort();
+  const idx = p.imgs.label.length - 1;
+  const applyDone = (path) => {
+    p.imgs.label[idx] = path || null;
+    p.updated = fmtTimeShort();
+    syncProductCloud(p);
+  };
+  if (window.ASSET_SB && window.ASSET_SB.enabled && src){
+    return toUploadFile(src, filename || ((p.upc || 'label') + '_标签.jpg'))
+      .then(f => window.ASSET_SB.uploadImage(f, p.id, 'label'))
+      .then(path => { applyDone(path); return path; })
+      .catch(e => { applyDone(null); toast('标签上传云端失败：' + (e.message || e) + '（本地已归档）'); return null; });
+  }
+  applyDone(null);
+  return Promise.resolve(null);
+}
+
+function guessNameFromFile(fn, fallback){
+  let s = String(fn || '').replace(/\.[^.]+$/, '');
+  s = s.replace(/[_\-]\d+$/, '');                       // 末尾 -01 / _01
+  s = s.replace(/\d{4}[.\-年]?\d{1,2}[.\-月]?\d{1,2}日?/g, ' ');     // 日期 2026.12.16
+  s = s.replace(/\d{6,}\s*转曲|转曲|拷贝|副本|final|copy/gi, ' ');
+  /* 去掉重复的「聚山味/川珍」前缀，保留一个品牌前缀 */
+  s = s.replace(/^(聚山味|川珍)+\s*/g, '');
+  s = s.replace(/\s+/g, ' ').trim();
+  const specM = s.match(/(\d+(?:\.\d+)?\s*(?:g|kg|克|千克|ml|mL|毫升|L|升))$/i);
+  let spec = specM ? specM[1].replace(/\s+/g, '') : '';
+  let name = specM ? s.slice(0, specM.index).trim() : s;
+  name = name.replace(/[\s\-]+$/, '').trim();
+  if (!name) name = String(fallback || '未命名标签');
+  return {name: (name.indexOf('川珍') === 0 ? '' : '川珍 ') + name, spec};
+}
+
 function finishBatch(){
   const results = [];
   state.batchActive.forEach(it => {
@@ -3253,31 +3545,60 @@ function finishBatch(){
         msg:'UPC ' + it.data.upc + ' 已存在，自动跳过并关联已有资产' + (hit ? '（' + hit.name + '）' : '')}));
       return;
     }
+    /* 只要识别到了 UPC 且库里没有 → 直接入库，不再停在人工校对 */
     if (it.kind === 'review'){
-      const ocrOk = it.type === 'upload' && it.ocr && !it.ocr.error && (it.ocr.texts || []).length && it.data.upc && /^\d{8,14}$/.test(it.data.upc);
-      if (ocrOk){
-        const hit = PRODUCTS.find(x => x.upc === it.data.upc);
+      const f = (it.type === 'upload' && it.ocr && !it.ocr.error && (it.ocr.texts || []).length) ? ocrParseFields(it.ocr.texts) : {};
+      const upc = (it.data.upc && /^\d{8,14}$/.test(it.data.upc)) ? it.data.upc : (f.upc || '');
+      /* 先按 UPC / 产品名匹配已有产品 → 直接把标签挂到已有产品，不新建 */
+      const mp = findProductForLabel(it.file) || (upc ? {p:PRODUCTS.find(x => x.upc === upc), by:'UPC ' + upc} : null);
+      if (mp && mp.p){
+        appendLabelToProduct(mp.p, it.thumb, (mp.p.upc || 'label') + '_标签.jpg');
+        it.pid = mp.p.id;
+        results.push(Object.assign({}, it, {status:'auto', pid:mp.p.id, linked:true,
+          msg:'已关联到已有产品「' + mp.p.name + '」（' + mp.by + '）· 标签 JPG 已追加（当前 ' + mp.p.assets.label + ' 张）'}));
+        return;
+      }
+      if (upc && /^\d{8,14}$/.test(upc)){
+        it.data = Object.assign({}, it.data, f, {upc});
+        const hit = PRODUCTS.find(x => x.upc === upc);
         if (hit){
-          results.push(Object.assign({}, it, {kind:'dup', status:'skipped', pid:hit.id, msg:'UPC ' + it.data.upc + ' 已存在，自动跳过并关联已有资产（' + hit.name + '）'}));
+          results.push(Object.assign({}, it, {kind:'dup', status:'skipped', pid:hit.id, msg:'UPC ' + upc + ' 已存在，自动跳过并关联已有资产（' + hit.name + '）'}));
           return;
         }
         const p = addProductFromData(Object.assign({}, it.data), state.batchCh);
         if (it.thumb) p.labelUrl = it.thumb;
-        if (it.thumb && window.ASSET_SB && window.ASSET_SB.enabled) uploadLabelForProduct(p, it.thumb, (p.upc || 'label') + '_标签_01.jpg');
+        if (it.thumb && window.ASSET_SB && window.ASSET_SB.enabled) uploadLabelForProduct(p, it.thumb, (upc || 'label') + '_标签_01.jpg');
         results.push(Object.assign({}, it, {status:'auto', pid:p.id,
-          msg:'OCR 识别成功（' + (OCR_STATE.engine || 'ocr') + '）· 已自动入库并生成资产卡，标签 JPG 已归档'}));
+          msg:'OCR 识别到 UPC ' + upc + ' · 已自动入库并生成资产卡，标签 JPG 已归档'}));
         return;
       }
-      results.push(Object.assign({}, it, {status:'pending',
-        msg:it.type === 'upload'
-          ? (ocrReadyMsg() || '真实上传文件 · 未识别到 UPC（OCR 未启动或图片不清晰），需人工补全标签信息后入库')
-          : '条码区域模糊，UPC 含误识别字符，需人工校对后入库'}));
+      /* 没识别到 UPC：按文件名/OCR 文本先入库为「UPC 待补」，不再阻塞在人工校对 */
+      const g = guessNameFromFile(it.file, (f.name || '未命名标签'));
+      it.data = Object.assign({}, it.data, f, {upc:'', name:(f.name || g.name), spec:(it.data.spec || f.spec || g.spec), cat:(it.data.cat || f.cat || '香辛料')});
+      const p = addProductFromData(Object.assign({}, it.data), state.batchCh);
+      if (it.thumb) p.labelUrl = it.thumb;
+      if (it.thumb && window.ASSET_SB && window.ASSET_SB.enabled) uploadLabelForProduct(p, it.thumb, 'label_01.jpg');
+      results.push(Object.assign({}, it, {status:'auto', pid:p.id,
+        msg:'未识别到 UPC · 已按文件名自动入库（UPC 待补），标签 JPG 已归档；可在产品详情补齐 UPC'}));
       return;
     }
+    /* 有 UPC 且库里已有 → 把标签追加到该产品（不再只是跳过） */
     const hit = PRODUCTS.find(x => x.upc === it.data.upc);
     if (hit){
-      results.push(Object.assign({}, it, {kind:'dup', status:'skipped', pid:hit.id, msg:'UPC 已存在，自动跳过并关联已有资产'}));
+      appendLabelToProduct(hit, it.thumb, (hit.upc || 'label') + '_标签.jpg');
+      results.push(Object.assign({}, it, {status:'auto', pid:hit.id, linked:true,
+        msg:'UPC 已存在（' + hit.name + '）· 标签 JPG 已追加（当前 ' + hit.assets.label + ' 张）'}));
       return;
+    }
+    /* 没有 UPC 的样本：先按产品名匹配已有产品 */
+    if (!it.data.upc){
+      const mp = findProductForLabel(it.file);
+      if (mp && mp.p){
+        appendLabelToProduct(mp.p, it.thumb, (mp.p.upc || 'label') + '_标签.jpg');
+        results.push(Object.assign({}, it, {status:'auto', pid:mp.p.id, linked:true,
+          msg:'已关联到已有产品「' + mp.p.name + '」（' + mp.by + '）· 标签 JPG 已追加（当前 ' + mp.p.assets.label + ' 张）'}));
+        return;
+      }
     }
     const p = addProductFromData(Object.assign({}, it.data), state.batchCh);
     p.labelUrl = it.thumb;
@@ -3286,6 +3607,7 @@ function finishBatch(){
   });
   state.batchResults = results;
   state.scanStep = 3;
+  try { closeAssetPreviewModal(); } catch (e) {}
   const pend = results.findIndex(r => r.status === 'pending');
   state.batchEditing = pend;
   if (pend >= 0) state.batchForm = Object.assign({}, results[pend].data);
@@ -3379,45 +3701,9 @@ function bindScan(){
       }));
       return;
     }
-    v.querySelectorAll('[data-atoggle]').forEach(el => el.addEventListener('click', e => {
-      e.stopPropagation();
-      const parts = el.getAttribute('data-atoggle').split(':');
-      const idx = parseInt(parts[1], 10);
-      if (parts[0] === 'sample') state.assetSel[idx] = !state.assetSel[idx];
-      else if (state.assetUploads[idx]) state.assetUploads[idx].sel = !state.assetUploads[idx].sel;
-      renderScan();
-    }));
-    v.querySelectorAll('[data-afile]').forEach(el => {
-      const open = () => {
-        const parts = el.getAttribute('data-afile').split(':');
-        openAssetFileModal(parts[0], parseInt(parts[1], 10));
-      };
-      el.addEventListener('click', open);
-      el.addEventListener('keydown', e => {
-        if (e.target.closest('[data-atoggle]')) return;
-        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); }
-      });
-    });
-    v.querySelectorAll('[data-adel]').forEach(el => el.addEventListener('click', e => {
-      e.stopPropagation();
-      const parts = el.getAttribute('data-adel').split(':');
-      deleteAssetFile(parts[0], parseInt(parts[1], 10));
-    }));
-    v.querySelectorAll('img[data-aimg]').forEach(img => img.addEventListener('error', () => {
-      const k = (img.getAttribute('data-aimg') || '').split(':');
-      if (k[0] !== 'upload') return;
-      const u = state.assetUploads[parseInt(k[1], 10)];
-      if (u && u.file && !u.previewError){ u.url = fileUrl(u.file); u.previewError = false; renderScan(); }
-    }));
-    v.querySelectorAll('[data-areplace]').forEach(el => el.addEventListener('click', e => {
-      e.stopPropagation();
-      const parts = el.getAttribute('data-areplace').split(':');
-      const type = parts[0], idx = parseInt(parts[1], 10);
-      pickFiles(false, files => {
-        if (!files.length){ toast('未选择图片，已取消替换'); return; }
-        replaceAssetFile(type, idx, files[0]);
-      });
-    }));
+    /* 上传后的文件列表改为弹窗展示：主页只保留入口按钮 */
+    const pvBtn = v.querySelector('#assetPreviewBtn');
+    if (pvBtn) pvBtn.addEventListener('click', () => openAssetPreviewModal('asset'));
     const addBtn = v.querySelector('#assetAddBtn') || v.querySelector('#assetAddQuick');
     if (addBtn) addBtn.addEventListener('click', () => pickFiles(true, files => { if (files.length) addAssetFiles(files); }));
     const folderBtn = v.querySelector('#assetFolderBtn');
@@ -3517,6 +3803,10 @@ function bindScan(){
     if (tagFolderBtn) tagFolderBtn.addEventListener('click', pickTagFolder);
     const tagZipBtn = v.querySelector('#tagZipBtn');
     if (tagZipBtn) tagZipBtn.addEventListener('click', () => pickZip('label'));
+    const tagPv = v.querySelector('#tagPreviewBtn');
+    if (tagPv) tagPv.addEventListener('click', () => openAssetPreviewModal('label'));
+    const tagQuick = v.querySelector('#tagQuickLink');
+    if (tagQuick) tagQuick.addEventListener('click', () => { closeAssetPreviewModal(); appendUnifiedAssets(); });
     const goBtn = v.querySelector('#batchGo');
     if (goBtn) goBtn.addEventListener('click', startBatch);
     const tagSeries = v.querySelector('#tagSeriesGo');
@@ -5183,8 +5473,8 @@ function renderAccount(){
 
   byId('view').innerHTML =
     '<div class="page-title-row">'
-    + '<div class="title-col"><div class="kicker">06 / Account</div><h1>个人设置</h1>'
-    + '<div class="desc">维护账号资料、登录安全与通知偏好；修改后即时作用于资产库的协作动态与合规提醒。</div></div>'
+    + '<div class="title-col"><div class="kicker">06 / Account</div><h1>账号设置</h1>'
+    + '<div class="desc">登录账号：<b>'+esc((currentUser() || {}).username || '—')+'</b> · 角色：<b>'+esc(a.role)+'</b> · 维护账号资料、登录安全与通知偏好；修改后即时作用于资产库的协作动态与合规提醒。</div></div>'
     + '<div class="btn-group"><button class="btn primary" id="saveAccount">'+icon('check',16)+'保存个人资料</button></div></div>'
     + '<div class="account-grid">'
     +   '<div class="col-stack">'
@@ -5632,6 +5922,36 @@ function downloadCsv(filename, rows){
   toast('已导出：' + filename);
 }
 
+/* 预览弹窗全局绑定：遮罩/关闭按钮/Esc/全选/取消全选/打包下载（只绑一次） */
+function bindAssetPreviewModal(){
+  const el = byId('assetPreviewModal');
+  if (!el || el.getAttribute('data-bound')) return;
+  el.setAttribute('data-bound', '1');
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-apv-close]')) { closeAssetPreviewModal(); return; }
+    if (e.target.closest('[data-apv-all]')) {
+      if (APV_MODE === 'label') (state.uploads || []).forEach(u => { u.sel = true; });
+      else (state.assetUploads || []).forEach(u => { u.sel = true; });
+      renderAssetPreviewModal(); if (state.view === 'scan') { try { renderScan(); } catch (e) {} }
+      return;
+    }
+    if (e.target.closest('[data-apv-none]')) {
+      if (APV_MODE === 'label') (state.uploads || []).forEach(u => { u.sel = false; });
+      else (state.assetUploads || []).forEach(u => { u.sel = false; });
+      renderAssetPreviewModal(); if (state.view === 'scan') { try { renderScan(); } catch (e) {} }
+      return;
+    }
+    if (e.target.closest('#apvPkgBtn')) {
+      if (APV_MODE === 'label'){ toast('标签模式暂不支持打包下载'); return; }
+      downloadIntakePackage();
+      return;
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !el.hidden) closeAssetPreviewModal();
+  });
+}
+
 /* ============================================================
    拖拽删除：产品行 / 素材图 → 右上角回收站
    - 产品行：renderProducts 里已标 draggable
@@ -5709,6 +6029,7 @@ function handleTrashDrop(payload){
   confirmDeleteProduct(p, state.view === 'channels' ? '渠道上架包 · 拖入回收站' : '产品资产库 · 拖入回收站');
 }
 function bindShell(){
+  bindAssetPreviewModal();
   byId('view').addEventListener('click', e => {
     const b = e.target.closest('[data-demo]');
     if (b) toast('原型演示：' + (b.getAttribute('data-demo') || b.textContent.trim().replace(/\s+/g, '')));
@@ -5742,6 +6063,8 @@ function bindShell(){
     });
   }
   document.querySelector('.avatar').addEventListener('click', () => go({view:'account'}));
+  const accountBtn = byId('accountBtn');
+  if (accountBtn) accountBtn.addEventListener('click', () => go({view:'account'}));
   const teamBtn = byId('teamBtn');
   if (teamBtn) teamBtn.addEventListener('click', () => go({view:'team'}));
   const logoutBtn = byId('logoutBtn');
@@ -6043,6 +6366,11 @@ function initLoginGate(){
         if (err){ err.hidden = false; err.textContent = '账号或密码不正确，请重新输入或联系管理员'; }
         return;
       }
+      try {
+        const r = byId('loginRemember');
+        if (r && r.checked) localStorage.setItem('ck_asset_remember_v1', (u ? u.value : '').trim());
+        else localStorage.removeItem('ck_asset_remember_v1');
+      } catch (e) {}
       hideLogin();
       if (typeof go === 'function') go({ view: 'overview' });
     } catch (e) {
@@ -6060,6 +6388,21 @@ function initLoginGate(){
   };
   onEnter(u);
   onEnter(p);
+  /* 密码显示 / 隐藏 */
+  const eye = byId('loginEye');
+  if (eye && p) eye.addEventListener('click', () => { p.type = p.type === 'password' ? 'text' : 'password'; p.focus(); });
+  /* 记住我：记住上次登录的账号名（不存密码），下次自动回填 */
+  const rem = byId('loginRemember');
+  try {
+    const prev = localStorage.getItem('ck_asset_remember_v1') || '';
+    if (rem && prev){ rem.checked = true; if (u && !u.value) u.value = prev; }
+  } catch (e) {}
+  /* 忘记密码：弹出说明（无自助找回，需找管理员重置） */
+  const forgot = byId('loginForgot');
+  if (forgot) forgot.addEventListener('click', () => {
+    toast('忘记密码请找管理员：管理员可在「团队与权限」里重置密码');
+    if (err){ err.hidden = false; err.textContent = '忘记密码？请联系管理员在「团队与权限」里重置，或由管理员在云端账号设置里改密'; }
+  });
   /* 兜底：焦点在登录卡片任意处按回车也能提交（比如焦点落在按钮/空白处） */
   if (lv) lv.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.keyCode === 13) {
