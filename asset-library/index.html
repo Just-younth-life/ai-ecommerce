@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>川珍 · 食品电商上架资产库（原型）</title>
+<title>川珍 · 运营上架资料库</title>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
@@ -759,7 +759,7 @@
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark">川珍</div>
-      <div class="brand-sub">上架资产库 · Vol.01</div>
+      <div class="brand-sub">运营上架资料库 · Vol.01</div>
     </div>
     <div class="divider"></div>
     <nav class="nav" id="nav"></nav>
@@ -4642,7 +4642,7 @@ probeOcr().catch(()=>{});
 go({view:'overview'});
 
 /* ============================================================
-   川珍上架资产库 · 云端数据层（Supabase PostgREST + Storage）
+   川珍运营上架资料库 · 云端数据层（Supabase PostgREST + Storage）
    ------------------------------------------------------------
    配置来自 ../creative-dashboard/assets/js/supabase-config.js 同源约定，
    这里独立一份，改项目/换表名只改此处。
@@ -4858,7 +4858,7 @@ function initLoginGate(){
     if (err) err.hidden = true;
     const ok = doLogin(u ? u.value : '', p ? p.value : '');
     if (!ok){
-      if (err){ err.hidden = false; err.textContent = '账号或密码不正确：初始账号 admin / xiaochuan / chenyun，初始密码 cz123456'; }
+      if (err){ err.hidden = false; err.textContent = '账号或密码不正确，请重新输入（忘记密码请联系管理员重置）'; }
       return;
     }
     hideLogin();
@@ -4886,7 +4886,7 @@ function initLoginGate(){
 </script>
 <div class="login-view" id="loginView" hidden>
   <div class="login-card">
-    <div class="login-brand"><span class="brand-mark">川珍</span><span class="login-title">上架资产库</span></div>
+    <div class="login-brand"><span class="brand-mark">川珍</span><span class="login-title">运营上架资料库</span></div>
     <div class="login-sub">请使用公司分配的账号登录 · 权限由管理员在云端配置</div>
     <div class="login-form">
       <div class="inp"><label for="loginUser">账号</label><div class="box"><input id="loginUser" autocomplete="username" placeholder="如 admin / xiaochuan / CZ-OPS-001" /></div></div>
@@ -4894,12 +4894,12 @@ function initLoginGate(){
       <div class="login-err" id="loginErr" hidden></div>
       <button class="btn primary login-btn" id="loginBtn">登录</button>
       <div class="login-links"><button class="linkbtn" id="forgotPwdBtn" type="button">忘记密码？</button></div>
-      <div class="login-hint">初始账号：admin（管理员）/ xiaochuan（编辑者）/ wanggong / lisheji（编辑者）/ chenyun（只读），初始密码 cz123456。<br>登录后：顶栏头像 →「个人设置」修改密码；管理员：「团队」→ 团队成员的「重置密码」。</div>
+      <div class="login-hint">账号由管理员统一分配；忘记密码请联系管理员重置。</div>
       <div class="login-forgot" id="forgotBox" hidden>
         <b>忘记密码怎么办？</b>
         <div>· 管理员已登录：在「团队」页为任意成员 <b>重置密码</b>（同步云端，立刻生效）。</div>
         <div>· 管理员自己忘了：联系超级管理员账号，或让能登录的人进「团队」页重置。</div>
-        <div>· 都没法登录时：可在 Supabase 控制台把 <code>ck_state</code> 里 <code>key='asset_auth'</code> 这一行删掉，刷新后恢复默认密码 <code>cz123456</code>。</div>
+        <div>· 都没法登录时：可在 Supabase 控制台把 <code>ck_state</code> 里 <code>key='asset_auth'</code> 这一行删掉，刷新后恢复初始密码（由管理员统一提供）。</div>
       </div>
     </div>
   </div>
