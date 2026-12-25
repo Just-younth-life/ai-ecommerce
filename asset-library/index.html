@@ -1378,13 +1378,20 @@ function ensureDefaultChannels(){
   return changed;
 }
 
+function nameWithSpec(p){
+  const nm = String(p.name || '').trim();
+  const sp = String(p.spec || '').trim();
+  if (!sp) return nm;
+  /* 商品名里已经带了规格（如「川珍 香叶（月桂叶）10g」）就不再重复拼一遍 */
+  return nm.indexOf(sp) !== -1 ? nm : (nm + ' ' + sp);
+}
 function blankChannel(p, k){
-  return {live:false, title:p.name + ' ' + p.spec + ' 家用装', price:'', lic:false, report:false, inbound:false, sku:''};
+  return {live:false, title:nameWithSpec(p) + ' 家用装', price:'', lic:false, report:false, inbound:false, sku:''};
 }
 /* 渠道标题兜底：任何情况下标题不为空，缺失时用「商品名 + 规格」补位 */
 function chTitleOf(p, c){
   const t = c && c.title != null ? String(c.title).trim() : '';
-  return t || (p.name + ' ' + (p.spec || '')).trim();
+  return t || nameWithSpec(p);
 }
 function ensureChannelTitles(){
   PRODUCTS.forEach(p => {
@@ -1682,11 +1689,12 @@ function applyAuthFromCloud(auth){
   });
   return n;
 }
+/* 登录态只放内存：页面刷新 / 重新打开 / 新标签页都要重新登录（点开必须有登录页）。
+   顺手清掉旧版留在 localStorage 里的登录态，避免老用户永远跳过登录页。 */
+let MEM_LOGIN_ID = '';
 function loggedInUser(){
-  try {
-    const id = localStorage.getItem(AUTH_LS_KEY);
-    if (id && USERS.some(u => u.id === id)) return USERS.find(u => u.id === id);
-  } catch (e) {}
+  try { localStorage.removeItem(AUTH_LS_KEY); sessionStorage.removeItem(AUTH_LS_KEY); } catch (e) {}
+  if (MEM_LOGIN_ID && USERS.some(u => u.id === MEM_LOGIN_ID)) return USERS.find(u => u.id === MEM_LOGIN_ID);
   return null;
 }
 function doLogin(username, password){
@@ -1697,12 +1705,14 @@ function doLogin(username, password){
   const u = USERS.find(x => (x.username && x.username === uname) || x.account === uname || x.name === uname);
   if (!u){ toast('账号不存在：' + uname); return false; }
   if (u.password !== pwd){ toast('密码错误，请重新输入'); return false; }
-  try { localStorage.setItem(AUTH_LS_KEY, u.id); } catch (e) {}
+  MEM_LOGIN_ID = u.id;
+  try { localStorage.removeItem(AUTH_LS_KEY); sessionStorage.removeItem(AUTH_LS_KEY); } catch (e) {}
   setCurrentUser(u.id);
   return true;
 }
 function doLogout(){
-  try { localStorage.removeItem(AUTH_LS_KEY); } catch (e) {}
+  MEM_LOGIN_ID = '';
+  try { localStorage.removeItem(AUTH_LS_KEY); sessionStorage.removeItem(AUTH_LS_KEY); } catch (e) {}
   const lv = byId('loginView');
   if (lv) lv.hidden = false;
   const app = document.querySelector('.app');
