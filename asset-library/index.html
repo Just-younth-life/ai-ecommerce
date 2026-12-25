@@ -1318,15 +1318,15 @@ const RECENT = [
    time:'2026-12-25 09:12', source:'03 批量入库 · 标签批量入库', status:'已入库',
    note:'OCR 置信度 96–98%，UPC 校验无重复；重复标签自动跳过并关联已有资产。'},
   {id:'H-1004', kind:'素材入库', title:'汉源花椒粉 主图 ×2、详情图 ×1 交付', pname:'川珍 汉源花椒粉',
-   upc:'6971234560012', qty:'主图 +2 · 详情图 +1', operator:'设计 王工', role:'创意部',
+   upc:'6971234560012', qty:'主图 +2 · 详情图 +1', operator:'设计 王丹', role:'创意部',
    time:'2026-12-25 10:05', source:'创意部素材仓库', status:'已归档',
    note:'主图由 5 张增至 7 张，详情图由 4 张增至 5 张。'},
   {id:'H-1003', kind:'渠道标注', title:'二荆条辣椒面 100g 标注到 京东超市（待上架）', pname:'川珍 二荆条辣椒面',
-   upc:'6971234560029', qty:'1 个渠道条目', operator:'小川', role:'0-1 新手运营',
+   upc:'6971234560029', qty:'1 个渠道条目', operator:'许沐澄', role:'0-1 新手运营',
    time:'12-21', source:'资产详情 · UPC 渠道标注', status:'待上架',
    note:'待补齐京东检测报告与配送时效后标记上架。'},
   {id:'H-1002', kind:'渠道上架', title:'五香粉 30g 天猫超市 上架信息完整度 100%', pname:'川珍 五香粉',
-   upc:'6971234560043', qty:'1 个渠道条目', operator:'小川', role:'0-1 新手运营',
+   upc:'6971234560043', qty:'1 个渠道条目', operator:'许沐澄', role:'0-1 新手运营',
    time:'12-20', source:'05 渠道上架包', status:'已上架',
    note:'基础信息 / 素材要求 / 资质合规 / 供货与入仓 四维度全部通过。'},
   {id:'H-1001', kind:'标签信息', title:'八角 50g 配料表识别为空，已提醒补录', pname:'川珍 八角',
@@ -1642,11 +1642,11 @@ let state = {view:'overview', focus:'', q:'', fCh:'', fCat:'', page:1, pid:null,
              assetUploads:[], assetResult:null, assetDraft:null, assetDraftNames:null, assetDeleted:[], assetHidden:{},
              histQ:'', histKind:'', histLimit:5, histEditId:null, histDraft:null,
              trashSeq:1002, trash:[], trashRestored:[], localDirty:{}, pendingCloudAt:0, delLog:[
-               {at:'昨天 17:42', by:'小川', role:'0-1 新手运营', action:'删除', txt:'删除了 川珍 汉源花椒粉（6971234560012）的主图 06，已移入回收站'},
-               {at:'12-22 15:10', by:'创意部 王工', role:'素材协作', action:'删除', txt:'删除了 川珍 五香粉（6971234560043）的详情图 04，已移入回收站'}
+               {at:'昨天 17:42', by:'许沐澄', role:'0-1 新手运营', action:'删除', txt:'删除了 川珍 汉源花椒粉（6971234560012）的主图 06，已移入回收站'},
+               {at:'12-22 15:10', by:'创意部 王丹', role:'素材协作', action:'删除', txt:'删除了 川珍 五香粉（6971234560043）的详情图 04，已移入回收站'}
              ], batchCh:{pdd:true, xx:false, tm:false, jd:false},
              batchActive:[], batchProg:0, batchResults:null, batchEditing:-1, batchForm:null, chanSel:'pdd',
-             account:{name:'小川', phone:'13800008021', email:'xiaochuan@chuanzhen.com', dept:'电商运营部',
+             account:{name:'许沐澄', phone:'13800008021', email:'xiaochuan@chuanzhen.com', dept:'电商运营部',
                role:'0-1 新手运营', account:'CZ-OPS-001', joined:'2026-09-01', lastLogin:'今天 09:41 · 成都',
                bio:'负责川味香辛料在拼多多 / 小象超市 / 天猫超市 / 京东超市的上架与资产维护。',
                twofa:false, notify:{task:true, asset:true, system:false}, bind:{phone:true, wechat:false, email:true}}};
@@ -1657,7 +1657,7 @@ let state = {view:'overview', focus:'', q:'', fCh:'', fCat:'', page:1, pid:null,
      owner  超级管理员 —— 成员管理、分配角色、清空/恢复全部（仅 owner 可改角色）
      editor 编辑者     —— 可导入 / 归档 / 修改 / 删除素材、标注渠道
      viewer 只读       —— 只能查看与下载，不能导入 / 修改 / 删除
-   当前操作人存 localStorage 的 ck_asset_user（默认小川/编辑者）
+   当前操作人存 localStorage 的 ck_asset_user（默认许沐澄/编辑者）
    ============================================================ */
 const ROLE_META = {
   owner:  {name:'超级管理员', desc:'成员管理、分配角色、全部读写权限'},
@@ -1665,8 +1665,8 @@ const ROLE_META = {
   viewer: {name:'只读',       desc:'只能查看与下载，不能导入 / 修改 / 删除'}
 };
 const USERS = [
-  {id:'U-001', name:'小川',   role:'editor', dept:'电商运营部', account:'CZ-OPS-001', phone:'13800008021', joined:'2026-09-01', username:'xiaochuan', password:'cz123456'},
-  {id:'U-002', name:'王工',   role:'editor', dept:'创意部',     account:'CZ-DES-002', phone:'13800008022', joined:'2026-09-03', username:'wanggong',  password:'cz123456'},
+  {id:'U-001', name:'许沐澄',   role:'editor', dept:'电商运营部', account:'CZ-OPS-001', phone:'13800008021', joined:'2026-09-01', username:'xiaochuan', password:'cz123456'},
+  {id:'U-002', name:'王丹',   role:'editor', dept:'创意部',     account:'CZ-DES-002', phone:'13800008022', joined:'2026-09-03', username:'wanggong',  password:'cz123456'},
   {id:'U-003', name:'李设计', role:'editor', dept:'创意部',     account:'CZ-DES-003', phone:'13800008023', joined:'2026-10-11', username:'lisheji',   password:'cz123456'},
   {id:'U-004', name:'陈运营', role:'viewer', dept:'电商运营部', account:'CZ-OPS-004', phone:'13800008024', joined:'2026-11-02', username:'chenyun',   password:'cz123456'},
   {id:'U-005', name:'管理员', role:'owner',  dept:'信息部',     account:'CZ-ADM-005', phone:'13800008000', joined:'2026-08-20', username:'admin',     password:'cz123456'}
@@ -1783,10 +1783,10 @@ function requireCan(action, what){
 
 state.trash = [
   {id:'TR-1001', pid:'CZ-2601', pname:'川珍 汉源花椒粉', upc:'6971234560012', kind:'main', index:5,
-   name:'6971234560012_主图_06.jpg', src:artSvg('main', PRODUCTS[0], 5), by:'小川', role:'0-1 新手运营',
+   name:'6971234560012_主图_06.jpg', src:artSvg('main', PRODUCTS[0], 5), by:'许沐澄', role:'0-1 新手运营',
    at:'昨天 17:42', from:'资产详情 · 素材管理', restored:false},
   {id:'TR-1002', pid:'CZ-2604', pname:'川珍 五香粉', upc:'6971234560043', kind:'detail', index:3,
-   name:'6971234560043_详情_04.jpg', src:artSvg('detail', PRODUCTS[3], 3), by:'创意部 王工', role:'素材协作',
+   name:'6971234560043_详情_04.jpg', src:artSvg('detail', PRODUCTS[3], 3), by:'创意部 王丹', role:'素材协作',
    at:'12-22 15:10', from:'创意部素材回传 · 去重', restored:false}
 ];
 
