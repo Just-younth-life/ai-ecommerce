@@ -737,6 +737,7 @@
 
 /* 登录页 */
 .login-view{position:fixed;inset:0;z-index:9999;background:#fffdf6;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-view[hidden]{display:none !important}
 .login-card{width:min(420px,100%);border:2px solid #000;background:#fff;box-shadow:0 12px 0 #000;padding:28px 28px 22px}
 .login-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .login-title{font-size:22px;font-weight:900}
@@ -815,6 +816,19 @@
 <input type="file" id="fileInput" accept="image/*" multiple hidden />
 <div class="toast" id="toast"></div>
 
+<div class="login-view" id="loginView" hidden>
+  <div class="login-card">
+    <div class="login-brand"><span class="brand-mark">川珍</span><span class="login-title">运营上架资料库</span></div>
+    <div class="login-sub">请使用公司分配的账号登录 · 权限由管理员在云端配置</div>
+    <div class="login-form">
+      <div class="inp"><label for="loginUser">账号</label><div class="box"><input id="loginUser" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="输入账号" /></div></div>
+      <div class="inp"><label for="loginPwd">密码</label><div class="box"><input id="loginPwd" type="password" autocomplete="current-password" placeholder="输入密码" /></div></div>
+      <div class="login-err" id="loginErr" hidden></div>
+      <button class="btn primary login-btn" id="loginBtn">登录</button>
+      <div class="login-hint">账号由管理员统一分配。</div>
+    </div>
+  </div>
+</div>
 <script>
 /* ============================================================
    图标库（24×24 描边）
@@ -4910,6 +4924,8 @@ function hideLogin(){
 function initLoginGate(){
   const lv = byId('loginView');
   if (!lv) return;
+  if (lv.getAttribute('data-gate')) return;   // 只初始化一次，避免重复绑定
+  lv.setAttribute('data-gate', '1');
   const btn = byId('loginBtn'), u = byId('loginUser'), p = byId('loginPwd'), err = byId('loginErr');
   let submitting = false;
   const submit = () => {
@@ -4924,6 +4940,9 @@ function initLoginGate(){
       }
       hideLogin();
       if (typeof go === 'function') go({ view: 'overview' });
+    } catch (e) {
+      if (err){ err.hidden = false; err.textContent = '登录异常：' + (e && e.message ? e.message : e); }
+      try { console.error('[login]', e); } catch (e2) {}
     } finally { submitting = false; }
   };
   if (btn) btn.addEventListener('click', submit);
@@ -4933,15 +4952,25 @@ function initLoginGate(){
       if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); submit(); }
     };
     el.addEventListener('keydown', handler);
-    el.addEventListener('keyup', handler);
   };
   onEnter(u);
   onEnter(p);
+  /* 兜底：焦点在登录卡片任意处按回车也能提交（比如焦点落在按钮/空白处） */
+  if (lv) lv.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      const t = e.target;
+      if (t && (t.id === 'loginUser' || t.id === 'loginPwd' || t.id === 'loginBtn')) return; // 已由上面处理
+      e.preventDefault(); submit();
+    }
+  });
   /* 已登录（localStorage 有登录态）直接进主界面，否则显示登录页 */
   if (loggedInUser()){ hideLogin(); }
   else { showLogin(); }
 }
 /* 启动：先拉云端账号密码（管理员改过密码以云端为准），再执行登录门禁 */
+/* 先同步初始化登录门禁（按钮/回车立刻可用），再异步从云端拉账号密码与权限。
+   这样即便云端请求慢，用户也能立即输入并登录，不会被「延迟 showLogin」踢回登录页。 */
+initLoginGate();
 (async function bootAuth(){
   try {
     if (window.ASSET_SB && window.ASSET_SB.pullPerms) {
@@ -4949,21 +4978,11 @@ function initLoginGate(){
       if (auth) applyAuthFromCloud(auth);
     }
   } catch (e) {}
-  initLoginGate();
+  /* 云端返回后，只有「当前未登录」时才需要按门禁重新显示登录页；已登录绝不能重置界面 */
+  if (!loggedInUser()) {
+    const lv = byId('loginView'); if (lv && lv.hidden) showLogin();
+  }
 })();
 </script>
-<div class="login-view" id="loginView" hidden>
-  <div class="login-card">
-    <div class="login-brand"><span class="brand-mark">川珍</span><span class="login-title">运营上架资料库</span></div>
-    <div class="login-sub">请使用公司分配的账号登录 · 权限由管理员在云端配置</div>
-    <div class="login-form">
-      <div class="inp"><label for="loginUser">账号</label><div class="box"><input id="loginUser" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="输入账号" /></div></div>
-      <div class="inp"><label for="loginPwd">密码</label><div class="box"><input id="loginPwd" type="password" autocomplete="current-password" placeholder="输入密码" /></div></div>
-      <div class="login-err" id="loginErr" hidden></div>
-      <button class="btn primary login-btn" id="loginBtn">登录</button>
-      <div class="login-hint">账号由管理员统一分配。</div>
-    </div>
-  </div>
-</div>
 </body>
 </html>
