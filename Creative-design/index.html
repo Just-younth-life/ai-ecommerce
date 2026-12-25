@@ -2137,16 +2137,16 @@ const BAD=['最佳','最好','最强','最优','第一','顶级','纯天然','�
 const DEF={
   analysisOn:true,
   image:[
-    {id:'seed',name:'Seedream 5.0 Flash（本机代理）',model:'doubao-seedream-5-0-flash-260915',endpoint:'http://127.0.0.1:8879/v1/flash/images/generations',apiKey:'',resolution:'1024x1024',savePath:'./outputs/',price:'0.12 元/次',enabled:true,independent:true,analysis:'a1',mode:'edit',protocol:'openai',bodyTpl:''},
-    {id:'seedpro',name:'Seedream 5.0 Pro（本机代理 · 主图扩图）',model:'doubao-seedream-5-0-pro-260628',endpoint:'http://127.0.0.1:8879/v1/pro/images/generations',apiKey:'',resolution:'1K',savePath:'./outputs/',price:'按张计费',enabled:true,independent:true,analysis:'a1',mode:'edit',protocol:'openai',bodyTpl:''},
-    {id:'mmh3',name:'MiniMax H3（本机代理 · 仅文生图）',model:'MiniMax-H3-Image',endpoint:'http://127.0.0.1:8879/v1/mm/images/generations',apiKey:'',resolution:'1K',area:'1K',aspectRatio:'1:1',savePath:'./outputs/',price:'按张计费',enabled:true,independent:false,analysis:'a1',mode:'text',protocol:'minimax',bodyTpl:''},
+    {id:'seed',name:'Seedream 5.0 Flash（本机代理）',model:'doubao-seedream-5-0-flash-260915',endpoint:'/api/proxy/v1/flash/images/generations',apiKey:'',resolution:'1024x1024',savePath:'./outputs/',price:'0.12 元/次',enabled:true,independent:true,analysis:'a1',mode:'edit',protocol:'openai',bodyTpl:''},
+    {id:'seedpro',name:'Seedream 5.0 Pro（本机代理 · 主图扩图）',model:'doubao-seedream-5-0-pro-260628',endpoint:'/api/proxy/v1/pro/images/generations',apiKey:'',resolution:'1K',savePath:'./outputs/',price:'按张计费',enabled:true,independent:true,analysis:'a1',mode:'edit',protocol:'openai',bodyTpl:''},
+    {id:'mmh3',name:'MiniMax H3（本机代理 · 仅文生图）',model:'MiniMax-H3-Image',endpoint:'/api/proxy/v1/mm/images/generations',apiKey:'',resolution:'1K',area:'1K',aspectRatio:'1:1',savePath:'./outputs/',price:'按张计费',enabled:true,independent:false,analysis:'a1',mode:'text',protocol:'minimax',bodyTpl:''},
     {id:'tt2',name:'tt-image-2（定位固定选型）',model:'tt-image-2',endpoint:'',apiKey:'',resolution:'1024x1024',savePath:'./outputs/',price:'待接入',enabled:false,independent:false,analysis:'a1',mode:'text',protocol:'openai',bodyTpl:''}
   ],
   analysis:[
     {id:'a1',name:'凌霄（DeepSeek）',model:'deepseek-flash',endpoint:'https://api.deepseek.com',apiKey:'',price:'按 token',enabled:true}
   ],
   queue:{concurrency:2,batchMax:30,timeout:600,retry:1},
-  tool:{svcBase:'http://127.0.0.1:8879',negExtra:'',retextMode:'ai'}
+  tool:{svcBase:'/api/proxy',negExtra:'',retextMode:'ai'}
 };
 let CFG=loadCfg();
 function loadCfg(){try{const r=localStorage.getItem('cz_wb_v2');if(r){const c=JSON.parse(r);const cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),c);
@@ -2160,8 +2160,8 @@ function loadCfg(){try{const r=localStorage.getItem('cz_wb_v2');if(r){const c=JS
   if(!c.cfgVer||c.cfgVer<3){cfg.cfgVer=3;
    (cfg.image||[]).forEach(p=>{
     if(p.protocol!=='minimax')return;
-    if(!p.apiKey&&/api\.minimaxi\.com|api\.minimax\.io/i.test(p.endpoint||''))p.endpoint='http://127.0.0.1:8879/v1/mm/images/generations';
-    if(/^\s*$/.test(p.endpoint||''))p.endpoint='http://127.0.0.1:8879/v1/mm/images/generations';
+    if(!p.apiKey&&/api\.minimaxi\.com|api\.minimax\.io/i.test(p.endpoint||''))p.endpoint='/api/proxy/v1/mm/images/generations';
+    if(/^\s*$/.test(p.endpoint||''))p.endpoint='/api/proxy/v1/mm/images/generations';
     if(/^image-01(-live)?$/i.test(p.model||''))p.model='MiniMax-H3-Image';
     if(/MiniMax H3（原生直连）/.test(p.name||''))p.name='MiniMax H3（本机代理）'})}
    /* v4：豆包/Seedream 供应商与工具服务统一指向本机代理 8879（Key 只在代理目录的 txt 里） */
@@ -2169,9 +2169,9 @@ function loadCfg(){try{const r=localStorage.getItem('cz_wb_v2');if(r){const c=JS
    (cfg.image||[]).forEach(p=>{
     const tag=String(p.name||'')+' '+String(p.model||'');
     if(!/seedream|doubao/i.test(tag))return;
-    if(!p.endpoint||/volces\.com|ark\.cn/i.test(p.endpoint))p.endpoint='http://127.0.0.1:8879/v1/images/generations';
+    if(!p.endpoint||/volces\.com|ark\.cn/i.test(p.endpoint))p.endpoint='/api/proxy/v1/images/generations';
     if(/^seedream5\.0$|^seedream-?5/i.test(String(p.model||'')))p.model='doubao-seedream-5-0-flash-260915'});
-   if(!cfg.tool.svcBase||/127\.0\.0\.1:8878|localhost:8878/i.test(cfg.tool.svcBase))cfg.tool.svcBase='http://127.0.0.1:8879'}
+   if(!cfg.tool.svcBase||/127\.0\.0\.1:8878|localhost:8878/i.test(cfg.tool.svcBase))cfg.tool.svcBase='/api/proxy'}
   /* v5：MiniMax 默认启用（以前 enabled:false，导致所有任务都落到豆包扣费；启用只是让它出现在下拉里可选，默认仍不选它） */
   if(!c.cfgVer||c.cfgVer<5){cfg.cfgVer=5;
    (cfg.image||[]).forEach(p=>{if(p.protocol==='minimax')p.enabled=true})}
@@ -2179,11 +2179,11 @@ function loadCfg(){try{const r=localStorage.getItem('cz_wb_v2');if(r){const c=JS
   if(!c.cfgVer||c.cfgVer<6){cfg.cfgVer=6;
    cfg.image=cfg.image||[];
    const hasPro=cfg.image.some(p=>/doubao-seedream-5-0-pro/i.test(String(p.model||'')));
-   if(!hasPro)cfg.image.unshift({id:'seedpro',name:'Seedream 5.0 Pro（本机代理 · 主图扩图）',model:'doubao-seedream-5-0-pro-260628',endpoint:'http://127.0.0.1:8879/v1/images/generations',apiKey:'',resolution:'1K',savePath:'./outputs/',price:'按张计费',enabled:true,independent:true,analysis:'a1',mode:'edit',protocol:'openai',bodyTpl:''});
-   (cfg.image||[]).forEach(p=>{if(/doubao-seedream-5-0-pro/i.test(String(p.model||''))){p.enabled=true;p.apiKey='';if(!p.endpoint||/volces\.com|ark\.cn/i.test(p.endpoint))p.endpoint='http://127.0.0.1:8879/v1/images/generations'}})}
+   if(!hasPro)cfg.image.unshift({id:'seedpro',name:'Seedream 5.0 Pro（本机代理 · 主图扩图）',model:'doubao-seedream-5-0-pro-260628',endpoint:'/api/proxy/v1/images/generations',apiKey:'',resolution:'1K',savePath:'./outputs/',price:'按张计费',enabled:true,independent:true,analysis:'a1',mode:'edit',protocol:'openai',bodyTpl:''});
+   (cfg.image||[]).forEach(p=>{if(/doubao-seedream-5-0-pro/i.test(String(p.model||''))){p.enabled=true;p.apiKey='';if(!p.endpoint||/volces\.com|ark\.cn/i.test(p.endpoint))p.endpoint='/api/proxy/v1/images/generations'}})}
   /* v7：三个生图通道拆成独立地址（Flash / Pro / MiniMax 各走各的），统一由本机代理转发解决 CORS */
   if(!c.cfgVer||c.cfgVer<7){cfg.cfgVer=7;
-   const PROXY='http://127.0.0.1:8879';
+   const PROXY=PROXY_BASE;
    cfg.image=cfg.image||[];
    cfg.image.forEach(p=>{
     const tag=String(p.name||'')+' '+String(p.model||'');
@@ -2194,8 +2194,11 @@ function loadCfg(){try{const r=localStorage.getItem('cz_wb_v2');if(r){const c=JS
    })}
   /* 兜底（每次加载都执行）：MiniMax 前端不带 Key，直连官方域名必然 401，强制改走本机代理 */
   (cfg.image||[]).forEach(p=>{
-   if(p.protocol==='minimax'&&!p.apiKey&&!/127\.0\.0\.1:8879/i.test(p.endpoint||''))p.endpoint='http://127.0.0.1:8879/v1/mm/images/generations'});
-  return cfg}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+   if(p.protocol==='minimax'&&!p.apiKey&&!/\/api\/proxy/i.test(p.endpoint||''))p.endpoint='/api/proxy/v1/mm/images/generations'});
+  /* 统一：把配置里的 /api/proxy 前缀按当前环境（线上相对路径 / 本机 8879）改写 */
+  try{const _pb=PROXY_BASE;if(_pb!=='/api/proxy'){const fix=v=>typeof v==='string'?v.replace(/^\/api\/proxy/,_pb):v;_fixCfgMsgs(cfg,fix)}}catch(e){}
+  return cfg}}catch(e){}const _d=JSON.parse(JSON.stringify(DEF));try{if(PROXY_BASE!=='/api/proxy'){_fixCfgMsgs(_d,v=>typeof v==='string'?v.replace(/^\/api\/proxy/,PROXY_BASE):v)}}catch(e){}return _d}
+function _fixCfgMsgs(o,fix){if(!o||typeof o!=='object')return;Object.keys(o).forEach(k=>{const v=o[k];if(typeof v==='string')o[k]=fix(v);else if(v&&typeof v==='object')_fixCfgMsgs(v,fix)})}
 function saveCfg(){try{localStorage.setItem('cz_wb_v2',JSON.stringify(CFG))}catch(e){}try{refreshChips()}catch(e){}}
 let curTab='image',curPid='seed';
 const AN=()=>CFG.analysis.find(a=>a.id==='a1')||CFG.analysis[0]||null;
@@ -2230,13 +2233,13 @@ async function withTimeout(url,opt,ms){
   let cands=[];
   try{const p=new URL(url);if(!/^(127\.0\.0\.1|localhost)$/i.test(p.hostname)){
    const path=/images\/(generations|edits)/i.test(p.pathname)?('/v1/images/'+(/edits/i.test(p.pathname)?'edits':'generations')):p.pathname;
-   cands.push('http://127.0.0.1:8879'+path);
+   cands.push('/api/proxy'+path);
    try{cands.push(svcBase()+path)}catch(_){}
   }}catch(_){}
   for(const c of cands){
    try{console.warn('[网络] 直连 '+url+' 失败，改走本地代理 '+c);return await go(c)}catch(_){}
   }
-  throw new Error('网络请求失败（Failed to fetch）：多为本机代理未启动或地址写错。请在工具目录双击「启动代理.cmd」（Key 放同目录 ark_key.txt / mm_key.txt），地址按通道分别填 http://127.0.0.1:8879/v1/flash/images/generations（Flash）、/v1/pro/images/generations（Pro）、/v1/mm/images/generations（MiniMax），不要直连第三方域名');
+  throw new Error('网络请求失败（Failed to fetch）：多为本机代理未启动或地址写错。请在云端代理（Vercel Serverless）已从环境变量读 Key，地址按通道分别填 /api/proxy/v1/flash/images/generations（Flash）、/v1/pro/images/generations（Pro）、/v1/mm/images/generations（MiniMax），不要直连第三方域名');
  }
 }
 function parseImgUrl(j){const g=(...a)=>{for(const x of a){if(x)return x}return null};
@@ -2246,7 +2249,7 @@ function parseImgUrl(j){const g=(...a)=>{for(const x of a){if(x)return x}return 
    j&&j.data&&j.data.image_urls&&j.data.image_urls[0],j&&j.data&&j.data.url,
    j&&j.result&&j.result.images&&j.result.images[0]&&(j.result.images[0].url||j.result.images[0].image_url))}
 /* 远端图片先经本机代理中转（带 ACAO 头），否则 canvas 会被跨域图片污染，toBlob 直接报 Tainted canvases */
-function imgProxy(u){return /^https?:\/\//i.test(u)&&!/127\.0\.0\.1:8879/i.test(u)?('http://127.0.0.1:8879/img?url='+encodeURIComponent(u)):u}
+function imgProxy(u){return /^https?:\/\//i.test(u)&&!/\/api\/proxy/i.test(u)?('/api/proxy/img?url='+encodeURIComponent(u)):u}
 async function loadImg(src){return await new Promise((res,rej)=>{
  const abs=src.indexOf('data:')===0?src:(src.indexOf('base64')>=0?'data:image/png;base64,'+src:src);
  const via=/^https?:/i.test(abs)?imgProxy(abs):abs;
@@ -2281,7 +2284,7 @@ function imageBody(p,prompt,srcImg,pkgImg,spec){
  const size0=(spec&&spec.size)||p.resolution,ar=(spec&&spec.ar)||p.aspectRatio||'1:1';
  /* 本机代理 /v1/images/generations 背后就是方舟，必须按方舟规范组包；以前只认 volces.com，
     走 127.0.0.1 时会被当成通用 OpenAI 接口，多带 n / image_url / reference_image 等字段 → 方舟 400 */
- const isArk=/(volces\.com|ark\.cn)|(127\.0\.0\.1|localhost):8879\/v1\//i.test(String(p.endpoint||''));
+ const isArk=/(volces\.com|ark\.cn)|(127\.0\.0\.1|localhost):8879\/v1\/|\/api\/proxy\/v1\//i.test(String(p.endpoint||''));
  let size=String(size0||'');
  /* 方舟：size 必须是 WIDTHxHEIGHT（或模型支持的预设）；把 1K/2K/4K 转像素，并保证面积 ≥ 921600 */
  if(isArk){
@@ -2314,7 +2317,7 @@ async function callImage(p,prompt,srcImg,log,pkgImg,spec){
  let url=String(p.endpoint||'').trim();if(!url)throw new Error('未配置生图接口地址');
  const size=(spec&&spec.size)||p.resolution;let resp;
  /* 同 imageBody：本机代理也走方舟分支，避免落到 multipart（代理只收 JSON → 400） */
- const isArk=/(volces\.com|ark\.cn)|(127\.0\.0\.1|localhost):8879\/v1\//i.test(url);
+ const isArk=/(volces\.com|ark\.cn)|(127\.0\.0\.1|localhost):8879\/v1\/|\/api\/proxy\/v1\//i.test(url);
  if(isArk&&/seedream/i.test(String(p.model||''))&&!/^doubao-/i.test(String(p.model||'')))toast('模型名建议填完整 Model ID：doubao-seedream-5-0-lite-260128 / -pro-260628 / -flash-260628');
  if(isArk){
   log('方舟 JSON 调用（image 走 base64，避免 form-data 502）');
@@ -2777,7 +2780,7 @@ function renderQueueForm(){const q=CFG.queue;
  $('#btnSave').onclick=()=>{CFG.queue={concurrency:+$('#q_con').value||2,batchMax:+$('#q_max').value||30,timeout:+$('#q_to').value||600,retry:+$('#q_re').value||0};saveCfg();toast('队列配置已保存');refreshStatus();closeSet()}}
 function renderToolForm(){const t=CFG.tool||{svcBase:'',negExtra:'',retextMode:'ai'};
  $('#pform').innerHTML='<div class="fh">工具服务 · 统一配置</div><div class="fsub">批量改字 AI 引擎 / 技能包负面词 · 所有地址集中在此配置</div>'+
-  '<div class="fld"><label>图像工具服务地址（svcBase）</label><input class="inp" id="t_svc" value="'+esc(t.svcBase||'')+'" placeholder="http://127.0.0.1:8879"></div>'+
+  '<div class="fld"><label>图像工具服务地址（svcBase）</label><input class="inp" id="t_svc" value="'+esc(t.svcBase||'')+'" placeholder="/api/proxy"></div>'+
   '<div class="fld" style="margin-top:12px"><label>技能包追加负面词（全局，逗号分隔）</label><textarea id="t_neg" rows="2" placeholder="例：水印,低画质,极限词">'+esc(t.negExtra||'')+'</textarea></div>'+
   '<div class="fld" style="margin-top:12px"><label>改字引擎</label><select class="inp" id="t_mode" disabled><option value="ai" selected>AI 改字（走工具服务 /ai_edit，唯一引擎）</option></select></div>'+
   '<div class="bar"><button class="btn" id="t_test">测试连接</button><button class="btn" id="t_models">读取代理模型列表</button><span id="t_tr" class="mini"></span></div>'+
@@ -2833,13 +2836,13 @@ function renderPForm(){const p=currentP(),f=$('#pform');if(!p){f.innerHTML='<div
   '<div class="swrow"><div><div class="lb">启用独立分析模型（生图侧）</div><div class="ds">开启后生图前先走分析模型产出提示词</div></div><div class="sw'+(p.independent?' on':'')+'" id="f_ind"></div></div>'+
   '<div class="swrow"><div><div class="lb">状态 · 已启用</div><div class="ds">停用后不参与生成</div></div><div class="sw'+(p.enabled?' on':'')+'" id="f_en"></div></div>'+
   '<div class="bar"><button class="btn" id="f_test">测试连接</button><span id="f_tr" class="mini"></span></div>'+
-  (proto==='edit'?'<div class="warn">图像编辑协议：接口地址填 <b>.../images/edits</b>（OpenAI 兼容），model 填支持图像编辑的模型（gpt-image-1 / flux-kontext-pro / qwen-image-edit / seedream 等）。图片翻译、按原图改字都走这个协议，按原图改、版式不变。</div>':proto==='minimax'?'<div class="warn">MiniMax H3：请求体为 model + prompt + n + area + aspect_ratio + response_format，不发 size。<b>Key 不放前端</b>——地址填代理 <b>http://127.0.0.1:8879/v1/mm/images/generations</b>，Key 写在代理目录的 mm_key.txt（或环境变量 MM_KEY）。<b>MiniMax 是纯文生图，不能做翻译/改字</b>。</div>':'<div class="warn">三个通道各走各的地址（代理统一转发，解决 CORS）：Flash <b>http://127.0.0.1:8879/v1/flash/images/generations</b> · Pro <b>http://127.0.0.1:8879/v1/pro/images/generations</b> · MiniMax <b>http://127.0.0.1:8879/v1/mm/images/generations</b>。Key 只放代理目录 ark_key.txt / mm_key.txt。</div>')+
+  (proto==='edit'?'<div class="warn">图像编辑协议：接口地址填 <b>.../images/edits</b>（OpenAI 兼容），model 填支持图像编辑的模型（gpt-image-1 / flux-kontext-pro / qwen-image-edit / seedream 等）。图片翻译、按原图改字都走这个协议，按原图改、版式不变。</div>':proto==='minimax'?'<div class="warn">MiniMax H3：请求体为 model + prompt + n + area + aspect_ratio + response_format，不发 size。<b>Key 不放前端</b>——地址填代理 <b>/api/proxy/v1/mm/images/generations</b>，Key 写在代理目录的 mm_key.txt（或环境变量 MM_KEY）。<b>MiniMax 是纯文生图，不能做翻译/改字</b>。</div>':'<div class="warn">三个通道各走各的地址（代理统一转发，解决 CORS）：Flash <b>/api/proxy/v1/flash/images/generations</b> · Pro <b>/api/proxy/v1/pro/images/generations</b> · MiniMax <b>/api/proxy/v1/mm/images/generations</b>。Key 只放代理目录 ark_key.txt / mm_key.txt。</div>')+
   '<div class="mini" style="margin-top:8px">当前将发送：'+(proto==='minimax'?'area='+esc(p.area||'1K')+' · aspect_ratio='+esc(p.aspectRatio||'1:1')+' · 无 size':'size='+esc(p.resolution||'-'))+'</div>';
  bindEye();
  const sw=(id,key)=>{const e=$('#'+id);if(e)e.onclick=()=>{collectForm();p[key]=!p[key];saveCfg();renderPForm();renderPVSide();refreshModels();refreshStatus()}};
  sw('f_ind','independent');sw('f_en','enabled');sw('f_stg','sendStrength');
  $('#f_proto').onchange=()=>{collectForm();p.protocol=$('#f_proto').value;
-  if(p.protocol==='minimax'){p.model='MiniMax-H3-Image';p.resolution='1K';p.area=p.area||'1K';p.aspectRatio=p.aspectRatio||'1:1';if(!/minimax|\/v1\/mm\//i.test(p.endpoint||''))p.endpoint='http://127.0.0.1:8879/v1/mm/images/generations'}
+  if(p.protocol==='minimax'){p.model='MiniMax-H3-Image';p.resolution='1K';p.area=p.area||'1K';p.aspectRatio=p.aspectRatio||'1:1';if(!/minimax|\/v1\/mm\//i.test(p.endpoint||''))p.endpoint='/api/proxy/v1/mm/images/generations'}
   saveCfg();renderPForm()};
  const me=$('#f_mode');if(me)me.onchange=()=>{collectForm();saveCfg();renderPForm()};
  $('#f_test').onclick=async()=>{collectForm();saveCfg();const r=$('#f_tr');if(!p.endpoint){r.textContent='请先填接口地址';r.style.color='var(--amber)';return}r.textContent='测试中…';
@@ -2848,14 +2851,14 @@ function renderPForm(){const p=currentP(),f=$('#pform');if(!p){f.innerHTML='<div
 /* 生图供应商测试：全部交给本机代理在后端校验（前端不对外发 API、不带 Key），且不真正出图避免扣费 */
 async function testImageProvider(p){
  const ep=String(p.endpoint||'');
- if(/127\.0\.0\.1:8879|localhost:8879/.test(ep)){
+ if(/127\.0\.0\.1:8879|\/api\/proxy/.test(ep)){
   const isMm=/\/v1\/mm\//i.test(ep);
   const kind=isMm?'minimax':(/\/v1\/pro\//i.test(ep)?'pro':'flash');
   let r=null;
   try{
-   r=await fetch('http://127.0.0.1:8879/v1/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind,model:p.model||''}),signal:AbortSignal.timeout(25000)});
+   r=await fetch('/api/proxy/v1/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind,model:p.model||''}),signal:AbortSignal.timeout(25000)});
   }catch(e){
-   throw new Error('本机代理没连上（'+String(e&&e.message||e).slice(0,40)+'）：请在工具目录双击「启动代理.cmd」，窗口里出现 [proxy] 监听 8879 后再点「测试连接」');
+   throw new Error('本机代理没连上（'+String(e&&e.message||e).slice(0,40)+'）：云端代理（/api/proxy）未响应：请确认 Vercel 已部署 api/proxy.js 并配置环境变量 ARK_KEY / ARK_KEY_FLASH / MM_KEY');
   }
   if(!r.ok)throw new Error('代理返回 HTTP '+r.status);
   const j=await r.json().catch(()=>({}));
@@ -2870,7 +2873,7 @@ function testResultText(o){
  const b=o.body||'',s=o.status;
  if(/ModelNotOpen|not activated/i.test(b))return ['模型未开通：请到火山方舟控制台开通该模型','var(--red)'];
  if(/MiniMax Key|mm_key/i.test(b))return ['代理里还没配 MiniMax Key：新建 mm_key.txt 写入 Key 后重启代理','var(--red)'];
- if(s===401||/Unauthorized|invalid.?api.?key|"status_code":1004/i.test(b))return ['Key 无效或无权限（401）：如果地址还是 api.minimaxi.com 直连，改成 http://127.0.0.1:8879/v1/mm/images/generations（前端不放 Key，由代理注入）','var(--red)'];
+ if(s===401||/Unauthorized|invalid.?api.?key|"status_code":1004/i.test(b))return ['Key 无效或无权限（401）：如果地址还是 api.minimaxi.com 直连，改成 /api/proxy/v1/mm/images/generations（前端不放 Key，由代理注入）','var(--red)'];
  if(/has reached the set usage limit|Safe.?Experience|安全体验/i.test(b))return ['模型已开通，但「安全体验模式」额度用尽被暂停：请去控制台开通管理里关闭体验模式/提高额度','var(--red)'];
  if(s===429||/RateLimit|SetLimitExceeded|too many/i.test(b))return ['触发限流（429）：请求过于频繁，等 30–60 秒再测','var(--amber)'];
  if(s===400)return ['连通（HTTP 400）：空 prompt 被拒属正常，模型可用','var(--green-d)'];
@@ -3008,6 +3011,8 @@ $('#btnClear').onclick=()=>{RES=[];TK=[];renderAll();$('#genSt').textContent='�
    工具服务适配层（地址统一从 CFG.tool.svcBase 读取，替代写死 127.0.0.1:8878）
    ===================================================================== */
 const SVCDATA={photo:false,ai:false,iopaint:false,apis:[]};
+/* 云端代理基址：同源相对路径（Vercel Serverless: /api/proxy）。本机打开时仍可用本机 8879（两者互斥，默认为云端） */
+const PROXY_BASE=(location.protocol==='file:')?'http://127.0.0.1:8879':'/api/proxy';
 function svcBase(){return String((CFG.tool&&CFG.tool.svcBase)||'').replace(/\/$/,'')}
 async function svc(path,payload,timeout){timeout=timeout||180000;const base=svcBase();if(!base)throw new Error('未配置图像工具服务地址（模型配置→工具服务）');
  const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(timeout)});
