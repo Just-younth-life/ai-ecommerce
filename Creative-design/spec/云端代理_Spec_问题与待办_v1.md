@@ -66,3 +66,18 @@
 - 提交 `bcf4689288`（GitHub main），Vercel 自动部署 `ai-ecommerce-6x9klqsdt` READY。
 - CDP 线上验证：`testImageProvider(CFG.image[0])` → `{status:0,body:"未配置 ARK_KEY"}`，文案为「云端代理还没配 Key…」，0 异常。
 - **当前唯一待办**：Supabase → Edge Functions → `proxy` → Secrets 填入 `ARK_KEY` / `ARK_KEY_FLASH` / `MM_KEY`（值在 `E://川珍-管培//CZ美工工具//美工工具creative//` 的 3 个 txt 里）。填完 `health` 会返回 `ai:true,minimax:true`。
+
+
+---
+
+## 15:55 Supabase Secrets 已配置（通过 PAT 自动完成）
+
+- 用户提供 Supabase PAT（`sbp_...`）。用 Management API 写入 Edge Function Secrets：
+  `ARK_KEY`、`ARK_KEY_FLASH`、`MM_KEY`（值来自本机 3 个 key 文件）。
+- 等函数冷启动后 `health` → `{"ok":true,"ai":true,"minimax":true,"engine":"supabase-edge"}`。
+- `/v1/test` 三通道验证（不产生费用）：
+  - flash → `ok:true`（上游 400 InvalidParameter，size 1x1 探测，符合预期）
+  - pro → `ok:true`（同上）
+  - minimax → `ok:true`（上游返回 200）
+- 线上工作台 CDP 验证：`testImageProvider(CFG.image[0])` → 状态 400 → 文案「连通（HTTP 400）：空 prompt 被拒属正常，模型可用」（绿色）。
+- 至此云端代理全链路可用：`www.智脑.tech` → Supabase Edge Function `proxy`（带 apikey）→ 方舟/MiniMax。
