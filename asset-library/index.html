@@ -2341,9 +2341,10 @@ function batchItems(){
 function unifiedAssetItems(){
   const out = [];
   (state.uploads || []).forEach((u, i) => out.push({type:'tag', idx:i, file:(u.name || ('标签_' + (i + 1) + '.jpg')), thumb:u.url, kind:'label', seq:String(i + 1).padStart(2, '0'), sel:u.sel !== false, fileObj:u.file, origin:'标签批量入库', labelKey:'tag:' + i}));
+  const bp2 = batchMainPid();
   (state.assetUploads || []).forEach((u, i) => {
-    const d = parseAssetName(u.name);
-    out.push({type:'upload', idx:i, file:u.name, thumb:u.url, kind:d ? d.kind : '', seq:d ? d.seq : '', sel:u.sel !== false, fileObj:u.file, origin:'素材批量入库'});
+    const d = parseAssetName(u.name) || guessAssetForFile((u.rel || '') + u.name, bp2);
+    out.push({type:'upload', idx:i, file:u.name, thumb:u.url, kind:d ? d.kind : '', seq:d ? d.seq : '', data:d || null, sel:u.sel !== false, fileObj:u.file, origin:'素材批量入库'});
   });
   return out;
 }
@@ -2358,7 +2359,14 @@ function unifiedGroups(){
       const upcM = String(it.file || '').match(/(?:^|\D)(\d{13})(?:\D|$)/);
       if (upcM) parsed = {upc:upcM[1], kind:'label', seq:''};
     }
-    const p = parsed ? PRODUCTS.find(x => x.upc === parsed.upc) : null;
+    let p = parsed ? PRODUCTS.find(x => x.upc === parsed.upc) : null;
+    /* 非规范命名的素材：按 guessAssetForFile 的 pid / 产品名匹配 */
+    if (!p && it.type === 'upload'){
+      const uu = (state.assetUploads || [])[it.idx] || {};
+      const g = guessAssetForFile((uu.rel || '') + it.file, batchMainPid());
+      if (g && g.pid) p = PRODUCTS.find(x => x.id === g.pid) || null;
+      if (p && !parsed) parsed = g;
+    }
     if (p){
       const item = Object.assign({}, it, {kind: parsed.kind, seq: parsed.seq});
       if (!map[p.id]) map[p.id] = {key:p.id, p, items:[]};
@@ -2563,9 +2571,48 @@ function mainShowcaseHtml(items){
     + '<div class="note">第 1 张为 <b>白底主图（首图）</b>，打上王冠标记；其余为场景 / 细节主图。下方文件可点击看详情、替换或删除，也可直接拖拽图片到列表上传。</div></div>';
 }
 
+/* 非规范素材文件名（没有 UPC_类型_序号）时，按产品名/类型关键词猜归属：
+   - 类型：含「详情」或路径有 images/详情 → detail；含「标签」或「包装」→ label；否则 main
+   - 产品：先按 UPC（若文件名有 13 位数字），再按 findProductForLabel（产品名匹配）
+   返回与 parseAssetName 同结构 {upc, kind, seq, guessed:true} 或 null */
+function guessAssetForFile(file, batchPid){
+  const raw = String(file || '');
+  const base = raw.replace(/\.[^.]+$/, '');
+  let kind = 'main';
+  if (/详情|images|详情页/i.test(raw)) kind = 'detail';
+  else if (/标签|包装|label/i.test(raw)) kind = 'label';
+  else if (/^\d+_\d+|^画板\s*\d+|^\d{1,2}\.jpg$/i.test(base) && batchPid) kind = 'detail';
+  let mp = findProductForLabel(base);
+  let by = '产品名匹配';
+  /* 同批兜底：文件名叫 1_01.jpg / 画板1.jpg 这类无产品名的，若这批里只有一个产品被其它文件匹配到 → 归到它 */
+  if ((!mp || !mp.p) && batchPid){
+    const bp = PRODUCTS.find(x => x.id === batchPid);
+    if (bp){ mp = {p:bp}; by = '同批产品匹配'; }
+  }
+  if (!mp || !mp.p) return null;
+  const seqM = base.match(/(\d{1,3})$/);
+  return {upc: mp.p.upc || '', kind, seq: seqM ? seqM[1] : '', guessed: true, pid: mp.p.id, pname: mp.p.name, by};
+}
+/* 本批素材的主产品（按文件名能唯一匹配出来时） */
+function batchMainPid(){
+  const ids = {};
+  (state.assetUploads || []).forEach(u => {
+    const g = findProductForLabel(String(u.name || '').replace(/\.[^.]+$/, ''));
+    if (g && g.p) ids[g.p.id] = (ids[g.p.id] || 0) + 1;
+  });
+  const keys = Object.keys(ids);
+  if (!keys.length) return null;
+  keys.sort((a, b) => ids[b] - ids[a]);
+  return keys[0];
+}
 function assetFileItems(){
   const out = [];
-  (state.assetUploads || []).forEach((u, i) => out.push({type:'upload', idx:i, file:u.name, sel:u.sel !== false, thumb:u.url, data:parseAssetName(u.name), fileObj:u.file, previewError:u.previewError}));
+  const bp = batchMainPid();
+  (state.assetUploads || []).forEach((u, i) => {
+    const d0 = parseAssetName(u.name);
+    const d = d0 || guessAssetForFile((u.rel || '') + u.name, bp);
+    out.push({type:'upload', idx:i, file:u.name, sel:u.sel !== false, thumb:u.url, data:d, fileObj:u.file, previewError:u.previewError, guessed:!d0});
+  });
   return out;
 }
 
@@ -2621,10 +2668,10 @@ function pvItems(mode){
 function pvInfo(it){
   if (it.mode === 'label') return {txt:'包装标签 JPG · 等待批量识别', bad:false};
   const d = it.d;
-  const p = d ? PRODUCTS.find(x => x.upc === d.upc) : null;
-  if (!d) return {txt:'命名不符合规范（需 UPC_类型_序号.jpg）', bad:true};
-  if (p) return {txt:p.name + ' · ' + ASSET_KIND_NAME[d.kind], bad:false};
-  return {txt:'UPC ' + d.upc + ' 未在资产库 · ' + ASSET_KIND_NAME[d.kind], bad:true};
+  const p = d ? (d.pid ? (PRODUCTS.find(x => x.id === d.pid) || null) : PRODUCTS.find(x => x.upc === d.upc)) : null;
+  if (!d) return {txt:'命名不符合规范（需 UPC_类型_序号.jpg），也没能按产品名匹配', bad:true};
+  if (p) return {txt:p.name + ' · ' + ASSET_KIND_NAME[d.kind || 'main'] + (d.guessed ? '（按产品名自动匹配）' : ''), bad:false};
+  return {txt:(d.upc ? 'UPC ' + d.upc + ' 未在资产库' : '没有匹配到产品') + (d.kind ? ' · ' + ASSET_KIND_NAME[d.kind] : ''), bad:true};
 }
 function renderAssetPreviewModal(){
   const el = byId('assetPreviewModal');
@@ -2726,7 +2773,7 @@ function openAssetFileModal(type, idx){
   const it = assetFileItems().find(x => x.type === type && x.idx === idx);
   if (!it){ toast('该文件已不存在'); return; }
   const d = it.data;
-  const p = d ? PRODUCTS.find(x => x.upc === d.upc) : null;
+  const p = d ? (d.pid ? (PRODUCTS.find(x => x.id === d.pid) || null) : (d.upc ? PRODUCTS.find(x => x.upc === d.upc) : null)) : null;
   const src = it.thumb || artSvg(d ? d.kind : 'main', p || {hue:12, short:'素材'}, 0);
   const chTxt = p ? (CH_KEYS.filter(k => p.ch[k]).map(k => CH[k].short).join(' / ') || '未标注渠道') : '—';
   const rows = [
@@ -2775,7 +2822,7 @@ function assetIntakeHtml(){
     + '<div class="nr"><b>主图</b><em>UPC_主图_01.jpg</em></div>'
     + '<div class="nr"><b>详情图</b><em>UPC_详情_01.jpg</em></div>'
     + '<div class="nr"><b>完整标签图</b><em>UPC_标签_01.jpg</em></div></div>';
-  const noteHtml = '<div class="note">后端按文件名解析：<b>13 位 UPC</b> 定位资产，<b>类型</b> 归入主图 / 详情图 / 标签 JPG。'
+  const noteHtml = '<div class="note">按文件名解析：<b>13 位 UPC</b> 定位资产，<b>类型</b> 归入主图 / 详情图 / 标签 JPG；文件名没有 UPC 时按<b>产品名</b>自动匹配（如「艳椒主图.jpg」→ 聚山味 艳椒 150g · 主图），images/ 目录下的按详情图处理。'
     + '主图、详情图里即使拍到了标签但没展示全，也只算主图 / 详情；<b>完整标签图须单独以「_标签_」命名上传</b>，归类为标签 JPG。命名不符合规范或 UPC 未入库的文件会被跳过并提示原因。</div>';
 
   if (res){
@@ -2808,7 +2855,7 @@ function assetIntakeHtml(){
 
   const rows = items.map(it => {
     const d = it.data;
-    const p = d ? PRODUCTS.find(x => x.upc === d.upc) : null;
+    const p = d ? (d.pid ? (PRODUCTS.find(x => x.id === d.pid) || null) : (d.upc ? PRODUCTS.find(x => x.upc === d.upc) : null)) : null;
     const chTxt = p ? (CH_KEYS.filter(k => p.ch[k]).map(k => CH[k].short).join('/') || '未标注渠道') : '';
     const info = d
       ? (p ? p.name + ' · ' + ASSET_KIND_NAME[d.kind] + ' · 渠道 ' + chTxt
@@ -2855,7 +2902,7 @@ function assetIntakeHtml(){
     + '<div class="section-title">上传主图 / 详情图 / 标签 JPG 文件包</div>'
     + '<div class="dropzone" id="assetDropzone" role="button" tabindex="0" aria-label="点击或拖拽上传主图、详情图、标签文件包">'+icon('image',24)
     +   '<div class="dz-t">把素材文件夹 / 文件包（主图 / 详情图 / 标签）整夹拖到这里，或点击选择</div>'
-    +   '<div class="dz-s">支持 JPG / PNG 多选、<b>整个文件夹（含两层子目录）</b>、<b>.zip 压缩包</b>：解压后按文件名自动识别 UPC 与素材类型</div></div>'
+    +   '<div class="dz-s">支持 JPG / PNG 多选、<b>整个文件夹（含两层子目录）</b>、<b>.zip 压缩包</b>：文件名带 UPC 就按 UPC 归档；没有 UPC 的（如「艳椒主图.jpg」）按<b>产品名自动匹配</b>到对应产品，<b>images/ 目录或「详情」</b>算详情图</div></div>'
     + '<div class="btn-row"><button class="btn" id="assetFolderBtn" title="一次选中整个文件夹（可含两层子目录），带入里面所有 JPG / PNG">'+icon('inbox',14)+'上传整个文件夹</button>'
     +   '<button class="btn" id="assetZipBtn" title="选一个 .zip 压缩包，自动解压并带入里面的 JPG / PNG">'+icon('box',14)+'上传 ZIP 压缩包</button>'
     +   '<button class="btn" id="assetAddQuick">'+icon('plus',14)+'添加图片</button>'
@@ -2909,9 +2956,10 @@ function applyAssetBatch(){
   const plan = {};
   items.forEach(it => {
     const d = it.data;
-    if (!d){ res.push({file:it.file, status:'skip', msg:'跳过：文件名不符合命名规范，需 UPC_主图 / 详情 / 标签_序号.jpg'}); return; }
-    const p = PRODUCTS.find(x => x.upc === d.upc);
-    if (!p){ res.push({file:it.file, status:'skip', data:d, msg:'跳过：UPC ' + d.upc + ' 尚未入库，请先到「标签批量入库」完成新品入库'}); return; }
+    if (!d){ res.push({file:it.file, status:'skip', msg:'跳过：文件名不符合命名规范（UPC_主图 / 详情 / 标签_序号.jpg），也没能按产品名匹配到产品'}); return; }
+    /* 先按 UPC 匹配；非规范命名（guessAssetForFile）用 pid / 产品名匹配 */
+    let p = d.pid ? PRODUCTS.find(x => x.id === d.pid) : (d.upc ? PRODUCTS.find(x => x.upc === d.upc) : null);
+    if (!p){ res.push({file:it.file, status:'skip', data:d, msg:'跳过：' + (d.upc ? ('UPC ' + d.upc + ' 尚未入库，') : '') + '没匹配到产品，请先到「标签批量入库」完成新品入库，或把文件名改成 产品名/含UPC'}); return; }
     if (!plan[p.id]) plan[p.id] = {p, counts:{main:0, detail:0, label:0}, urls:{main:[], detail:[], label:[]}};
     plan[p.id].counts[d.kind] += 1;
     plan[p.id].urls[d.kind].push(it.thumb || null);
@@ -3195,7 +3243,7 @@ function addAssetFiles(files, opts){
     state.assetUploads = [];
   }
   const base = state.assetUploads.length;
-  imgs.forEach(f => state.assetUploads.push({name:f.name, url:fileUrl(f), file:f, sel:true, folder:!!(opts && opts.folder), previewError:false}));
+  imgs.forEach(f => state.assetUploads.push({name:f.name, rel:(f.webkitRelativePath || ''), url:fileUrl(f), file:f, sel:true, folder:!!(opts && opts.folder), previewError:false}));
   state.assetSel = state.assetSel || [];
   while (state.assetSel.length < base + imgs.length) state.assetSel.push(true);
   state.assetResult = null;
@@ -3751,7 +3799,7 @@ function bindScan(){
       const it = assetFileItems().find(x => x.type === parts[0] && x.idx === parseInt(parts[1], 10));
       if (!it) return;
       const d = it.data;
-      const p = d ? PRODUCTS.find(x => x.upc === d.upc) : null;
+      const p = d ? (d.pid ? (PRODUCTS.find(x => x.id === d.pid) || null) : (d.upc ? PRODUCTS.find(x => x.upc === d.upc) : null)) : null;
       const src = it.thumb || artSvg(d ? d.kind : 'main', p || {hue:12, short:'素材'}, 0);
       downloadAssetImage(src, it.file, d ? d.kind : 'main');
     }));
@@ -5849,7 +5897,7 @@ async function downloadIntakePackage(){
   const entries = [];
   for (const it of items){
     const d = it.data;
-    const p = d ? PRODUCTS.find(x => x.upc === d.upc) : null;
+    const p = d ? (d.pid ? (PRODUCTS.find(x => x.id === d.pid) || null) : (d.upc ? PRODUCTS.find(x => x.upc === d.upc) : null)) : null;
     const src = it.thumb || artSvg(d ? d.kind : 'main', p || {hue:12, short:'素材'}, 0);
     try {
       const r = await imageBlobOf(src, d ? d.kind : 'main', it.file);
