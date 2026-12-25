@@ -345,6 +345,10 @@
   .lb-arrow{font-size:12px;font-weight:700;opacity:.6}
   .lb-note{font-size:12px;line-height:1.6;opacity:.85}
   .lb-pos{background:var(--yellow);padding:0 4px}
+  .upc-hint{font-size:11px;line-height:1.5;margin-top:4px;letter-spacing:.02em}
+  .upc-hint.ok{color:#0a7a3d;font-weight:700}
+  .upc-hint.warn{color:#8a6d00}
+  .upc-hint.bad{color:#b42318;font-weight:700}
 
   /* 拖拽删除：把产品行 / 素材图拖到右上角回收站 */
   .drag-del-tip{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9998;background:#000;color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;padding:8px 14px;border:2px solid #000;box-shadow:0 6px 0 #000;opacity:0;pointer-events:none;transition:opacity .15s ease}
@@ -2419,6 +2423,24 @@ function parseAssetName(file){
   return {upc:m[1], kind, seq:m[3] || ''};
 }
 const ASSET_KIND_NAME = {main:'主图', detail:'详情图', label:'标签 JPG'};
+/* 13 位 UPC 校验（EAN-13 校验位）：拼多多/天猫/京东条码基本都是 692 开头的 13 位 */
+function isValidUpc13(code){
+  const d = String(code || '').replace(/\D/g, '');
+  if (d.length !== 13) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += Number(d[i]) * (i % 2 ? 3 : 1);
+  return (10 - sum % 10) % 10 === Number(d[12]);
+}
+/* 把 12 位无校验位的条码 / 带空格条码统一规范成 13 位 EAN */
+function normalizeUpc(raw){
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.length === 12){
+    let sum = 0;
+    for (let i = 0; i < 12; i++) sum += Number(d[i]) * (i % 2 ? 3 : 1);
+    d = d + String((10 - sum % 10) % 10);
+  }
+  return d;
+}
 
 function crownSvg(){
   return '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M3 8.2l4.6 3.6L12 4.6l4.4 7.2L21 8.2l-2 10.3H5L3 8.2zm2.2 8.3h13.6v1.6H5.2v-1.6z"/></svg>';
@@ -2856,7 +2878,9 @@ function scanStep3Html(){
       const k = f[0];
       const hint = (k === 'upc') ? '条形码下方 13 位数字' : (k === 'std' ? '标签上的「产品标准代号 / 执行标准」' : (k === 'sc' ? 'SC + 14 位数字' : ''));
       return '<div class="inp'+(f[2] === 'wide' ? ' wide' : '')+'"><label for="bf_'+k+'">'+esc(f[1])+(hint ? ' <span style="font-weight:400;opacity:.6">· '+hint+'</span>' : '')+'</label>'
-        + '<div class="box"><input id="bf_'+k+'" data-bf="'+k+'" value="'+esc(d[k] || '')+'" autocomplete="off" /></div></div>';
+        + '<div class="box"><input id="bf_'+k+'" data-bf="'+k+'" value="'+esc(d[k] || '')+'" autocomplete="off" /></div>'
+        + (k === 'upc' ? '<div class="upc-hint" id="upcHint"></div>' : '')
+        + '</div>';
     }).join('');
     const ocrTexts = (r.ocr && r.ocr.texts && r.ocr.texts.length)
       ? '<details class="ocr-raw"><summary>OCR 原文（'+r.ocr.texts.length+' 行 · OCR 已识别，点开核对）</summary><pre>'+esc(r.ocr.texts.join('\n'))+'</pre></details>'
@@ -3097,12 +3121,27 @@ function finishBatch(){
   toast('批量处理完成：自动入库 ' + autoN + ' 个' + (dupN ? ' · 跳过重复 ' + dupN + ' 个' : '') + (pend >= 0 ? ' · 待校对 ' + results.filter(r => r.status === 'pending').length + ' 个' : ''));
 }
 
+function updateUpcHint(raw){
+  const el = byId('upcHint');
+  if (!el) return;
+  const code = normalizeUpc(raw);
+  if (!code){ el.textContent = '13 位 EAN-13 条码；输入后自动校验最后一位校验位'; el.className = 'upc-hint'; return; }
+  if (code.length !== 13 || !/^\d{13}$/.test(code)){ el.textContent = '当前 ' + code.length + ' 位，应为 13 位数字（条形码下方数字）'; el.className = 'upc-hint warn'; return; }
+  if (isValidUpc13(code)){ el.textContent = '✓ 校验通过：' + code + ' 是有效 EAN-13 条码'; el.className = 'upc-hint ok'; return; }
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += Number(code[i]) * (i % 2 ? 3 : 1);
+  const expect = (10 - sum % 10) % 10;
+  el.textContent = '✗ 校验位不对：' + code + ' 最后一位应为 ' + code.slice(0, 12) + expect + '，请再核对条码数字';
+  el.className = 'upc-hint bad';
+}
 function saveReview(){
   const r = state.batchResults[state.batchEditing];
   const d = state.batchForm;
   d.name = (d.name || '').trim(); d.upc = (d.upc || '').trim(); d.spec = (d.spec || '').trim();
   if (!d.name || !d.upc || !d.spec){ toast('商品名称、UPC 码、净含量为必填项'); return; }
-  if (!/^\d{8,14}$/.test(d.upc)){ toast('UPC 码含非数字字符或位数不对（应为 13 位数字），请对照标签核对后重试'); return; }
+  d.upc = normalizeUpc(d.upc);
+  if (!/^\d{13}$/.test(d.upc)){ toast('UPC 码应为 13 位数字（EAN-13），请对照标签条码核对后重试'); return; }
+  if (!isValidUpc13(d.upc)){ toast('UPC 校验位不对：' + d.upc + ' 不是有效的 EAN-13 条码，请核对标签上的 13 位数字（最后一位是校验位）'); return; }
   if (PRODUCTS.some(p => p.upc === d.upc)){ toast('该 UPC 已存在于资产库，请核对后重试'); return; }
   const p = addProductFromData(Object.assign({}, d), state.batchCh);
   if (r.type === 'upload' && r.thumb) p.labelUrl = r.thumb;
@@ -3302,6 +3341,7 @@ function bindScan(){
     }));
     v.querySelectorAll('[data-bf]').forEach(inp => inp.addEventListener('input', () => {
       state.batchForm[inp.getAttribute('data-bf')] = inp.value;
+      if (inp.getAttribute('data-bf') === 'upc') updateUpcHint(inp.value);
     }));
     const save = v.querySelector('#reviewSave');
     if (save) save.addEventListener('click', saveReview);
