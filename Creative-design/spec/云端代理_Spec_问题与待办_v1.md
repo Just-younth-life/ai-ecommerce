@@ -1,0 +1,44 @@
+# 云端代理（Supabase Edge Function）· Spec 问题与待办 v1
+
+> 2026-12-25 15:00 检查结论，建议放到仓库 `Creative-design/spec/`（本地：`云端代理_Spec_问题与待办_v1.md`）
+
+## 一、目标与现状
+
+- 目标：`https://www.智脑.tech` 打开后**任何人**都能生图/改字，无需本机 8879 代理。
+- 现状：前端已切换到 `https://ybwwdogsduxizahjggtr.supabase.co/functions/v1/proxy` 并自动带 apikey；
+  Edge Function `proxy` 已部署，但**返回 500 WORKER_ERROR**；Vercel 端 `/api/proxy` 只支持单段路径（多段 404）。
+
+## 二、问题清单
+
+| # | 级别 | 问题 | 状态 |
+|---|---|---|---|
+| 1 | P0 | Supabase Edge Function `proxy` 返回 `500 {"code":"WORKER_ERROR"}`（带 apikey 能进函数，说明是函数内部报错：旧版用 `Deno.serve` + TS 类型注解可能解析失败 / 粘贴截断） | 待修：**用新版 `Supabase_EdgeFunction_proxy_index.ts` 重新粘贴并 Deploy** |
+| 2 | P0 | Vercel 的 `Creative-design/api/proxy/[[...path]].js` 只匹配**单段**子路径；`/api/proxy/v1/test`、`/api/proxy/v1/flash/images/generations` 等多段返回 Vercel `NOT_FOUND` | 修法：改用 `api/[...all].js`（catch-all）或用 vercel.json rewrite；本次已备 `云端代理_修复_上传Git_20261225.zip`，但 GitHub 写不进去（连接器 403） |
+| 3 | P1 | **GitHub 上的 `Creative-design/index.html` 还是旧版（/api/proxy）**：只要用户在 GitHub 提交任何文件（例如 asset-library），Vercel 会自动用 GitHub 版重新部署，把线上已部署的 Supabase 版覆盖回去（本次已发生 2 次：commit 412a2be 覆盖） | 待修：把本地 `D:/创意美工/_cloudproxy/index.html` 上传覆盖 GitHub |
+| 4 | P1 | `PROXY_BASE` 曾是 `const` 定义在脚本中部，`let CFG=loadCfg()` 执行时处于 TDZ，`catch` 吞掉 → `svcBase()`/各通道 endpoint 永远停在 `/api/proxy`（已修：`var` 提到 `<script>` 顶部） | 已修（本地部署版） |
+| 5 | P1 | 旧 `localStorage`（`cz_wb_v2`）里的 `/api/proxy/...` 不会自动换成 Supabase 地址（已修：`loadCfg()` 无条件 `_fixCfgMsgs` 把 `/api/proxy` 前缀替换为 `PROXY_BASE`） | 已修（本地部署版） |
+| 6 | P1 | Edge Function 默认 verify_jwt → 前端请求带 `apikey`（publishable key）才能进函数（已修：`__sbFetchWrap` 自动加 `apikey` + `Authorization: Bearer`） | 已修（本地部署版） |
+| 7 | P2 | 公开链接 + 共享 Key：任何拿到链接的人都能烧额度；未加访问口令 | 待定（用户选择了先不加） |
+| 8 | P2 | 线上部署方式为 Vercel sourceless（`POST /v13/deployments`）——**它是完整快照**：漏传 index.html 会把首页变 404（本次发生后已恢复）；且任何 GitHub 提交都会覆盖它 | 记录在案：以 GitHub 为准，先把 index.html 传上去 |
+
+## 三、已验证（CDP 打开 https://www.智脑.tech）
+
+- `PROXY_BASE` = `https://ybwwdogsduxizahjggtr.supabase.co/functions/v1/proxy`
+- `svcBase()` 与三个图片通道 endpoint 均已指向该地址（Flash/Pro/MiniMax）
+- 请求带 apikey 后进入 Supabase 函数（返回 500 WORKER_ERROR 而非 401）
+- 页面加载 0 JS 异常；`/api/proxy/health`（Vercel 版）仍 200 可作备份
+
+## 四、待办（下一步）
+
+1. **Supabase**：Edge Functions → `proxy` → 全选替换为 `Supabase_EdgeFunction_proxy_index.ts` → Deploy；
+   验证 `GET /functions/v1/proxy/health`（带 apikey）→ 200。
+2. **GitHub**：上传 `Creative-design/index.html`（新版）覆盖旧版；顺带上传 `Creative-design/api/[...all].js`、`vercel.json`。
+3. **Vercel**：确认 `ai-ecommerce` root = `Creative-design`；域名 `智脑.tech`/`www.智脑.tech` 已绑定。
+4. （可选）加访问口令；清理 GitHub 里旧的 `api/proxy/[[...path]].js`。
+
+## 五、变更记录
+
+| 时间 | 变更 |
+|---|---|
+| 2026-12-25 14:50 | 写 Supabase Edge Function 版（Deno）；前端改指 Supabase + apikey 包装 |
+| 2026-12-25 15:00 | 线上验证：Supabase 函数 500 WORKER_ERROR；Vercel 多段 404；GitHub index.html 仍旧版；修 PROXY_BASE TDZ、loadCfg 前缀替换；sourceless 部署恢复线上（先后 3 次：误丢 index.html 后补回） |
