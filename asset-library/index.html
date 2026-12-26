@@ -8000,7 +8000,10 @@ function bindShell(){
   const sideAccount = byId('sideAccountBtn');
   if (sideAccount) sideAccount.addEventListener('click', () => go({view:'account'}));
   try {
-    const uid = currentUserId();
+    /* R25 修复：启动时按「已登录用户 (AUTH_LS_KEY) → 上次视图 (USER_LS_KEY) → 默认」的顺序恢复，
+       不再把已登录的徐贵英改成 USERS[0]（许沐澄）——之前读到的是旧键 ck_asset_user_v1 残留 */
+    const li = (typeof loggedInUser === 'function') ? loggedInUser() : null;
+    const uid = li ? li.id : currentUserId();
     if (uid && USERS.some(u => u.id === uid)) setCurrentUser(uid);
     else { setCurrentUser(USERS[0].id); }
   } catch (e) {}
