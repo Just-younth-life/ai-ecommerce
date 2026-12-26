@@ -2864,7 +2864,8 @@ async function wbLoadAuthCloud(){
         u={id:au.id||('C'+Date.now().toString(36)+Math.round(Math.random()*1e6)),name:au.name||au.username||'',role:(au.role==='admin'?'admin':(au.role==='ops'?'ops':'design')),dept:au.dept||'',account:au.account||'',username:au.username||au.name||'',password:au.password||'cz123456'};
         WB_AUTH.users.push(u);n++;
       }
-      if(au.password){u.password=au.password;n++}
+      if(au.password&&String(au.password).trim()){u.password=au.password;n++}
+      else if(!String(u.password||'').trim()){u.password='cz123456'/* 云端空密码补默认，避免登不进去 */}
       if(au.username){u.username=au.username}
       if(au.name){u.name=au.name}
       if(au.role){u.role=au.role}
@@ -2989,7 +2990,8 @@ function openAccount(){
       '</div>'+
       (isAdmin?'<div class="acct-pane" id="acctTeam" style="display:none">'+
         '<h3>账号设置 · 成员管理 <span style="font-size:11px;font-weight:500;color:var(--tx3);margin-left:6px">与资产库账号同源</span></h3>'+
-        '<div class="tip gray" style="margin-bottom:10px">你可以给每个运营分配独立账号（自己登录、各自只读/可编辑）；新增或改密码后，对方用自己账号登录即可。</div>'+
+        '<div class="tip gray" style="margin-bottom:10px">你可以给每个运营分配独立账号（自己登录、各自只读/可编辑）；增/改/删成员会<b>即时写入云端</b>，对方刷新后用新账号登录即可。</div>'+
+        '<div style="display:flex;gap:6px;align-items:center;margin-bottom:10px"><button class="btn sm" id="mmRefreshCloud">↻ 从云端刷新名单</button><span class="mini" id="mmSyncSt" style="color:var(--tx3)"></span></div>'+
         members+
         '<div style="border-top:1px dashed var(--line);margin-top:12px;padding-top:12px">'+
           '<div style="font-weight:700;font-size:13px;margin-bottom:8px">新增成员</div>'+
@@ -3030,10 +3032,10 @@ function openAccount(){
       const n1=$('#acNewPw').value,n2=$('#acNewPw2').value;
       if(n1.length<6){toast('新密码至少 6 位');return}
       if(n1!==n2){toast('两次新密码不一致');return}
-      u.password=n1; wbPersistUsers(); toast('密码已修改'); closeModal();
+      u.password=n1; wbPersistUsers().then(ok=>toast(ok?'密码已修改并同步云端':'密码已修改本地，云端同步失败（请重试）')); closeModal();
     };
     const add=$('#mmAdd');
-    if(add)add.onclick=()=>{
+    if(add)add.onclick=async()=>{
       const name=$('#mmName').value.trim(), pass=$('#mmPass').value.trim()||'cz123456', role=$('#mmRole').value, dept=$('#mmDept').value.trim();
       let username=$('#mmUser').value.trim();
       if(!name){toast('请填写姓名');return}
@@ -3042,12 +3044,17 @@ function openAccount(){
       if(WB_AUTH.users.some(x=>x.username===username||x.name===name)){toast('账号或姓名已存在：'+username);return}
       const id='U-'+String(Date.now()).slice(-6);
       WB_AUTH.users.push({id, name, role, dept, account:'CZ-'+(role==='admin'?'ADM':(role==='ops'?'OPS':'DES'))+'-'+String(WB_AUTH.users.length+1).padStart(3,'0'), username, password:pass});
-      wbPersistUsers();
+      /* 先写云端（带重试），成功后再提示；失败也会保留本地并标红提示 */
+      const _syncOk=await wbPersistUsers();
       wbRenderTeam();
+      if(!_syncOk)toast('⚠ 已保存到本地，云端同步失败：请检查网络后重试或让管理员刷新');
       try{openModal('<h2>✓ 已添加成员</h2><div class="tip info">把下面的登录账号和初始密码发给对方即可（对方首次登录后可自行改密码）。</div><div style="margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--green-x);font-size:13.5px;line-height:2"><div>姓名：<b>'+esc(name)+'</b>（'+esc(role==='admin'?'总管理员':(role==='ops'?'运营':'美工'))+'）</div><div>登录账号：<b style="font-family:Consolas,Monaco,monospace">'+esc(username)+'</b></div><div>初始密码：<b style="font-family:Consolas,Monaco,monospace">'+esc(pass)+'</b></div></div><div style="text-align:right"><button class="rbtn pri" onclick="closeModal()">知道了</button></div>')}catch(e){}
       toast('已添加成员 '+name+'，登录账号 '+username);
     };
     $$('[data-mm-edit]').forEach(b=>b.onclick=()=>{ wbEditMember(b.dataset.mmEdit); });
+    const rf=$('#mmRefreshCloud');
+    if(rf)rf.onclick=async()=>{const st=$('#mmSyncSt');if(st)st.textContent='正在同步…';const cloud=await wbFetchCloudUsers();if(!cloud){if(st)st.textContent='云端连接失败';toast('云端拉取失败，请检查网络');return}WB_AUTH.users=wbMergeCloudUsers(cloud);try{localStorage.setItem('cz_wb_users',JSON.stringify({users:WB_AUTH.users}))}catch(e){}if(st)st.textContent='已从云端同步（'+cloud.length+' 人）';wbRenderTeam();setTimeout(()=>{const s2=$('#mmSyncSt');if(s2)s2.textContent='已从云端同步（'+cloud.length+' 人）'},30);toast('已从云端刷新名单（'+cloud.length+' 人）')};
+
     $$('[data-mm-del]').forEach(b=>b.onclick=()=>{ wbDelMember(b.dataset.mmDel); });
   },0);
 }
@@ -3064,12 +3071,57 @@ function wbSlug(name){
   // 全中文无映射：用拼音字母+短时间戳，保证可登录
   return 'user'+String(Date.now()).slice(-5);
 }
+const WB_CK='https://ybwwdogsduxizahjggtr.supabase.co/rest/v1/ck_state';
+const WB_SB_KEY='sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT';
+const WB_AUTH_KEY='asset_auth';
+/* 从云端拉最新名单（不依赖本地缓存） */
+async function wbFetchCloudUsers(){
+  try{
+    const r=await fetch(WB_CK+'?select=key,value&key=eq.'+WB_AUTH_KEY,{headers:{apikey:WB_SB_KEY,Authorization:'Bearer '+WB_SB_KEY},cache:'no-store'});
+    if(!r.ok)return null;
+    const rows=await r.json();const au=rows&&rows[0]&&rows[0].value;
+    return (au&&Array.isArray(au.users))?au.users:null;
+  }catch(e){return null}
+}
+/* 把「本地名单 + 云端名单」合并：本地已有用户为准（前端刚改的优先），云端多出来的人保留，避免旧页面覆盖丢人 */
+function wbMergeCloudUsers(cloud){
+  if(!Array.isArray(cloud))return WB_AUTH.users;
+  const out=WB_AUTH.users.map(u=>({...u}));
+  cloud.forEach(au=>{
+    if(!au)return;
+    let u=out.find(x=>x.id===au.id||(au.username&&x.username===au.username)||(au.name&&x.name===au.name));
+    if(!u){u={id:au.id||('C'+Date.now().toString(36)+Math.round(Math.random()*1e6)),name:au.name||au.username||'',role:au.role||'design',dept:au.dept||'',account:au.account||'',username:au.username||au.name||'',password:au.password||'cz123456'};out.push(u);return}
+    if(!String(u.password||'').trim()&&String(au.password||'').trim())u.password=au.password;
+    if(!u.role)u.role=au.role||'design';
+    if(!u.username)u.username=au.username||u.name;
+  });
+  return out;
+}
+/* 写云端（带重试）：合并后整体 upsert；成功返回 true */
+async function wbPushUsersToCloud(users){
+  const payload={users:users.map(u=>({id:u.id,name:u.name,username:u.username,password:u.password,role:u.role||'design',dept:u.dept||''})),updated:new Date().toISOString()};
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const r=await fetch(WB_CK,{method:'POST',headers:{apikey:WB_SB_KEY,Authorization:'Bearer '+WB_SB_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key:WB_AUTH_KEY,value:payload})});
+      if(r.ok)return true;
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,600*(attempt+1)));
+  }
+  return false;
+}
+/* 前端改成员后的统一入口：先拉云端合并 → 写云端 → 回写本地 → 提示结果 */
 async function wbPersistUsers(){
   try{
-    const payload={users:WB_AUTH.users.map(u=>({id:u.id,name:u.name,username:u.username,password:u.password,role:u.role||'design'})),updated:new Date().toISOString()};
-    localStorage.setItem('cz_wb_users',JSON.stringify(payload));
-    await fetch('https://ybwwdogsduxizahjggtr.supabase.co/rest/v1/ck_state',{method:'POST',headers:{apikey:'sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT',Authorization:'Bearer sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT','Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key:'asset_auth',value:payload})});
-  }catch(e){}
+    const cloud=await wbFetchCloudUsers();
+    const merged=wbMergeCloudUsers(cloud);
+    /* 本地当前账号状态优先（比如刚改的密码/角色/账号名），但合并进的云端新人也在 */
+    merged.forEach(m=>{const cur=WB_AUTH.users.find(u=>u.id===m.id||u.username===m.username);if(cur){m.name=cur.name;m.username=cur.username;m.password=cur.password;m.role=cur.role||m.role;m.dept=cur.dept||m.dept}});
+    WB_AUTH.users=merged;
+    const payload={users:merged.map(u=>({id:u.id,name:u.name,username:u.username,password:u.password,role:u.role||'design',dept:u.dept||''})),updated:new Date().toISOString()};
+    try{localStorage.setItem('cz_wb_users',JSON.stringify(payload))}catch(e){}
+    const ok=await wbPushUsersToCloud(merged);
+    return ok;
+  }catch(e){return false}
 }
 function wbEditMember(id){
   const u=WB_AUTH.users.find(x=>x.id===id); if(!u)return;
@@ -3080,10 +3132,10 @@ function wbEditMember(id){
    '<div class="fld"><label>角色</label><select class="inp" id="emRole"><option value="ops"'+(u.role==='ops'?' selected':'')+'>运营（只读）</option><option value="design"'+(u.role==='design'?' selected':'')+'>美工（可编辑）</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>总管理员</option></select></div>'+
    '<div class="bar"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="emSave">保存</button></div>');
   setTimeout(()=>{
-    $('#emSave').onclick=()=>{
+    $('#emSave').onclick=async()=>{
       u.name=$('#emName').value.trim()||u.name; u.username=$('#emUser').value.trim()||u.username;
       const p=$('#emPass').value.trim(); if(p)u.password=p;
-      u.role=$('#emRole').value; wbPersistUsers(); wbRenderTeam(); toast('已保存');
+      u.role=$('#emRole').value; const _ok=await wbPersistUsers(); wbRenderTeam(); toast(_ok?'已保存并同步云端':'已保存本地，云端同步失败（请重试）');
     };
   },0);
 }
@@ -3091,7 +3143,7 @@ function wbDelMember(id){
   const u=WB_AUTH.users.find(x=>x.id===id); if(!u)return;
   if(!confirm('确定删除账号「'+u.name+'（'+u.username+'）」？'))return;
   WB_AUTH.users=WB_AUTH.users.filter(x=>x.id!==id);
-  wbPersistUsers(); wbRenderTeam(); toast('已删除');
+  wbPersistUsers().then(ok=>{wbRenderTeam();toast(ok?'已删除并同步云端':'已删除本地，云端同步失败（请重试）')});
 }
 
 /* ==================== 模型配置弹窗 ==================== */
