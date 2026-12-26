@@ -7894,7 +7894,6 @@ function initLoginGate(){
   lv.setAttribute('data-gate', '1');
   const btn = byId('loginBtn'), u = byId('loginUser'), p = byId('loginPwd'), err = byId('loginErr');
   let submitting = false;
-  window.__authReady = false;
   const submit = () => {
     if (submitting) return;
     if (err) err.hidden = true;
@@ -7967,8 +7966,19 @@ function initLoginGate(){
 initLoginGate();
 /* 启动同步云端账号：兼容老浏览器（不用 async/await），拉 asset_auth + asset_perms 后合并到 USERS */
 (function bootAuth(){
+  window.__authReady = false;
+  function finishAuth(){ window.__authReady = true;
+      /* 云端返回后，只有「当前未登录」时才需要按门禁重新显示登录页；已登录绝不能重置界面 */
+      var li = loggedInUser();
+      if (!li) {
+        var lv = byId('loginView'); if (lv && lv.hidden) showLogin();
+      } else {
+        try { setCurrentUser(li.id); } catch (e) {}
+        var lv2 = byId('loginView'); if (lv2 && !lv2.hidden) hideLogin();
+      }
+  }
   try {
-    if (!window.ASSET_SB || !window.ASSET_SB.pullPerms){ window.__authReady = true; return; }
+    if (!window.ASSET_SB || !window.ASSET_SB.pullPerms){ finishAuth(); return; }
     Promise.all([
       Promise.resolve(window.ASSET_SB.pullPerms('asset_auth')).catch(function(){ return null; }),
       Promise.resolve(window.ASSET_SB.pullPerms('asset_perms')).catch(function(){ return null; })
