@@ -1477,7 +1477,6 @@ aside.tasks,#tkTab{display:none!important}
     <div class="nav" data-m="main" title="表格驱动批量改字，适合大批量 SKU"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 10v9"/></svg></i>表格改字</div>
     <div class="nav" data-m="bulk" title="阶段一 换产品图 → 阶段二 批量改 时间/名称/卖点/规格/价格 → 原尺寸导出 编号.png"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="13" width="7" height="7" rx="1.5"/><path d="M10.5 7.5h3.5a2.5 2.5 0 0 1 2.5 2.5v2M13.5 16.5h-3.5A2.5 2.5 0 0 1 7.5 14v-2"/></svg></i>批量处理 · 换产品图</div>
     <div class="sg">辅助工具</div>
-    <div class="nav" data-m="skill" title="沉淀可复用的提示词/技能包"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="12.5" height="12" rx="2"/><path d="M7 4.5h10.5A2.5 2.5 0 0 1 20 7v10"/><path d="M6.5 12.5h6.5M6.5 16h4.5"/></svg></i>技能卡片库<span class="badge" id="skBadge">卡</span></div>
     <div class="nav" data-m="tz" title="图片翻译：框外原位替换英文，框内像素锁定"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M8.5 4v2"/><path d="M11.2 6c-.6 3.2-2.7 6-5.7 7.8M6.2 6c.6 3.2 2.7 6 5.8 7.8"/><path d="M13 20l3.4-7.5L19.8 20M14.4 17.4h4"/></svg></i>图片翻译</div>
     <div class="side-foot" id="sideFoot">分析：待配置<br>生图：待配置<br></div>
   </aside>
@@ -1498,7 +1497,7 @@ aside.tasks,#tkTab{display:none!important}
     <!-- ============ 表格批量改字（编号=图片名，按表格修改点改字） ============ -->
     <div id="pane-main" class="hide">
       <div class="card">
-        <div class="ct"><h2>① 上传主图（文件名 = 编号）</h2><span class="hint">支持批量 · 例：01.jpg / A02.png / 川珍-03.jpg</span></div>
+        <div class="ct"><h2>① 上传主图（文件名 = 编号）</h2><span class="hint">支持批量上传</span></div>
         <div class="drop" id="txmDrop">
           <div class="big">点击上传主图，或拖拽多张到这里</div>
           <div class="small">文件名会被当作编号与表格匹配；同一编号多张图会依次改字</div>
@@ -1534,7 +1533,7 @@ aside.tasks,#tkTab{display:none!important}
         <div id="txmBoxWrap" style="display:none;margin-top:10px;text-align:center;background:var(--green-x);border-radius:10px;padding:8px">
           <canvas id="txmBoxCv" style="max-width:100%;max-height:60vh;cursor:crosshair;border-radius:8px"></canvas>
         </div>
-        <div class="mini" id="txmBoxList" style="margin-top:8px">未画框：沿用默认版式（左上 Logo / 右侧包装保护，左侧卖点与底部价格改字）</div>
+        <div class="mini" id="txmBoxList" style="margin-top:8px;display:none"></div>
         <div class="tip info">换别的促销模板时：把「左侧时间下方的产品信息」整个框成<b>保护区</b>，再把要改的卖点/数字各框成<b>改字区</b>；没框到的区域一律保持原图像素，导出仍按原图尺寸，不降清晰度。</div>
       </div>
 
@@ -1544,12 +1543,12 @@ aside.tasks,#tkTab{display:none!important}
           <div class="fld"><label>补充要求（可选，追加到每张图）</label><input class="inp" id="txmNote" placeholder="例：价格字号保持最大，卖点用红色"></div>
           <div class="fld"><label>输出文件名</label><input class="inp" value="编号 + .jpg" disabled></div>
         </div>
-        <div class="bar"><button class="btn primary" id="txmGo">开始改字并生成</button><button class="btn" id="txmZip">打包下载</button><button class="btn" id="txmClear">清空结果</button><span class="st" id="txmSt">等待任务</span></div>
+        <div class="bar"><button class="btn primary" id="txmGo">开始改字并生成</button><button class="btn" id="txmZip">下载到文件夹</button><button class="btn" id="txmClear">清空结果</button><span class="st" id="txmSt">等待任务</span></div>
         <div class="warn">AI 只改表格里写明的字/数字：保持原图字体、字号、颜色、描边、排版与位置；不新增文字、不改商品与背景；文案需符合电商主图规范（不使用极限词）。</div>
       </div>
 
       <div class="card">
-        <div class="ct"><h2>④ 改字结果</h2><span class="hint">点击预览 · 可单张或打包下载</span></div>
+        <div class="ct"><h2>④ 改字结果</h2><span class="hint">点击预览 · 可单张或下载文件夹</span></div>
         <div class="res-grid" id="txmGrid"></div>
         <div class="empty" id="txmOutEmpty">暂无结果</div>
       </div>
@@ -2040,7 +2039,7 @@ aside.tasks,#tkTab{display:none!important}
         <div class="precheck" id="bulkPrecheck" style="display:none" role="status" aria-live="polite"></div>
         <div class="card">
           <div class="ct"><h2>⑥ 生成与下载</h2><span class="hint">可看可下载，批量结果在此打包导出</span></div>
-          <div class="bar"><button class="btn primary" id="bulkGo">开始批量生成</button><button class="btn" id="bulkGoImgOnly" title="只把产品图批量换进模板，文案/卖点/价格等原样不动；不需要选文字框、不需要文案列">只换产品图（不改字）</button><button class="btn" id="bulkZip">打包下载</button><span class="st" id="bulkSt">等待任务</span></div>
+          <div class="bar"><button class="btn primary" id="bulkGo">开始批量生成</button><button class="btn" id="bulkGoImgOnly" title="只把产品图批量换进模板，文案/卖点/价格等原样不动；不需要选文字框、不需要文案列">只换产品图（不改字）</button><button class="btn" id="bulkZip">下载到文件夹</button><span class="st" id="bulkSt">等待任务</span></div>
           <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">
             <span class="mini">导出尺寸</span>
             <select class="inp" id="bulkOutSize" style="width:auto">
@@ -2054,7 +2053,7 @@ aside.tasks,#tkTab{display:none!important}
           <div class="warn">文字改法：AI 原位改写（模型渲染，沿用原字样式）为默认；失败一律留原样，不回退本地字体。本地绘制仅作为离线兜底手动选择。</div>
         </div>
         <div class="card">
-          <div class="ct"><h2>⑦ 生成结果</h2><span class="hint">点击预览 · 可单张或打包下载</span></div>
+          <div class="ct"><h2>⑦ 生成结果</h2><span class="hint">点击预览 · 可单张或下载文件夹</span></div>
           <div class="res-grid" id="bulkGrid"></div>
           <div class="empty" id="bulkOutEmpty">暂无结果</div>
         </div>
@@ -2063,10 +2062,6 @@ aside.tasks,#tkTab{display:none!important}
 
     <!-- ============ 技能卡片库 ============ -->
     <div id="pane-skill" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
-      <div class="mh" style="padding:14px 18px 10px;margin-bottom:0">
-        <div><h1>技能卡片库</h1><div class="sub">沉淀自美工提示词总览 · 分层 Skill 包 · 可编辑/版本历史/拖拽分组/导入导出</div></div>
-        <span class="tagline" id="skTotal">—</span>
-      </div>
       <div class="sk-toolsbar" id="skTopBar"></div>
       <div id="skillTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
     </div>
@@ -2081,10 +2076,6 @@ aside.tasks,#tkTab{display:none!important}
     </div>
     <!-- ============ 图片翻译（中→英） ============ -->
     <div id="pane-tz" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
-      <div class="mh" style="padding:14px 18px 10px;margin-bottom:0">
-        <div><h1>图片翻译（中→英）</h1><div class="sub">上传图片 → 自动 OCR + 术语表 → 框外原位替换英文，框内像素锁定不变 → 批量导出</div></div>
-        <span class="eng-chip off" id="tzTag">中译英</span>
-      </div>
       <div id="tzTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
     </div>
   </section>
@@ -2092,7 +2083,7 @@ aside.tasks,#tkTab{display:none!important}
   <aside class="tasks">
     <div class="tk-h">
       <div class="r1"><h3>任务记录</h3><span class="cnt" id="tkCnt">0 条</span><button id="tkFold" style="margin-left:auto;font-size:12px;padding:2px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--card);color:var(--tx2)">收起</button></div>
-      <div class="r2"><button class="btn sm" id="btnAll">全选</button><button class="btn sm primary" id="btnZip">批量打包下载</button></div>
+      <div class="r2"><button class="btn sm" id="btnAll">全选</button><button class="btn sm primary" id="btnZip">下载到文件夹</button></div>
       <div class="tk-f"><button data-f="all" class="on">全部</button><button data-f="passed">完成</button><button data-f="failed">失败</button></div>
     </div>
     <div class="tk-list" id="tkList"><div class="empty">暂无任务</div></div>
@@ -2752,10 +2743,48 @@ async function dlSelected(){const sel=RES.filter(r=>r.sel&&r.src);if(!sel.length
  toast('正在打包 '+sel.length+' 张…');const files=[];
  for(const r of sel){const d=await dataOf(r);if(!d||d.indexOf('data:')!==0)continue;
   const bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);files.push({name:safeName(r.name)+'.png',data:u})}
- if(!files.length){toast('勾选的图片均无法打包（跨域限制）');return}
- const b=zip(files),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='川珍AI物料_'+files.length+'张.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('已打包 '+files.length+' 张')}
+ if(!files.length){toast('勾选的图片均无法保存（跨域限制）');return}
+ await wbSaveFilesToFolder(files,'川珍AI物料_'+files.length+'张');}
 $('#btnZip').onclick=dlSelected;
 
+/* ==================== 直接下载文件夹（不用 zip 包）：File System Access API 优先，不支持则逐张下载 ==================== */
+async function wbSaveFilesToFolder(files,folderName,zipNameFallback){
+ const list=(files||[]).filter(f=>f&&f.data);
+ if(!list.length){toast('没有可保存的文件');return false}
+ const baseName=(folderName||'川珍AI物料').replace(/[\\/:*?"<>|]/g,'_');
+ try{
+  if(window.showDirectoryPicker){
+   const root=await window.showDirectoryPicker({mode:'readwrite'});
+   let dir=root;
+   try{dir=await root.getDirectoryHandle(baseName,{create:true})}catch(e){dir=root}
+   for(const f of list){
+    const rel=String(f.name||'file').replace(/\\/g,'/');
+    const parts=rel.split('/').filter(Boolean);
+    let d=dir; let fn=parts.pop()||'file';
+    for(const p of parts){d=await d.getDirectoryHandle(p,{create:true})}
+    const fh=await d.getFileHandle(fn,{create:true});
+    const w=await fh.createWritable();await w.write(f.data);await w.close();
+   }
+   toast('已保存 '+list.length+' 张到文件夹「'+baseName+'」');
+   return true;
+  }
+ }catch(e){
+  if(e&&(e.name==='AbortError'||String(e).indexOf('Abort')>=0)){toast('已取消选择文件夹');return false}
+  console.warn('[保存文件夹] File System Access 失败，退回逐张下载：',e);
+ }
+ /* 回退：逐张下载到浏览器默认下载文件夹（每个文件一个下载） */
+ for(const f of list){
+  try{
+   const blob=new Blob([f.data]);
+   const u=URL.createObjectURL(blob);const a=document.createElement('a');
+   a.href=u;a.download=String(f.name||'file').replace(/\\/g,'/').split('/').pop();a.click();
+   setTimeout(()=>URL.revokeObjectURL(u),4000);
+   await new Promise(r=>setTimeout(r,120));
+  }catch(e){}
+ }
+ toast('已下载 '+list.length+' 张（浏览器不支持选文件夹时自动逐张下载）');
+ return true;
+}
 /* ==================== 账号体系（管理员 + 多运营独立账号；与资产库共用 ck_state） ==================== */
 const WB_AUTH = {
   users: [
@@ -2809,38 +2838,49 @@ async function wbRestoreLogin(){
     if(saved){ const u=WB_AUTH.users.find(x=>x.id===saved); if(u){ WB_AUTH.curId=u.id; wbApplyUser(); return } }
   }catch(e){}
 }
+/* 登录页：Neo-Brutalist 风格（粗黑边框 / 硬边缘阴影 / 无圆角 / 高对比配色） */
 function wbShowLogin(){
+  var old=document.getElementById('wbLogin'); if(old)old.remove();
   document.body.insertAdjacentHTML('beforeend',
-   '<div id="wbLogin" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#0b1e3a,#122a52 55%,#0a1730);font-family:var(--font)">'+
-    '<div style="width:380px;max-width:92vw;background:rgba(255,255,255,.97);border-radius:18px;padding:30px 28px;box-shadow:0 24px 60px rgba(0,0,0,.35)">'+
-     '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="width:34px;height:34px;border-radius:9px;background:#c0392b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px">川</span><div><div style="font-size:17px;font-weight:800;color:#12233f">创意设计 · 川珍工作台</div><div style="font-size:12px;color:#8a94a6;margin-top:2px">账号密码登录</div></div></div>'+
-     '<div style="margin-top:18px"><div style="font-size:12px;color:#5b667a;margin-bottom:5px">账号</div><input id="wbLgUser" autocomplete="username" placeholder="请输入账号" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d9dfe8;border-radius:9px;font-size:14px;outline:none;background:#fff"></div>'+
-     '<div style="margin-top:12px"><div style="font-size:12px;color:#5b667a;margin-bottom:5px">密码</div><input id="wbLgPass" type="password" autocomplete="current-password" placeholder="请输入密码" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d9dfe8;border-radius:9px;font-size:14px;outline:none;background:#fff"></div>'+
-     '<div id="wbLgMsg" style="min-height:18px;font-size:12px;color:#c0392b;margin-top:8px"></div>'+
-     '<button id="wbLgGo" style="width:100%;margin-top:6px;padding:11px 0;border:0;border-radius:10px;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#fff;font-size:14px;font-weight:700;cursor:pointer">登录</button>'+
-     '<div style="margin-top:14px;font-size:11.5px;color:#8a94a6;line-height:1.7">账号由管理员在右上角「账号设置 → 成员管理」分配；<br>美工 / 管理员可编辑与生成，运营账号只读查看。</div>'+
+   '<div id="wbLogin" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#FFE600;font-family:Segoe UI,PingFang SC,Microsoft YaHei,sans-serif;overflow:auto;padding:24px;box-sizing:border-box">'+
+    '<div style="position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#000 1.6px,transparent 1.6px);background-size:26px 26px;opacity:.14"></div>'+
+    '<div style="position:relative;width:400px;max-width:94vw;background:#fff;border:4px solid #000;box-shadow:10px 10px 0 #000;padding:0;box-sizing:border-box">'+
+     '<div style="background:#000;color:#FFE600;padding:14px 20px;display:flex;align-items:center;gap:12px;border-bottom:4px solid #000">'+
+      '<span style="width:38px;height:38px;background:#FF006E;border:3px solid #FFE600;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;flex:none">川</span>'+
+      '<div><div style="font-size:17px;font-weight:900;letter-spacing:.5px;line-height:1.2">川珍 · AI 电商物料工作台</div><div style="font-size:11px;color:#00D9FF;letter-spacing:1px;margin-top:3px;font-weight:700">CREATIVE DESIGN / LOGIN</div></div>'+
+     '</div>'+
+     '<div style="padding:22px 22px 24px">'+
+      '<div style="font-size:12px;font-weight:800;letter-spacing:1.5px;color:#000;margin-bottom:6px;text-transform:uppercase">ACCOUNT / 账号</div>'+
+      '<input id="wbLgUser" autocomplete="username" placeholder="请输入账号" style="width:100%;box-sizing:border-box;padding:12px 14px;border:3px solid #000;background:#fff;font-size:14px;font-weight:700;color:#000;outline:none;border-radius:0;box-shadow:4px 4px 0 #000">'+
+      '<div style="height:16px"></div>'+
+      '<div style="font-size:12px;font-weight:800;letter-spacing:1.5px;color:#000;margin-bottom:6px;text-transform:uppercase">PASSWORD / 密码</div>'+
+      '<input id="wbLgPass" type="password" autocomplete="current-password" placeholder="请输入密码" style="width:100%;box-sizing:border-box;padding:12px 14px;border:3px solid #000;background:#fff;font-size:14px;font-weight:700;color:#000;outline:none;border-radius:0;box-shadow:4px 4px 0 #000">'+
+      '<div id="wbLgMsg" style="min-height:20px;font-size:12px;font-weight:800;color:#FF006E;margin-top:10px"></div>'+
+      '<button id="wbLgGo" style="width:100%;padding:14px 0;border:3px solid #000;border-radius:0;background:#FF006E;color:#fff;font-size:16px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:6px 6px 0 #000;transition:transform .05s ease,box-shadow .05s ease;margin-top:2px" onmouseover="this.style.transform=\'translate(3px,3px)\';this.style.boxShadow=\'3px 3px 0 #000\'" onmouseout="this.style.transform=\'\';this.style.boxShadow=\'6px 6px 0 #000\'" onmousedown="this.style.transform=\'translate(6px,6px)\';this.style.boxShadow=\'0 0 0 #000\'" onmouseup="this.style.transform=\'translate(3px,3px)\';this.style.boxShadow=\'3px 3px 0 #000\'">登 录 →</button>'+
+      '<div style="margin-top:14px;padding:10px 12px;border:3px solid #000;background:#00D9FF;font-size:11.5px;font-weight:700;color:#000;line-height:1.7">账号由管理员在右上角「账号设置 → 成员管理」分配<br>美工 / 管理员可编辑与生成 · 运营账号只读查看</div>'+
+     '</div>'+
     '</div>'+
    '</div>');
-  const go=async()=>{
-    const un=$('#wbLgUser').value.trim(), pw=$('#wbLgPass').value;
-    const msg=$('#wbLgMsg');
+  var go=async function(){
+    var un=document.getElementById('wbLgUser').value.trim(), pw=document.getElementById('wbLgPass').value;
+    var msg=document.getElementById('wbLgMsg');
     if(!un){msg.textContent='请输入账号';return}
     if(!pw){msg.textContent='请输入密码';return}
     if(!WB_AUTH._loaded){await wbLoadAuthCloud()}
-    const u=WB_AUTH.users.find(x=>x.username===un||x.name===un||x.account===un);
+    var u=WB_AUTH.users.find(function(x){return x.username===un||x.name===un||x.account===un});
     if(!u){msg.textContent='账号不存在：'+un;return}
     if(u.password!==pw){msg.textContent='密码错误';return}
     WB_AUTH.curId=u.id;
     try{localStorage.setItem(WB_AUTH_LS,u.id)}catch(e){}
-    const box=$('#wbLogin'); if(box)box.remove();
+    var box=document.getElementById('wbLogin'); if(box)box.remove();
     wbApplyUser();
-    const label=(u.role==='admin'?WB_ROLE_META.admin.name:(u.role==='ops'?WB_ROLE_META.ops.name:WB_ROLE_META.design.name));
+    var label=(u.role==='admin'?'总管理员':(u.role==='ops'?'运营':'美工'));
     toast('欢迎，'+u.name+'（'+label+'）');
   };
-  setTimeout(()=>{
-    const b=$('#wbLgGo'); if(b)b.onclick=go;
-    const p=$('#wbLgPass'); if(p)p.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-    const i=$('#wbLgUser'); if(i)i.addEventListener('keydown',e=>{if(e.key==='Enter')$('#wbLgPass').focus()});
+  setTimeout(function(){
+    var b=document.getElementById('wbLgGo'); if(b)b.onclick=go;
+    var p=document.getElementById('wbLgPass'); if(p)p.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+    var i=document.getElementById('wbLgUser'); if(i){i.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('wbLgPass').focus()});try{i.focus()}catch(e){}}
   },0);
 }
 function wbLogout(){
@@ -2890,7 +2930,6 @@ function openAccount(){
         '<div class="fld"><label>新密码</label><input class="inp" type="password" id="acNewPw" placeholder="至少 6 位"></div>'+
         '<div class="fld"><label>确认新密码</label><input class="inp" type="password" id="acNewPw2" placeholder="再输入一次"></div>'+
         '<div class="bar"><button class="btn primary" id="acPwSave">修改密码</button></div>'+
-        '<div class="tip gray" style="margin-top:10px">密码与资产库共用一套账号（ck_state.asset_auth），改完两边同步生效。</div>'+
       '</div>'+
       (isAdmin?'<div class="acct-pane" id="acctTeam" style="display:none">'+
         '<h3>账号设置 · 成员管理 <span style="font-size:11px;font-weight:500;color:var(--tx3);margin-left:6px">与资产库账号同源</span></h3>'+
@@ -3632,7 +3671,7 @@ function renderTxtPanel(){const p=$('#txtPanel');if(!p)return;const rows=txtRows
  '<div class="tip '+(SVCDATA.ai?'info':'warn')+'">'+(SVCDATA.ai?'AI 按原图字体大小样式颜色替换，适合复杂促销图；仍建议人工复核价格规格。':'AI 改字未连接：请先在「模型配置 → 工具服务」填写地址并测试连接，否则执行会报错。')+'</div>'+
  '<div class="tip warn">价格、规格、净含量属于合规信息，成品请人工复核后再上架。</div>');
  add('<div class="hd"><span>▶</span>执行<span class="tag">三步法</span></div><div style="font-size:12px;color:var(--tx3);line-height:1.7;margin-bottom:7px">① 先单张调稳 → ② 稳定后加第二个框 → ③ 都稳了再批量跑全图</div><button class="go" id="txtGoOne">改当前这张</button><button class="go blue" id="txtGoAll" style="margin-top:6px">批量改全部 '+TX.files.length+' 张</button><div class="row" style="margin-top:7px"><button class="rbtn" id="txtCsv" style="flex:1">⬇ 导出 CSV</button><button class="rbtn" id="txtCsvIn" style="flex:1">⬆ 导入 CSV</button></div><div class="f" style="margin-top:9px"><label>导出格式</label><div class="ratio-row" id="txtFmt"><button data-f="png" class="'+(TX.fmt==='png'?'on':'')+'">PNG（无损）</button><button data-f="jpg" class="'+(TX.fmt==='jpg'?'on':'')+'">JPG（体积小）</button></div></div><div class="trBa" style="margin-top:9px"><span>⚠️</span><div><b>必须人工复核</b>：食品图涉及价格、规格、克数、功效，自动结果不能直接上架。先拿 2–3 个 SKU 试跑，核对字号、颜色、标签形状后再跑全量。</div></div>');
- const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>🖼</span>成品<span class="tag">'+TX.out.length+'</span>'+(TX.out.length?'<button class="pill" id="txtDlAll" style="margin-left:auto">打包下载</button><button class="pill" id="txtClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="txtOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';
+ const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>🖼</span>成品<span class="tag">'+TX.out.length+'</span>'+(TX.out.length?'<button class="pill" id="txtDlAll" style="margin-left:auto">下载到文件夹</button><button class="pill" id="txtClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="txtOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';
  p.appendChild(res);
  setTimeout(()=>{
   p.querySelectorAll('[data-txt]').forEach(inp=>inp.oninput=()=>{const r=txtRows()[+inp.dataset.txt];if(r)r.text=inp.value;const bx=document.querySelectorAll('#txtOv .txt-box')[+inp.dataset.txt];if(bx)bx.textContent=(+inp.dataset.txt+1)+(inp.value?' '+inp.value:'')});
@@ -3676,7 +3715,7 @@ async function importTxtCsv(file){const text=(await file.text()).replace(/^\ufef
  valid.forEach(r=>{const base=(r.src||'').split(/[\\/]/).pop(),f=TX.files.find(x=>x.file.name===base);if(!f)return;if(!TX.rows[f.id])TX.rows[f.id]=[];TX.rows[f.id].push({area:r.area||'other',x1:r.x1,y1:r.y1,x2:r.x2,y2:r.y2,text:r.text});matched++});
  if(!matched){const f=txtCur();if(!f){toast('请先上传图片再导入 CSV');return}const im=$('#txtImg');const natW=im&&im.naturalWidth?im.naturalWidth:1,natH=im&&im.naturalHeight?im.naturalHeight:1,maxX=Math.max(...valid.map(r=>r.x2)),maxY=Math.max(...valid.map(r=>r.y2)),k=Math.min(1,Math.min(natW/maxX,natH/maxY));if(!TX.rows[f.id])TX.rows[f.id]=[];valid.forEach(r=>TX.rows[f.id].push({area:r.area||'other',x1:Math.round(r.x1*k),y1:Math.round(r.y1*k),x2:Math.round(r.x2*k),y2:Math.round(r.y2*k),text:r.text}));toast('已导入 '+valid.length+' 行到当前图'+(k<1?'（坐标已缩放）':''))}
  else toast('已按文件名匹配导入 '+matched+' 行'+(matched<valid.length?'（'+(valid.length-matched)+' 行没找到对应图）':''));drawTxtBoxes();renderTxtPanel()}
-async function zipTxtOut(){if(!TX.out.length){toast('没有成品');return}const entries=[];for(let i=0;i<TX.out.length;i++){try{const b=await(await fetch(TX.out[i].url)).blob();entries.push({name:String(i+1).padStart(2,'0')+'_'+TX.out[i].name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}if(!entries.length){toast('打包失败');return}const blob=zip(entries),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='批量改字_'+Date.now()+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已打包 '+entries.length+' 张')}
+async function zipTxtOut(){if(!TX.out.length){toast('没有成品');return}const entries=[];for(let i=0;i<TX.out.length;i++){try{const b=await(await fetch(TX.out[i].url)).blob();entries.push({name:String(i+1).padStart(2,'0')+'_'+TX.out[i].name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}if(!entries.length){toast('保存失败');return}await wbSaveFilesToFolder(entries,'批量改字')}
 async function loadTxtFiles(list){const files=Array.from(list||[]);let added=0;for(const f of files){const ext=(f.name.split('.').pop()||'').toLowerCase();if(!['jpg','jpeg','png','webp'].includes(ext)){toast('跳过不支持格式：'+f.name);continue}if(f.size>20*1048576){toast('跳过超过 20MB：'+f.name);continue}const id='tf'+Date.now()+Math.random().toString(36).slice(2,6);TX.files.push({id,file:f,url:URL.createObjectURL(f)});TX.rows[id]=[];added++}
  if(added){TX.cur=TX.files.length-added;TX.textEngine='ai';svcHealth().then(()=>{renderText()});renderText();toast('已加入 '+added+' 张图')}}
 function renderRepOut(){const b=$('#repOut');if(!b)return;if(!REP.out.length){b.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#6F6656;font-size:12px;padding:14px">成品会出现在这里，文件名按替换图命名</div>';return}b.innerHTML='';
@@ -3684,7 +3723,7 @@ function renderRepOut(){const b=$('#repOut');if(!b)return;if(!REP.out.length){b.
   d.innerHTML='<img src="'+o.url+'" style="width:100%;height:92px;object-fit:contain;display:block;cursor:zoom-in;background:var(--green-x)"><div style="display:flex;gap:3px;padding:3px 4px;border-top:1px solid var(--line2)"><span style="font-size:12px;flex:1;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--green-l);color:var(--green-d)" data-rdl="'+i+'">下载</button></div>';b.appendChild(d)});
  b.querySelectorAll('[data-rdl]').forEach(x=>x.onclick=e=>{e.stopPropagation();const o=REP.out[+x.dataset.rdl];if(o)downloadUrl(o.url,o.name)});
  b.querySelectorAll('img').forEach((x,i)=>x.onclick=()=>{const o=REP.out[i];if(!o)return;openModal('<h2>成品预览 · '+esc(o.name)+'</h2><div style="background:var(--green-x);border-radius:10px;padding:10px;text-align:center"><img src="'+o.url+'" style="max-width:100%;max-height:60vh"></div><div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="rbtn" onclick="closeModal()">关闭</button><button class="rbtn pri" id="pvDl">下载</button></div>');setTimeout(()=>{$('#pvDl').onclick=()=>downloadUrl(o.url,o.name)},0)})}
-async function zipRepOut(){if(!REP.out.length){toast('没有成品');return}const entries=[];for(const o of REP.out){try{const b=o.blob||await(await fetch(o.url)).blob();entries.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}if(!entries.length){toast('打包失败');return}const blob=zip(entries),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='批量替换_'+Date.now()+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已打包 '+entries.length+' 张')}
+async function zipRepOut(){if(!REP.out.length){toast('没有成品');return}const entries=[];for(const o of REP.out){try{const b=o.blob||await(await fetch(o.url)).blob();entries.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}if(!entries.length){toast('保存失败');return}await wbSaveFilesToFolder(entries,'批量替换')}
 $('#repTplInput').onchange=e=>{repReadBases(e.target.files);e.target.value=''};
 $('#repImgInput').onchange=e=>{repReadProduct(e.target.files);e.target.value=''};
 $('#skillInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importSkillStore(f)};
@@ -3768,7 +3807,7 @@ function renderRepPanel(){const p=$('#repPanel');if(!p)return;p.innerHTML='';
   '<div class="hint" style="margin-top:4px">商品落地三件套：接触阴影让产品不悬空；环境光反射让边缘吃进周围色调；前景遮挡用原图底部挡住产品下缘，模拟放在道具后面。</div>'+
   '<div class="grid3" style="margin-top:8px"><div class="fld"><label>边缘羽化（px）</label><input class="inp" type="number" id="repFeather" min="0" max="40" value="'+(+REP.feather||0)+'"></div><div class="fld"><label>输出格式</label><div class="ratio-row" id="repFmt"><button data-fmt="png" class="'+(REP.fmt==='png'?'on':'')+'">PNG</button><button data-fmt="jpg" class="'+(REP.fmt==='jpg'?'on':'')+'">JPG</button></div></div><div class="fld"><label>文件名后缀（可空）</label><input class="inp" id="repSuffix" value="'+esc(REP.suffix)+'" placeholder="例：_替换"></div></div>');
  add('<div class="hd"><span>▶</span>执行<span class="tag">按底图命名输出</span></div><button class="go" id="repGo">批量替换并生成 '+REP.bases.length+' 张</button><div class="tip warn" style="margin-top:8px">策略：替换图片区域，并 AI 补全周围背景与边缘融合。每张底图都在同一相对位置替换为同一个产品 PNG，并叠加同一套固定文字；不重做整张。输出名 = 底图文件名（去扩展名）+ 后缀 + .'+REP.fmt+'。</div>');
- const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>✅</span>成品<span class="tag">'+REP.out.length+'</span>'+(REP.out.length?'<button class="pill" id="repZip" style="margin-left:auto">打包下载</button><button class="pill" id="repClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="repOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';p.appendChild(res);
+ const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>✅</span>成品<span class="tag">'+REP.out.length+'</span>'+(REP.out.length?'<button class="pill" id="repZip" style="margin-left:auto">下载到文件夹</button><button class="pill" id="repClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="repOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';p.appendChild(res);
  setTimeout(()=>{
   p.querySelectorAll('[data-rb]').forEach(d=>d.onclick=e=>{if(e.target.dataset.rbdel!=null)return;REP.cur=+d.dataset.rb;renderReplace()});
   p.querySelectorAll('[data-rbdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();REP.bases.splice(+b.dataset.rbdel,1);if(REP.cur>=REP.bases.length)REP.cur=Math.max(0,REP.bases.length-1);renderReplace()});
@@ -4032,7 +4071,7 @@ function renderTzOut(){const b=$('#tzOut');if(!b)return;if(!TZ.out.length){b.inn
   d.innerHTML='<img src="'+o.url+'" style="width:100%;height:92px;object-fit:contain;display:block;cursor:zoom-in;background:var(--green-x)"><div style="display:flex;gap:3px;padding:3px 4px;border-top:1px solid var(--line2)"><span style="font-size:12px;flex:1;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--green-l);color:var(--green-d)" data-tzdl="'+i+'">下载</button></div>';b.appendChild(d)});
  b.querySelectorAll('[data-tzdl]').forEach(x=>x.onclick=e=>{e.stopPropagation();const o=TZ.out[+x.dataset.tzdl];if(o)downloadUrl(o.url,o.name)});
  b.querySelectorAll('img').forEach((x,i)=>x.onclick=()=>{const o=TZ.out[i];if(!o)return;openModal('<h2>成品预览 · '+esc(o.name)+'</h2><div style="background:var(--green-x);border-radius:10px;padding:10px;text-align:center"><img src="'+o.url+'" style="max-width:100%;max-height:60vh"></div><div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="rbtn" onclick="closeModal()">关闭</button><button class="rbtn pri" id="tzPrevDl">下载</button></div>');setTimeout(()=>{$('#tzPrevDl').onclick=()=>downloadUrl(o.url,o.name)},0)})}
-async function zipTzOut(){if(!TZ.out.length){toast('没有成品');return}const entries=[];for(const o of TZ.out){try{const b=o.blob||await(await fetch(o.url)).blob();entries.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}if(!entries.length){toast('打包失败');return}const blob=zip(entries),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='图片翻译_'+Date.now()+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已打包 '+entries.length+' 张')}
+async function zipTzOut(){if(!TZ.out.length){toast('没有成品');return}const entries=[];for(const o of TZ.out){try{const b=o.blob||await(await fetch(o.url)).blob();entries.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}if(!entries.length){toast('保存失败');return}await wbSaveFilesToFolder(entries,'图片翻译')}
 /* ===== 图片翻译 · 加载中（uibits.cn/component/orbit-dots 轨道粒子加载器） =====
    DOM: .tz-orbit(.ring/.core/.p)+.tl-txt；rAF 驱动粒子公转+拖尾；结束 cancelAnimationFrame 防残留。 */
 const TZ_ORBIT={ raf:0, host:null, angle:0, dots:[], ghosts:[], cfg:{dots:5,radius:22,speed:1.6,trail:true,ring:true} };
@@ -4353,7 +4392,7 @@ function renderTzPanel(){const p=$('#tzPanel');if(!p)return;p.innerHTML='';
  const curTz=tzCur(),pr=curTz?tzProtect(curTz):[];
  add('<div class="hd"><span>🛡️</span>不翻译选框<span class="tag">框内保持原样</span></div>'+(curTz?(pr.length?'<div style="max-height:150px;overflow:auto">'+pr.map((b,i)=>'<div style="display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:6px;margin-bottom:3px;background:var(--card)"><span style="font-size:12px;font-weight:700;color:#b23c00">不译'+(i+1)+'</span><span style="flex:1;font-size:12px;color:var(--tx3)">'+Math.round(b.x1*100)+'%,'+Math.round(b.y1*100)+'% → '+Math.round(b.x2*100)+'%,'+Math.round(b.y2*100)+'%</span><button data-tzprdel="'+i+'" style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--errbg);color:var(--err)">删除</button></div>').join('')+'</div>':'<div style="font-size:12px;color:var(--tx3);padding:6px 2px">还没有选框；在左侧图上按住拖动即可框选（可多个）。</div>')+'<div class="row" style="margin-top:6px"><button class="rbtn" id="tzPrSync">同步到全部图片</button><button class="rbtn" id="tzPrClear">清空本图</button><button class="rbtn danger" id="tzPrClearAll">清空全部</button></div>':'<div style="font-size:12px;color:var(--tx3);padding:6px 2px">先上传并选中一张图片。</div>')+'<div class="tip gray" style="margin-top:6px">在左侧图上拖框标记「不翻译」区域：提示词会要求 AI 保持不动，成品还会把该区域原图像素贴回，确保框内完全不改动。</div>');
  add('<div class="hd"><span>▶</span>执行<span class="tag">按原文件名 + 后缀输出</span></div><button class="go" id="tzGo">批量翻译并生成 '+TZ.files.length+' 张</button><div id="tzLoad"></div><div class="tip gray" style="margin-top:6px">输出文件名 = 原文件名（去扩展名）+ 后缀 + .'+TZ.fmt+'。</div>');
- const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>✅</span>成品<span class="tag">'+TZ.out.length+'</span>'+(TZ.out.length?'<button class="pill" id="tzZip" style="margin-left:auto">打包下载</button><button class="pill" id="tzClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="tzOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';p.appendChild(res);
+ const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>✅</span>成品<span class="tag">'+TZ.out.length+'</span>'+(TZ.out.length?'<button class="pill" id="tzZip" style="margin-left:auto">下载到文件夹</button><button class="pill" id="tzClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="tzOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';p.appendChild(res);
  setTimeout(()=>{
   if(TZ.busy){try{tzLoadShow('正在翻译 '+TZ.files.length+' 张图片…','模型正在按原版式重绘英文文字，请勿关闭页面')}catch(e){}}
   const a2=$('#tzAdd2');if(a2)a2.onclick=()=>$('#tzInput').click();
@@ -4650,7 +4689,7 @@ function drawTxmBoxCv(){
   c.fillText(prot?'保护区':'改字区',x+lw*2,y+fs+lw);
  });
  const list=document.getElementById('txmBoxList');
- if(list)list.innerHTML=TXM.boxes.length?('已画 '+TXM.boxes.length+' 个框：'+TXM.boxes.map((b,i)=>'<b>#'+(i+1)+'</b> '+(b.role==='protect'?'保护区':'改字区')).join(' · ')):'未画框：沿用默认版式（左上 Logo / 右侧包装保护，左侧卖点与底部价格改字）';
+ if(list)list.innerHTML=TXM.boxes.length?('已画 '+TXM.boxes.length+' 个框：'+TXM.boxes.map((b,i)=>'<b>#'+(i+1)+'</b> '+(b.role==='protect'?'保护区':'改字区')).join(' · ')):'';
 }
 (function bindTxmBox(){
  const cv=document.getElementById('txmBoxCv');if(!cv)return;
@@ -4893,17 +4932,12 @@ async function txmRun(){
 async function txmZip(){
  if(!TXM.out.length){toast('没有可打包的结果');return}
  const files=[];let skipped=0;for(const o of TXM.out){if(o.bad){skipped++;continue}try{const b=o.blob||await(await fetch(o.url)).blob();files.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
- if(!files.length){toast(skipped?('没有合格图片：'+skipped+' 张被标记为需人工复核'):'打包失败');return}
- const blob=zip(files),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='主图改字_'+Date.now()+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已打包 '+files.length+' 张')
+ if(!files.length){toast(skipped?('没有合格图片：'+skipped+' 张被标记为需人工复核'):'保存失败');return}
+ await wbSaveFilesToFolder(files,'主图改字');
 }
 (function initTxm(){
  const noteEl=document.querySelector('#txmNote');
- if(noteEl&&!document.getElementById('txmTwo')){
-  const lab=document.createElement('label');lab.style.cssText='display:flex;gap:6px;align-items:center;font-size:12px;color:var(--tx2);margin-top:6px;cursor:pointer';
-  lab.innerHTML='<input type="checkbox" id="txmTwo" checked> 两步法（推荐）：AI 只修左侧/底部背景，价格·卖点·时间用文字图层贴回，商品不变形、价格不跑偏';
-  noteEl.parentNode.appendChild(lab);
-  lab.querySelector('#txmTwo').onchange=e=>{TXM.twoStep=e.target.checked;toast(TXM.twoStep?'已开启两步法':'已改为 AI 一次性改字')};
- }
+ try{TXM.twoStep=true}catch(e){} /* 两步法固定为默认，不再显示勾选 */
  const f=$('#txmFile'),drop=$('#txmDrop'),pick=$('#txmPick');
  if(f)f.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)txmRead(fs)};
  if(pick)pick.onclick=e=>{e.stopPropagation();$('#txmFile').click()};
@@ -6337,13 +6371,11 @@ async function bulkProjImport(file){
  }catch(e){toast('工程导入失败：'+e.message)}
 }
 async function bulkZip(){
- if(!BULK.out.length){toast('没有可打包的结果');return}
+ if(!BULK.out.length){toast('没有可保存的结果');return}
  const files=[];
  for(const o of BULK.out){try{const b=o.blob||await(await fetch(o.url)).blob();files.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
- if(!files.length){toast('打包失败');return}
- const blob=zip(files),u=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=u;a.download='批量换产品图_'+Date.now()+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);
- toast('已打包 '+files.length+' 张');
+ if(!files.length){toast('保存失败');return}
+ await wbSaveFilesToFolder(files,'批量换产品图');
 }
 (function initBulk(){
  const sel0=$('#bulkRoleSel');
