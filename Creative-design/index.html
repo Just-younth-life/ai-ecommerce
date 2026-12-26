@@ -1464,7 +1464,7 @@ aside.tasks,#tkTab{display:none!important}
       <span class="chip" id="hdModel" title="当前生效的生图模型（由代理服务保管 Key）">生图：—</span>
       <span class="chip" id="proxyTag" title="本机代理状态" role="status" aria-live="polite">代理：检测中…</span>
       <button id="btnSet">模型配置</button>
-      <button class="hd-user" id="btnAccount" title="个人设置" aria-label="个人设置">
+      <button class="hd-user" id="btnAccount" title="账号设置 · 个人信息 / 成员管理" aria-label="账号设置">
         <span class="hd-avatar" id="hdAvatar">玲</span>
         <span class="hd-uname" id="hdUname">玲</span>
         <svg class="hd-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1852,6 +1852,35 @@ aside.tasks,#tkTab{display:none!important}
     .tz-load .tl-txt b{color:var(--tx)}
     .tz-load .tl-sub{font-size:11px;color:var(--tx3);margin-top:2px}
     @media (prefers-reduced-motion: reduce){.tz-orbit .p{display:none}}
+
+/* ===== AI 生成加载弹窗（cube-loop · uibits.cn/component/cube-loop，背景透明） ===== */
+.cube-mask{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:center;background:rgba(12,18,32,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-family:var(--font)}
+.cube-mask.show{display:flex}
+.cube-box{background:transparent;border:0;box-shadow:none;padding:0;text-align:center;max-width:92vw}
+.cube-box .ub-cubes{width:min(420px,80vw);container-type:inline-size}
+.cube-box .ub-cubes .row{--gap:min(var(--space),5cqi);--side:min(var(--size),calc((100cqi - 5 * var(--gap)) / 9.6));display:flex;justify-content:center;align-items:center;gap:var(--gap);height:calc(3 * var(--side))}
+.cube-box .ub-cubes .unit{position:relative;width:calc(1.52 * var(--side));height:var(--side);flex:none;display:grid;place-items:center}
+.cube-box .ub-cubes .unit:nth-child(1){--tone:var(--cube1);--phase:calc(var(--time) * 0.0000)}
+.cube-box .ub-cubes .unit:nth-child(2){--tone:var(--cube2);--phase:calc(var(--time) * -0.1667)}
+.cube-box .ub-cubes .unit:nth-child(3){--tone:var(--cube3);--phase:calc(var(--time) * -0.3333)}
+.cube-box .ub-cubes .unit:nth-child(4){--tone:var(--cube4);--phase:calc(var(--time) * -0.5000)}
+.cube-box .ub-cubes .unit:nth-child(5){--tone:var(--cube5);--phase:calc(var(--time) * -0.6667)}
+.cube-box .ub-cubes .unit:nth-child(6){--tone:var(--cube6);--phase:calc(var(--time) * -0.8333)}
+.cube-box .ub-cubes .solid{position:relative;width:var(--side);height:var(--side);transform-style:preserve-3d;transform:rotateX(-26deg) rotateY(30deg);animation:ub-lift var(--time) ease-in-out var(--phase) infinite alternate}
+.cube-box .ub-cubes .solid i{position:absolute;inset:0;background:var(--tone);transform:var(--angle) translateZ(calc(var(--side) / 2))}
+.cube-box .ub-cubes .solid i:nth-child(1){--angle:rotateY(0deg)}
+.cube-box .ub-cubes .solid i:nth-child(2){--angle:rotateY(180deg);filter:brightness(.5)}
+.cube-box .ub-cubes .solid i:nth-child(3){--angle:rotateY(90deg);filter:brightness(.74)}
+.cube-box .ub-cubes .solid i:nth-child(4){--angle:rotateY(-90deg);filter:brightness(.68)}
+.cube-box .ub-cubes .solid i:nth-child(5){--angle:rotateX(90deg);filter:brightness(1.35)}
+.cube-box .ub-cubes .solid i:nth-child(6){--angle:rotateX(-90deg);filter:brightness(.45)}
+.cube-box .ub-cubes .unit::after{content:"";display:var(--lit);position:absolute;width:72%;height:18%;left:14%;top:184%;border-radius:50%;filter:blur(calc(.09 * var(--side)));background:var(--tone);opacity:.28;animation:ub-floor var(--time) ease-in-out var(--phase) infinite alternate}
+@keyframes ub-lift{from{transform:translateY(50%) rotateX(-26deg) rotateY(-30deg)}to{transform:translateY(-50%) rotateX(-26deg) rotateY(30deg)}}
+@keyframes ub-floor{from{opacity:.43;transform:scaleX(.8)}to{opacity:.12;transform:scaleX(1.15)}}
+@media(prefers-reduced-motion:reduce){.cube-box .ub-cubes .solid,.cube-box .ub-cubes .unit::after{animation:none}}
+.cube-box .cube-title{margin-top:22px;color:#fff;font-size:15px;font-weight:600;letter-spacing:.3px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.cube-box .cube-sub{margin-top:6px;color:rgba(255,255,255,.78);font-size:12px}
+.cube-box{--time:.8s;--space:30px;--size:56px;--lit:block;--cube1:#00e5ff;--cube2:#22d3ee;--cube3:#7c4dff;--cube4:#818cf8;--cube5:#a78bfa;--cube6:#c084fc}
 </style>
 
     <!-- ============ 批量处理 · 换产品图 + 改产品名 ============ -->
@@ -1992,7 +2021,6 @@ aside.tasks,#tkTab{display:none!important}
               <div id="bulkWrapT" style="display:none;margin-top:8px;text-align:center;background:var(--green-x);border-radius:10px;padding:8px">
                 <canvas id="bulkCvT" style="max-width:100%;max-height:46vh;cursor:crosshair;border-radius:8px"></canvas>
               </div>
-              <label class="mini" style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer"><input type="checkbox" id="bulkStrictAi"> 严格 AI：改写失败时那处留原样（不回退本地字体，避免"看着改了字却不对"）</label>
               <div class="fld" style="margin-top:8px"><label for="bulkTextMode">文字改法</label><select class="inp" id="bulkTextMode" title="AI 原位改写 = 模型在框内重绘文字并沿用原字样式（和表格改字同一套）">
                 <option value="local">本地绘制（免费 · 快 · 离线兜底，字体风格不还原）</option>
                 <option value="ai" selected>AI 原位改写（模型渲染，沿用原字样式 · 每处 1 次调用）</option>
@@ -2023,7 +2051,7 @@ aside.tasks,#tkTab{display:none!important}
             </select>
           </div>
           <div id="bulkJobs" style="display:none;margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:220px"></div>
-          <div class="warn">默认本地绘制文字，0 次模型调用；AI 原位改写仅作单张精修可选。</div>
+          <div class="warn">文字改法：AI 原位改写（模型渲染，沿用原字样式）为默认；失败一律留原样，不回退本地字体。本地绘制仅作为离线兜底手动选择。</div>
         </div>
         <div class="card">
           <div class="ct"><h2>⑦ 生成结果</h2><span class="hint">点击预览 · 可单张或打包下载</span></div>
@@ -2728,44 +2756,231 @@ async function dlSelected(){const sel=RES.filter(r=>r.sel&&r.src);if(!sel.length
  const b=zip(files),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='川珍AI物料_'+files.length+'张.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('已打包 '+files.length+' 张')}
 $('#btnZip').onclick=dlSelected;
 
-/* ==================== 个人设置（对齐 naiveadmin /setting/account） ==================== */
-const ACCT=JSON.parse(localStorage.getItem('cz_acct')||'null')||{name:'玲',email:'',phone:'',address:''};
+/* ==================== 账号体系（管理员 + 多运营独立账号；与资产库共用 ck_state） ==================== */
+const WB_AUTH = {
+  users: [
+    {id:'U-001', name:'许沐澄', role:'design', dept:'电商运营部', account:'CZ-OPS-001', username:'xiaochuan', password:'cz123456'},
+    {id:'U-002', name:'王丹',   role:'design', dept:'创意部',     account:'CZ-DES-002', username:'wanggong',  password:'cz123456'},
+    {id:'U-003', name:'李设计', role:'design', dept:'创意部',     account:'CZ-DES-003', username:'lisheji',   password:'cz123456'},
+    {id:'U-004', name:'陈运营', role:'ops',    dept:'电商运营部', account:'CZ-OPS-004', username:'chenyun',   password:'cz123456'},
+    {id:'U-005', name:'管理员', role:'admin',  dept:'信息部',     account:'CZ-ADM-005', username:'admin',     password:'cz123456'}
+  ],
+  curId: '',
+  acct: {name:'玲', email:'', phone:''},
+  _loaded: false
+};
+const WB_ROLE_META = {admin:{name:'总管理员', color:'#16794A'}, design:{name:'美工', color:'#435dd8'}, ops:{name:'运营', color:'#B26A00'}};
+const WB_AUTH_LS = 'cz_wb_login_v1';
+function wbCurrentUser(){ return WB_AUTH.users.find(u=>u.id===WB_AUTH.curId) || null; }
+function wbIsAdmin(){ const u=wbCurrentUser(); return !u || u.role==='admin'; }
+/* 角色：管理员/美工都能操作（design），运营账号只读（ops） */
+function bulkRole(){ const u=wbCurrentUser(); return (u && u.role==='ops') ? 'ops' : 'design'; }
+async function wbLoadAuthCloud(){
+  try{
+    const r=await fetch('https://ybwwdogsduxizahjggtr.supabase.co/rest/v1/ck_state?select=key,value&key=eq.asset_auth',{headers:{apikey:'sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT',Authorization:'Bearer sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT'}});
+    if(!r.ok)return false;
+    const rows=await r.json(); const auth=rows&&rows[0]&&rows[0].value;
+    if(!auth||!Array.isArray(auth.users))return false;
+    let n=0;
+    auth.users.forEach(au=>{
+      const u=WB_AUTH.users.find(x=>x.id===au.id||(au.username&&x.username===au.username));
+      if(!u)return;
+      if(au.password){u.password=au.password;n++}
+      if(au.username){u.username=au.username}
+      if(au.name){u.name=au.name}
+    });
+    WB_AUTH._loaded=true; return n>0;
+  }catch(e){return false}
+}
+function wbApplyUser(){
+  const u=wbCurrentUser();
+  if(!u){return}
+  WB_AUTH.acct.name=u.name;
+  const av=$('#hdAvatar'), un=$('#hdUname');
+  if(av)av.textContent=(u.name||'?')[0];
+  if(un)un.textContent=u.name;
+  try{applyBulkRole();}catch(e){}
+  try{bulkRenderLayHint();}catch(e){}
+  try{refreshChips();}catch(e){}
+}
+async function wbRestoreLogin(){
+  try{
+    const saved=localStorage.getItem(WB_AUTH_LS);
+    if(saved){ const u=WB_AUTH.users.find(x=>x.id===saved); if(u){ WB_AUTH.curId=u.id; wbApplyUser(); return } }
+  }catch(e){}
+}
+function wbShowLogin(){
+  document.body.insertAdjacentHTML('beforeend',
+   '<div id="wbLogin" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#0b1e3a,#122a52 55%,#0a1730);font-family:var(--font)">'+
+    '<div style="width:380px;max-width:92vw;background:rgba(255,255,255,.97);border-radius:18px;padding:30px 28px;box-shadow:0 24px 60px rgba(0,0,0,.35)">'+
+     '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="width:34px;height:34px;border-radius:9px;background:#c0392b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px">川</span><div><div style="font-size:17px;font-weight:800;color:#12233f">创意设计 · 川珍工作台</div><div style="font-size:12px;color:#8a94a6;margin-top:2px">账号密码登录</div></div></div>'+
+     '<div style="margin-top:18px"><div style="font-size:12px;color:#5b667a;margin-bottom:5px">账号</div><input id="wbLgUser" autocomplete="username" placeholder="请输入账号" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d9dfe8;border-radius:9px;font-size:14px;outline:none;background:#fff"></div>'+
+     '<div style="margin-top:12px"><div style="font-size:12px;color:#5b667a;margin-bottom:5px">密码</div><input id="wbLgPass" type="password" autocomplete="current-password" placeholder="请输入密码" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d9dfe8;border-radius:9px;font-size:14px;outline:none;background:#fff"></div>'+
+     '<div id="wbLgMsg" style="min-height:18px;font-size:12px;color:#c0392b;margin-top:8px"></div>'+
+     '<button id="wbLgGo" style="width:100%;margin-top:6px;padding:11px 0;border:0;border-radius:10px;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#fff;font-size:14px;font-weight:700;cursor:pointer">登录</button>'+
+     '<div style="margin-top:14px;font-size:11.5px;color:#8a94a6;line-height:1.7">账号由管理员在右上角「账号设置 → 成员管理」分配；<br>美工 / 管理员可编辑与生成，运营账号只读查看。</div>'+
+    '</div>'+
+   '</div>');
+  const go=async()=>{
+    const un=$('#wbLgUser').value.trim(), pw=$('#wbLgPass').value;
+    const msg=$('#wbLgMsg');
+    if(!un){msg.textContent='请输入账号';return}
+    if(!pw){msg.textContent='请输入密码';return}
+    if(!WB_AUTH._loaded){await wbLoadAuthCloud()}
+    const u=WB_AUTH.users.find(x=>x.username===un||x.name===un||x.account===un);
+    if(!u){msg.textContent='账号不存在：'+un;return}
+    if(u.password!==pw){msg.textContent='密码错误';return}
+    WB_AUTH.curId=u.id;
+    try{localStorage.setItem(WB_AUTH_LS,u.id)}catch(e){}
+    const box=$('#wbLogin'); if(box)box.remove();
+    wbApplyUser();
+    const label=(u.role==='admin'?WB_ROLE_META.admin.name:(u.role==='ops'?WB_ROLE_META.ops.name:WB_ROLE_META.design.name));
+    toast('欢迎，'+u.name+'（'+label+'）');
+  };
+  setTimeout(()=>{
+    const b=$('#wbLgGo'); if(b)b.onclick=go;
+    const p=$('#wbLgPass'); if(p)p.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+    const i=$('#wbLgUser'); if(i)i.addEventListener('keydown',e=>{if(e.key==='Enter')$('#wbLgPass').focus()});
+  },0);
+}
+function wbLogout(){
+  WB_AUTH.curId='';
+  try{localStorage.removeItem(WB_AUTH_LS)}catch(e){}
+  wbShowLogin(); toast('已退出登录');
+}
+
+/* ==================== 个人设置 + 成员管理（总管理员可添加/改密/改权限） ==================== */
 function openAccount(){
-  const a=ACCT;
+  const a=WB_AUTH.acct;
+  const cur=wbCurrentUser();
+  const isAdmin=wbIsAdmin();
+  const roleName=(r)=>r==='admin'?'总管理员':(r==='ops'?'运营':'美工');
+  const members=WB_AUTH.users.map(u=>{
+    const active=(u.id===WB_AUTH.curId);
+    const cnt=(typeof BULK!=='undefined'&&BULK&&BULK.out)?0:0;
+    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid '+(active?'var(--green)':'var(--line)')+';border-radius:10px;margin-bottom:8px;background:'+(active?'var(--green-x)':'transparent')+'">'+
+      '<span style="width:34px;height:34px;border-radius:50%;background:#e8eefc;color:#2c4a9e;display:flex;align-items:center;justify-content:center;font-weight:700">'+esc((u.name||'?')[0])+'</span>'+
+      '<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px;color:var(--tx)">'+esc(u.name)+' <span style="font-weight:500;font-size:11px;color:'+(u.role==='admin'?'#16794A':(u.role==='ops'?'#B26A00':'#3b5bdb'))+';border:1px solid currentColor;border-radius:20px;padding:1px 7px;margin-left:4px">'+roleName(u.role)+'</span></div>'+
+      '<div style="font-size:11.5px;color:var(--tx3);margin-top:2px">账号 '+esc(u.username)+' · '+esc(u.dept||'')+' · '+esc(u.account||'')+(active?' · 当前登录':'')+'</div></div>'+
+      (isAdmin&&!active?'<button class="rbtn" data-mm-edit="'+u.id+'" style="padding:4px 10px;font-size:12px">编辑</button>':'')+
+      (isAdmin&&!active?'<button class="rbtn" data-mm-del="'+u.id+'" style="padding:4px 10px;font-size:12px;color:#b42318">删除</button>':'')+
+      '</div>';
+  }).join('');
+
   openModal(
    '<div class="acct-wrap">'+
     '<div class="acct-side">'+
-      '<div class="acct-sub on" data-as="base">基本设置<span>个人账户信息设置</span></div>'+
-      '<div class="acct-sub" data-as="sec">安全设置<span>密码、邮箱等设置</span></div>'+
+      '<div class="acct-sub on" data-as="base">基本设置<span>个人账户信息</span></div>'+
+      '<div class="acct-sub" data-as="sec">安全设置<span>修改密码</span></div>'+
+      (isAdmin?'<div class="acct-sub" data-as="team">账号设置 · 成员管理<span>多运营独立账号</span></div>':'')+
+      '<div class="acct-sub" data-as="logout" style="color:#b42318">退出登录<span>切换其他账号</span></div>'+
     '</div>'+
     '<div class="acct-main">'+
       '<div class="acct-pane" id="acctBase">'+
         '<h3>基本设置</h3>'+
-        '<div class="fld"><label>昵称 *</label><input class="inp" id="acName" value="'+esc(a.name)+'"></div>'+
-        '<div class="fld"><label>邮箱 *</label><input class="inp" id="acEmail" value="'+esc(a.email)+'"></div>'+
-        '<div class="fld"><label>联系电话 *</label><input class="inp" id="acPhone" value="'+esc(a.phone)+'"></div>'+
+        '<div class="fld"><label>昵称 *</label><input class="inp" id="acName" value="'+esc(a.name)+'" '+(isAdmin?'':'readonly style="background:#f5f6f8"')+'></div>'+
+        '<div class="fld"><label>账号</label><input class="inp" value="'+esc(cur?(''+cur.username+'（'+roleName(cur.role)+'）'):'未登录')+'" readonly style="background:#f5f6f8"></div>'+
+        '<div class="fld"><label>邮箱</label><input class="inp" id="acEmail" value="'+esc(a.email)+'" placeholder="选填"></div>'+
+        '<div class="fld"><label>联系电话</label><input class="inp" id="acPhone" value="'+esc(a.phone)+'" placeholder="选填"></div>'+
         '<div class="bar"><button class="btn primary" id="acSave">更新基本信息</button></div>'+
       '</div>'+
       '<div class="acct-pane" id="acSec" style="display:none">'+
         '<h3>安全设置</h3>'+
-        '<div class="acct-sec-ph">本地演示环境：暂未接入账号体系，修改密码、绑定邮箱等功能在接入后端账号后开放。</div>'+
+        '<div class="fld"><label>原密码</label><input class="inp" type="password" id="acOldPw" placeholder="请输入原密码"></div>'+
+        '<div class="fld"><label>新密码</label><input class="inp" type="password" id="acNewPw" placeholder="至少 6 位"></div>'+
+        '<div class="fld"><label>确认新密码</label><input class="inp" type="password" id="acNewPw2" placeholder="再输入一次"></div>'+
+        '<div class="bar"><button class="btn primary" id="acPwSave">修改密码</button></div>'+
+        '<div class="tip gray" style="margin-top:10px">密码与资产库共用一套账号（ck_state.asset_auth），改完两边同步生效。</div>'+
       '</div>'+
+      (isAdmin?'<div class="acct-pane" id="acctTeam" style="display:none">'+
+        '<h3>账号设置 · 成员管理 <span style="font-size:11px;font-weight:500;color:var(--tx3);margin-left:6px">与资产库账号同源</span></h3>'+
+        '<div class="tip gray" style="margin-bottom:10px">你可以给每个运营分配独立账号（自己登录、各自只读/可编辑）；新增或改密码后，对方用自己账号登录即可。</div>'+
+        members+
+        '<div style="border-top:1px dashed var(--line);margin-top:12px;padding-top:12px">'+
+          '<div style="font-weight:700;font-size:13px;margin-bottom:8px">新增成员</div>'+
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+            '<div class="fld"><label>姓名</label><input class="inp" id="mmName" placeholder="如 张三"></div>'+
+            '<div class="fld"><label>登录账号（英文/数字）</label><input class="inp" id="mmUser" placeholder="如 zhangsan"></div>'+
+            '<div class="fld"><label>初始密码</label><input class="inp" id="mmPass" value="cz123456"></div>'+
+            '<div class="fld"><label>角色</label><select class="inp" id="mmRole"><option value="ops">运营（只读）</option><option value="design">美工（可编辑）</option><option value="admin">总管理员</option></select></div>'+
+            '<div class="fld"><label>部门</label><input class="inp" id="mmDept" value="电商运营部"></div>'+
+            '<div style="display:flex;align-items:flex-end;margin-bottom:14px"><button class="btn primary" id="mmAdd">＋ 添加成员</button></div>'+
+          '</div>'+
+        '</div>'+
+      '</div>':'')+
     '</div>'+
    '</div>');
   setTimeout(()=>{
     $$('.acct-sub').forEach(s=>s.onclick=()=>{
+      if(s.dataset.as==='logout'){ if(confirm('确定退出登录？')) wbLogout(); return }
       $$('.acct-sub').forEach(x=>x.classList.remove('on'));s.classList.add('on');
       $('#acctBase').style.display=s.dataset.as==='base'?'':'none';
       $('#acSec').style.display=s.dataset.as==='sec'?'':'none';
+      const tm=$('#acctTeam'); if(tm)tm.style.display=s.dataset.as==='team'?'':'none';
     });
-    $('#acSave').onclick=()=>{
-      const name=$('#acName').value.trim()||'用户';
-      ACCT.name=name;ACCT.email=$('#acEmail').value.trim();ACCT.phone=$('#acPhone').value.trim();
-      localStorage.setItem('cz_acct',JSON.stringify(ACCT));
-      $('#hdAvatar').textContent=name[0];$('#hdUname').textContent=name;
+    const sv=$('#acSave');
+    if(sv)sv.onclick=()=>{
+      const name=$('#acName').value.trim();
+      if(name){ WB_AUTH.acct.name=name; const u=wbCurrentUser(); if(u&&isAdmin)u.name=name; }
+      WB_AUTH.acct.email=$('#acEmail').value.trim(); WB_AUTH.acct.phone=$('#acPhone').value.trim();
+      try{localStorage.setItem('cz_acct',JSON.stringify(WB_AUTH.acct))}catch(e){}
+      wbApplyUser();
+      if(isAdmin)wbPersistUsers();
       closeModal();toast('基本信息已更新');
     };
+    const pw=$('#acPwSave');
+    if(pw)pw.onclick=()=>{
+      const u=wbCurrentUser(); if(!u){closeModal();return}
+      if($('#acOldPw').value!==u.password){toast('原密码不正确');return}
+      const n1=$('#acNewPw').value,n2=$('#acNewPw2').value;
+      if(n1.length<6){toast('新密码至少 6 位');return}
+      if(n1!==n2){toast('两次新密码不一致');return}
+      u.password=n1; wbPersistUsers(); toast('密码已修改'); closeModal();
+    };
+    const add=$('#mmAdd');
+    if(add)add.onclick=()=>{
+      const name=$('#mmName').value.trim(), username=$('#mmUser').value.trim(), pass=$('#mmPass').value.trim()||'cz123456', role=$('#mmRole').value, dept=$('#mmDept').value.trim();
+      if(!name){toast('请填写姓名');return}
+      if(!/^[A-Za-z0-9_.-]{2,20}$/.test(username)){toast('登录账号需 2–20 位英文/数字');return}
+      if(WB_AUTH.users.some(x=>x.username===username)){toast('账号已存在：'+username);return}
+      const id='U-'+String(Date.now()).slice(-6);
+      WB_AUTH.users.push({id, name, role, dept, account:'CZ-'+(role==='admin'?'ADM':'OPS')+'-'+String(WB_AUTH.users.length+1).padStart(3,'0'), username, password:pass});
+      wbPersistUsers();
+      wbRenderTeam(); toast('已添加成员 '+name+'，登录账号 '+username);
+    };
+    $$('[data-mm-edit]').forEach(b=>b.onclick=()=>{ wbEditMember(b.dataset.mmEdit); });
+    $$('[data-mm-del]').forEach(b=>b.onclick=()=>{ wbDelMember(b.dataset.mmDel); });
   },0);
+}
+function wbRenderTeam(){ try{closeModal();openAccount();setTimeout(()=>{const s=document.querySelector('.acct-sub[data-as="team"]');if(s)s.click()},30)}catch(e){} }
+function wbPersistUsers(){
+  const payload={users:WB_AUTH.users.map(u=>({id:u.id,name:u.name,username:u.username,password:u.password})),updated:new Date().toISOString()};
+  try{
+    localStorage.setItem('cz_wb_users',JSON.stringify(payload));
+    fetch('https://ybwwdogsduxizahjggtr.supabase.co/rest/v1/ck_state',{method:'POST',headers:{apikey:'sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT',Authorization:'Bearer sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT','Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key:'asset_auth',value:payload})}).catch(()=>{});
+  }catch(e){}
+}
+function wbEditMember(id){
+  const u=WB_AUTH.users.find(x=>x.id===id); if(!u)return;
+  openModal('<h2>编辑成员 · '+esc(u.name)+'</h2>'+
+   '<div class="fld"><label>姓名</label><input class="inp" id="emName" value="'+esc(u.name)+'"></div>'+
+   '<div class="fld"><label>登录账号</label><input class="inp" id="emUser" value="'+esc(u.username)+'"></div>'+
+   '<div class="fld"><label>密码（留空则不修改）</label><input class="inp" id="emPass" placeholder="新密码"></div>'+
+   '<div class="fld"><label>角色</label><select class="inp" id="emRole"><option value="ops"'+(u.role==='ops'?' selected':'')+'>运营（只读）</option><option value="design"'+(u.role==='design'?' selected':'')+'>美工（可编辑）</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>总管理员</option></select></div>'+
+   '<div class="bar"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="emSave">保存</button></div>');
+  setTimeout(()=>{
+    $('#emSave').onclick=()=>{
+      u.name=$('#emName').value.trim()||u.name; u.username=$('#emUser').value.trim()||u.username;
+      const p=$('#emPass').value.trim(); if(p)u.password=p;
+      u.role=$('#emRole').value; wbPersistUsers(); wbRenderTeam(); toast('已保存');
+    };
+  },0);
+}
+function wbDelMember(id){
+  const u=WB_AUTH.users.find(x=>x.id===id); if(!u)return;
+  if(!confirm('确定删除账号「'+u.name+'（'+u.username+'）」？'))return;
+  WB_AUTH.users=WB_AUTH.users.filter(x=>x.id!==id);
+  wbPersistUsers(); wbRenderTeam(); toast('已删除');
 }
 
 /* ==================== 模型配置弹窗 ==================== */
@@ -3868,6 +4083,26 @@ function tzLoadHide(){
  try{const box=$('#tzLoad');if(box)box.innerHTML='';}catch(e){}
  TZ_ORBIT.host=null; if(TZ_ORBIT.raf){cancelAnimationFrame(TZ_ORBIT.raf);TZ_ORBIT.raf=0} TZ_ORBIT.dots=[];TZ_ORBIT.ghosts=[];
 }
+/* ===== AI 生成加载弹窗（cube-loop） ===== */
+function cubeLoopShow(title,sub){
+ var m=document.getElementById('cubeMask');
+ if(!m){
+  m=document.createElement('div');m.id='cubeMask';m.className='cube-mask';
+  var units='';for(var i=0;i<6;i++){units+='<div class="unit"><div class="solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'}
+  m.innerHTML='<div class="cube-box"><div class="ub-cubes" role="status" aria-label="正在加载"><div class="row" aria-hidden="true">'+units+'</div></div><div class="cube-title" id="cubeTitle"></div><div class="cube-sub" id="cubeSub"></div></div>';
+  document.body.appendChild(m);
+ }
+ document.getElementById('cubeTitle').textContent=title||'AI 正在生成…';
+ document.getElementById('cubeSub').textContent=sub||'';
+ m.classList.add('show');
+}
+function cubeLoopText(title,sub){
+ var t=document.getElementById('cubeTitle'),s=document.getElementById('cubeSub');
+ if(t&&title!=null)t.textContent=title; if(s&&sub!=null)s.textContent=sub;
+}
+function cubeLoopHide(){
+ var m=document.getElementById('cubeMask'); if(m)m.classList.remove('show');
+}
 function tzSourceData(src){
  try{
   if(src&&src.tagName==='CANVAS')return src.toDataURL('image/png');
@@ -4018,6 +4253,7 @@ async function doTz(){
  if(eng!=='svc'&&eng!=='mock'&&!p){toast('请先在「模型配置」启用生图模型，或改用工具服务引擎');return}
  TZ.busy=true;TZ._busyAt=Date.now();const btn=$('#tzGo');if(btn){btn.disabled=true;btn.textContent='翻译中…'}
  try{tzLoadShow('正在翻译 '+TZ.files.length+' 张图片…','模型正在按原版式重绘英文文字，通常每张 30–90 秒，请勿关闭页面')}catch(e){}
+ try{cubeLoopShow('AI 正在翻译图片…','已上传 '+TZ.files.length+' 张 · 正在按原版式重绘英文文字')}catch(e){}
  if(eng!=='mock')await svcHealth();
  const rounds=Math.max(1,Math.min(3,+TZ.rounds||2));
  const fails=[];
@@ -4026,6 +4262,7 @@ async function doTz(){
   for(let i=0;i<TZ.files.length;i++){
    const t=TZ.files[i];if(btn)btn.textContent='翻译中 '+(i+1)+'/'+TZ.files.length+'…';
    try{tzLoadText('正在翻译第 '+(i+1)+' / '+TZ.files.length+' 张：'+t.name,'模型正在按原版式重绘英文文字，请稍候…')}catch(e){}
+   try{cubeLoopText('AI 正在翻译图片…','第 '+(i+1)+' / '+TZ.files.length+' 张：'+t.name)}catch(e){}
    await new Promise(r=>setTimeout(r,0));
    let prompt='';try{prompt=tzPromptFor(t)}catch(err){prompt=tzPrompt()}
    console.log('[图片翻译] 开始：'+t.name+' · 引擎 '+eng+' · 轮次 '+rounds+' · 不翻译框 '+tzProtect(t).length+' 个');
@@ -4094,7 +4331,7 @@ async function doTz(){
   renderTz();
   if(fails.length){console.warn('[图片翻译] 未成功：\n'+fails.join('\n'));toast('有 '+fails.length+' 张未处理成功：已自动尝试图片编辑模式，请稍后重试，或在「高级设置」里检查模型')}
   else toast('翻译完成 '+TZ.out.length+'/'+TZ.files.length+' 张，请人工复核英文文案');
- }finally{TZ.busy=false;try{tzLoadHide()}catch(e){};const g=$('#tzGo');if(g){g.disabled=false;g.textContent='批量翻译并生成 '+TZ.files.length+' 张'}}
+ }finally{TZ.busy=false;try{tzLoadHide()}catch(e){};try{cubeLoopHide()}catch(e){};const g=$('#tzGo');if(g){g.disabled=false;g.textContent='批量翻译并生成 '+TZ.files.length+' 张'}}
 }
 $('#tzInput').onchange=e=>{tzRead(e.target.files);e.target.value=''};
 function renderTzPanel(){const p=$('#tzPanel');if(!p)return;p.innerHTML='';
@@ -4467,7 +4704,7 @@ async function txmBoxAI(img,box,text,note,model){
  crop.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
  let size=sw+'x'+sh;const minArea=921600;
  if(sw*sh<minArea){const k=Math.sqrt(minArea/(sw*sh));size=Math.min(4096,Math.round(sw*k))+'x'+Math.min(4096,Math.round(sh*k))}
- const note2='这是电商图片上的一小块局部截图。只把这块区域内的文字改成「'+text+'」：严格沿用原字体字形（原图若是粗黑体/美术字/描边字，必须保持同样的字形风格，不得替换成常见无衬线字体）、字重、颜色、描边、投影与对齐位置，长度变化时在原区域内自适应字号字距，不溢出、不重叠、不被裁切；禁止新增白色底板、卡片、边框、阴影、色块，禁止改变该区域原有的底色与背景纹理，禁止挪动周围元素；背景、商品、图案、光影与其他文字保持原样，不新增元素、不加边框水印。'+(note?'补充要求：'+note:'');
+ const note2='这是电商图片上的一小块局部截图。只把这块区域内的文字改成「'+text+'」：严格沿用原字体字形（原图若是粗黑体/美术字/描边字，必须保持同样的字形风格，不得替换成常见无衬线字体）、字重、颜色、描边、投影与对齐位置，长度变化时在原区域内自适应字号字距，不溢出、不重叠、不被裁切；禁止新增白色底板、卡片、边框、阴影、色块，禁止改变该区域原有的底色与背景纹理（原底色是红色渐变/金色描边/红色画布等必须逐像素还原，不得在文字周围产生杂色、灰边、亮边或模糊晕圈），禁止挪动周围元素；背景、商品、图案、光影与其他文字保持原样，不新增元素、不加边框水印。'+(note?'补充要求：'+note:'');
  const dj=await aiSvc('/ai_edit',{image:crop.toDataURL('image/png'),task:'retext',size:size,note:note2,model:model||''});
  const u=dj&&(dj.image||dj.url||dj.dataUrl||(dj.result&&dj.result.image)||(dj.images&&dj.images[0]));
  if(!u)throw new Error('局部改字未返回图片');
@@ -4483,6 +4720,20 @@ async function txmBoxAI(img,box,text,note,model){
  amc.clearRect(0,0,sw,sh);amc.fillStyle='#fff';amc.fillRect(x-sx,y-sy,w,h);
  pctx.globalCompositeOperation='destination-in';pctx.filter='blur('+Math.max(2,Math.round(Math.min(w,h)*0.02))+'px)';pctx.drawImage(am,0,0);
  pctx.filter='none';pctx.globalCompositeOperation='source-over';
+ /* 边缘环带混合：框外 2–4px 环带用原图像素渐变覆盖（destination-over，不破坏中心 AI 文字区），
+    消除白边/杂色/色差接缝；中心区保持 AI 重绘结果 */
+ (function(){
+  const bw2=w,bh2=h,fx=Math.min(4,Math.max(2,Math.round(Math.min(bw2,bh2)*0.05)));
+  const cx=x-sx,cy=y-sy;
+  const ring=document.createElement('canvas');ring.width=sw;ring.height=sh;const rc=ring.getContext('2d');
+  rc.drawImage(crop,0,0);
+  rc.globalCompositeOperation='destination-out';
+  rc.fillStyle='#000';rc.fillRect(cx+fx,cy+fx,Math.max(0,bw2-2*fx),Math.max(0,bh2-2*fx));
+  rc.globalCompositeOperation='source-over';
+  pctx.globalCompositeOperation='destination-over';
+  pctx.drawImage(ring,0,0);
+  pctx.globalCompositeOperation='source-over';
+ })();
  /* 改动检测：AI 常常「原样吐回」，这时要报错而不是静默出一张没变的图 */
  try{
   const n2=64,A=document.createElement('canvas'),B=document.createElement('canvas');A.width=A.height=B.width=B.height=n2;
@@ -5115,11 +5366,12 @@ function bulkResolveProducts(row){
  empty.forEach((p,i)=>{if(!map[p[0]]&&rest[i])map[p[0]]=rest[i]});
  return map;
 }
-function bulkRole(){return 'design'}
+/* bulkRole() 由账号体系函数提供：总管理员/美工可操作，运营账号只读 */
 function applyBulkRole(){
  const ro=bulkRole()==='ops';
- const tag=$('#bulkRoleTag');if(tag)tag.textContent=ro?'角色：运营（只读查看）':'角色：美工（可操作）';
- const btn=$('#bulkRoleBtn');if(btn)btn.textContent=ro?'切换为美工（可操作）':'切换为运营（只读）';
+ const _u=wbCurrentUser();const _rn=_u?(_u.role==='admin'?'总管理员':(_u.role==='ops'?'运营':'美工')):'未登录';
+ const tag=$('#bulkRoleTag');if(tag)tag.textContent='角色：'+_rn+(ro?'（只读查看）':'（可操作）');
+ const btn=$('#bulkRoleBtn');if(btn)btn.style.display='none';
  ['#bulkGo','#bulkGoImgOnly','#bulkPick','#bulkBoxClear','#bulkParse','#bulkSample','#bulkImgPick','#bulkFile','#bulkImgFile','#bulkTable','#bulkText','#bulkFit','#bulkTextMode','#bulkLBuild','#bulkLExport','#bulkLImportBtn','#bulkConc','#bulkChaiRun','#bulkChaiUrl','#bulkRoleViewP','#bulkRoleViewT','#bulkRoleSel'].forEach(s=>{const e=$(s);if(e)e.disabled=ro});
  const wrap=$('#bulkWrap');if(wrap)wrap.style.pointerEvents=ro?'none':'auto';
  const btns=document.querySelectorAll('#pane-bulk .drop');btns.forEach(d=>d.style.pointerEvents=ro?'none':'auto');
@@ -5358,6 +5610,26 @@ function bulkStoreCurrent(){
 }
 /* 把「阶段二框（origBoxes）」的像素位置，套到当前已存在的文字层上（重出层后 / 每次都调，保证位置不走样） */
 /* 文字层「有没有真被改」的粗检：把层(src)与原图同位置做个缩略像素比对，差异率太低=没改 */
+/* 边缘杂色检测：AI 重绘块（pc）四周 2px 必须与原图同位置像素接近，否则说明带进了白边/杂色 */
+function bulkEdgeFringe(origImg,blockCv,lx,ly,lw,lh,bx,by,bw,bh){
+ try{
+  const ox=bx-lx,oy=by-ly;
+  const c=blockCv.getContext('2d');const d=c.getImageData(0,0,blockCv.width,blockCv.height).data;
+  const o=document.createElement('canvas');o.width=origImg.naturalWidth||origImg.width;o.height=origImg.naturalHeight||origImg.height;
+  const oc=o.getContext('2d');oc.drawImage(origImg,0,0);const od=oc.getImageData(0,0,o.width,o.height).data;
+  const bw2=blockCv.width,bh2=blockCv.height;
+  const W0=o.width;
+  let bad=0,tot=0;
+  const chk=(x,y)=>{ if(x<0||y<0||x>=bw2||y>=bh2)return; const px=bx+Math.round(x),py=by+Math.round(y); if(px<0||py<0||px>=W0||py>=o.height)return;
+   const bi=(y*bw2+x)*4, oi=(py*W0+px)*4; const dv=Math.abs(d[bi]-od[oi])+Math.abs(d[bi+1]-od[oi+1])+Math.abs(d[bi+2]-od[oi+2]); tot++; if(dv>105)bad++; };
+  for(let x=0;x<bw;x+=2){for(const t of [0,1,2,3]){chk(ox+x,oy+t);chk(ox+x,oy+bh-1-t)} }
+  for(let y=0;y<bh;y+=2){for(const t of [0,1,2,3]){chk(ox+t,oy+y);chk(ox+bw-1-t,oy+y)} }
+  if(tot<20)return '';
+  const r=bad/tot;
+  if(r>0.22)return (r*100).toFixed(1)+'%';
+  return '';
+ }catch(e){return ''}
+}
 function bulkCvDiff(cv,box){
  try{
   const W=bulkLW(),H=bulkLH();
@@ -5636,16 +5908,20 @@ async function bulkBuildLayers(row, opts){
   /* 分流：时间/名称/卖点/价格走 Pro（艺术字还原更好），规格克数走 Flash（快、省） */
   const MODEL_PRO='doubao-seedream-5-0-pro-260628',MODEL_FLASH='doubao-seedream-5-0-flash-260915';
   const useModel=(key==='spec')?MODEL_FLASH:MODEL_PRO;
-  const strictAi=(tm==='ai'&&BULK.strictAi);
+  const strictAi=(tm==='ai'); /* 一律严格 AI：失败留原样，绝不回退本地字体 */
   if(tm==='ai'){
    try{const note=(key==='time')?'这行是小号活动时间文字，字形必须与原图逐字一致，不要重新排版、不要换字体风格、不要加粗或变形':'';
     const _st='必须严格沿用原文字的字形/字体/字号/字重/颜色/描边/投影/对齐方式，看起来像原图自带的字；只改内容，绝不换字体风格、不加底板。';
+    const _W=bulkLW(),_H=bulkLH();
+    const _bx=Math.round(box.x*_W),_by=Math.round(box.y*_H),_bw=Math.max(8,Math.round(box.w*_W)),_bh=Math.max(8,Math.round(box.h*_H));
     const r=await txmBoxAI(BULK.main.img,box,text,(note?note+'；':'')+_st,useModel);
     /* AI 返回≠改成功：像素差太小（像原样返回/只改颜色）→ 当作没改，走重试 */
     const _d=bulkCvDiff(r.cv,box);
-    if(_d>=0.004){
-     ls.push({id:'text_'+key,name:label+' · AI（'+text+'）',kind:'cv',src:r.cv,vis:true,z:z,x:r.x,y:r.y,w:r.w,h:r.h,ox:r.x,oy:r.y,ow:r.w,oh:r.h,ai:1});
-    }else{throw new Error('AI 返回但文字几乎没变化（差异 '+_d.toFixed(4)+'）')}
+    /* 边缘杂色检测：重绘块四周 2px 必须与原始底色一致（否则留白边/杂色 → 重试） */
+    const _f=bulkEdgeFringe(BULK.main.img,r.cv,r.x,r.y,r.w,r.h,_bx,_by,_bw,_bh);
+    if(_d>=0.004&&!_f){ 
+     ls.push({id:'text_'+key,name:label+' · AI（'+text+'）',kind:'cv',src:r.cv,vis:true,z:z,x:r.x,y:r.y,w:r.w,h:r.h,ox:r.x,oy:r.y,ow:r.w,oh:r.h,ai:1,boxPx:{x:_bx,y:_by,w:_bw,h:_bh}});
+    }else if(_f){throw new Error('AI 重绘块边缘有杂色/白边（'+_f+'），视为未通过')}else{throw new Error('AI 返回但文字几乎没变化（差异 '+_d.toFixed(4)+'）')}
     return true;
    }catch(e){
     console.warn('[文字 AI 改写失败 → 重试一次] '+label,e);
@@ -5653,7 +5929,9 @@ async function bulkBuildLayers(row, opts){
      const r2=await txmBoxAI(BULK.main.img,box,text,'必须真正把文字替换为「'+text+'」，禁止原样返回、禁止保留旧字、禁止只改颜色；'+_st,useModel);
      const _d2=bulkCvDiff(r2.cv,box);
      if(_d2<0.004)throw new Error('AI 重试后文字仍几乎没变化（差异 '+_d2.toFixed(4)+'）');
-     ls.push({id:'text_'+key,name:label+' · AI重试（'+text+'）',kind:'cv',src:r2.cv,vis:true,z:z,x:r2.x,y:r2.y,w:r2.w,h:r2.h,ox:r2.x,oy:r2.y,ow:r2.w,oh:r2.h,ai:1});
+     const _f2=bulkEdgeFringe(BULK.main.img,r2.cv,r2.x,r2.y,r2.w,r2.h,_bx,_by,_bw,_bh);
+     if(_f2)throw new Error('AI 重试块边缘有杂色/白边（'+_f2+'）');
+     ls.push({id:'text_'+key,name:label+' · AI重试（'+text+'）',kind:'cv',src:r2.cv,vis:true,z:z,x:r2.x,y:r2.y,w:r2.w,h:r2.h,ox:r2.x,oy:r2.y,ow:r2.w,oh:r2.h,ai:1,boxPx:{x:_bx,y:_by,w:_bw,h:_bh}});
      return true;
     }catch(e1){}
     if(strictAi){
@@ -5903,13 +6181,14 @@ async function bulkRun(imageOnly){
  if(tmode==='ai'){
   const per=Math.max(1,['time','name','sell','sell2','sell3','spec','price'].filter(k=>BULK.boxes[k]||BULK.boxes.txt).length);
   const calls=BULK.rows.length*per;
-  const _strict=BULK.strictAi?'（已勾「严格 AI」：失败处留原样，不回退本地字体）':'（失败会自动回退本地字体；如需避免，勾选上方「严格 AI」）';
+  const _strict='（一律严格 AI：失败处留原样，不回退本地字体）';
   if(!confirm('文字改法选了「AI 原位改写」：每处文字调一次模型，在框内原位重绘、沿用原字样式。\n预计 '+calls+' 次调用（'+BULK.rows.length+' 行 × '+per+' 处），耗时较长。'+_strict+'\n\n仍要开始吗？'))return;
  }
  const conc=Math.max(1,Math.min(30,parseInt(($('#bulkConc')||{}).value,10)||2));
  BULK.jobs=BULK.rows.map(r=>({code:r.code,state:'wait',msg:''}));
  BULK.busy=true;bulkClearOut();renderBulkOut();bulkRenderJobs();
  if(btn){btn.disabled=true;btn.textContent='生成中…'}
+ try{cubeLoopShow(imageOnly?'正在批量换产品图…':'AI 正在生成图片…','共 '+BULK.rows.length+' 个编号 · '+(imageOnly?'只替换产品图，文字保持原样':'正在按框选区域重绘文字'))}catch(e){}
  if(!BULK.boxes.name&&BULK.rows.some(r=>r.name))toast('没有框「产品名称文字框」：本次只换产品图，产品名不会改');
  const eta=etaStart(st,'批量生成中（并发 '+conc+'）',6,20);
  let next=0,done=0;
@@ -5925,12 +6204,12 @@ async function bulkRun(imageOnly){
     BULK.jobs[i].state=res.nameFail?'warn':'ok';BULK.jobs[i].msg=res.nameFail||'';
     renderBulkOut();
    }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,80);console.error('[批量处理] 失败：'+row.code,e)}
-   done++;if(btn)btn.textContent='生成中 '+done+'/'+BULK.rows.length;
+   done++;try{cubeLoopText('AI 正在生成图片…','已完成 '+done+' / '+BULK.rows.length+' 个编号')}catch(e){};if(btn)btn.textContent='生成中 '+done+'/'+BULK.rows.length;
    bulkRenderJobs();
   }
  };
  await Promise.all(Array.from({length:Math.min(conc,BULK.rows.length)},()=>worker()));
- eta.stop();BULK.busy=false;if(btn){btn.disabled=false;btn.textContent='开始批量生成'}
+ eta.stop();BULK.busy=false;try{cubeLoopHide()}catch(e){};if(btn){btn.disabled=false;btn.textContent='开始批量生成'}
  const ok=BULK.jobs.filter(j=>j.state==='ok').length,warn=BULK.jobs.filter(j=>j.state==='warn').length,fail=BULK.jobs.filter(j=>j.state==='fail').length;
  if(st)st.textContent='完成 '+ok+' 张'+(warn?' · 提示 '+warn+' 张':'')+(fail?' · 失败 '+fail+' 张':'');
  bulkHook('gen_done',{concurrency:conc});
@@ -6214,7 +6493,7 @@ async function bulkZip(){
   if(isX)r.readAsArrayBuffer(file);else r.readAsText(file,'utf-8')};
  const pp=$('#bulkParse');if(pp)pp.onclick=()=>bulkTextParse();
  const sm=$('#bulkSample');if(sm)sm.onclick=()=>{const csv='\ufeff编号,产品名称,产品图1,产品图2,产品图3\n01,川珍红花椒 500g,01-1.jpg,01-2.jpg,\n02,川珍青花椒 250g,02-1.jpg,02-2.jpg,02-3.jpg\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='批量换产品图_样例.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
- const sai=$('#bulkStrictAi');if(sai)sai.onchange=()=>{BULK.strictAi=sai.checked};
+
  const fref=$('#bulkTRefBase');if(fref)fref.onclick=()=>{drawBulkCv();toast('已刷新：阶段二底图 = ⑥ 分层微调后的结果（蓝框为文字层位置）')};
  const tcr=$('#bulkTResetBoxes');if(tcr)tcr.onclick=()=>{['time','name','sell','sell2','sell3','spec','price'].forEach(k=>{BULK.boxes[k]=null;delete BULK.origBoxes[k]});BULK.layers=BULK.layers.filter(l=>String(l.id).indexOf('text_')!==0);drawBulkCv();toast('已清空文字位框，可在底图上重新框选')};
  const go=$('#bulkGo');if(go)go.onclick=()=>bulkRun(false);
@@ -6292,6 +6571,15 @@ async function bulkZip(){
 })();
 
 switchMain('bulk');
+/* 启动：恢复登录态（无则弹登录页）；账号数据从云端 asset_auth 同步 */
+(async function(){
+  try{
+    var _saved=localStorage.getItem('cz_wb_login_v1');
+    await wbLoadAuthCloud();
+    if(_saved){ var _u=WB_AUTH.users.find(function(x){return x.id===_saved}); if(_u){ WB_AUTH.curId=_u.id; wbApplyUser(); return } }
+    wbShowLogin();
+  }catch(e){ try{wbShowLogin()}catch(_){} }
+})();
 </script>
 </body>
 </html>
