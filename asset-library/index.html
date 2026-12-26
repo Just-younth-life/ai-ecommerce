@@ -1941,7 +1941,7 @@ function doLogout(){
 }
 const USER_LS_KEY = 'ck_asset_user_v1';
 function currentUserId(){
-  try { return localStorage.getItem(USER_LS_KEY) || localStorage.getItem(AUTH_LS_KEY) || ''; } catch (e) { return ''; }
+  try { return localStorage.getItem(AUTH_LS_KEY) || localStorage.getItem(USER_LS_KEY) || ''; } catch (e) { return ''; }
 }
 function currentUser(){
   const id = currentUserId();
@@ -8002,8 +8002,10 @@ function bindShell(){
   try {
     /* R25 修复：启动时按「已登录用户 (AUTH_LS_KEY) → 上次视图 (USER_LS_KEY) → 默认」的顺序恢复，
        不再把已登录的徐贵英改成 USERS[0]（许沐澄）——之前读到的是旧键 ck_asset_user_v1 残留 */
-    const li = (typeof loggedInUser === 'function') ? loggedInUser() : null;
-    const uid = li ? li.id : currentUserId();
+    /* 按「已登录用户 (AUTH_LS_KEY) → 当前用户键 → 默认」恢复；绝不能被旧键残留改回第一个人 */
+    var li = null;
+    try { li = (typeof loggedInUser === 'function') ? loggedInUser() : null; } catch (e0) {}
+    var uid = li ? li.id : currentUserId();
     if (uid && USERS.some(u => u.id === uid)) setCurrentUser(uid);
     else { setCurrentUser(USERS[0].id); }
   } catch (e) {}
