@@ -5222,6 +5222,7 @@ function mergeCloudTrash(cloudTrash){
 /* 回收站变更后同步到云端 ck_state.asset_trash（多人共享同一份回收站） */
 function syncTrashCloud(){
   try {
+    if (window.ASSET_SB && window.ASSET_SB.enabled === false) return;
     if (window.ASSET_SB && window.ASSET_SB.pushTrash) {
       window.ASSET_SB.pushTrash({ seq: state.trashSeq || 1000, items: (state.trash || []).slice(0, 120) });
     }
@@ -5450,6 +5451,8 @@ async function pullMetaDb(){
 }
 function pushMetaDb(){
   try {
+    /* R25：云端开关关闭（测试 / 离线）时不写云端；否则测试工单会被记住到线上 */
+    if (window.ASSET_SB && window.ASSET_SB.enabled === false) return Promise.resolve(false);
     if (window.ASSET_SB && window.ASSET_SB.pushPermsKey) return window.ASSET_SB.pushPermsKey('asset_meta', META_DB);
   } catch (e) {}
   return Promise.resolve(false);
@@ -5492,6 +5495,7 @@ async function pullCertsDb(){
 }
 function pushCertsDb(){
   try {
+    if (window.ASSET_SB && window.ASSET_SB.enabled === false) return Promise.resolve(false);
     if (window.ASSET_SB && window.ASSET_SB.pushPermsKey) return window.ASSET_SB.pushPermsKey('asset_certs', CERTS_DB);
   } catch (e) {}
   return Promise.resolve(false);
