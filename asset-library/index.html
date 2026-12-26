@@ -1945,7 +1945,9 @@ function currentUserId(){
 }
 function currentUser(){
   const id = currentUserId();
-  return USERS.find(u => u.id === id) || USERS[0];
+  if (id) return USERS.find(u => u.id === id) || USERS[0];
+  /* 没有登录态（cookie/存储被清）时不要回落成第一个人：返回只读访客，避免「显示成许沐澄」 */
+  return {id:'', name:'访客', role:'viewer', dept:'—', account:'—', phone:'', username:''};
 }
 function setCurrentUser(id){
   const u = USERS.find(x => x.id === id);
