@@ -357,6 +357,24 @@
   .np-prev-row .npv-idx{flex:none;width:22px;font-weight:900;opacity:.6}
   .np-prev-row .npv-main{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
   .np-prev-row .npv-st{flex:none;font-size:11px;font-weight:700}
+  /* R21：按 UPC 搜到的「版本时间 + 渠道」列表（点一条才进完整产品资料） */
+  .ver-card{border:2px solid #000;background:#fff}
+  .ver-head{display:grid;grid-template-columns:minmax(150px,200px) minmax(160px,1fr) minmax(150px,200px) 120px 28px;gap:12px;padding:10px 14px;background:#000;color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em}
+  .ver-row{display:grid;grid-template-columns:minmax(150px,200px) minmax(160px,1fr) minmax(150px,200px) 120px 28px;gap:12px;padding:12px 14px;border-bottom:1px solid #000;cursor:pointer;align-items:center;transition:background .15s ease,color .15s ease}
+  .ver-row:last-child{border-bottom:none}
+  .ver-row:hover{background:#000;color:#fff}
+  .ver-row:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
+  .ver-time{display:flex;flex-direction:column;gap:2px}
+  .ver-time b{font-size:13px;font-weight:900;letter-spacing:.02em}
+  .ver-time span{font-size:10px;letter-spacing:.04em;opacity:.6}
+  .ver-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ver-st{font-size:11px;font-weight:700}
+  .ver-st.ok{color:#0a7a3d}
+  .ver-row:hover .ver-st.ok{color:#7dffc4}
+  .ver-asset{font-size:12px;font-weight:700}
+  .ver-pct{font-size:12px;font-weight:900}
+  .ver-go{display:flex;align-items:center;justify-content:center}
+  @media (max-width:1100px){.ver-head{display:none}.ver-row{grid-template-columns:1fr 1fr;gap:4px 12px}}
   /* 供应商资质 / 质检报告 列表 */
   .cert-list{display:flex;flex-direction:column;gap:0;border:2px solid #000}
   .cert-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #000;font-size:12px}
@@ -1786,7 +1804,7 @@ function barcodeSvg(upc){
 const NAV_ITEMS = [['overview','资产总览'],['products','产品资产库'],['scan','批量入库']]; /* 02 数据看板 / 渠道上架包 已按用户要求并入首页与产品资产库 */
 const PAGE_SIZE = 200;   /* 产品资产库不分页：一页显示全部产品（9 个 SKU 全部可见，避免「艳椒在第 2 页看不到」） */
 
-let state = {view:'overview', focus:'', q:'', fCh:'', fCat:'', page:1, pid:null, chTab:null, edit:null, editCh:null, form:null, uploads:[],
+let state = {view:'overview', focus:'', q:'', fCh:'', fCat:'', page:1, pid:null, chTab:null, navParent:null, edit:null, editCh:null, form:null, uploads:[],
              scanStep:1, scanMode:'label', batchSel:BATCH_FILES.map(() => true), assetSel:BATCH_ASSET_FILES.map(() => true),
              assetUploads:[], assetResult:null, assetDraft:null, assetDraftNames:null, assetDeleted:[], assetHidden:{},
              histQ:'', histKind:'', histLimit:5, histEditId:null, histDraft:null,
@@ -1846,12 +1864,15 @@ function applyAuthFromCloud(auth){
   });
   return n;
 }
-/* 登录态只放内存：页面刷新 / 重新打开 / 新标签页都要重新登录（点开必须有登录页）。
-   顺手清掉旧版留在 localStorage 里的登录态，避免老用户永远跳过登录页。 */
+/* R21：登录态持久化到 localStorage（同浏览器同标签页刷新不用再登录）；
+   点「退出登录」才清除。账号存在 localStorage['ck_asset_login_v1'] */
 let MEM_LOGIN_ID = '';
 function loggedInUser(){
-  try { localStorage.removeItem(AUTH_LS_KEY); sessionStorage.removeItem(AUTH_LS_KEY); } catch (e) {}
-  if (MEM_LOGIN_ID && USERS.some(u => u.id === MEM_LOGIN_ID)) return USERS.find(u => u.id === MEM_LOGIN_ID);
+  try {
+    if (MEM_LOGIN_ID && USERS.some(u => u.id === MEM_LOGIN_ID)) return USERS.find(u => u.id === MEM_LOGIN_ID);
+    const id = localStorage.getItem(AUTH_LS_KEY) || '';
+    if (id && USERS.some(u => u.id === id)){ MEM_LOGIN_ID = id; try { setCurrentUser(id); } catch (e) {} return USERS.find(u => u.id === id); }
+  } catch (e) {}
   return null;
 }
 function doLogin(username, password){
@@ -1863,13 +1884,13 @@ function doLogin(username, password){
   if (!u){ toast('账号不存在：' + uname); return false; }
   if (u.password !== pwd){ toast('密码错误，请重新输入'); return false; }
   MEM_LOGIN_ID = u.id;
-  try { localStorage.removeItem(AUTH_LS_KEY); sessionStorage.removeItem(AUTH_LS_KEY); } catch (e) {}
+  try { localStorage.setItem(AUTH_LS_KEY, u.id); sessionStorage.removeItem(AUTH_LS_KEY); } catch (e) {}
   setCurrentUser(u.id);
   return true;
 }
 function doLogout(){
   MEM_LOGIN_ID = '';
-  try { localStorage.removeItem(AUTH_LS_KEY); sessionStorage.removeItem(AUTH_LS_KEY); } catch (e) {}
+  try { localStorage.removeItem(AUTH_LS_KEY); sessionStorage.removeItem(AUTH_LS_KEY); localStorage.removeItem(USER_LS_KEY); } catch (e) {}
   const lv = byId('loginView');
   if (lv) lv.hidden = false;
   const app = document.querySelector('.app');
@@ -1969,7 +1990,7 @@ function resetScan(){
 function navActiveIndex(){
   if (state.view === 'overview') return 0;
   if (state.view === 'scan') return 2;
-  if (state.view === 'products' || state.view === 'detail' || state.view === 'channels') return 1;
+  if (state.view === 'products' || state.view === 'detail' || state.view === 'channels' || state.view === 'versions') return 1;
   return -1;
 }
 function navGo(id){
@@ -2026,6 +2047,8 @@ function renderCrumb(){
     parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i><span class="now">产品资产库</span>');
   } else if (state.view === 'channels'){
     parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i><span class="now">渠道上架包 · '+esc(CH[state.chanSel].name)+'</span>');
+  } else if (state.view === 'versions'){
+    parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i><span class="now">UPC 版本 · '+esc(state.searchUpc || '')+'</span>');
   } else if (state.view === 'account'){
     parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i><span class="now">账号设置</span>');
   } else {
@@ -2095,20 +2118,68 @@ function assetMiniHtml(p, mainMin){
   return '<span>主图 '+mainHtml+'</span><span>详情 '+cell(a.detail, 3)+'</span><span>标签 '+cell(a.label, 1)+'</span>';
 }
 
+/* R21：按 UPC 检索到商品后先看「上架版本」列表（一个 UPC 可能挂在多个渠道），
+   每条 = 版本时间（素材建立/更新时间）+ 渠道 + 素材概况；点某条才进入完整产品资料。 */
+function assetVersionTime(p){
+  /* 素材建立时间：优先用产品记录里的图片时间戳；没有就用产品的更新时间/演示日期兜底 */
+  if (p && p.imgBuiltAt) return p.imgBuiltAt;
+  const a = (p && p.assets) || {};
+  const anyImg = (a.main || 0) + (a.detail || 0) + (a.label || 0) > 0;
+  if (anyImg && p.updated) return p.updated;
+  return p.updated || p.createdAt || '—';
+}
+function renderSearchVersions(){
+  const q = String(state.searchUpc || '').trim();
+  const p = PRODUCTS.find(x => x.id === state.pid) || (q ? PRODUCTS.find(x => (x.upc || '') === q) : null);
+  if (!p){ go({view:'products', q:q}); return; }
+  const keys = Object.keys(p.ch || {});
+  const vt = assetVersionTime(p);
+  const a = p.assets || {main:0, detail:0, label:0};
+  const rows = keys.length ? keys.map(k => {
+    const c = p.ch[k];
+    const sc = score(p, k);
+    return '<div class="ver-row" data-ver-ch="' + k + '" role="button" tabindex="0">'
+      + '<span class="ver-time"><b>' + esc(vt) + '</b><span>素材版本时间</span></span>'
+      + '<span class="ver-ch"><span class="tag brand">' + esc(CH[k].name) + '</span>'
+      + '<span class="ver-st ' + (c && c.live ? 'ok' : '') + '">' + (c && c.live ? '已上架' : '待上架') + '</span></span>'
+      + '<span class="ver-asset">主图 ' + (a.main || 0) + ' · 详情 ' + (a.detail || 0) + ' · 标签 ' + (a.label || 0) + '</span>'
+      + '<span class="ver-pct">完整度 ' + sc.pct + '%</span>'
+      + '<span class="ver-go">' + icon('chevRight', 16) + '</span>'
+      + '</div>';
+  }).join('') : '<div class="empty" style="padding:20px 0"><div class="big">这个 UPC 还没标注渠道</div><div class="sub">可以点下方「查看完整产品资料」进详情页勾选渠道</div></div>';
+  byId('view').innerHTML =
+    '<div class="page-title-row">'
+    + '<div class="title-col"><div class="kicker">02 / UPC Versions</div>'
+    +   '<div class="h1-row"><h1>' + esc(p.name) + '</h1><span class="tag brand">' + esc(p.spec) + '</span><span class="tag mute">UPC ' + esc(p.upc || '无') + '</span></div>'
+    +   '<div class="desc">这个 UPC 共挂在 <b>' + keys.length + '</b> 个渠道上。先看每个渠道对应的素材版本时间，再点一条进入完整产品资料。</div></div>'
+    + '<div class="btn-group"><button class="btn" id="verOpenFull">' + icon('box', 14) + '查看完整产品资料</button></div>'
+    + '</div>'
+    + '<div class="ver-card"><div class="ver-head"><span>版本时间（主图 / 详情 / 标签文件建立时间）</span><span>对应渠道</span><span>素材</span><span>上架完整度</span><span></span></div>' + rows + '</div>';
+  const v = byId('view');
+  const full = v.querySelector('#verOpenFull');
+  if (full) full.addEventListener('click', () => go({view:'detail', pid:p.id, chTab:keys[0] || 'pdd'}));
+  v.querySelectorAll('[data-ver-ch]').forEach(el => {
+    const open = () => { const k = el.getAttribute('data-ver-ch'); go({view:'detail', pid:p.id, chTab:k}); toast('进入 ' + (p.upc || p.id) + ' · ' + CH[k].name + ' 的完整产品资料'); };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+}
+
 function runSearch(raw){
   const key = String(raw || '').trim();
   if (!key){ toast('请输入 UPC 条形码、商品名或货号'); return; }
   const kl = key.toLowerCase();
   const exact = PRODUCTS.find(p => p.upc === key || p.id === key || p.name === key || (p.name || '').toLowerCase() === kl);
   if (exact){
-    go({view:'detail', pid:exact.id, chTab:Object.keys(exact.ch)[0] || 'pdd'});
-    toast('已定位 ' + (exact.upc || exact.id) + ' · ' + exact.name);
+    /* R21：按 UPC 检索 → 先显示「版本时间 + 对应渠道」列表，点一条才进入完整产品资料 */
+    go({view:'versions', pid:exact.id, searchUpc:exact.upc || key, chTab:Object.keys(exact.ch)[0] || 'pdd'});
+    toast('已定位 ' + (exact.upc || exact.id) + ' · ' + exact.name + '（先选渠道版本）');
     return;
   }
   const hits = PRODUCTS.filter(p => searchHay(p).indexOf(kl) !== -1);
   if (hits.length === 1){
-    go({view:'detail', pid:hits[0].id, chTab:Object.keys(hits[0].ch)[0] || 'pdd'});
-    toast('已定位 ' + hits[0].name);
+    go({view:'versions', pid:hits[0].id, searchUpc:hits[0].upc || key, chTab:Object.keys(hits[0].ch)[0] || 'pdd'});
+    toast('已定位 ' + hits[0].name + '（先选渠道版本）');
     return;
   }
   go({view:'products', q:key, fCh:'', fCat:'', page:1});
@@ -4206,7 +4277,7 @@ function bindScan(){
 /* ============================================================
    视图 3 · 产品资产库
    ============================================================ */
-const P_COLS = [['主图',52],['UPC 码',132],['商品名称','minmax(150px,1fr)'],['规格',64],['已标注渠道','minmax(88px,132px)'],['创意素材','minmax(150px,196px)'],['更新时间',86],['操作',44]];
+const P_COLS = [['主图',52],['UPC 码',132],['商品名称','minmax(150px,1fr)'],['规格',64],['已标注渠道','minmax(88px,132px)'],['创意素材','minmax(150px,196px)'],['更新时间',86]];
 const FR_FLOOR = 200;
 
 function filteredProducts(){
@@ -4287,8 +4358,7 @@ function renderProducts(){
       + '<div>'+esc(p.spec)+'</div>'
       + '<div class="ch-cell">'+chTagsHtml(p)+'</div>'
       + '<div class="asset-mini">'+assetMiniHtml(p)+'</div>'
-      + '<div>'+esc(p.updated)+'</div>'
-      + '<div><button class="prod-del" data-pdel="'+p.id+'" title="删除：移入回收站" aria-label="删除 '+esc(p.name)+'">'+icon('close',14)+'</button></div>';
+      + '<div>'+esc(p.updated)+'</div>';
     return '<div class="trow body'+(state.focusPid === p.id ? ' focus-row' : '')+'" data-pid="'+p.id+'" draggable="true" title="点击查看详情 · 可拖到右上角回收站删除" style="'+tmpl+'">'+cells+'</div>';
   }).join('') : '<div class="empty">'+icon('search',28)+'<div class="big">没有符合条件的产品资产</div><div class="sub">试试切换渠道或重置筛选条件</div></div>';
 
@@ -5036,8 +5106,9 @@ function certsCardHtml(p, opts){
   opts = opts || {};
   const list = certsOf(p);
   /* R19：质检报告 / 资质放到右侧栏（运营建档后直接上传）；「供应商资质」「SC 生产许可 / 营业执照」保留在左列 */
-  const kinds = opts.onlyReport ? [{kind:'report', label:'第三方质检报告'}] : CERT_KINDS2;
-  const rows = list.length ? list.map((c, i) =>
+  const kinds = opts.onlyReport ? [{kind:'report', label:'第三方质检报告'}] : CERT_KINDS2.filter(x => x.kind !== 'report');
+  const shownList = opts.onlyReport ? list.filter(c => c.kind === 'report') : list.filter(c => c.kind !== 'report');
+  const rows = shownList.length ? shownList.map((c, i) =>
       '<div class="cert-row"><span class="cert-kind">' + esc(certKindLabel(c.kind)) + '</span>'
       + '<span class="cert-name">' + esc(c.name) + '</span>'
       + '<span class="cert-meta">' + esc(c.by || '') + ' · ' + esc(c.at || '') + '</span>'
@@ -5047,7 +5118,7 @@ function certsCardHtml(p, opts){
       + '</div>').join('')
     : '<div class="asset-ph">' + icon('inbox', 20) + '<span>尚未上传资质 / 质检报告</span></div>';
   return '<div class="card node" id="certsCard">'
-    + '<div class="node-head"><span class="section-title">' + (opts.onlyReport ? '第三方质检报告' : '供应商资质 · 第三方质检报告') + '</span><span class="tag ' + (list.length ? 'ok' : 'warn') + '">' + (list.length ? ('已上传 ' + list.length + ' 份') : '待上传') + '</span><span class="spacer"></span>'
+    + '<div class="node-head"><span class="section-title">' + (opts.onlyReport ? '第三方质检报告' : '供应商资质 · SC 许可') + '</span><span class="tag ' + (shownList.length ? 'ok' : 'warn') + '">' + (shownList.length ? ('已上传 ' + shownList.length + ' 份') : '待上传') + '</span><span class="spacer"></span>'
     +   kinds.map(x => '<button class="btn tiny" data-cert-up="' + x.kind + '">' + icon('plus', 12) + x.label + '</button>').join('')
     + '</div>'
     + '<div class="note">支持 <b>PDF / JPG / PNG</b>，上传后自动绑定当前产品的 UPC 并保存到云端（可按批次上传多份）。' + (opts.onlyReport ? '运营在这里上传即可，不必等设计。' : '') + '</div>'
@@ -5578,13 +5649,17 @@ function renderDetail(){
   v.querySelectorAll('[data-cert-del]').forEach(btn => btn.addEventListener('click', () => {
     /* 右列「第三方质检报告」卡片与左列「供应商资质」卡片共用同一份 CERTS_DB → 用卡片内序号定位 */
     const card = btn.closest('#certsCard');
-    const list = card ? Array.from(card.querySelectorAll('[data-cert-del]')) : [];
-    const i = card ? list.indexOf(btn) : parseInt(btn.getAttribute('data-cert-del'), 10);
+    const order = card ? Array.from(card.querySelectorAll('[data-cert-del]')) : [];
+    const li = card ? order.indexOf(btn) : parseInt(btn.getAttribute('data-cert-del'), 10);
     const arr = CERTS_DB[p.id] || [];
-    if (i < 0 || i >= arr.length) return;
-    const nm = arr[i].name;
+    const onlyReport = card && card.closest('#reportSlot');
+    /* 两张卡各显示同一份数组的子集 → 按显示顺序映射回原数组下标 */
+    const shown = arr.map((c, idx) => ({c, idx})).filter(x => onlyReport ? x.c.kind === 'report' : x.c.kind !== 'report');
+    const hit = shown[li];
+    if (!hit) return;
+    const nm = hit.c.name;
     if (!confirm('确定移除「' + nm + '」？')) return;
-    arr.splice(i, 1);
+    arr.splice(hit.idx, 1);
     pushCertsDb();
     renderDetail();
     toast('已移除：' + nm);
@@ -6678,6 +6753,7 @@ function refreshCloud(force){
     else if (state.view === 'channels') renderChannels();
     else if (state.view === 'dash') renderDashboard();
     else if (state.view === 'detail'){ if (!PRODUCTS.some(x => x.id === state.pid)) go({view:'products'}); else renderDetail(); }
+    else if (state.view === 'versions') renderSearchVersions();
     else if (state.view === 'trash') renderTrash();
   }).catch(() => { cloudPullBusy = false; });
 }
@@ -6696,37 +6772,90 @@ function startCloudSync(){
 /* 导航历史栈：任何界面都能点「返回上一级」回到来处（不刷新页面 → 不会丢登录态）
    记录 {view, pid, chanSel}，只存最近 20 条 */
 const NAV_STACK = [];
-function pushNavSnapshot(){
+/* R21 返回栈：只走内存（数组存“上一级”页面），刷新后保留最近 1 级（从 localStorage 的 navParent 恢复） */
+const BACK_STACK = [];
+function pushBackCur(){
   try {
-    const snap = {view:state.view, pid:state.pid || null, chanSel:state.chanSel || null};
-    const top = NAV_STACK[NAV_STACK.length - 1];
-    if (top && top.view === snap.view && top.pid === snap.pid && top.chanSel === snap.chanSel) return;
-    NAV_STACK.push(snap);
-    if (NAV_STACK.length > 20) NAV_STACK.shift();
+    const cur = {view:state.view, pid:state.pid || null, chanSel:state.chanSel || null, chTab:state.chTab || null};
+    if (cur.view === 'overview'){ BACK_STACK.length = 0; return; }   /* 回总览 = 清空返回链 */
+    const last = BACK_STACK[BACK_STACK.length - 1];
+    if (!last || last.view !== cur.view || (last.pid || null) !== cur.pid || (last.chanSel || null) !== cur.chanSel || (cur.view === 'detail' && last.chTab !== cur.chTab)){
+      BACK_STACK.push(cur);
+      if (BACK_STACK.length > 20) BACK_STACK.shift();
+    }
   } catch (e) {}
+}
+/* R21：刷新后停在原页面（记住上次所在视图），而不是每次都跳回资产总览 */
+const VIEW_LS_KEY = 'ck_asset_view_v1';
+function saveViewState(){
+  try {
+    const snap = {view:state.view, pid:state.pid || null, chanSel:state.chanSel || null, chTab:state.chTab || null,
+      q:state.q || '', fCh:state.fCh || '', fCat:state.fCat || '', searchUpc:state.searchUpc || '', navParent:state.navParent || null};
+    localStorage.setItem(VIEW_LS_KEY, JSON.stringify(snap));
+  } catch (e) {}
+}
+function restoreViewState(){
+  try {
+    const raw = localStorage.getItem(VIEW_LS_KEY); if (!raw) return false;
+    const v = JSON.parse(raw);
+    if (v && v.navParent) state.navParent = v.navParent;
+    if (!v || !v.view || (v.view === 'detail' && !PRODUCTS.some(p => p.id === v.pid))) return false;
+    if (v.view === 'versions' && !PRODUCTS.some(p => p.id === v.pid)) return false;
+    state.view = v.view; state.pid = v.pid || state.pid; state.chanSel = v.chanSel || state.chanSel;
+    state.chTab = v.chTab || state.chTab; state.q = v.q || ''; state.fCh = v.fCh || ''; state.fCat = v.fCat || '';
+    state.searchUpc = v.searchUpc || state.searchUpc;
+    return true;
+  } catch (e) { return false; }
 }
 function updateBackBtn(){
   const b = byId('backBtn'); if (!b) return;
-  const canBack = state.view !== 'overview' && NAV_STACK.length > 1;
-  b.hidden = !canBack;
+  /* R21：除资产总览外任何界面都显示「返回」，点它就是返回上一级；栈里只剩根时回资产总览 */
+  b.hidden = (state.view === 'overview');
+  b.title = '返回上一级';
+}
+function sameNav(a, b){
+  return !!a && !!b && a.view === b.view && (a.pid || null) === (b.pid || null)
+    && (a.chanSel || null) === (b.chanSel || null) && (a.view !== 'detail' || (a.chTab || null) === (b.chTab || null));
+}
+/* 根节点判定：总览只算“一个根”（chanSel 之类残留字段不算不同页面） */
+function isRootNav(n){ return !!n && n.view === 'overview'; }
+/* NAV_STACK 约定：栈底永远是根 {view:'overview'}，之后依次是走过的页面；
+   进入新页前把「当前页」压栈（确保栈顶 = 当前页的上一级），返回时弹掉栈顶并回到新的栈顶。 */
+function pushNavSnapshot(){
+  try {
+    const cur = {view:state.view, pid:state.pid || null, chanSel:state.chanSel || null, chTab:state.chTab || null};
+    if (cur.view === 'overview'){
+      if (!NAV_STACK.length || !isRootNav(NAV_STACK[0])) NAV_STACK.splice(0, NAV_STACK.length, {view:'overview', pid:null, chanSel:null, chTab:null});
+      return;
+    }
+    if (!NAV_STACK.length) NAV_STACK.push({view:'overview', pid:null, chanSel:null, chTab:null});
+    if (sameNav(NAV_STACK[NAV_STACK.length - 1], cur)) return;
+    /* 栈里已有同一个页面（如 版本列表 → 详情 → 再进同一详情 / 返回后又点回来）→ 截断，保持一条链 */
+    let hit = -1;
+    for (let i = NAV_STACK.length - 2; i >= 1; i--){ if (sameNav(NAV_STACK[i], cur)){ hit = i; break; } }
+    if (hit > 0) NAV_STACK.length = hit + 1; else NAV_STACK.push(cur);
+    if (NAV_STACK.length > 30) NAV_STACK.splice(1, 1);
+  } catch (e) {}
 }
 function goBack(){
-  if (NAV_STACK.length > 1){ NAV_STACK.pop(); }
-  const prev = NAV_STACK[NAV_STACK.length - 1] || {view:'overview'};
-  const patch = {view: prev.view || 'overview'};
+  /* 上一级 = 返回栈里最近一页（BACK_STACK 存进入当前页之前的那一页） */
+  const prev = BACK_STACK.length ? BACK_STACK.pop() : {view:'overview'};
+  const patch = prev.view === 'detail'
+    ? {view:'detail', pid:prev.pid || state.pid, chTab:prev.chTab || state.chTab || 'pdd'}
+    : prev.view === 'channels'
+      ? {view:'channels', chanSel:prev.chanSel || state.chanSel || 'pdd'}
+      : {view: prev.view || 'overview'};
   if (prev.pid) patch.pid = prev.pid;
   if (prev.chanSel) patch.chanSel = prev.chanSel;
-  /* go 内部会再 pushNavSnapshot，这里临时屏蔽，避免重复入栈 */
-  window.__suppressNavPush = true;
+  window.__isBackNav = true;
   go(patch);
-  window.__suppressNavPush = false;
+  window.__isBackNav = false;
 }
 function go(patch){
   if (patch.view && patch.view !== 'overview') patch.focus = '';
-  /* 在改 view 之前先记录当前所在位置，再切换 */
-  if (!window.__suppressNavPush) pushNavSnapshot();
+  /* R21 导航：把「当前页」压入返回栈，再切到新页面（返回时弹出即可回到上一级） */
+  if (!window.__isBackNav) pushBackCur();
   Object.assign(state, patch);
-  refreshCloud();
   state.edit = null; state.editCh = null; state.form = null;
   state.assetDraft = null; state.assetDraftNames = null; state.assetDeleted = [];
   renderNav();
@@ -6735,6 +6864,7 @@ function go(patch){
   else if (state.view === 'dash') renderDashboard();
   else if (state.view === 'scan') renderScan();
   else if (state.view === 'products') renderProducts();
+  else if (state.view === 'versions') renderSearchVersions();
   else if (state.view === 'channels') renderChannels();
   else if (state.view === 'account') renderAccount();
   else if (state.view === 'team') renderTeam();
@@ -6750,6 +6880,7 @@ function go(patch){
   }
   bindDragDelete();
   updateBackBtn();
+  saveViewState();
   /* 异步补拉云端，保证五个模块切换时展示最新数据（不阻塞首屏） */
   try { if (typeof refreshCloud === 'function') refreshCloud(true); } catch (e) {}
   byId('view').scrollTop = 0;
@@ -6943,7 +7074,26 @@ async function imageBlobOf(src, kind, filename){
   const b = await (await fetch(src)).blob();
   return {blob:b, name: /^blob:/.test(src) ? base + extForType(b.type) : base + '.jpg'};
 }
-/* 详情页「下载全部素材」：按用户要求直接逐个下载图片文件（不再打包 ZIP） */
+/* 详情页「下载全部素材 → 一个文件夹」：把主图/详情/标签全部打进一个 ZIP，
+   解压后是「<UPC>_素材/主图 / 详情图 / 标签JPG」三个子文件夹（浏览器不会弹多文件拦截）。
+   R21：补上 PNG 转码兜底（封面/详情偶尔是 PNG），并加进度、失败提示。 */
+async function blobToPng(blob, kind){
+  try {
+    const size = svgTargetSize(kind);
+    const bmp = await createImageBitmap(blob);
+    const c = document.createElement('canvas');
+    c.width = size.w; c.height = size.h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    const r = Math.min(size.w / bmp.width, size.h / bmp.height);
+    const w = bmp.width * r, h = bmp.height * r;
+    ctx.drawImage(bmp, (size.w - w) / 2, (size.h - h) / 2, w, h);
+    return await new Promise(res => c.toBlob(b => res(b), 'image/png'));
+  } catch (e) { return null; }
+}
+function folderZipName(p){
+  return safeFile((p.name || p.upc || '商品') + '_' + (p.upc || p.id || '') + '_素材');
+}
 async function downloadAssetPackage(p){
   const list = [];
   ['main', 'detail', 'label'].forEach(kind => {
@@ -6953,19 +7103,32 @@ async function downloadAssetPackage(p){
     }
   });
   if (!list.length){ toast('该商品暂无素材可下载'); return; }
-  toast('正在下载 ' + list.length + ' 个文件…');
-  let ok = 0;
+  const folder = folderZipName(p);
+  const entries = [];
+  const failed = [];
+  let done = 0;
   for (const it of list){
+    done++;
+    try { toast('正在打包素材 ' + done + ' / ' + list.length + ' …'); } catch (e) {}
     try {
-      const r = await imageBlobOf(it.src, it.kind, it.name);
-      if (!r || !r.blob) continue;
-      downloadBlob(r.blob, r.name);
-      ok++;
-      await new Promise(res => setTimeout(res, 180));   /* 间隔触发，避免浏览器拦截多文件下载 */
-    } catch (e) {}
+      let r = await imageBlobOf(it.src, it.kind, it.name);
+      if (!r || !r.blob){ failed.push(it.name); continue; }
+      let name = r.name;
+      /* ZIP 内路径：主图/xxx.jpg、详情图/xxx.jpg、标签JPG/xxx.jpg */
+      const sub = PKG_FOLDER[it.kind] || '素材';
+      let buf = new Uint8Array(await r.blob.arrayBuffer());
+      if (!/\.jpe?g$/i.test(name)){
+        /* 非 JPG（如 PNG）→ 统一转 PNG 并以 .png 入库，避免扩展名与内容不一致 */
+        const png = await blobToPng(r.blob, it.kind);
+        if (png){ buf = new Uint8Array(await png.arrayBuffer()); name = name.replace(/\.[A-Za-z0-9]+$/, '') + '.png'; }
+      }
+      entries.push({name: folder + '/' + sub + '/' + name, data: buf});
+    } catch (e) { failed.push(it.name); }
   }
-  if (!ok) { toast('下载失败：没有可下载的图片'); return; }
-  toast('已开始下载 ' + ok + ' 个文件（如被浏览器拦截，请允许本站多文件下载）');
+  if (!entries.length){ toast('下载失败：没有取到图片（请刷新后重试）'); return; }
+  const zipName = folder + '.zip';
+  downloadBlob(zipBlob(entries), zipName);
+  toast('已打包 ' + entries.length + ' 张素材 → ' + zipName + (failed.length ? '（' + failed.length + ' 张失败）' : '') + ' · 解压后即文件夹，按 主图 / 详情图 / 标签JPG 分好');
 }
 async function downloadIntakePackage(){
   const items = assetFileItems().filter(it => it.sel);
@@ -7163,7 +7326,9 @@ function bindShell(){
   const backBtn = byId('backBtn');
   if (backBtn) backBtn.addEventListener('click', goBack);
   /* 初始化历史栈：当前在资产总览 */
-  if (!NAV_STACK.length) NAV_STACK.push({view: state.view || 'overview', pid:null, chanSel:null});
+  /* 根节点：总览。之后每次进入非总览页面再压入来源页 */
+  NAV_STACK.splice(0, NAV_STACK.length, {view:'overview', pid:null, chanSel:null, chTab:null});
+  /* 约定：NAV_STACK = [根(overview), 历史页…, 当前页] */
   updateBackBtn();
   byId('view').addEventListener('click', e => {
     const b = e.target.closest('[data-demo]');
@@ -7258,7 +7423,16 @@ bindShell();
 startCloudSync();
 /* 启动时探测 OCR（不阻塞首屏） */
 probeOcr().catch(()=>{});
-go({view:'overview'});
+/* 启动：已登录（刷新后）恢复上次所在页面；首次打开未登录则显示总览 */
+(function bootStartView(){
+  if (restoreViewState()){
+    window.__suppressNavPush = true;
+    go({view:state.view, pid:state.pid, chanSel:state.chanSel, chTab:state.chTab, q:state.q, fCh:state.fCh, fCat:state.fCat, searchUpc:state.searchUpc});
+    window.__suppressNavPush = false;
+  } else {
+    go({view:'overview'});
+  }
+})();
 
 /* ============================================================
    川珍运营上架资料库 · 云端数据层（Supabase PostgREST + Storage）
@@ -7561,8 +7735,9 @@ function initLoginGate(){
       e.preventDefault(); submit();
     }
   });
-  /* 已登录（localStorage 有登录态）直接进主界面，否则显示登录页 */
-  if (loggedInUser()){ hideLogin(); }
+  /* 已登录（localStorage 有登录态）直接进主界面，否则显示登录页；刷新后保持当前所在页面 */
+  const _li = loggedInUser();
+  if (_li){ try { setCurrentUser(_li.id); } catch (e) {} hideLogin(); }
   else { showLogin(); }
 }
 /* 启动：先拉云端账号密码（管理员改过密码以云端为准），再执行登录门禁 */
@@ -7577,8 +7752,12 @@ initLoginGate();
     }
   } catch (e) {}
   /* 云端返回后，只有「当前未登录」时才需要按门禁重新显示登录页；已登录绝不能重置界面 */
-  if (!loggedInUser()) {
+  const li = loggedInUser();
+  if (!li) {
     const lv = byId('loginView'); if (lv && lv.hidden) showLogin();
+  } else {
+    try { setCurrentUser(li.id); } catch (e) {}
+    const lv = byId('loginView'); if (lv && !lv.hidden) hideLogin();
   }
 })();
 </script>
