@@ -74,6 +74,8 @@
   .search-clear{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:2px solid currentColor;background:#fff;color:#000;cursor:pointer;padding:0;transition:background .15s ease,color .15s ease}
   .search-clear:hover{background:#e60012;border-color:#e60012;color:#fff}
   .search-clear[hidden]{display:none}
+  .search-clear:disabled{opacity:.35;cursor:not-allowed;background:#fff;color:#000;border-color:#000}
+  .search-clear:disabled:hover{background:#fff;border-color:#000;color:#000}
   .search-go{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;border:2px solid #000;transition:background .2s ease,color .2s ease,border-color .2s ease}
   .search-go:hover{background:#fff;color:#000}
   .search-go:active{background:var(--pink);border-color:var(--pink);color:#fff}
@@ -342,6 +344,19 @@
   .boxspec-tbl th,.boxspec-tbl td{border:1px solid #000;padding:6px 8px;text-align:left;white-space:nowrap}
   .boxspec-tbl th{background:#000;color:#fff;font-size:11px;letter-spacing:.04em}
   .boxspec-tbl tbody tr:nth-child(even){background:#fafafa}
+  /* 批量粘贴建档（R20）：整行复制粘贴 → 自动拆列拆分UPC/规格/箱规（列之间 Tab 或逗号；一行一个商品） */
+  .np-paste{border:2px dashed #000;background:#fffdf6;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .np-paste textarea{width:100%;min-height:96px;border:2px solid #000;background:#fff;padding:10px 12px;font:600 13px/1.7 var(--font-sans);color:#000;resize:vertical;outline:none}
+  .np-paste textarea:focus{box-shadow:inset 0 0 0 2px var(--pink)}
+  .np-paste .np-paste-tip{font-size:12px;font-weight:700;letter-spacing:.02em;opacity:.8}
+  .np-paste .btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0}
+  .np-prev{margin:8px 0;border:2px solid #000;max-height:150px;overflow:auto;font-size:12px}
+  .np-prev-row{display:flex;gap:10px;padding:5px 8px;border-bottom:1px solid #000;align-items:center}
+  .np-prev-row:last-child{border-bottom:none}
+  .np-prev-row.bad{background:#fff3f3;color:#b42318}
+  .np-prev-row .npv-idx{flex:none;width:22px;font-weight:900;opacity:.6}
+  .np-prev-row .npv-main{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+  .np-prev-row .npv-st{flex:none;font-size:11px;font-weight:700}
   /* 供应商资质 / 质检报告 列表 */
   .cert-list{display:flex;flex-direction:column;gap:0;border:2px solid #000}
   .cert-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #000;font-size:12px}
@@ -964,7 +979,7 @@
 .login-view::before{content:'';position:absolute;inset:0;background:
   linear-gradient(90deg,#000 2px,transparent 2px) 0 0/100% 100% no-repeat;pointer-events:none}
 .login-card{position:relative;width:min(460px,100%);background:#fff;border:2px solid #000;box-shadow:10px 10px 0 #000;color:#000;overflow:hidden}
-.login-brand{display:flex;align-items:center;gap:12px;padding:16px 22px;background:#000;color:#fff;border-bottom:3px solid var(--yellow)}
+.login-brand{display:flex;align-items:center;gap:12px;padding:16px 22px;background:#000;color:#fff}
 .login-brand .brand-mark{width:40px;height:40px;border:2px solid #fff;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;letter-spacing:-.02em;flex:none}
 .login-brand .login-title{font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff}
 .login-body{padding:28px 28px 26px}
@@ -975,9 +990,7 @@
 .login-form .inp{margin-bottom:12px}
 .login-form .inp > label{display:none}
 .login-form .box{display:flex;align-items:center;gap:12px;height:52px;padding:0 14px;border:2px solid #000;background:#fff;transition:background .2s ease,color .2s ease}
-.login-form .box:focus-within{background:#fff;color:#000;box-shadow:inset 0 0 0 2px var(--pink)}
-/* 登录页输入框聚焦：浅色底保证文字清晰可读（原黑底白字对比不足，R19 统一） */
-.login-form .box:focus-within input::placeholder{color:rgba(0,0,0,.5)}
+.login-form .box:focus-within{background:#f3f7ff;color:#000;border-color:#000;box-shadow:inset 0 0 0 2px var(--pink)}
 .login-form .box .ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:currentColor}
 .login-form .box input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:none;outline:none;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:700;letter-spacing:.02em}
 .login-form .box input::placeholder{color:inherit;opacity:.5;font-weight:500}
@@ -3185,13 +3198,11 @@ function assetIntakeHtml(){
   const dropPanel = seriesHtml + '<div class="card scan-card">'
     + '<div class="section-title">上传主图 / 详情图 / 标签 JPG 文件包</div>'
     + '<div class="dropzone" id="assetDropzone" role="button" tabindex="0" aria-label="点击或拖拽上传主图、详情图、标签文件包">'+icon('image',24)
-    +   '<div class="dz-t">把素材文件夹 / 文件包（主图 / 详情图 / 标签）整夹拖到这里，或点击选择</div>'
-    +   '<div class="dz-s">支持 JPG / PNG 多选、<b>整个文件夹（含两层子目录）</b>、<b>.zip 压缩包</b>：文件名带 UPC 就按 UPC 归档；没有 UPC 的（如「艳椒主图.jpg」）按<b>产品名自动匹配</b>到对应产品，<b>images/ 目录或「详情」</b>算详情图</div></div>'
+    +   '<div class="dz-t">把素材拖到这里，或点击选择</div></div>'
     + '<div class="btn-row"><button class="btn" id="assetFolderBtn" title="一次选中整个文件夹（可含两层子目录），带入里面所有 JPG / PNG">'+icon('inbox',14)+'上传整个文件夹</button>'
     +   '<button class="btn" id="assetZipBtn" title="选一个 .zip 压缩包，自动解压并带入里面的 JPG / PNG">'+icon('box',14)+'上传 ZIP 压缩包</button>'
     +   '<button class="btn" id="assetAddQuick">'+icon('plus',14)+'添加图片</button>'
     +   '<span class="spacer"></span><span class="note">上限 120 张/次 · 支持多层文件夹与 ZIP</span></div>'
-    + rules + noteHtml
     + '<div class="btn-row"><button class="btn tiny" id="assetAllOn" title="全选">全选</button>'
     +   '<button class="btn tiny" id="assetAllOff" title="取消全选">取消全选</button>'
     +   '<span class="note">已选 <b>'+selN+'</b> / '+items.length+' 张</span><span class="spacer"></span>'
@@ -4296,7 +4307,7 @@ function renderProducts(){
     +   '<label class="field search-field">'+icon('search',18)
     +     '<span class="sf-tag">UPC</span>'
     +     '<input type="text" data-q placeholder="输入 UPC 条形码 / 商品名 / 货号，实时筛选" value="'+esc(state.q)+'" aria-label="搜索商品名或 UPC 码" />'
-    +     '<button type="button" class="search-clear" data-q-clear title="清除搜索" aria-label="清除搜索"'+(state.q ? '' : ' hidden')+'>'
+    +     '<button type="button" class="search-clear" data-q-clear title="一键删除输入内容" aria-label="一键删除输入内容"'+(state.q ? '' : ' disabled')+'>'
     +       '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
     +     '</button></label>'
     +   filterHtml
@@ -4312,9 +4323,10 @@ function renderProducts(){
   const v = byId('view');
   const input = v.querySelector('[data-q]');
   const qClear = v.querySelector('[data-q-clear]');
-  const syncQClear = () => { if (qClear) qClear.hidden = !input.value; };
+  /* R20：一键删除 × 常驻显示（有内容才可点，无内容置灰） */
+  const syncQClear = () => { if (qClear){ qClear.hidden = false; qClear.disabled = !input.value; } };
   input.addEventListener('input', e => { state.q = e.target.value; state.page = 1; renderProducts(); refocus(); });
-  if (qClear) qClear.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); state.q = ''; state.page = 1; renderProducts(); refocus(); });
+  if (qClear) qClear.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (!input.value) return; state.q = ''; state.page = 1; renderProducts(); refocus(); });
   syncQClear();
   v.querySelectorAll('[data-filter]').forEach(sel => sel.addEventListener('change', e => {
     if (e.target.getAttribute('data-filter') === 'ch') state.fCh = e.target.value;
@@ -5291,6 +5303,11 @@ function flowGateForChannel(p){
   const bad = f.rows.filter(r => !r.ok);
   return bad.map(r => r.label + '（' + r.tip + '）').join('；');
 }
+/* R20：流程卡底部按钮改为「仍可标注渠道」——资料不全只提示，不拦截 */
+function flowMissingText(p){
+  const f = assetFlow(p);
+  return f.rows.filter(r => !r.ok).map(r => r.label).join('、');
+}
 
 function renderDetail(){
   const p = PRODUCTS.find(x => x.id === state.pid) || PRODUCTS[0];
@@ -5376,8 +5393,8 @@ function renderDetail(){
         '<div class="flow-row ' + r.cls + '"><span class="fr-ic">' + r.ic + '</span><span class="fr-k">' + esc(r.label) + '</span>'
         + '<span class="fr-st">' + r.st + '</span>' + (r.tip ? '<span class="fr-tip">' + esc(r.tip) + '</span>' : '') + '</div>').join('') + '</div>'
     + '<div class="btn-row">'
-    +   (f.chMissing ? '<button type="button" class="btn" id="applyTaskBtn">' + icon('spark', 14) + '发起物料任务给设计</button>'
-        : '<button type="button" class="btn" id="applyTaskBtn" disabled>' + icon('spark', 14) + '资料齐全后可标注渠道</button>')
+    +   '<button type="button" class="btn primary" id="applyTaskBtn">' + icon('spark', 14) + '发起物料任务给设计</button>'
+    +   (f.done < f.total ? '<button type="button" class="btn" id="gotoChannelBtn">' + icon('store', 14) + '标注渠道（缺 ' + (f.total - f.done) + ' 项，仍可标注）</button>' : '')
     + '</div>'
     + (f.job ? '<div class="note">最近工单：<b>' + esc(f.job.status || '') + '</b> · 需求：' + esc((f.job.need || []).join(' / ') || '—') + ' · 指派 ' + esc(f.job.to || '设计') + ' · ' + esc(f.job.at || '') + '</div>' : '')
     + '</div>';
@@ -5601,14 +5618,7 @@ function renderDetail(){
     state.edit = null; state.editCh = null;
     if (!can('annotate')){ inp.checked = !!p.ch[k]; toast('权限不足：当前身份不能标注渠道'); return; }
     if (inp.checked){
-      /* R19 流程第 6 步：资料全部齐全才允许标注渠道；缺项则拦截并告诉运营缺什么 */
-      const gate = flowGateForChannel(p);
-      if (gate){
-        inp.checked = false;
-        toast('资料未齐全，暂不能标注渠道：' + gate);
-        const fc = byId('flowCard'); if (fc){ fc.scrollIntoView({block:'center'}); fc.classList.add('flash'); setTimeout(() => fc.classList.remove('flash'), 1600); }
-        return;
-      }
+      /* R20：资料不全也可以标注渠道（不再硬拦截）；缺项只在流程卡标红提示，缺什么补什么 */
       p.ch[k] = blankChannel(p, k);
       pushHistory({kind:'渠道标注', title:p.name + ' 标注到 ' + CH[k].name + '（待上架）', pname:p.name, upc:p.upc || '—',
         qty:CH[k].name, operator:state.account.name, role:state.account.role, time:fmtTime(), source:'资产详情 · UPC 渠道标注', status:'待上架', note:'标注后进入 05 渠道上架包队列。'});
@@ -5626,8 +5636,6 @@ function renderDetail(){
   v.querySelectorAll('[data-annot]').forEach(el => el.addEventListener('click', () => {
     const k = el.getAttribute('data-annot');
     if (!can('annotate')){ toast('权限不足：当前身份不能标注渠道'); return; }
-    const gate = flowGateForChannel(p);
-    if (gate){ toast('资料未齐全，暂不能标注渠道：' + gate); return; }
     p.ch[k] = blankChannel(p, k);
     state.chTab = k; state.edit = null; state.editCh = null;
     p.updated = fmtTimeShort(); saveProductCloud(p);
@@ -5827,13 +5835,16 @@ function renderDetail(){
   });
   const atBtn = v.querySelector('#applyTaskBtn');
   if (atBtn) atBtn.addEventListener('click', () => {
-    if (atBtn.disabled){
-      const e = byId('flowCard'); if (e){ e.scrollIntoView({block:'center'}); e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 1500); }
-      toast('5 项资料都已齐全，可以在右侧「UPC 码 · 渠道标注」勾选要上架的渠道了');
-      return;
-    }
     if (!requireCan('edit', '发起物料任务')) return;
-    issueMaterialTask(['包装标签设计', '主图 + 详情制作']);
+    const need = [];
+    if (!(p.assets.label >= 1)) need.push('包装标签设计');
+    if (p.assets.main < need.main || p.assets.detail < need.detail) need.push('主图 + 详情制作');
+    issueMaterialTask(need.length ? need : ['素材补图 / 改版']);
+  });
+  const gcb = v.querySelector('#gotoChannelBtn');
+  if (gcb) gcb.addEventListener('click', () => {
+    const cc = byId('channelCard'); if (cc){ cc.scrollIntoView({block:'center'}); cc.classList.add('flash'); setTimeout(() => cc.classList.remove('flash'), 1500); }
+    toast('资料不全也可以先标注渠道；缺项：' + (flowMissingText(p) || '无'));
   });
   const specBtn = v.querySelector('#specBtn');
   if (specBtn) specBtn.addEventListener('click', () => openInfo('素材交付规范',
@@ -6217,6 +6228,53 @@ function isValidEan13(d){
   for (let i = 0; i < 12; i++) sum += (+d[i]) * (i % 2 === 1 ? 3 : 1);
   return ((10 - sum % 10) % 10) === (+d[12]);
 }
+/* 批量粘贴解析（R20）：运营从 Excel / 微信群复制来的整行粘贴 → 拆成若干条待建档商品
+   支持：Tab / 竖线 / 逗号 / 分号 / 空格分隔；按列识别「UPC / 商品名称 / 规格 / 箱规 / 品牌 / 供应商」 */
+function parsePastedNewUpc(raw){
+  const text = String(raw || '').replace(/\r/g, '');
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const out = [];
+  lines.forEach(line => {
+    /* 先按 Tab / 竖线拆；再按逗号（英文/中文/分号）拆；最后才按空白兜底 */
+    let cols = line.split(/\t|\|/).map(x => x.trim()).filter(x => x !== '');
+    if (cols.length < 2) cols = line.split(/\s*[,，;；]\s*/).map(x => x.trim()).filter(x => x !== '');
+    if (cols.length < 2) cols = line.split(/\s+/).map(x => x.trim()).filter(x => x !== '');
+    /* UPC：去掉空白/横线后正好 13 位数字的列（优先完全数字列） */
+    let upc = '';
+    const rest = [];
+    cols.forEach(c => {
+      const digits = String(c).replace(/[^\d]/g, '');
+      const pure = /^[\d\s-]+$/.test(String(c));
+      if (!upc && pure && digits.length === 13){ upc = digits; return; }
+      rest.push(c);
+    });
+    if (!upc){
+      /* 整行里只有一串 13 位数字的情况（比如名称与 UPC 粘在一起） */
+      const m = line.match(/\d{13}/);
+      if (m){ upc = m[0]; }
+    }
+    /* 名称：优先含中文的列（或最长的那一列）；规格/箱规/品牌/供应商从剩下的列里按特征挑 */
+    const isSpec = x => /^\d+(?:\.\d+)?\s*(?:g|kg|ml|L|克|千克|毫升)$/i.test(x);
+    /* 箱规：含「数字*数字」（乘号可能是 * / x / X / ×），或 /箱、袋/箱、装箱、入N 等字样 */
+    const isCarton = x => { const t = String(x); return (t.indexOf('*') > -1 || t.indexOf('x') > -1 || t.indexOf('X') > -1 || t.indexOf('×') > -1) && /\d/.test(t) || t.indexOf('/箱') > -1 || t.indexOf('袋/箱') > -1 || t.indexOf('装箱') > -1 || /入\s*\d+/.test(t); };
+    const isBrand = x => /^(川珍|聚山味)$/.test(x) || /品牌/.test(x);
+    const isSupplier = x => /实业|食品|有限公司|供应商|厂$/.test(x);
+    const pick = fn => { const i = rest.findIndex(x => fn(x)); return i < 0 ? '' : rest.splice(i, 1)[0]; };
+    const spec = pick(isSpec);
+    const carton = pick(isCarton);
+    const brand = pick(isBrand);
+    const supplier = pick(isSupplier);
+    /* 剩下的第一列是名称（若还有多列，取最长/含中文的） */
+    let name = '';
+    if (rest.length){
+      const cands = rest.slice();
+      cands.sort((a, b) => (/[\u4e00-\u9fa5]/.test(b) ? 1 : 0) - (/[\u4e00-\u9fa5]/.test(a) ? 1 : 0) || b.length - a.length);
+      name = cands[0];
+    }
+    out.push({ upc: upc || '', name: name || '', spec: spec || '', carton: carton || '', brand: brand || '', supplier: supplier || '', raw: line });
+  });
+  return out;
+}
 function openNewUPCModal(){
   if (!requireCan('import', '新建商品档案')) return;
   const box = byId('modalText'), img = byId('modalImg');
@@ -6228,6 +6286,13 @@ function openNewUPCModal(){
   box.innerHTML =
     '<h3>新建 UPC 商品档案</h3>'
     + '<div class="m-sub">运营流程起点：必填 UPC（唯一主键）→ 录入基础资料，系统自动进入「待补资料」状态</div>'
+    + '<div class="np-paste">'
+    +   '<div class="np-paste-tip">一键粘贴建多档：从 Excel / 表格整行复制粘贴（列之间用 Tab 或逗号，一行一个商品），自动拆出 UPC / 商品名称 / 规格 / 箱规</div>'
+    +   '<textarea id="np_paste" placeholder="例：&#10;6922547693344	聚山味 青红花椒粉 100g	100g	100g*24	川珍	川珍实业&#10;6922547693351	聚山味 青红花椒粉 200g	200g	200g*12	川珍	川珍实业"></textarea>'
+    +   '<div class="btn-row"><button type="button" class="btn" id="npParse">'+icon('scan',14)+'解析粘贴内容</button>'
+    +     '<span class="note">只填 1 条时也可直接点下面「创建档案」，自动识别为单条</span></div>'
+    + '</div>'
+    + '<div class="np-prev" id="npPrev" hidden></div>'
     + '<div class="form-grid" id="npForm">'
     +   '<div class="inp"><label for="np_upc">UPC 条形码 *</label><div class="box"><input id="np_upc" placeholder="13 位数字，如 6922547693344" autocomplete="off" maxlength="13" /></div></div>'
     +   '<div class="inp"><label for="np_name">商品名称 *</label><div class="box"><input id="np_name" placeholder="如：聚山味 青红花椒粉 100g" autocomplete="off" /></div></div>'
@@ -6238,26 +6303,75 @@ function openNewUPCModal(){
     + '</div>'
     + '<div class="m-row" id="npErr" hidden style="color:#b42318"></div>'
     + '<div class="btn-row" style="margin-top:12px"><button class="btn primary" id="npSave">'+icon('check',14)+'创建档案</button>'
+    +   '<button class="btn" id="npBatchSave" hidden>'+icon('check',14)+'批量创建</button>'
     +   '<button class="btn" id="npCancel">取消</button></div>';
   byId('modal').hidden = false;
   const err = box.querySelector('#npErr');
   const showErr = m => { err.hidden = false; err.textContent = m; };
+  const hideErr = () => { err.hidden = true; err.textContent = ''; };
   /* 回归修复：弹窗可能从首页 / 产品库打开，关闭后按当前视图重绘（不再写死 renderProducts） */
   const close = () => { closePreview(); if (state.view === 'overview') renderOverview(); else if (state.view === 'products') renderProducts(); };
   box.querySelector('#npCancel').addEventListener('click', close);
-  box.querySelector('#npSave').addEventListener('click', () => {
-    const upc = (box.querySelector('#np_upc').value || '').trim().replace(/\s+/g, '');
-    const name = (box.querySelector('#np_name').value || '').trim();
-    const brand = (box.querySelector('#np_brand').value || '').trim() || BRAND_DEFAULT;
-    const spec = (box.querySelector('#np_spec').value || '').trim();
-    const carton = (box.querySelector('#np_carton').value || '').trim();
-    const supplier = (box.querySelector('#np_supplier').value || '').trim();
-    if (!upc){ showErr('UPC 不能为空（UPC 是商品唯一串联主键）'); return; }
-    if (!/^\d{13}$/.test(upc) || !isValidEan13(upc)){ showErr('UPC 格式不正确：需为 13 位数字且校验位正确（EAN-13）'); return; }
-    if (PRODUCTS.some(p => (p.upc || '') === upc)){ showErr('该 UPC 已存在（' + (PRODUCTS.find(p => p.upc === upc) || {}).name + '），不允许重复'); return; }
-    if (!name){ showErr('请填写商品名称'); return; }
-    if (!spec){ showErr('请填写克重 / 规格'); return; }
-    if (!carton){ showErr('箱规为必填项（由供应链/运营录入）'); return; }
+
+  const pasteEl = box.querySelector('#np_paste'), prevEl = box.querySelector('#npPrev'), batchBtn = box.querySelector('#npBatchSave');
+  let parsed = [];
+  const fillForm = (it) => {
+    if (!it) return;
+    box.querySelector('#np_upc').value = it.upc || '';
+    box.querySelector('#np_name').value = it.name || '';
+    box.querySelector('#np_spec').value = it.spec || '';
+    box.querySelector('#np_carton').value = it.carton || '';
+    if (it.brand) box.querySelector('#np_brand').value = it.brand;
+    if (it.supplier) box.querySelector('#np_supplier').value = it.supplier;
+  };
+  const renderPrev = (list) => {
+    parsed = list || [];
+    if (!parsed.length){ prevEl.hidden = true; prevEl.innerHTML = ''; batchBtn.hidden = true; return; }
+    prevEl.hidden = false;
+    prevEl.innerHTML = parsed.map((it, i) => {
+      let st = '可建档';
+      const bad = !/^\d{13}$/.test(it.upc || '') || !isValidEan13(it.upc || '') || !it.name || !it.spec || !it.carton;
+      if (bad){
+        if (!it.upc) st = '缺 UPC';
+        else if (!/^\d{13}$/.test(it.upc) || !isValidEan13(it.upc)) st = 'UPC 格式错';
+        else if (!it.name) st = '缺商品名称';
+        else if (!it.spec) st = '缺规格';
+        else if (!it.carton) st = '缺箱规';
+      }
+      return '<div class="np-prev-row' + (bad ? ' bad' : '') + '" data-np-i="' + i + '"><span class="npv-idx">' + (i + 1) + '</span>'
+        + '<span class="npv-main">' + esc(it.upc || '—') + ' · ' + esc(it.name || '—') + (it.spec ? ' · ' + esc(it.spec) : '') + (it.carton ? ' · 箱规 ' + esc(it.carton) : '') + '</span>'
+        + '<span class="npv-st">' + st + '</span></div>';
+    }).join('');
+    batchBtn.hidden = parsed.length < 2;
+    /* 点预览行 → 回填上方表单方便改单条 */
+    prevEl.querySelectorAll('.np-prev-row').forEach(el => el.addEventListener('click', () => {
+      fillForm(parsed[+el.getAttribute('data-np-i')]);
+      hideErr();
+    }));
+  };
+  const doParse = () => {
+    const list = parsePastedNewUpc(pasteEl.value);
+    if (!list.length){ showErr('请先粘贴内容（一行一个商品，列之间用 Tab 或逗号）'); return; }
+    renderPrev(list);
+    if (list.length === 1) fillForm(list[0]);
+    hideErr();
+    toast(list.length > 1 ? '已解析 ' + list.length + ' 条，点「批量创建」一次建档' : '已解析 1 条，已回填表单，可点「创建档案」');
+  };
+  box.querySelector('#npParse').addEventListener('click', doParse);
+  pasteEl.addEventListener('paste', () => setTimeout(doParse, 0));
+
+  const mkProduct = (it) => {
+    const upc = String(it.upc || '').trim().replace(/\s+/g, '');
+    const name = String(it.name || '').trim();
+    const brand = String(it.brand || BRAND_DEFAULT || '川珍').trim();
+    const spec = String(it.spec || '').trim();
+    const carton = String(it.carton || '').trim();
+    const supplier = String(it.supplier || '').trim();
+    if (!upc || !/^\d{13}$/.test(upc) || !isValidEan13(upc)) return {err:'UPC 格式不正确：需为 13 位数字且校验位正确（EAN-13）'};
+    if (PRODUCTS.some(p => (p.upc || '') === upc)) return {err:'该 UPC 已存在（' + (PRODUCTS.find(p => p.upc === upc) || {}).name + '），不允许重复'};
+    if (!name) return {err:'请填写商品名称'};
+    if (!spec) return {err:'请填写克重 / 规格'};
+    if (!carton) return {err:'箱规为必填项（由供应链/运营录入）'};
     let id = 'CZ-U' + upc.slice(-6);
     let n = 0; while (PRODUCTS.some(x => x.id === id)){ n++; id = 'CZ-U' + upc.slice(-6) + n; }
     const p = {
@@ -6272,9 +6386,58 @@ function openNewUPCModal(){
     META_DB[p.id] = {brand: brand, supplier: supplier, flowStatus:'待补资料', createdBy:(state.account && state.account.name) || '', createdAt: fmtTime()};
     pushMetaDb();
     syncProductCloud(p);
+    return {p};
+  };
+
+  box.querySelector('#npSave').addEventListener('click', () => {
+    /* 粘贴了内容但没点解析 → 自动先解析（单条直接回填 / 多条批量） */
+    if (pasteEl.value.trim() && !parsed.length){
+      const list = parsePastedNewUpc(pasteEl.value);
+      if (list.length > 1){ renderPrev(list); toast('检测到 ' + list.length + ' 条，请点「批量创建」'); return; }
+      if (list.length === 1) fillForm(list[0]);
+    }
+    const it = {
+      upc: box.querySelector('#np_upc').value, name: box.querySelector('#np_name').value,
+      brand: box.querySelector('#np_brand').value, spec: box.querySelector('#np_spec').value,
+      carton: box.querySelector('#np_carton').value, supplier: box.querySelector('#np_supplier').value
+    };
+    const r = mkProduct(it);
+    if (r.err){ showErr(r.err); return; }
     closePreview();
-    go({view:'detail', pid:p.id, chTab:'pdd'});
-    toast('已创建 UPC 商品档案：' + name + '（' + upc + '）· 状态：待补资料');
+    go({view:'detail', pid:r.p.id, chTab:'pdd'});
+    toast('已创建 UPC 商品档案：' + r.p.name + '（' + r.p.upc + '）· 状态：待补资料');
+  });
+
+  batchBtn.addEventListener('click', () => {
+    if (parsed.length < 2){ toast('请先粘贴至少 2 行再批量创建'); return; }
+    const okList = [], badList = [];
+    parsed.forEach((it, i) => {
+      const r = mkProduct(it);
+      if (r.err) badList.push('第 ' + (i + 1) + ' 行：' + r.err);
+      else okList.push(r.p);
+    });
+    if (!okList.length){ showErr(badList.join('；') || '没有可创建的档案'); return; }
+    if (badList.length){
+      /* 部分失败：保留弹窗，只把失败的那几行留在预览里，并把原因列出（成功的那几条已建档） */
+      const okSet = {};
+      okList.forEach(p => { okSet[p.upc] = true; });
+      let consumed = 0;
+      const failed = [];
+      parsed.forEach(it => {
+        const key = String(it.upc || '').trim();
+        if (okSet[key] && consumed < okList.length){ consumed++; return; }
+        failed.push(it);
+      });
+      if (!failed.length) failed.push(...parsed);
+      renderPrev(failed);
+      showErr('已创建 ' + okList.length + ' 条；未创建 ' + badList.length + ' 条 —— ' + badList.slice(0, 3).join('；'));
+      toast('已创建 ' + okList.length + ' 条，失败 ' + badList.length + ' 条');
+      if (state.view === 'overview') renderOverview(); else if (state.view === 'products') renderProducts();
+      return;
+    }
+    closePreview();
+    go({view:'products', page:1, q:'', fCh:'', fCat:''});
+    toast('已批量创建 ' + okList.length + ' 条 UPC 商品档案（待补资料），可在产品资产库逐个补渠道 / 箱规 / 质检报告');
   });
 }
 
