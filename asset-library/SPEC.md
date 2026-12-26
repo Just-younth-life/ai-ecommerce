@@ -473,3 +473,14 @@
 - 导入入口：抽出全局 `pickBoxSpecFile()`（xlsx/csv/截图 OCR → `applyBoxSpecToProducts`），详情页标题加「导入箱规表」、箱规卡片「导入箱规（表格 / 图片）」、产品资产库标题加「导入箱规表」三处共用。
 - OCR 兜底：整行识别成一条文本（名称+UPC+0+型号）时，在 `boxSpecRowsFromOcrText` 开头先用正则拆出 UPC 与 规格*数字，避免被「多列直切」当单列行吞掉。
 - 验收：`verify_r23.py` 19/19（供应商资质已删 / 5 行截图解析+新 UPC 建档+已有 5 个 UPC 写箱规 / 三处导入入口 / 整行 OCR 兜底）；R22 22/22、R21 24/24、R20 18/18、R19 28/28、回归全过。
+
+## R24（2026-12-26 14:49）
+- 问题：新成员「徐贵英」登录页提示登录了却进不去 / 其他设备登录账号不存在。根因：本地 `USERS` 只有演示 7 人；云端 `ck_state.asset_auth` 与 `asset_perms` 由多台电脑各自 `persistAuth()/persistPerms()` 整体覆盖，后写的一方把别人新增的成员覆盖掉；且 `applyAuthFromCloud` 只更新已有 id，没能把云端新增成员（含 id 对不上/中文登录名/空密码）补全。
+- 修复：
+  1. `applyAuthFromCloud` 改为按 id 或 username 匹配；云端有本地没有的成员自动补进 `USERS`（带密码）；`applyPermsFromCloud` 补 角色/部门/账号/电话/加入日期，并为 perms 独有成员建档；
+  2. `persistAuth()/persistPerms()` 改为「先读云端 → 合并本地缺的成员 → 再写」，payload 在合并后重新生成（防止旧页面覆盖新成员）；
+  3. `bootAuth` 同时拉 `asset_auth` + `asset_perms`；登录后按云端权限再同步一次；
+  4. 登录更友好：账号可填 登录账号 / 姓名 / 账号工号（大小写不敏感）；账号不存在 / 密码错误 / 负责人未设密码分别给明确提示；刚打开页面就点登录时先等云端账号同步（最多 3 秒）；
+  5. 新增成员 id 改时间戳尾号 `U-<时间戳后6位>`，避免多机撞号；登录成功后保留上次所在页面（`state.view`）。
+- 数据修复：线上 `asset_auth` 恢复为标准成员并去重——7 个初始账号（许沐澄 xiaochuan / 王丹 wanggong / 李设计 lisheji / 陈运营 chenyun / 管理员 admin / 王文 wangwen / 黄朝霞 huangzhaoxia）+ 真成员 胡君/李思琪/徐贵英/喻家琪（中文登录名，密码均为 `cz123456`）；删除重复的王丹（中文）与测试残留账号；`asset_perms` 同步去重。
+- 验收：`verify_r24.py` 10/10（云端成员自动补齐→徐贵英可登录；大小写账号/工号可登录；空密码明确提示；persistAuth 合并后再写不覆盖）；R23 19/19、R22 22/22、R21 24/24、R20 18/18、R19 28/28、回归全过。

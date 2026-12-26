@@ -1859,38 +1859,34 @@ function applyAuthFromCloud(auth){
   if (!auth || !Array.isArray(auth.users)) return 0;
   let n = 0;
   auth.users.forEach(au => {
-    let u = USERS.find(x => x.id === au.id || (x.username && x.username === au.username));
-    if (!u && au.name && au.username){
-      /* 云端新增、本地模板没有的成员（如管理员在其他标签页新增）→ 自动补齐，保证能登录 */
-      u = {id: au.id || ('U-' + String(USERS.length + 1).padStart(3, '0')), name: au.name, role: 'editor', dept: '—',
-        account: 'CZ-' + String(au.username).toUpperCase().slice(0, 6), phone: '', joined: '', username: au.username, password: au.password || ''};
+    let u = USERS.find(x => x.id === au.id) || (au.username ? USERS.find(x => x.username && x.username.toLowerCase() === String(au.username).toLowerCase()) : null);
+    if (!u && au.name && (au.username || au.password)){
+      /* 云端新增、本地模板没有的成员 → 自动补齐（角色由 perms 覆盖；缺省 editor） */
+      u = {id: au.id || ('U-' + Date.now().toString().slice(-6)), name: au.name, role: 'editor', dept: '—',
+        account: 'CZ-' + (String(au.username || au.id || 'u').match(/[A-Za-z0-9]/g) || ['U']).join('').toUpperCase().slice(0, 6),
+        phone: '', joined: '', username: au.username || au.name, password: au.password || ''};
       USERS.push(u);
     }
     if (!u) return;
-    if (au.password){ u.password = au.password; n++; }
+    if (au.password != null && au.password !== ''){ u.password = au.password; n++; }
     if (au.username){ u.username = au.username; }
+    if (au.name && !u._renamed){ u.name = au.name; }
   });
   return n;
 }
-/* R21：登录态持久化到 localStorage（同浏览器同标签页刷新不用再登录）；
-   点「退出登录」才清除。账号存在 localStorage['ck_asset_login_v1'] */
-let MEM_LOGIN_ID = '';
-function loggedInUser(){
-  try {
-    if (MEM_LOGIN_ID && USERS.some(u => u.id === MEM_LOGIN_ID)) return USERS.find(u => u.id === MEM_LOGIN_ID);
-    const id = localStorage.getItem(AUTH_LS_KEY) || '';
-    if (id && USERS.some(u => u.id === id)){ MEM_LOGIN_ID = id; try { setCurrentUser(id); } catch (e) {} return USERS.find(u => u.id === id); }
-  } catch (e) {}
-  return null;
-}
+/* R24：登录更友好——账号可填 登录账号 / 姓名 / 账号工号（大小写不敏感）；没设密码的云端成员明确提示 */
 function doLogin(username, password){
   const uname = String(username || '').trim();
   const pwd = String(password || '');
   if (!uname){ toast('请输入账号'); return false; }
   if (!pwd){ toast('请输入密码'); return false; }
-  const u = USERS.find(x => (x.username && x.username === uname) || x.account === uname || x.name === uname);
-  if (!u){ toast('账号不存在：' + uname); return false; }
-  if (u.password !== pwd){ toast('密码错误，请重新输入'); return false; }
+  const ul = uname.toLowerCase();
+  const u = USERS.find(x => (x.username && String(x.username).toLowerCase() === ul)
+    || (x.account && String(x.account).toLowerCase() === ul)
+    || x.name === uname || x.id === uname);
+  if (!u){ toast('账号不存在：' + uname + '（请使用管理员在「团队与权限」里给的昵称或登录账号）'); return false; }
+  if (!u.password){ toast('「' + u.name + '」还没有设密码，请管理员在「团队与权限」里点「改账号密码」设置后再登录'); return false; }
+  if (u.password !== pwd){ toast('密码错误，请重新输入（如忘记请联系管理员重置）'); return false; }
   MEM_LOGIN_ID = u.id;
   try { localStorage.setItem(AUTH_LS_KEY, u.id); sessionStorage.removeItem(AUTH_LS_KEY); } catch (e) {}
   setCurrentUser(u.id);
@@ -1927,35 +1923,88 @@ function setCurrentUser(id){
 }
 /* 权限持久化：成员角色写云端 ck_state.asset_perms（管理员在「团队与权限」里改） */
 /* 账号密码持久化：写云端 ck_state.asset_auth（管理员改密码后，其他人登录用新密码） */
+/* 合并式保存：先读云端最新账号表，把“云端有、本地 USERS 没有”的人并进 USERS，再整体写回。
+   防止 A 管理员的旧页面把 B 管理员刚新增的成员覆盖掉。 */
+async function mergeAuthBeforeSave(){
+  try {
+    if (window.ASSET_SB && window.ASSET_SB.pullPerms){
+      const auth = await window.ASSET_SB.pullPerms('asset_auth');
+      if (auth && Array.isArray(auth.users)){
+        let added = 0;
+        auth.users.forEach(au => {
+          const u = USERS.find(x => x.id === au.id) || (au.username ? USERS.find(x => x.username && x.username.toLowerCase() === String(au.username).toLowerCase()) : null);
+          if (!u && au.name && (au.username || au.password)){
+            USERS.push({id: au.id || ('U-' + Date.now().toString().slice(-6)), name: au.name, role: 'editor', dept: '—',
+              account: 'CZ-' + (String(au.username || au.id || 'u').match(/[A-Za-z0-9]/g) || ['U']).join('').toUpperCase().slice(0, 6),
+              phone: '', joined: '', username: au.username || au.name, password: au.password || ''});
+            added++;
+          }
+        });
+        if (added){
+          /* 云端新增的人补进本地后，顺手把 perms 也补上，避免角色丢失 */
+          try {
+            const perms = await window.ASSET_SB.pullPerms('asset_perms');
+            if (perms) applyPermsFromCloud(perms);
+          } catch (e) {}
+        }
+      }
+    }
+  } catch (e) {}
+}
 function persistAuth(){
-  const payload = { users: USERS.map(u => ({id:u.id, name:u.name, username:u.username, password:u.password})), updated: fmtTime() };
+  const makePayload = () => ({ users: USERS.map(u => ({id:u.id, name:u.name, username:u.username, password:u.password})), updated: fmtTime() });
   try {
     if (window.ASSET_SB && window.ASSET_SB.pushPermsKey) {
-      window.ASSET_SB.pushPermsKey('asset_auth', payload).then(ok => { if (!ok) toast('账号密码云端保存失败（仅本地生效）'); });
+      /* 先读云端最新成员并合进本地，再重新生成 payload（否则 payload 在合并前就定死了，仍会覆盖云端成员） */
+      const doPush = () => {
+        const payload = makePayload();
+        return window.ASSET_SB.pushPermsKey('asset_auth', payload).then(ok => { if (!ok) toast('账号密码云端保存失败（仅本地生效）'); });
+      };
+      if (window.ASSET_SB.enabled !== false && window.ASSET_SB.pullPerms){
+        mergeAuthBeforeSave().then(doPush).catch(doPush);
+      } else doPush();
     }
   } catch (e) {}
-  return payload;
+  return makePayload();
 }
 function persistPerms(){
-  const payload = { users: USERS.map(u => ({id:u.id, name:u.name, role:u.role, dept:u.dept, account:u.account, phone:u.phone, joined:u.joined})), updated: fmtTime() };
+  const makePayload = () => ({ users: USERS.map(u => ({id:u.id, name:u.name, role:u.role, dept:u.dept, account:u.account, phone:u.phone, joined:u.joined})), updated: fmtTime() });
   try {
     if (window.ASSET_SB && window.ASSET_SB.pushPerms) {
-      window.ASSET_SB.pushPerms(payload).then(ok => { if (!ok) toast('权限云端保存失败（仅本地生效）'); });
+      const doPush = () => {
+        const payload = makePayload();
+        return window.ASSET_SB.pushPerms(payload).then(ok => { if (!ok) toast('权限云端保存失败（仅本地生效）'); });
+      };
+      if (window.ASSET_SB.enabled !== false && window.ASSET_SB.pullPerms){
+        Promise.resolve(window.ASSET_SB.pullPerms('asset_perms')).then(p => { if (p) applyPermsFromCloud(p); }).then(doPush).catch(doPush);
+      } else doPush();
     }
   } catch (e) {}
-  return payload;
+  return makePayload();
 }
 function applyPermsFromCloud(perms){
   if (!perms || !Array.isArray(perms.users)) return false;
   let changed = 0;
   perms.users.forEach(pu => {
-    const u = USERS.find(x => x.id === pu.id || (x.name === pu.name && x.account === pu.account));
-    if (u && pu.role && u.role !== pu.role){ u.role = pu.role; changed++; }
-    if (u && pu.dept && u.dept !== pu.dept){ u.dept = pu.dept; changed++; }
+    let u = USERS.find(x => x.id === pu.id);
+    /* id 对不上时，用 姓名+账号 再找一次（两个集合 id 可能不一致） */
+    if (!u && pu.name) u = USERS.find(x => x.name === pu.name && (x.id === pu.id || !pu.account || x.account === pu.account));
+    if (!u && pu.name && pu.account && !USERS.some(x => x.name === pu.name)){
+      /* 权限表里存在但账号表没有的人 → 补进 USERS（密码为空，等管理员在账号表里设） */
+      u = {id: pu.id || ('U-' + Date.now().toString().slice(-6)), name: pu.name, role: pu.role || 'editor', dept: pu.dept || '—',
+        account: pu.account || '', phone: pu.phone || '', joined: pu.joined || '', username: pu.name, password: '', _noPwd: true};
+      USERS.push(u); changed++;
+      return;
+    }
+    if (!u) return;
+    if (pu.role && u.role !== pu.role){ u.role = pu.role; changed++; }
+    if (pu.dept && u.dept !== pu.dept){ u.dept = pu.dept; changed++; }
+    if (pu.account && u.account !== pu.account){ u.account = pu.account; changed++; }
+    if (pu.phone && u.phone !== pu.phone){ u.phone = pu.phone; changed++; }
+    if (pu.joined && u.joined !== pu.joined){ u.joined = pu.joined; changed++; }
   });
   return changed > 0;
 }
-
 function can(action){
   const role = (currentUser() || {}).role || 'viewer';
   if (role === 'owner') return true;
@@ -6440,8 +6489,9 @@ function openAddMemberModal(){
     if (/[\s]/.test(username)){ showErr('登录账号不能含空格'); return; }
     if (USERS.some(u => (u.username && u.username.toLowerCase() === username.toLowerCase()) || (u.name && u.name === username))){ showErr('该登录账号已存在，请换一个'); return; }
     if (pwd.length < 4){ showErr('初始密码至少 4 位（可随意设置）'); return; }
-    let seq = 0; USERS.forEach(u => { const m = /^U-(\d+)$/.exec(u.id || ''); if (m) seq = Math.max(seq, parseInt(m[1], 10)); });
-    const id = 'U-' + String(Math.max(100, seq) + 1).padStart(3, '0');
+    /* id 用时间戳尾号：多台电脑同时新增时不会撞号（之前用序号会导致两人拿同一个 id） */
+    let id = 'U-' + String(Date.now()).slice(-6);
+    while (USERS.some(u => u.id === id)) id = 'U-' + String(Date.now() + Math.floor(Math.random() * 900) + 1).slice(-6);
     const u = { id, name, role, dept: dept || '—', account: 'CZ-' + (username.match(/[A-Za-z0-9]/g) || []).join('').toUpperCase().slice(0, 6) || ('U' + (seq + 1)), phone: '', joined: fmtTime().slice(0, 10), username, password: pwd };
     USERS.push(u);
     persistAuth();      // 写云端 ck_state.asset_auth
@@ -7844,11 +7894,18 @@ function initLoginGate(){
   lv.setAttribute('data-gate', '1');
   const btn = byId('loginBtn'), u = byId('loginUser'), p = byId('loginPwd'), err = byId('loginErr');
   let submitting = false;
-  const submit = () => {
+  window.__authReady = false;
+  const submit = async () => {
     if (submitting) return;
     if (err) err.hidden = true;
     submitting = true;
     try {
+      /* 刚打开页面就点登录：云端账号还没拉回来时先等一会儿（最多 3 秒），避免把「云端成员」误报成账号不存在 */
+      if (!window.__authReady && window.ASSET_SB && window.ASSET_SB.enabled !== false){
+        if (err){ err.hidden = false; err.textContent = '正在同步云端账号，请稍候…'; }
+        for (let i = 0; i < 30 && !window.__authReady; i++) await new Promise(r => setTimeout(r, 100));
+        if (err) err.hidden = true;
+      }
       const ok = doLogin(u ? u.value : '', p ? p.value : '');
       if (!ok){
         if (err){ err.hidden = false; err.textContent = '账号或密码不正确，请重新输入或联系管理员'; }
@@ -7860,7 +7917,10 @@ function initLoginGate(){
         else localStorage.removeItem('ck_asset_remember_v1');
       } catch (e) {}
       hideLogin();
-      if (typeof go === 'function') go({ view: 'overview' });
+      /* R24：登录后留在上次所在页面（刷新后仍记得），没有记录才回总览 */
+      if (typeof go === 'function') go({ view: state.view || 'overview' });
+      /* 登录成功后把云端账号表中的权限再同步一次，保证新成员角色/部门正确 */
+      try { if (window.ASSET_SB && window.ASSET_SB.pullPerms) window.ASSET_SB.pullPerms('asset_perms').then(p => { if (p && applyPermsFromCloud(p)) { try { renderNav(); } catch (e) {} } }).catch(() => {}); } catch (e) {}
     } catch (e) {
       if (err){ err.hidden = false; err.textContent = '登录异常：' + (e && e.message ? e.message : e); }
       try { console.error('[login]', e); } catch (e2) {}
@@ -7910,11 +7970,17 @@ function initLoginGate(){
 initLoginGate();
 (async function bootAuth(){
   try {
-    if (window.ASSET_SB && window.ASSET_SB.pullPerms) {
-      const auth = await window.ASSET_SB.pullPerms('asset_auth');
+    if (window.ASSET_SB && window.ASSET_SB.pullPerms){
+      /* 同时拉账号表（asset_auth）与权限表（asset_perms）：一边给密码/登录名，一边给角色/部门 */
+      const [auth, perms] = await Promise.all([
+        window.ASSET_SB.pullPerms('asset_auth').catch(() => null),
+        window.ASSET_SB.pullPerms('asset_perms').catch(() => null)
+      ]);
       if (auth) applyAuthFromCloud(auth);
+      if (perms) applyPermsFromCloud(perms);
     }
   } catch (e) {}
+  window.__authReady = true;
   /* 云端返回后，只有「当前未登录」时才需要按门禁重新显示登录页；已登录绝不能重置界面 */
   const li = loggedInUser();
   if (!li) {
