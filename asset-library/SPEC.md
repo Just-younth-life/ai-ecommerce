@@ -375,3 +375,44 @@
 4. 详情页卡片 = 创意部交付素材 / 标签信息 / 供应商资质·第三方质检报告 / UPC码·渠道标注 / 箱规信息 / 创意部对接；`.kv-copy` 12 个；无 skuCard / calcOut / prog-row / 渠道上架信息；
 5. 普通成员 `xiaochuan` 登录团队页 1 行、切换按钮 0、无新增按钮、角色下拉 disabled；`admin` 5 行、5 个切换按钮、有新增按钮；
 6. 回归 56/12/10/5/7 全过，JS 语法 OK。
+
+---
+
+# 规格 v19（2026-12-26 10:45）· R18 细节打磨 + 渠道并入首页 + 运营从 UPC 建档
+
+## 用户反馈（10:31，附 17 张截图 + UPC 主键说明）
+1. 筛选下拉改成清晰下拉（不要黑底）；
+2. 提醒栏弹窗显示不全；
+3. Hero 搜索框无法快捷键复制 / 输入；
+4. 导航切换 UI 没对齐；
+5. 箱规信息支持图片导入；
+6. 产品库复制按钮去掉文字改图标；卡片布局调整（往下翻太长）；
+7. 渠道卡片只显示「该渠道多少个品总量」（去掉已上架/待上架/完整度）；
+8. 渠道卡片搬到首页做小卡片；产品库入口放下方中间；「共 N 个 SKU」放表格右上角；删「主图红色说明」「规则依据」「待上架状态列」「团队登录账号」「团队云端说明」；
+9. 运营从 UPC 新建商品档案流程（数据表关键字段：商品主表 / 资质附件 / 物料工单 / 素材文件 / 渠道上架）。
+
+## 实施
+- **筛选下拉**：`.field:hover` 改浅底不反黑（`#f3f7ff`），`focus-within` 保留粉边；`select` 统一白底。
+- **提醒栏弹窗**：新增 `.modal-body.alert-modal`（宽 92vw max 900，高 88vh，flex 列 + `.alert-list{flex:1;min-height:0;overflow:auto}`），`openAlertDetail` 加类、`closePreview` 移除类；`.alert-row` 按钮 nowrap。
+- **Hero 搜索框**：`type=search` → `type=text` + `caret-color:#e60012` + 清除按钮（输入后显示）；值同步 `state.heroQuery` 防重绘丢失；`refreshCloud` 在 `heroSearch` 聚焦且有内容时跳过 `renderOverview()`（原每 15s 重绘导致丢焦点/截断输入）。
+- **导航切换条**：`.comic-glider` 去掉 `translateY` 固定百分比与 `#nav-dash` 残留；`renderNav()` 里按当前 label 的 `offsetTop/offsetHeight` 精确设置 `top/height`。
+- **箱规图片导入**：`#boxSpecImport` accept 加 image；图片 → `FileReader` → `ocrImage` → `boxSpecRowsFromOcrText`（多列行直接切；逐格单行时找表头列数；以 13 位 UPC 为行锚点，前取名称、后取规格型号）；→ `boxSpecFromRows`。
+- **产品库**：新增 `.compact-view`（padding/gap/行高/缩略图都压缩）；Copy 按钮改纯图标 `.kv-copy`（24×24，无文字）；表头上方 `#prodTotal`（共 N 个产品）+ 分页按钮；产品库不再有底部 pager。
+- **渠道卡片**：`.ch-card` 精简为 `渠道名 + N 个品总量`；首页 `.ch-mini` 小卡片 4 个（点击进渠道）；首页底部「产品资产库 · 全部 N 个产品」居中按钮。
+- **渠道上架表**：删除「状态」列、删除「主图红色」说明、「规则依据」说明；渠道勾选去「已上架/待上架」改「已标注/未标注」。
+- **团队页**：删 `team-login` 列与「登录账号…（写云端 ck_state…）」说明。
+- **新建 UPC 商品**：产品库右上 `#newUpcBtn` → `openNewUPCModal()`：
+  - 必填 UPC（13 位 + EAN-13 校验 + 唯一拦截）、商品名称、规格、箱规；品牌/供应商可选；
+  - 生成 id `CZ-U<UPC后6位>`；写入 `META_DB[pid]`（`ck_state.asset_meta`：brand/supplier/flowStatus/createdBy/createdAt）；`syncProductCloud`；
+  - 详情页头部显示「整体流程状态 / 供应商 / 创建人」。
+
+## 验收（本地 CDP 实测）
+1. 导航 3 项；glider top/height 与当前 label 完全一致（162/43 = 162/43）；
+2. 首页：Hero + 提醒栏 + 渠道 SKU 概况（4 个小卡片）+ 产品库入口；提醒栏弹窗 `modal-body alert-modal` 2 行可滚动；
+3. Hero 输入→`state.heroQuery` 同步、清除按钮出现/可清空；
+4. 产品库：`compact-view`、`#prodTotal`「共 9 个产品」、`#newUpcBtn`、`#histOpenBtn`；
+5. 详情页 6 张卡片、`.kv-copy` 12 个图标按钮、渠道勾选已标注/未标注；
+6. 渠道页卡片「拼多多 9 个品总量」，表格 6 列（无状态列）；
+7. 新建 UPC：UPC 校验错误提示、正确 UPC 创建成功并跳到详情，`meta` 含 brand/supplier/flowStatus/createdBy；
+8. 箱规 OCR：真实箱规截图（钉钉 v2-0bb3…png）识别出 5 行（名称/UPC/规格型号）；
+9. 回归 56/12/10/5/7 全过；JS 语法 OK。
