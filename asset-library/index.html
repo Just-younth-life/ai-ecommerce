@@ -1859,7 +1859,9 @@ function applyAuthFromCloud(auth){
   if (!auth || !Array.isArray(auth.users)) return 0;
   let n = 0;
   auth.users.forEach(au => {
-    let u = USERS.find(x => x.id === au.id) || (au.username ? USERS.find(x => x.username && x.username.toLowerCase() === String(au.username).toLowerCase()) : null);
+    let u = USERS.find(x => x.id === au.id)
+      || (au.username ? USERS.find(x => x.username && x.username.toLowerCase() === String(au.username).toLowerCase()) : null)
+      || (au.name ? USERS.find(x => x.name === au.name) : null);
     if (!u && au.name && (au.username || au.password)){
       /* 云端新增、本地模板没有的成员 → 自动补齐（角色由 perms 覆盖；缺省 editor） */
       u = {id: au.id || ('U-' + Date.now().toString().slice(-6)), name: au.name, role: 'editor', dept: '—',
@@ -1868,6 +1870,7 @@ function applyAuthFromCloud(auth){
       USERS.push(u);
     }
     if (!u) return;
+    /* 云端密码为空时不要清掉本地已有密码（避免把用户已设好的密码覆盖空） */
     if (au.password != null && au.password !== ''){ u.password = au.password; n++; }
     if (au.username){ u.username = au.username; }
     if (au.name && !u._renamed){ u.name = au.name; }
@@ -7890,16 +7893,14 @@ function syncAuthFromCloud(){
   if (window.__authSyncing) return Promise.resolve(true);
   if (!window.ASSET_SB || !window.ASSET_SB.pullPerms){ window.__authReady = true; return Promise.resolve(true); }
   window.__authSyncing = true;
-  /* 带时间戳绕开浏览器/CDN 对 GET 的缓存：直接调用底层 req */
+  /* 直接调 pullPerms（请求本身 cache:no-store）；返回 null 时再重试一次 */
   var pull = function(k){
     try {
-      if (window.ASSET_SB && window.ASSET_SB.req){
-        return window.ASSET_SB.req('ck_state?select=key,value&key=eq.' + encodeURIComponent(k) + '&_t=' + Date.now())
-          .then(function(r){ var row = r && r.data && r.data[0]; return row && row.value ? row.value : null; })
-          .catch(function(){ return null; });
-      }
-    } catch (e) {}
-    return Promise.resolve(window.ASSET_SB.pullPerms(k)).catch(function(){ return null; });
+      return Promise.resolve(window.ASSET_SB.pullPerms(k)).catch(function(){ return null; }).then(function(v){
+        if (v) return v;
+        return new Promise(function(res){ setTimeout(function(){ Promise.resolve(window.ASSET_SB.pullPerms(k)).then(res).catch(function(){ res(null); }); }, 300); });
+      });
+    } catch (e) { return Promise.resolve(null); }
   };
   return Promise.all([pull('asset_auth'), pull('asset_perms')]).then(function(res){
     var auth = res[0], perms = res[1];
