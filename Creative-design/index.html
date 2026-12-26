@@ -2857,11 +2857,17 @@ async function wbLoadAuthCloud(){
     if(!auth||!Array.isArray(auth.users))return false;
     let n=0;
     auth.users.forEach(au=>{
-      const u=WB_AUTH.users.find(x=>x.id===au.id||(au.username&&x.username===au.username));
-      if(!u)return;
+      if(!au)return;
+      let u=WB_AUTH.users.find(x=>x.id===au.id||(au.username&&x.username===au.username)||(au.name&&x.name===au.name));
+      if(!u){
+        /* 云端新增的账号（如胡君、徐贵英）合并进本地用户表，否则前端无法登录 */
+        u={id:au.id||('C'+Date.now().toString(36)+Math.round(Math.random()*1e6)),name:au.name||au.username||'',role:(au.role==='admin'?'admin':(au.role==='ops'?'ops':'design')),dept:au.dept||'',account:au.account||'',username:au.username||au.name||'',password:au.password||'cz123456'};
+        WB_AUTH.users.push(u);n++;
+      }
       if(au.password){u.password=au.password;n++}
       if(au.username){u.username=au.username}
       if(au.name){u.name=au.name}
+      if(au.role){u.role=au.role}
     });
     WB_AUTH._loaded=true; return n>0;
   }catch(e){return false}
@@ -2911,7 +2917,7 @@ function wbShowLogin(){
     if(!un){msg.textContent='请输入账号';return}
     if(!pw){msg.textContent='请输入密码';return}
     if(!WB_AUTH._loaded){await wbLoadAuthCloud()}
-    var u=WB_AUTH.users.find(function(x){return x.username===un||x.name===un||x.account===un});
+    const _lu=un.toLowerCase();var u=WB_AUTH.users.find(function(x){return (String(x.username||'').toLowerCase()===_lu)||(String(x.name||'').toLowerCase()===_lu)||(String(x.account||'').toLowerCase()===_lu)});
     if(!u){msg.textContent='账号不存在：'+un;return}
     if(u.password!==pw){msg.textContent='密码错误';return}
     WB_AUTH.curId=u.id;
