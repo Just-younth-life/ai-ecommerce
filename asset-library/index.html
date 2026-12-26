@@ -1910,7 +1910,8 @@ function loggedInUser(){
   try {
     var id = localStorage.getItem(AUTH_LS_KEY) || sessionStorage.getItem(AUTH_LS_KEY) || '';
     if (!id) return null;
-    return USERS.find(u => u.id === id) || null;
+    /* USERS 里找不到（同步前 / 旧 id）也返回占位：登录键在 = 已登录，不能因为用户列表还没拉全就踢回登录页 */
+    return USERS.find(u => u.id === id) || {id: id};
   } catch (e) { return null; }
 }
 /* R24：登录更友好——账号可填 登录账号 / 姓名 / 账号工号（大小写不敏感）；没设密码的云端成员明确提示 */
