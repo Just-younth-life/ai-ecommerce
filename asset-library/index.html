@@ -691,6 +691,12 @@
   @keyframes load{from{width:0}to{width:100%}}
   .scan-grid-2{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;align-items:start}
   .scan-preview{width:100%;border:2px solid #000;display:block}
+  /* R22：弹窗内下拉（角色 / 部门等）统一白底、深色文字（原聚焦黑底白字看不清），去掉原生箭头 */
+  .box select{appearance:none;-webkit-appearance:none;flex:1;min-width:0;height:100%;border:none;outline:none;background:#fff;color:#000;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding-right:22px}
+  .box:focus-within select{background:#fff;color:#000}
+  .box .sel-arrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;pointer-events:none;color:#000}
+  .inp .box{position:relative}
+  .inp .box select option{background:#fff;color:#000}
   .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
   .inp{display:flex;flex-direction:column;gap:6px;min-width:0}
   .inp.wide{grid-column:1 / -1}
@@ -975,7 +981,9 @@
 .side-link{padding:7px 9px;border:1px solid #000;background:#fff;font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .side-link:hover{background:#000;color:#fff}
 .team-list{display:flex;flex-direction:column}
-.team-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
+.team-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
+.team-act{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.team-row .team-act .btn{padding:6px 10px;font-size:12px}
 .team-row.me{background:#fffdf0}
 .team-id{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .avatar-sm{width:34px;height:34px;border:1px solid #000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
@@ -4277,7 +4285,8 @@ function bindScan(){
 /* ============================================================
    视图 3 · 产品资产库
    ============================================================ */
-const P_COLS = [['主图',52],['UPC 码',132],['商品名称','minmax(150px,1fr)'],['规格',64],['已标注渠道','minmax(88px,132px)'],['创意素材','minmax(150px,196px)'],['更新时间',86]];
+/* R22：加回「操作」列（行内删除按钮）——产品库需要能删除单个品 */
+const P_COLS = [['主图',52],['UPC 码',132],['商品名称','minmax(150px,1fr)'],['规格',64],['已标注渠道','minmax(88px,132px)'],['创意素材','minmax(150px,196px)'],['更新时间',86],['操作',44]];
 const FR_FLOOR = 200;
 
 function filteredProducts(){
@@ -4358,7 +4367,8 @@ function renderProducts(){
       + '<div>'+esc(p.spec)+'</div>'
       + '<div class="ch-cell">'+chTagsHtml(p)+'</div>'
       + '<div class="asset-mini">'+assetMiniHtml(p)+'</div>'
-      + '<div>'+esc(p.updated)+'</div>';
+      + '<div>'+esc(p.updated)+'</div>'
+      + '<div><button class="prod-del" data-pdel="'+p.id+'" title="删除：移入回收站" aria-label="删除 '+esc(p.name)+'">'+icon('close',14)+'</button></div>';
     return '<div class="trow body'+(state.focusPid === p.id ? ' focus-row' : '')+'" data-pid="'+p.id+'" draggable="true" title="点击查看详情 · 可拖到右上角回收站删除" style="'+tmpl+'">'+cells+'</div>';
   }).join('') : '<div class="empty">'+icon('search',28)+'<div class="big">没有符合条件的产品资产</div><div class="sub">试试切换渠道或重置筛选条件</div></div>';
 
@@ -5311,10 +5321,10 @@ function boxSpecFromRows(rows, filename){
   const head = (rows[hIdx] || []).map(x => String(x || '').replace(/\s+/g, ''));
   const find = (...keys) => { for (let i = 0; i < head.length; i++){ if (keys.some(k => head[i].indexOf(k) !== -1)) return i; } return -1; };
   const cName = find('商品名称', '名称', '品名');
-  const cUpc = find('条码', 'UPC', '商品多条码');
+  const cUpc = find('商品多条码', '条码', 'UPC', '条码');
   const cSpec = find('规格');
   const cModel = find('型号');
-  const cPer = find('装箱', '箱规', '每箱');
+  const cPer = find('装箱', '箱规', '每箱', '装箱数');
   const cSize = find('外箱尺寸', '尺寸');
   const cGross = find('毛重', '重量');
   const items = [];
@@ -5334,6 +5344,75 @@ function boxSpecFromRows(rows, filename){
   if (!items.length) return null;
   return {items, source: filename || '', updated: fmtTime()};
 }
+/* 箱规导入联动（R22）：把供应链箱规表里的行按 UPC 落到产品库：
+   - UPC 已存在 → 合并箱规到该产品并同步云端；
+   - UPC 不存在 → 自动新建一条「待补资料」商品档案（UPC/名称/规格 取来源），并把箱规写给它；
+   - 没 UPC 的行 → 按商品名称模糊匹配到已有产品；匹配不到则提示跳过。
+   返回 {updated:[], created:[], skipped:[]} */
+function applyBoxSpecToProducts(bs, sourceName){
+  const res = {updated:[], created:[], skipped:[]};
+  if (!bs || !bs.items || !bs.items.length) return res;
+  ensureDefaultChannels();
+  bs.items.forEach(it => {
+    const upc = String(it.upc || '').replace(/\D/g, '');
+    let p = upc ? PRODUCTS.find(x => (x.upc || '') === upc) : null;
+    if (!p && !upc && it.name){
+      p = PRODUCTS.find(x => (x.name || '').indexOf(it.name) > -1 || it.name.indexOf(x.name || '') > -1);
+    }
+    if (p){
+      /* 已有产品：把这条箱规并入 p.boxSpec（同 UPC 覆盖，不重复追加） */
+      if (!p.boxSpec || !Array.isArray(p.boxSpec.items)) p.boxSpec = {items:[], source:'', updated:''};
+      const idx = p.boxSpec.items.findIndex(x => (x.upc || '') === (it.upc || '') && (x.model || '') === (it.model || ''));
+      if (idx > -1) p.boxSpec.items[idx] = it; else p.boxSpec.items.push(it);
+      p.boxSpec.source = sourceName || p.boxSpec.source || '';
+      p.boxSpec.updated = fmtTime();
+      if (!p.carton) p.carton = it.model || it.perBox || '';
+      p.updated = fmtTimeShort();
+      syncProductCloud(p);
+      res.updated.push(p);
+      return;
+    }
+    if (!upc){ res.skipped.push((it.name || '未知') + '（无 UPC，未匹配到已有产品）'); return; }
+    if (!/^\d{13}$/.test(upc) || !isValidEan13(upc)){ res.skipped.push((it.name || upc) + '（UPC 校验位不正确）'); return; }
+    /* 新产品：UPC 建档 */
+    let id = 'CZ-U' + upc.slice(-6);
+    let n = 0; while (PRODUCTS.some(x => x.id === id)){ n++; id = 'CZ-U' + upc.slice(-6) + n; }
+    const spec = it.spec || (String(it.model || '').match(/^\d+(?:\.\d+)?\s*(?:g|kg|ml|L)/i) || [''])[0] || '';
+    /* 规格：优先用表格的「规格」列；没有就用「型号」里的克重（如 999g*6 → 999g）；都没有就用箱规型号兜底 */
+    const specBest = spec || (String(it.model || '').match(/\d+(?:\.\d+)?\s*(?:g|kg|ml|L|克|千克|毫升)/i) || [''])[0] || it.model || it.perBox || '';
+    const p2 = {
+      id, upc, name: it.name || ('UPC ' + upc), short: (it.name || '').replace(/^.*?\s*/, '').slice(0, 6), cat:'香辛料',
+      spec: specBest, hue:14, brand: BRAND_DEFAULT, supplier:'', carton: it.model || it.perBox || '',
+      sellpoint:'', cost:'', size:'', weight:'', skus:[], ingredients:'', allergen:'', shelfLife:'', storage:'',
+      std:'', sc:'', maker:'', origin:'', updated:'刚刚', flowStatus:'待补资料',
+      createdBy:(state.account && state.account.name) || '', assets:{main:0, detail:0, label:0}, ch:{},
+      boxSpec: {items:[it], source: sourceName || '', updated: fmtTime()}
+    };
+    ensureImgs(p2);
+    PRODUCTS.unshift(p2);
+    META_DB[p2.id] = {brand: BRAND_DEFAULT, supplier:'', flowStatus:'待补资料', createdBy:(state.account && state.account.name) || '', createdAt: fmtTime()};
+    pushMetaDb();
+    syncProductCloud(p2);
+    res.created.push(p2);
+  });
+  if (res.created.length || res.updated.length){
+    pushHistory({kind:'标签入库', title:'箱规导入联动：新增 ' + res.created.length + ' 个 UPC 档案、更新 ' + res.updated.length + ' 个产品箱规',
+      pname: (res.created.concat(res.updated)).map(p => p.name).slice(0, 4).join('、') + ((res.created.length + res.updated.length) > 4 ? ' 等' : ''),
+      upc: (res.created.concat(res.updated)).map(p => p.upc).filter(Boolean).slice(0, 5).join(' / '),
+      qty:'箱规 ' + (res.created.length + res.updated.length) + ' 条', operator:(state.account && state.account.name) || '系统',
+      role:(state.account && state.account.role) || '', time:fmtTime(), source:'箱规导入 · ' + (sourceName || '表格'),
+      status:'已入库', note:'来源文件：' + (sourceName || '—') + '；新 UPC 已自动建档到产品资产库，箱规写回对应产品。'});
+  }
+  return res;
+}
+function boxSpecApplyHint(res){
+  const parts = [];
+  if (res.created.length) parts.push('新增 ' + res.created.length + ' 个 UPC 档案');
+  if (res.updated.length) parts.push('更新 ' + res.updated.length + ' 个产品箱规');
+  if (res.skipped.length) parts.push('跳过 ' + res.skipped.length + ' 条');
+  return parts.join('，') || '没有可写入的箱规行';
+}
+
 /* 运营上架流程的关键项检查（UPC 串联）：
    UPC / 箱规 / 质检报告 / 包装标签 / 主图+详情；缺项返回红，提示「请 XX 岗位补充」 */
 function assetFlow(p){
@@ -5481,6 +5560,7 @@ function renderDetail(){
     + '<div class="btn-group">'
     +   '<button class="btn" id="shareAsset">'+icon('link',14)+'分享资产卡</button>'
     +   '<button class="btn primary" data-copylist="'+tab+'"'+(p.ch[tab] ? '' : ' disabled')+'>'+icon('copy',14)+'复制上架信息</button>'
+    +   '<button class="btn" id="detailDelBtn" title="删除该商品：移入回收站，可在右上角恢复">'+icon('close',14)+'删除商品</button>'
     + '</div></div>'
     + '<div class="detail-grid">'
     +   '<div class="col-stack">'+flowHtml+assetsHtml+labelHtml+chHtml+certsCardHtml(p, {onlyReport:false})+ '</div>'
@@ -5606,11 +5686,12 @@ function renderDetail(){
         }
         const bs = boxSpecFromRows(rows, f.name);
         if (!bs){ toast('没有从表格里解析出箱规行（需包含 商品名称 / 商品条码 / 型号 等列）'); return; }
-        p.boxSpec = bs;
-        p.updated = fmtTimeShort();
-        syncProductCloud(p);
+        /* R22 联动：按 UPC 写回产品库——已有 UPC 合并箱规；新 UPC 自动建档；按名称兜底匹配 */
+        const res = applyBoxSpecToProducts(bs, f.name);
+        const hint = boxSpecApplyHint(res);
         renderDetail();
-        toast('箱规已导入 ' + bs.items.length + ' 行（来源 ' + f.name + '），已保存并同步云端');
+        toast('箱规已导入 ' + bs.items.length + ' 行（' + f.name + '）· ' + hint + ' · 已同步云端');
+        if (res.created.length) setTimeout(() => toast('已自动新增 ' + res.created.length + ' 个 UPC 档案到产品资产库（来源箱规表），可在「产品资产库」查看'), 1200);
       } catch (err) { toast('箱规表格解析失败：' + (err && err.message || err)); }
     });
     inp.click();
@@ -5876,6 +5957,8 @@ function renderDetail(){
   /* 导出 / 分享 / 素材对接 */
   const shareBtn = v.querySelector('#shareAsset');
   if (shareBtn) shareBtn.addEventListener('click', () => copyText(shareText(p)));
+  const ddel = v.querySelector('#detailDelBtn');
+  if (ddel) ddel.addEventListener('click', () => confirmDeleteProduct(p, '资产详情 · 删除商品'));
   /* R19：发起物料任务 → 生成工单（自动带 UPC / 商品名 / 规格）推送设计（陈设计），写 ck_state.asset_meta[p.id].job */
   const issueMaterialTask = (needList) => {
     const to = (USERS.find(u => u && u.dept === '创意部' && /设计/.test(u.name || '')) || USERS.find(u => u && u.dept === '创意部') || {}).name || '陈设计';
@@ -6238,6 +6321,45 @@ function renderDashboard(){
   }));
 }
 
+/* 管理员改成员：登录账号 / 密码（密码可随意设置，不要求英文数字，最少 4 位） */
+function openMemberEditModal(u, mode){
+  const box = byId('modalText'), img = byId('modalImg');
+  if (!box || !img){ toast('弹窗不可用'); return; }
+  img.hidden = true; img.removeAttribute('src');
+  hideModalActions();
+  box.hidden = false; box.classList.add('wide');
+  const _mb = box.closest('.modal-body'); if (_mb) _mb.classList.add('wide-box');
+  box.innerHTML =
+    '<h3>' + (mode === 'pwd' ? '重置密码 · ' + esc(u.name) : '修改账号密码 · ' + esc(u.name)) + '</h3>'
+    + '<div class="m-sub">账号密码可随意设置（中英文、数字均可）；保存后立即生效并同步云端。</div>'
+    + '<div class="form-grid">'
+    +   '<div class="inp"><label for="me_user">登录账号</label><div class="box"><input id="me_user" value="' + esc(u.username || '') + '" autocomplete="off" /></div></div>'
+    +   '<div class="inp"><label for="me_pwd">' + (mode === 'pwd' ? '新密码 *' : '登录密码 *') + '</label><div class="box"><input id="me_pwd" value="' + esc(u.password || '') + '" autocomplete="off" /></div></div>'
+    + '</div>'
+    + '<div class="note" style="margin-top:8px">登录账号 = 登录页输入框里填的账号（用姓名、中文账号都可以）；密码至少 4 位，建议 6 位以上。</div>'
+    + '<div class="m-row" id="meErr" hidden style="color:#b42318"></div>'
+    + '<div class="btn-row" style="margin-top:12px"><button class="btn primary" id="meSave">' + icon('check',14) + '保存</button>'
+    +   '<button class="btn" id="meCancel">取消</button></div>';
+  byId('modal').hidden = false;
+  const err = box.querySelector('#meErr');
+  const showErr = m => { err.hidden = false; err.textContent = m; };
+  const close = () => { closePreview(); renderTeam(); };
+  box.querySelector('#meCancel').addEventListener('click', close);
+  box.querySelector('#meSave').addEventListener('click', () => {
+    const username = (box.querySelector('#me_user').value || '').trim();
+    const pwd = box.querySelector('#me_pwd').value || '';
+    if (!username){ showErr('登录账号不能为空'); return; }
+    if (username.length < 2 || username.length > 20){ showErr('登录账号 2-20 位（中英文、数字、_ . - 都可以）'); return; }
+    if (/[\s]/.test(username)){ showErr('登录账号不能含空格'); return; }
+    if (USERS.some(x => x.id !== u.id && ((x.username && x.username.toLowerCase() === username.toLowerCase()) || (x.name && x.name === username)))){ showErr('该登录账号已被其他成员使用，请换一个'); return; }
+    if (pwd.length < 4){ showErr('密码至少 4 位（可随意设置）'); return; }
+    u.username = username; u.password = pwd;
+    persistAuth();
+    close();
+    toast('已更新「' + u.name + '」的登录账号 / 密码：' + username + '（已同步云端）');
+  });
+}
+
 /* ============================================================
    视图 6 · 个人设置（账号资料 / 安全 / 通知 / 绑定）
    ============================================================ */
@@ -6250,16 +6372,17 @@ function openAddMemberModal(){
   img.hidden = true; img.removeAttribute('src');
   hideModalActions();
   box.hidden = false; box.classList.add('wide');
+  const _mb = box.closest('.modal-body'); if (_mb) _mb.classList.add('wide-box');
   box.innerHTML =
     '<h3>新增成员</h3>'
     + '<div class="m-sub">填写后立即生成登录账号并同步云端；把账号密码发给对方即可登录。</div>'
     + '<div class="form-grid" id="amForm">'
     +   '<div class="inp"><label for="am_name">昵称 *</label><div class="box"><input id="am_name" placeholder="如：张运营" autocomplete="off" /></div></div>'
-    +   '<div class="inp"><label for="am_user">登录账号 *</label><div class="box"><input id="am_user" placeholder="英文/数字，如 zhangyun" autocomplete="off" /></div></div>'
-    +   '<div class="inp"><label for="am_pwd">初始密码 *</label><div class="box"><input id="am_pwd" placeholder="至少 6 位" autocomplete="off" /></div></div>'
+    +   '<div class="inp"><label for="am_user">登录账号 *</label><div class="box"><input id="am_user" placeholder="中文 / 英文 / 数字都行，如 hujun 或 胡君" autocomplete="off" /></div></div>'
+    +   '<div class="inp"><label for="am_pwd">初始密码 *</label><div class="box"><input id="am_pwd" value="cz123456" placeholder="可随意设置，最少 4 位" autocomplete="off" /></div></div>'
     +   '<div class="inp"><label for="am_role">角色</label><div class="box"><select id="am_role">'
     +       Object.keys(ROLE_META).map(k => '<option value="'+k+'"'+(k === 'editor' ? ' selected' : '')+'>'+ROLE_META[k].name+'</option>').join('')
-    +   '</select></div></div>'
+    +   '</select><span class="sel-arrow" aria-hidden="true">'+icon('chevDown',14)+'</span></div></div>'
     +   '<div class="inp"><label for="am_dept">部门</label><div class="box"><input id="am_dept" placeholder="如：电商运营部" autocomplete="off" /></div></div>'
     + '</div>'
     + '<div class="m-row" id="amErr" hidden style="color:#b42318"></div>'
@@ -6277,15 +6400,19 @@ function openAddMemberModal(){
     const role = box.querySelector('#am_role').value;
     const dept = (box.querySelector('#am_dept').value || '').trim();
     if (!name){ showErr('请填写昵称'); return; }
-    if (!/^[A-Za-z0-9_.-]{2,20}$/.test(username)){ showErr('登录账号需 2-20 位英文/数字（可含 _ . -）'); return; }
-    if (USERS.some(u => u.username && u.username.toLowerCase() === username.toLowerCase())){ showErr('该登录账号已存在，请换一个'); return; }
-    if (pwd.length < 6){ showErr('初始密码至少 6 位'); return; }
-    const id = 'U-' + String(100 + (++_amSeq)).padStart(3, '0');
-    const u = { id, name, role, dept: dept || '—', account: 'CZ-' + username.toUpperCase().slice(0, 6), phone: '', joined: fmtTime().slice(0, 10), username, password: pwd };
+    /* R22：登录账号放开限制——中文 / 英文 / 数字 / 符号都可以，2-20 位，不能与已有登录账号或姓名重复 */
+    if (!username){ showErr('请填写登录账号'); return; }
+    if (username.length < 2 || username.length > 20){ showErr('登录账号 2-20 位（中英文、数字、_ . - 都可以）'); return; }
+    if (/[\s]/.test(username)){ showErr('登录账号不能含空格'); return; }
+    if (USERS.some(u => (u.username && u.username.toLowerCase() === username.toLowerCase()) || (u.name && u.name === username))){ showErr('该登录账号已存在，请换一个'); return; }
+    if (pwd.length < 4){ showErr('初始密码至少 4 位（可随意设置）'); return; }
+    let seq = 0; USERS.forEach(u => { const m = /^U-(\d+)$/.exec(u.id || ''); if (m) seq = Math.max(seq, parseInt(m[1], 10)); });
+    const id = 'U-' + String(Math.max(100, seq) + 1).padStart(3, '0');
+    const u = { id, name, role, dept: dept || '—', account: 'CZ-' + (username.match(/[A-Za-z0-9]/g) || []).join('').toUpperCase().slice(0, 6) || ('U' + (seq + 1)), phone: '', joined: fmtTime().slice(0, 10), username, password: pwd };
     USERS.push(u);
     persistAuth();      // 写云端 ck_state.asset_auth
     persistPerms();     // 写云端 ck_state.asset_perms
-    closePreview();
+    closePreview(); byId('modal').hidden = true;
     renderTeam();
     toast('已新增成员：' + name + '（账号 ' + username + '），已同步云端');
   });
@@ -6531,10 +6658,11 @@ function renderTeam(){
     return '<div class="team-row'+(isMe ? ' me' : '')+'">'
       + '<div class="team-id"><span class="avatar-sm">'+esc(u.name.slice(-1))+'</span>'
       +   '<div class="team-meta"><b>'+esc(u.name)+'</b>'+(isMe ? '<span class="tag brand">当前操作人</span>' : '')
-      +   '<span class="team-sub">'+esc(u.dept)+' · '+esc(u.account)+' · 加入 '+esc(u.joined)+'</span></div></div>'
+      +   '<span class="team-sub">'+esc(u.dept)+' · 账号 '+esc(u.username || '—')+' · 加入 '+esc(u.joined)+'</span></div></div>'
       + '<div class="team-role">'+roleSel+'</div>'
       + '<div class="team-act">'
-      +   (isOwner ? '<button class="btn tiny" data-reset-pwd="'+u.id+'">重置密码</button>' : '')
+      +   (isOwner ? '<button class="btn tiny" data-edit-user="'+u.id+'" title="修改登录账号 / 密码">改账号密码</button>' : '')
+      +   (isOwner ? '<button class="btn tiny" data-reset-pwd="'+u.id+'">重置</button>' : '')
       +   (isOwner ? '<button class="btn" data-switch-user="'+u.id+'">'+(isMe ? '当前身份' : '切换为此人')+'</button>' : '')
       + '</div>'
       + '</div>';
@@ -6574,17 +6702,19 @@ function renderTeam(){
   const addBtn = v.querySelector('#addMemberBtn');
   if (addBtn) addBtn.addEventListener('click', () => openAddMemberModal());
 
-  /* 管理员重置成员密码 */
+  /* 管理员重置成员密码（弹窗：密码可随意设置，不限英文数字） */
   v.querySelectorAll('[data-reset-pwd]').forEach(btn => btn.addEventListener('click', () => {
     if (currentUser().role !== 'owner'){ toast('只有超级管理员可以重置密码'); return; }
     const u = USERS.find(x => x.id === btn.getAttribute('data-reset-pwd'));
     if (!u) return;
-    const np = prompt('为「' + u.name + '」设置新密码（至少 6 位）：', 'cz123456');
-    if (np === null) return;
-    if (String(np).length < 6){ toast('密码至少 6 位'); return; }
-    u.password = String(np);
-    persistAuth();
-    toast('已重置 ' + u.name + ' 的密码（已同步云端）');
+    openMemberEditModal(u, 'pwd');
+  }));
+  /* 管理员修改成员登录账号 + 密码 */
+  v.querySelectorAll('[data-edit-user]').forEach(btn => btn.addEventListener('click', () => {
+    if (currentUser().role !== 'owner'){ toast('只有超级管理员可以修改成员账号'); return; }
+    const u = USERS.find(x => x.id === btn.getAttribute('data-edit-user'));
+    if (!u) return;
+    openMemberEditModal(u, 'all');
   }));
   /* 修改我的密码 */
   const cmp = v.querySelector('#changeMyPwd');
