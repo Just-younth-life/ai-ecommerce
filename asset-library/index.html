@@ -7895,20 +7895,17 @@ function initLoginGate(){
   const btn = byId('loginBtn'), u = byId('loginUser'), p = byId('loginPwd'), err = byId('loginErr');
   let submitting = false;
   window.__authReady = false;
-  const submit = async () => {
+  const submit = () => {
     if (submitting) return;
     if (err) err.hidden = true;
     submitting = true;
     try {
-      /* 刚打开页面就点登录：云端账号还没拉回来时先等一会儿（最多 3 秒），避免把「云端成员」误报成账号不存在 */
-      if (!window.__authReady && window.ASSET_SB && window.ASSET_SB.enabled !== false){
-        if (err){ err.hidden = false; err.textContent = '正在同步云端账号，请稍候…'; }
-        for (let i = 0; i < 30 && !window.__authReady; i++) await new Promise(r => setTimeout(r, 100));
-        if (err) err.hidden = true;
-      }
       const ok = doLogin(u ? u.value : '', p ? p.value : '');
       if (!ok){
-        if (err){ err.hidden = false; err.textContent = '账号或密码不正确，请重新输入或联系管理员'; }
+        if (err){
+          err.hidden = false;
+          err.textContent = window.__authReady ? '账号或密码不正确，请重新输入或联系管理员' : '正在同步云端账号，请稍候再点一次登录';
+        }
         return;
       }
       try {
@@ -7968,27 +7965,29 @@ function initLoginGate(){
 /* 先同步初始化登录门禁（按钮/回车立刻可用），再异步从云端拉账号密码与权限。
    这样即便云端请求慢，用户也能立即输入并登录，不会被「延迟 showLogin」踢回登录页。 */
 initLoginGate();
-(async function bootAuth(){
+/* 启动同步云端账号：兼容老浏览器（不用 async/await），拉 asset_auth + asset_perms 后合并到 USERS */
+(function bootAuth(){
   try {
-    if (window.ASSET_SB && window.ASSET_SB.pullPerms){
-      /* 同时拉账号表（asset_auth）与权限表（asset_perms）：一边给密码/登录名，一边给角色/部门 */
-      const [auth, perms] = await Promise.all([
-        window.ASSET_SB.pullPerms('asset_auth').catch(() => null),
-        window.ASSET_SB.pullPerms('asset_perms').catch(() => null)
-      ]);
+    if (!window.ASSET_SB || !window.ASSET_SB.pullPerms){ window.__authReady = true; return; }
+    Promise.all([
+      Promise.resolve(window.ASSET_SB.pullPerms('asset_auth')).catch(function(){ return null; }),
+      Promise.resolve(window.ASSET_SB.pullPerms('asset_perms')).catch(function(){ return null; })
+    ]).then(function(res){
+      var auth = res[0], perms = res[1];
       if (auth) applyAuthFromCloud(auth);
       if (perms) applyPermsFromCloud(perms);
-    }
-  } catch (e) {}
-  window.__authReady = true;
-  /* 云端返回后，只有「当前未登录」时才需要按门禁重新显示登录页；已登录绝不能重置界面 */
-  const li = loggedInUser();
-  if (!li) {
-    const lv = byId('loginView'); if (lv && lv.hidden) showLogin();
-  } else {
-    try { setCurrentUser(li.id); } catch (e) {}
-    const lv = byId('loginView'); if (lv && !lv.hidden) hideLogin();
-  }
+    }).catch(function(){}).then(function(){
+      window.__authReady = true;
+      /* 云端返回后，只有「当前未登录」时才需要按门禁重新显示登录页；已登录绝不能重置界面 */
+      var li = loggedInUser();
+      if (!li) {
+        var lv = byId('loginView'); if (lv && lv.hidden) showLogin();
+      } else {
+        try { setCurrentUser(li.id); } catch (e) {}
+        var lv2 = byId('loginView'); if (lv2 && !lv2.hidden) hideLogin();
+      }
+    });
+  } catch (e) { window.__authReady = true; }
 })();
 </script>
 </body>
