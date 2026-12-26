@@ -54,16 +54,26 @@
   /* ---------- 顶栏 ---------- */
   .main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
   .header{height:var(--hd);flex:none;display:flex;align-items:center;gap:16px;padding:0 32px;background:#fff;border-bottom:2px solid #000}
+  /* 全局「返回上一级」按钮：除资产总览外任何界面都显示 */
+  .back-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 8px;border:2px solid #000;background:#fff;color:#000;font-size:13px;font-weight:700;cursor:pointer;flex:none;transition:background .2s ease,color .2s ease}
+  .back-btn:hover{background:#000;color:#fff}
+  .back-btn:active{background:var(--pink);border-color:var(--pink);color:#fff}
+  .back-btn[hidden]{display:none}
   .crumb{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden}
   .crumb span.link{cursor:pointer;border-bottom:2px solid transparent;transition:border-color .2s ease}
   .crumb span.link:hover{border-bottom-color:#000}
   .crumb span.now{color:#000;text-transform:none;letter-spacing:.01em;font-size:14px;font-weight:700}
   .crumb i{font-style:normal}
   .spacer{flex:1;min-width:8px}
-  .search{width:380px;display:flex;align-items:center;gap:10px;padding:0 14px;height:44px;border:2px solid #000;background:#fff;transition:background .2s ease,color .2s ease}
-  .search:focus-within{background:#000;color:#fff}
-  .search input{border:none;background:transparent;outline:none;font-size:14px;font-weight:700;color:inherit;width:100%;font-family:var(--font-sans)}
+  .search{width:380px;display:flex;align-items:center;gap:10px;padding:0 14px;height:44px;border:2px solid #000;background:#fff;transition:background .2s ease,color .2s ease,border-color .2s ease}
+  /* 聚焦改浅色底（黑底看不清字），边框用强调色 */
+  .search:focus-within{background:#f3f7ff;color:#000;border-color:#000;box-shadow:inset 0 0 0 2px var(--pink)}
+  .search input{border:none;background:transparent;outline:none;font-size:14px;font-weight:700;color:inherit;width:100%;font-family:var(--font-sans);caret-color:#e60012}
   .search input::placeholder{color:inherit;opacity:.6;font-weight:400}
+  /* 搜索框右侧「整体清除」× 按钮 */
+  .search-clear{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:2px solid currentColor;background:#fff;color:#000;cursor:pointer;padding:0;transition:background .15s ease,color .15s ease}
+  .search-clear:hover{background:#e60012;border-color:#e60012;color:#fff}
+  .search-clear[hidden]{display:none}
   .search-go{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;border:2px solid #000;transition:background .2s ease,color .2s ease,border-color .2s ease}
   .search-go:hover{background:#fff;color:#000}
   .search-go:active{background:var(--pink);border-color:var(--pink);color:#fff}
@@ -208,10 +218,13 @@
     display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:2px solid #000;background:#fff;
     font-size:14px;font-weight:700;color:#000;cursor:pointer;position:relative;transition:background .2s ease,color .2s ease;
   }
-  .field:hover,.field:focus-within{background:#000;color:#fff}
-  .field.search-field{width:min(560px,100%);height:52px;cursor:text;font-weight:400}
-  .field.search-field input{border:none;background:transparent;outline:none;font-size:16px;font-weight:700;color:inherit;width:100%}
+  .field:hover{background:#000;color:#fff}
+  /* 聚焦保持浅底（输入时可读），用边框/光晕强调 */
+  .field:focus-within{background:#f3f7ff;color:#000;box-shadow:inset 0 0 0 2px var(--pink)}
+  .field.search-field{width:min(560px,100%);height:52px;cursor:text;font-weight:400;gap:8px}
+  .field.search-field input{border:none;background:transparent;outline:none;font-size:16px;font-weight:700;color:inherit;width:100%;caret-color:#e60012}
   .field.search-field input::placeholder{color:inherit;opacity:.55;font-weight:400}
+  .field.search-field:focus-within .sf-tag{background:#000;color:#fff}
   .field select{appearance:none;border:none;background:transparent;outline:none;font-size:14px;font-weight:700;color:inherit;cursor:pointer;padding-right:2px}
   .field svg{opacity:1}
   .sf-tag{background:#000;color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;padding:2px 6px;flex:none}
@@ -271,6 +284,23 @@
   .h1-row h1{font-size:clamp(32px,3.4vw,48px);font-weight:900;line-height:1.05;letter-spacing:-.03em}
   .meta-line{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
   .kv{display:grid;grid-template-columns:104px minmax(0,1fr) 104px minmax(0,1fr);gap:16px 24px;font-size:13px}
+  /* 标签信息每条的一键复制按钮 */
+  .kv .v{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .kv-copy{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px;border:1px solid #000;background:#fff;color:#000;font-size:11px;font-weight:700;cursor:pointer;line-height:1.5;transition:background .15s ease,color .15s ease}
+  .kv-copy:hover{background:#000;color:#fff}
+  .kv-copy:active{background:var(--pink);border-color:var(--pink);color:#fff}
+  /* 箱规信息表格 */
+  .boxspec-tbl{width:100%;border-collapse:collapse;font-size:12px;border:2px solid #000}
+  .boxspec-tbl th,.boxspec-tbl td{border:1px solid #000;padding:6px 8px;text-align:left;white-space:nowrap}
+  .boxspec-tbl th{background:#000;color:#fff;font-size:11px;letter-spacing:.04em}
+  .boxspec-tbl tbody tr:nth-child(even){background:#fafafa}
+  /* 供应商资质 / 质检报告 列表 */
+  .cert-list{display:flex;flex-direction:column;gap:0;border:2px solid #000}
+  .cert-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #000;font-size:12px}
+  .cert-row:last-child{border-bottom:none}
+  .cert-kind{flex:none;padding:1px 6px;background:#000;color:#fff;font-size:11px;font-weight:700}
+  .cert-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+  .cert-meta{color:#666;flex:none;white-space:nowrap}
   .kv.one{grid-template-columns:92px minmax(0,1fr)}
   .kv .k{font-size:12px;font-weight:700;letter-spacing:.06em;line-height:1.7}
   .kv .v{word-break:break-word;line-height:1.7}
@@ -499,6 +529,20 @@
   .label-figure{border:2px solid #000;background:#fff;padding:12px;margin-bottom:14px}
   .label-figure .lf-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;font-weight:700}
   .label-figure img{width:100%;max-height:260px;object-fit:contain;display:block;border:1px solid #000;cursor:zoom-in;background:#fff}
+  /* 资产总览 · 提醒栏 */
+  .alert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .alert-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:2px solid #000;background:#fff;color:#000;padding:16px 18px;text-align:left;cursor:pointer;transition:background .2s ease,color .2s ease}
+  .alert-tile:hover{background:#000;color:#fff}
+  .alert-tile .at-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .alert-tile .at-v{font-size:42px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+  .alert-tile .at-d{font-size:12px;line-height:1.5;opacity:.85}
+  .alert-tile.warn{background:var(--yellow)}
+  .alert-tile.warn:hover{background:#000;color:#fff}
+  .alert-list{display:flex;flex-direction:column;gap:0;border:2px solid #000;max-height:52vh;overflow:auto}
+  .alert-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #000;font-size:13px}
+  .alert-row:last-child{border-bottom:none}
+  .alert-row .ar-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .alert-row .ar-meta{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#555;flex:none}
   /* 标签图 OCR 识别结果提示条（素材管理区） */
   .asset-ocr-hint{margin:8px 0 4px;padding:10px 12px;border:2px solid #000;font-size:12px;font-weight:700;line-height:1.6;white-space:pre-wrap;word-break:break-word}
   .asset-ocr-hint.ok{background:var(--mint);color:#000}
@@ -901,6 +945,10 @@
 
   <div class="main">
     <header class="header">
+      <button class="back-btn" id="backBtn" title="返回上一级" aria-label="返回上一级" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>返回</span>
+      </button>
       <div class="crumb" id="crumb"></div>
       <div class="spacer"></div>
       <div class="search">
@@ -908,6 +956,9 @@
           <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>
         </svg>
         <input type="text" id="topSearch" placeholder="UPC / 商品名 / 货号，回车直达" aria-label="搜索商品名或 UPC 码" />
+        <button type="button" class="search-clear" id="topSearchClear" title="清除搜索" aria-label="清除搜索" hidden>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
       <button class="search-go" id="topSearchBtn" title="搜索" aria-label="搜索">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
@@ -1638,7 +1689,7 @@ function barcodeSvg(upc){
 /* ============================================================
    状态与导航
    ============================================================ */
-const NAV_ITEMS = [['overview','资产总览'],['dash','数据看板'],['scan','批量入库'],['products','产品资产库'],['channels','渠道上架包']];
+const NAV_ITEMS = [['overview','资产总览'],['scan','批量入库'],['products','产品资产库'],['channels','渠道上架包']]; /* 02 数据看板已按用户要求删除 */
 const PAGE_SIZE = 200;   /* 产品资产库不分页：一页显示全部产品（9 个 SKU 全部可见，避免「艳椒在第 2 页看不到」） */
 
 let state = {view:'overview', focus:'', q:'', fCh:'', fCat:'', page:1, pid:null, chTab:null, edit:null, editCh:null, form:null, uploads:[],
@@ -1814,15 +1865,13 @@ function resetScan(){
 
 function navActiveIndex(){
   if (state.view === 'overview') return 0;
-  if (state.view === 'dash') return 1;
-  if (state.view === 'scan') return 2;
-  if (state.view === 'products' || state.view === 'detail') return 3;
-  if (state.view === 'channels') return 4;
+  if (state.view === 'scan') return 1;
+  if (state.view === 'products' || state.view === 'detail') return 2;
+  if (state.view === 'channels') return 3;
   return -1;
 }
 function navGo(id){
   if (id === 'overview') go({view:'overview', focus:''});
-  else if (id === 'dash') go({view:'dash'});
   else if (id === 'scan'){ go({view:'scan'}); }
   else if (id === 'products') go({view:'products', page:1, q:'', fCh:'', fCat:''});
   else go({view:'channels'});
@@ -1849,8 +1898,6 @@ function renderCrumb(){
   const parts = [];
   if (state.view === 'overview'){
     parts.push('<span class="now">资产总览</span>');
-  } else if (state.view === 'dash'){
-    parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i><span class="now">数据看板</span>');
   } else if (state.view === 'trash'){
     parts.push('<span class="link" data-crumb="overview">资产总览</span><i>/</i><span class="link" data-crumb="products">产品资产库</span><i>/</i><span class="now">回收站</span>');
   } else if (state.view === 'scan'){
@@ -2060,13 +2107,24 @@ function openHistoryModal(){
 
 
 function renderOverview(){
-  const gapList = PRODUCTS.map(p => ({p, gap:gapText(p)})).filter(x => x.gap);
-
-  const recentRows = RECENT.map(r =>
-    '<div class="row-item"><span class="txt">'+esc(r.t)+'</span><span class="meta">'+esc(r.m)+'</span></div>').join('');
-  const gapRows = gapList.length
-    ? gapList.map(x => '<div class="row-item clickable" data-gap-pid="'+x.p.id+'" title="点击进入该产品详情补素材"><span class="txt">'+esc(x.p.name)+'（'+esc(x.p.spec)+'）</span><span class="meta warn">'+esc(x.gap)+'</span></div>').join('')
-    : '<div class="empty" style="padding:24px 0"><div class="big">创意部素材已全部交付</div></div>';
+  /* 资产总览（按用户要求精简）：只保留 UPC 搜索 + 提醒栏。
+     1) 删去「最近入库与标注动态 / 待创意部交付素材 / 历史入库记录」三框；
+     2) 新增「提醒栏」：列出各渠道 SKU 总量 + 无 UPC 总量（点击可展开明细，一条条复制）；
+     3) 历史入库记录移到「产品资产库」右上角（点击弹窗看详情）。 */
+  const chCounts = CH_KEYS.map(k => ({k, name:CH[k].name, n:PRODUCTS.filter(p => p.ch && p.ch[k]).length}));
+  const noUpc = PRODUCTS.filter(p => !p.upc);
+  const noStd = PRODUCTS.filter(p => !p.std);
+  const noLabel = PRODUCTS.filter(p => !(p.assets && p.assets.label));
+  const lowMain = PRODUCTS.filter(p => p.assets && p.assets.main < 5);
+  const chSum = chCounts.reduce((a, c) => a + c.n, 0);
+  const alertTiles =
+    '<button class="alert-tile" data-alert="channels"><span class="at-k">已标注渠道 SKU 总量</span><span class="at-v">' + chSum + '</span>'
+      + '<span class="at-d">' + chCounts.map(c => esc(c.name) + ' ' + c.n).join(' · ') + '</span></button>'
+    + '<button class="alert-tile' + (noUpc.length ? ' warn' : '') + '" data-alert="noup"><span class="at-k">无 UPC 总量</span><span class="at-v">' + noUpc.length + '</span>'
+      + '<span class="at-d">' + (noUpc.length ? '点击查看明细 · 可一条条复制' : '全部产品都已有 UPC') + '</span></button>'
+    + '<button class="alert-tile' + (noLabel.length ? ' warn' : '') + '" data-alert="nolabel"><span class="at-k">缺标签 JPG</span><span class="at-v">' + noLabel.length + '</span><span class="at-d">创意部待交付</span></button>'
+    + '<button class="alert-tile' + (lowMain.length ? ' warn' : '') + '" data-alert="lowmain"><span class="at-k">主图不足 5 张</span><span class="at-v">' + lowMain.length + '</span><span class="at-d">需补主图</span></button>'
+    + '<button class="alert-tile' + (noStd.length ? ' warn' : '') + '" data-alert="nostd"><span class="at-k">缺执行标准</span><span class="at-v">' + noStd.length + '</span><span class="at-d">标签信息待补</span></button>';
 
   byId('view').innerHTML =
     '<section class="hero">'
@@ -2078,41 +2136,67 @@ function renderOverview(){
     +   '<button class="hero-btn" type="submit">'+icon('search',18)+'搜索</button>'
     + '</form>'
     + '</section>'
-    + '<div class="bottom-grid">'
-    +   '<div class="card"><div class="card-head"><span class="section-title">最近入库与标注动态</span>'
-    +     '<span class="link" data-go="products">进入资产库</span></div>'+recentRows+'</div>'
-    +   '<div class="card"><div class="card-head"><span class="section-title">待创意部交付素材</span>'
-    +     '<span class="link" data-go="products">去催办</span></div>'+gapRows+'</div>'
-    + '</div>'
-    + '<div class="card" id="histCard" style="margin-top:24px"><div class="card-head"><span class="section-title">上传信息 · 历史入库记录</span>'
-    +   '<span class="tag mute" id="histCount"></span><span class="spacer"></span><span class="note">支持检索 / 修改 / 删除</span></div>'
-    +   '<div id="histToolsBox">'+histToolsHtml()+'</div>'
-    +   '<div id="histListBox"></div>'
-    + '</div>';
+    + '<div class="card alert-card"><div class="card-head"><span class="section-title">提醒栏</span>'
+    +   '<span class="tag brand">渠道 SKU 情况 · 无 UPC 清单</span><span class="spacer"></span>'
+    +   '<span class="note">点任意一块查看明细，支持一条条复制</span></div>'
+    +   '<div class="alert-grid">' + alertTiles + '</div></div>';
 
   const v = byId('view');
-  const histCard = v.querySelector('#histCard');
-  if (histCard){
-    const rerenderHist = pos => {
-      histCard.querySelector('#histListBox').innerHTML = histListHtml(state.histLimit);
-      histCard.querySelector('#histCount').textContent = historyFiltered().length + ' / ' + RECENT.length + ' 条';
-      if (pos != null){ const q = histCard.querySelector('[data-hist-q]'); if (q){ q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} } }
-    };
-    bindHistRoot(histCard, rerenderHist);
-    rerenderHist();
-  }
   v.querySelector('#heroForm').addEventListener('submit', e => {
     e.preventDefault();
     runSearch(v.querySelector('#heroSearch').value);
   });
-  v.querySelectorAll('[data-gap-pid]').forEach(el => el.addEventListener('click', () => {
-    const p = PRODUCTS.find(x => x.id === el.getAttribute('data-gap-pid'));
-    if (p) go({view:'detail', pid:p.id, chTab:Object.keys(p.ch)[0] || 'pdd'});
+  v.querySelectorAll('[data-alert]').forEach(el => el.addEventListener('click', () => {
+    openAlertDetail(el.getAttribute('data-alert'), {noUpc, noStd, noLabel, lowMain, chCounts});
   }));
-  v.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => {
-    const t = el.getAttribute('data-go');
-    if (t === 'scan'){ resetScan(); go({view:'scan'}); }
-    else go({view:'products', page:1, q:'', fCh:'', fCat:''});
+}
+
+/* 提醒栏明细弹窗：列出条目，一条条复制（不依赖任何外部库） */
+function openAlertDetail(kind, data){
+  const img = byId('modalImg'), txt = byId('modalText');
+  img.hidden = true; img.removeAttribute('src');
+  hideModalActions();
+  state.histEditId = null; state.histDraft = null;
+  txt.hidden = false; txt.classList.add('wide');
+  const list = kind === 'noup' ? data.noUpc
+    : kind === 'nostd' ? data.noStd
+    : kind === 'nolabel' ? data.noLabel
+    : kind === 'lowmain' ? data.lowMain
+    : kind === 'channels' ? data.chCounts : [];
+  const titleMap = {channels:'已标注渠道 SKU 总量', noup:'无 UPC 产品清单', nostd:'缺执行标准产品清单', nolabel:'缺标签 JPG 清单', lowmain:'主图不足 5 张清单'};
+  const copyLine = (it) => {
+    if (kind === 'noup') return it.name + '\t' + it.id + '\t' + it.spec + '\tUPC 待补';
+    if (kind === 'nostd') return it.name + '\t' + it.upc + '\t执行标准待补';
+    if (kind === 'nolabel') return it.name + '\t' + it.upc + '\t缺标签 JPG';
+    if (kind === 'lowmain') return it.name + '\t' + it.upc + '\t主图 ' + it.assets.main + ' 张';
+    if (kind === 'channels') return it.name + '\t' + it.n + ' 个 SKU';
+    return '';
+  };
+  const rows = kind === 'channels'
+    ? list.map(c => '<div class="alert-row"><span class="ar-name">'+esc(c.name)+'</span><span class="ar-meta">'+c.n+' 个 SKU</span>'
+        + '<button class="btn tiny" data-copy-alert="'+esc(c.name + " " + c.n) + '">复制</button>'
+        + '<button class="btn tiny" data-go-chan="'+c.k+'">查看</button></div>').join('')
+    : list.length ? list.map(it => '<div class="alert-row"><span class="ar-name">'+esc(it.name)+'</span>'
+        + '<span class="ar-meta">'+esc(it.upc || '无 UPC')+' · '+esc(it.spec)+'</span>'
+        + '<button class="btn tiny" data-copy-alert="'+esc(copyLine(it))+'">复制</button>'
+        + '<button class="btn tiny" data-alert-pid="'+esc(it.id)+'">查看</button></div>').join('')
+    : '<div class="empty" style="padding:24px 0"><div class="big">没有缺项，全部齐全 ✓</div></div>';
+  txt.innerHTML = '<h3>' + titleMap[kind] + '</h3>'
+    + '<div class="m-sub">共 ' + list.length + ' 条 · 点「复制」单独复制某条 · 点「查看」进产品详情</div>'
+    + '<div class="alert-list">' + rows + '</div>'
+    + '<div class="btn-row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="alertClose">关闭</button></div>';
+  byId('modalCap').textContent = ''; byId('modalCap').hidden = true;
+  byId('modal').hidden = false;
+  txt.querySelector('#alertClose').addEventListener('click', closePreview);
+  txt.querySelectorAll('[data-copy-alert]').forEach(b => b.addEventListener('click', () => {
+    const t = b.getAttribute('data-copy-alert') || '';
+    copyText(t); toast('已复制：' + t.slice(0, 40));
+  }));
+  txt.querySelectorAll('[data-alert-pid]').forEach(b => b.addEventListener('click', () => {
+    closePreview(); go({view:'detail', pid: b.getAttribute('data-alert-pid'), chTab:'pdd'});
+  }));
+  txt.querySelectorAll('[data-go-chan]').forEach(b => b.addEventListener('click', () => {
+    closePreview(); go({view:'channels', chanSel: b.getAttribute('data-go-chan')});
   }));
 }
 
@@ -4030,11 +4114,14 @@ function renderProducts(){
   byId('view').innerHTML =
     '<div class="page-title-row">'
     + '<div class="title-col"><div class="kicker">04 / Asset Library</div><h1>产品资产库</h1><div class="desc">标签信息与创意部素材（主图 / 详情图 / 标签 JPG）按 UPC 码归档，可按渠道分类筛选查看。</div></div>'
-    + '<div class="btn-group"><button class="btn primary" data-go-scan>'+icon('scan',14)+'批量入库</button></div></div>'
+    + '<div class="btn-group"><button class="btn" id="histOpenBtn">'+icon('inbox',14)+'历史入库记录</button><button class="btn primary" data-go-scan>'+icon('scan',14)+'批量入库</button></div></div>'
     + '<div class="filter-bar">'
     +   '<label class="field search-field">'+icon('search',18)
     +     '<span class="sf-tag">UPC</span>'
-    +     '<input type="text" data-q placeholder="输入 UPC 条形码 / 商品名 / 货号，实时筛选" value="'+esc(state.q)+'" aria-label="搜索商品名或 UPC 码" /></label>'
+    +     '<input type="text" data-q placeholder="输入 UPC 条形码 / 商品名 / 货号，实时筛选" value="'+esc(state.q)+'" aria-label="搜索商品名或 UPC 码" />'
+    +     '<button type="button" class="search-clear" data-q-clear title="清除搜索" aria-label="清除搜索"'+(state.q ? '' : ' hidden')+'>'
+    +       '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    +     '</button></label>'
     +   filterHtml
     +   '<span class="reset-link" data-reset>重置筛选</span>'
     + '</div>'
@@ -4046,7 +4133,11 @@ function renderProducts(){
 
   const v = byId('view');
   const input = v.querySelector('[data-q]');
+  const qClear = v.querySelector('[data-q-clear]');
+  const syncQClear = () => { if (qClear) qClear.hidden = !input.value; };
   input.addEventListener('input', e => { state.q = e.target.value; state.page = 1; renderProducts(); refocus(); });
+  if (qClear) qClear.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); state.q = ''; state.page = 1; renderProducts(); refocus(); });
+  syncQClear();
   v.querySelectorAll('[data-filter]').forEach(sel => sel.addEventListener('change', e => {
     if (e.target.getAttribute('data-filter') === 'ch') state.fCh = e.target.value;
     else state.fCat = e.target.value;
@@ -4056,6 +4147,7 @@ function renderProducts(){
     state.q = ''; state.fCh = ''; state.fCat = ''; state.page = 1; renderProducts();
   });
   v.querySelector('[data-go-scan]').addEventListener('click', () => { resetScan(); go({view:'scan'}); });
+  const hb = v.querySelector('#histOpenBtn'); if (hb) hb.addEventListener('click', openHistoryModal);
   v.querySelectorAll('[data-pid]').forEach(el => el.addEventListener('click', e => {
     if (e.target.closest('[data-pdel]')) return;
     const p = PRODUCTS.find(x => x.id === el.getAttribute('data-pid'));
@@ -4691,6 +4783,227 @@ function renderTrash(){
   if (backBtn) backBtn.addEventListener('click', () => go({view:'products', page:1, q:'', fCh:'', fCat:''}));
 }
 
+/* 标签信息区：每条字段都可一键复制（复制该条的纯文本值；缺值的不显示复制按钮） */
+function kvRowsHtml(p){
+  const copyBtn = (label, val) => val
+    ? '<button type="button" class="kv-copy" data-kvcopy="'+esc(val)+'" title="复制「'+esc(label)+'」" aria-label="复制'+esc(label)+'">'+icon('copy',12)+'复制</button>'
+    : '';
+  const row = (label, html, val, extraCls) => '<div class="k">'+esc(label)+'</div><div class="v'+(extraCls ? ' '+extraCls : '')+'">'+html+copyBtn(label, val)+'</div>';
+  const f = (k) => (p[k] == null ? '' : String(p[k]));
+  const rows = [
+    ['商品名称', esc(p.name), f('name'), ''],
+    ['货号', esc(p.id), f('id'), ''],
+    ['UPC 条形码', p.upc ? esc(p.upc) : '<span class="upc-none">无 UPC · 标签无条码，待补录</span>', p.upc || '', 'mono'],
+    ['品类', esc(p.cat), f('cat'), ''],
+    ['净含量', esc(p.spec), f('spec'), ''],
+    ['保质期', esc(p.shelfLife), f('shelfLife'), ''],
+    ['配料表', p.ingredients ? esc(p.ingredients) : '<span class="tag warn">待补录 · 编辑补全</span>', f('ingredients'), ''],
+    ['致敏物质', esc(p.allergen || '无'), p.allergen || '', ''],
+    ['贮存条件', esc(p.storage), f('storage'), ''],
+    ['执行标准', esc(p.std), f('std'), ''],
+    ['SC 许可', esc(p.sc), f('sc'), ''],
+    ['产地', esc(p.origin), f('origin'), ''],
+    ['生产商', esc(p.maker), f('maker'), '']
+  ];
+  let html = rows.map(r => row(r[0], r[1], r[2], r[3])).join('');
+  /* 核心卖点单独处理（空值给提示，无复制） */
+  html += '<div class="k">核心卖点</div><div class="v">' + (p.sellpoint ? esc(p.sellpoint) : '<span class="tag warn">待提炼 · 属性→利益点</span>') + copyBtn('核心卖点', f('sellpoint')) + '</div>';
+  return html;
+}
+/* 箱规信息卡片（右侧）：箱规数据由供应链以表格形式提供（当前先用「规格 / 装箱数 / 外箱尺寸 / 毛重」结构占位）。
+   支持上传 .xlsx/.csv 表格导入并保存到产品 JSON（p.boxSpec）：
+     p.boxSpec = {items:[{name, spec, perBox, size, gross, net}], source:'...xlsx', updated:'...'} */
+/* 供应商资质 / 产品第三方质检报告：PDF 或图片，自动绑定到当前 UPC 产品（p.certs 存 ck_state.asset_certs，按产品 id 归档） */
+const CERT_KINDS2 = [
+  {kind:'supplier', label:'供应商资质'},
+  {kind:'report', label:'第三方质检报告'},
+  {kind:'lic', label:'SC 生产许可 / 营业执照'}
+];
+let CERTS_DB = {};      /* { [pid]: [{id,kind,name,path,by,at,ext}] } —— 从 ck_state.asset_certs 拉取 */
+function certsOf(p){ return (CERTS_DB && CERTS_DB[p.id]) || []; }
+function certKindLabel(k){ const m = CERT_KINDS2.find(x => x.kind === k); return m ? m.label : k; }
+function certsCardHtml(p){
+  const list = certsOf(p);
+  const rows = list.length ? list.map((c, i) =>
+      '<div class="cert-row"><span class="cert-kind">' + esc(certKindLabel(c.kind)) + '</span>'
+      + '<span class="cert-name">' + esc(c.name) + '</span>'
+      + '<span class="cert-meta">' + esc(c.by || '') + ' · ' + esc(c.at || '') + '</span>'
+      + '<span class="spacer"></span>'
+      + (c.path ? '<a class="btn tiny" href="' + esc((window.ASSET_SB && window.ASSET_SB.publicUrl) ? window.ASSET_SB.publicUrl(c.path) : c.path) + '" target="_blank" rel="noopener">查看 / 下载</a>' : '')
+      + '<button class="btn tiny" data-cert-del="' + i + '">移除</button>'
+      + '</div>').join('')
+    : '<div class="asset-ph">' + icon('inbox', 20) + '<span>尚未上传资质 / 质检报告</span></div>';
+  return '<div class="card node" id="certsCard">'
+    + '<div class="node-head"><span class="section-title">供应商资质 · 第三方质检报告</span><span class="tag ' + (list.length ? 'ok' : 'warn') + '">' + (list.length ? ('已上传 ' + list.length + ' 份') : '待上传') + '</span><span class="spacer"></span>'
+    +   CERT_KINDS2.map(x => '<button class="btn tiny" data-cert-up="' + x.kind + '">' + icon('plus', 12) + x.label + '</button>').join('')
+    + '</div>'
+    + '<div class="note">支持 <b>PDF / JPG / PNG</b>，上传后自动绑定当前产品的 UPC 并保存到云端（可按批次上传多份）。</div>'
+    + '<div class="cert-list">' + rows + '</div>'
+    + '</div>';
+}
+/* 从云端拉资质的 map（ck_state.asset_certs） */
+async function pullCertsDb(){
+  try {
+    if (window.ASSET_SB && window.ASSET_SB.pullPerms){
+      const d = await window.ASSET_SB.pullPerms('asset_certs');
+      if (d && typeof d === 'object') CERTS_DB = d;
+    }
+  } catch (e) {}
+  return CERTS_DB;
+}
+function pushCertsDb(){
+  try {
+    if (window.ASSET_SB && window.ASSET_SB.pushPermsKey) return window.ASSET_SB.pushPermsKey('asset_certs', CERTS_DB);
+  } catch (e) {}
+  return Promise.resolve(false);
+}
+
+function boxSpecHtml(p){
+  const bs = p.boxSpec || {};
+  const items = bs.items || [];
+  const rows = items.length
+    ? items.map(it => '<tr>'
+        + '<td>' + esc(it.name || p.name) + '</td>'
+        + '<td>' + esc(it.upc || p.upc || '') + '</td>'
+        + '<td>' + esc(it.spec || p.spec || '') + '</td>'
+        + '<td>' + esc(it.model || '') + '</td>'
+        + '<td>' + esc(it.perBox != null ? it.perBox : '') + '</td>'
+        + '<td>' + esc(it.size || '') + '</td>'
+        + '<td>' + esc(it.gross != null ? it.gross : '') + '</td>'
+        + '</tr>').join('')
+    : '';
+  return '<div class="card node" id="boxSpecCard">'
+    + '<div class="section-title">箱规信息</div>'
+    + '<div class="note">箱规由供应链以<b>表格（Excel / CSV）</b>提供：目前支持上传表格导入（商品名称 / 商品条码 / 规格 / 型号 / 装箱数 / 外箱尺寸 / 毛重）。</div>'
+    + (items.length
+        ? '<table class="boxspec-tbl"><thead><tr><th>商品名称</th><th>商品条码</th><th>规格</th><th>型号</th><th>装箱数</th><th>外箱尺寸</th><th>毛重</th></tr></thead><tbody>'+rows+'</tbody></table>'
+          + '<div class="note">来源：' + esc(bs.source || '—') + ' · 更新 ' + esc(bs.updated || '—') + '</div>'
+        : '<div class="asset-ph">'+icon('image',20)+'<span>尚未导入箱规表格</span></div>')
+    + '<div class="btn-row"><button class="btn tiny" id="boxSpecImport">'+icon('inbox',12)+'导入箱规表格</button>'
+    +   (items.length ? '<button class="btn tiny" id="boxSpecClear">清除箱规</button>' : '')
+    + '</div>'
+    + '</div>';
+}
+/* 轻量 XLSX 读取（无第三方库）：解 zip → 读 sharedStrings.xml + xl/worksheets/sheet1.xml → 返回二维数组
+   只支持 .xlsx（Office Open XML）；.csv 走 readCsvRows。 */
+async function readXlsxRows(arrayBuffer){
+  const u8 = new Uint8Array(arrayBuffer), dv = new DataView(arrayBuffer);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65535); i--){
+    if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('不是有效的 xlsx 文件');
+  const total = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder('utf-8');
+  const entries = {};
+  for (let k = 0; k < total; k++){
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const compSize = dv.getUint32(off + 20, true);
+    const nameLen = dv.getUint16(off + 28, true);
+    const extraLen = dv.getUint16(off + 30, true);
+    const commentLen = dv.getUint16(off + 32, true);
+    const localOff = dv.getUint32(off + 42, true);
+    const name = dec.decode(u8.subarray(off + 46, off + 46 + nameLen));
+    entries[name] = {method, compSize, localOff};
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  const readEntry = async (name) => {
+    const e = entries[name]; if (!e) return '';
+    const lo = e.localOff;
+    const ln = dv.getUint16(lo + 26, true), lex = dv.getUint16(lo + 28, true);
+    const start = lo + 30 + ln + lex;
+    const comp = u8.subarray(start, start + e.compSize);
+    if (e.method === 0) return dec.decode(comp);
+    if (e.method === 8){
+      const ds = new DecompressionStream('deflate-raw');
+      const buf = await new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer();
+      return dec.decode(new Uint8Array(buf));
+    }
+    throw new Error('不支持的压缩方式');
+  };
+  const sharedXml = await readEntry('xl/sharedStrings.xml');
+  const shared = [];
+  if (sharedXml){
+    const siRe = /<si[\s>][\s\S]*?<\/si>/g; let m;
+    while ((m = siRe.exec(sharedXml))){
+      const t = m[0].replace(/<rPh[\s\S]*?<\/rPh>/g, '');
+      const parts = []; const tRe = /<t[^>]*>([\s\S]*?)(?:<\/t>|$)/g; let mm;
+      while ((mm = tRe.exec(t))) parts.push(mm[1]);
+      shared.push(parts.join('').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'"));
+    }
+  }
+  let sheetName = Object.keys(entries).find(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n));
+  if (!sheetName) throw new Error('找不到工作表');
+  const sheetXml = await readEntry(sheetName);
+  const rows = [];
+  const rowRe = /<row[^>]*>([\s\S]*?)<\/row>/g; let rm;
+  while ((rm = rowRe.exec(sheetXml))){
+    const cells = []; const cRe = /<c[^>]*?(?:\s+t="([^"]*)")?[^>]*>([\s\S]*?)<\/c>/g; let cm;
+    while ((cm = cRe.exec(rm[1]))){
+      const t = cm[1] || ''; const inline = cm[2];
+      let val = '';
+      if (t === 's'){ const m = /<v>(\d+)<\/v>/.exec(inline); val = m ? (shared[+m[1]] || '') : ''; }
+      else if (t === 'inlineStr'){ const m = /<t[^>]*>([\s\S]*?)<\/t>/.exec(inline); val = m ? m[1] : ''; }
+      else { const m = /<v>([\s\S]*?)<\/v>/.exec(inline); val = m ? m[1] : ''; }
+      cells.push(val);
+    }
+    if (cells.length) rows.push(cells);
+  }
+  return rows;
+}
+/* CSV 读取（支持逗号或 Tab 分隔，引号转义） */
+function readCsvRows(text){
+  const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+  const delim = (lines[0] || '').indexOf('\t') !== -1 && (lines[0] || '').indexOf(',') === -1 ? '\t' : ',';
+  return lines.map(line => {
+    const out = []; let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++){
+      const ch = line[i];
+      if (inQ){ if (ch === '"'){ if (line[i+1] === '"'){ cur += '"'; i++; } else inQ = false; } else cur += ch; }
+      else { if (ch === '"') inQ = true; else if (ch === delim){ out.push(cur); cur = ''; } else cur += ch; }
+    }
+    out.push(cur);
+    return out;
+  });
+}
+/* 把 xlsx / csv 表格 → 箱规 items（按表头关键词匹配列，支持「商品条码 / 规格 / 型号 / 装箱数 / 外箱尺寸 / 毛重」） */
+function boxSpecFromRows(rows, filename){
+  if (!rows || !rows.length) return null;
+  /* 找表头行：包含「商品名称」或「条码」关键词的行 */
+  let hIdx = 0;
+  for (let i = 0; i < Math.min(rows.length, 6); i++){
+    const t = rows[i].join(' ');
+    if (/商品名称|条码|规格|型号|装箱|毛重/.test(t)){ hIdx = i; break; }
+  }
+  const head = (rows[hIdx] || []).map(x => String(x || '').replace(/\s+/g, ''));
+  const find = (...keys) => { for (let i = 0; i < head.length; i++){ if (keys.some(k => head[i].indexOf(k) !== -1)) return i; } return -1; };
+  const cName = find('商品名称', '名称', '品名');
+  const cUpc = find('条码', 'UPC', '商品多条码');
+  const cSpec = find('规格');
+  const cModel = find('型号');
+  const cPer = find('装箱', '箱规', '每箱');
+  const cSize = find('外箱尺寸', '尺寸');
+  const cGross = find('毛重', '重量');
+  const items = [];
+  for (let i = hIdx + 1; i < rows.length; i++){
+    const r = rows[i] || [];
+    if (!r.some(x => String(x || '').trim())) continue;
+    items.push({
+      name: cName >= 0 ? String(r[cName] || '').trim() : '',
+      upc: cUpc >= 0 ? String(r[cUpc] || '').trim() : '',
+      spec: cSpec >= 0 ? String(r[cSpec] || '').trim() : '',
+      model: cModel >= 0 ? String(r[cModel] || '').trim() : '',
+      perBox: cPer >= 0 ? String(r[cPer] || '').trim() : '',
+      size: cSize >= 0 ? String(r[cSize] || '').trim() : '',
+      gross: cGross >= 0 ? String(r[cGross] || '').trim() : ''
+    });
+  }
+  if (!items.length) return null;
+  return {items, source: filename || '', updated: fmtTime()};
+}
+
 function renderDetail(){
   const p = PRODUCTS.find(x => x.id === state.pid) || PRODUCTS[0];
   const keys = Object.keys(p.ch);
@@ -4709,8 +5022,8 @@ function renderDetail(){
     + '<div class="node-head"><span class="section-title">创意部交付素材</span>'
     +   '<span class="tag mute">主图 / 详情图 / 标签 JPG</span><span class="spacer"></span>'
     +   (assetsEditing
-        ? '<button class="btn" data-pkg-dl>'+icon('inbox',14)+'打包下载（ZIP）</button><span class="tag warn">素材编辑中</span><button class="btn" id="cancelEdit">取消</button><button class="btn primary" id="saveAssets">'+icon('check',14)+'保存素材</button>'
-        : '<button class="btn" data-pkg-dl>'+icon('inbox',14)+'打包下载（ZIP）</button><button class="btn primary" style="padding:11px 22px" data-edit-assets>'+icon('image',14)+'管理素材（替换 / 删除 / 拖拽添加）</button><button class="btn" id="applyAssets">'+icon('inbox',14)+'申请补图</button><button class="btn" data-go-trash>'+icon('inbox',14)+'回收站（'+trashActive().length+'）</button>')
+        ? '<button class="btn" data-pkg-dl>'+icon('inbox',14)+'下载全部素材</button><span class="tag warn">素材编辑中</span><button class="btn" id="cancelEdit">取消</button><button class="btn primary" id="saveAssets">'+icon('check',14)+'保存素材</button>'
+        : '<button class="btn" data-pkg-dl>'+icon('inbox',14)+'下载全部素材</button><button class="btn primary" style="padding:11px 22px" data-edit-assets>'+icon('image',14)+'管理素材（替换 / 删除 / 拖拽添加）</button><button class="btn" id="applyAssets">'+icon('inbox',14)+'申请补图</button><button class="btn" data-go-trash>'+icon('inbox',14)+'回收站（'+trashActive().length+'）</button>')
     + '</div>'
     + assetGroupHtml('主图', 'main', p.assets.main, need.main, p)
     + assetGroupHtml('详情图', 'detail', p.assets.detail, need.detail, p)
@@ -4718,7 +5031,7 @@ function renderDetail(){
     + (assetsEditing
         ? '<div class="asset-ocr-hint" id="assetOcrHint" hidden></div>'
         + '<div class="note">素材管理：点击 <b>替换</b> 换图、<b>删除</b> 移入回收站、<b>添加</b> 或直接拖拽图片到分组补传；<b>给「标签 JPG」分组添加 / 替换 / 拖入标签图时会自动识别 UPC、执行标准、SC、配料表</b>，识别结果保存后写回产品（仅填空值）。删除的素材可在右上角回收站恢复。</div>'
-        : '<div class="note">素材命名规范：<b>UPC_类型_序号.jpg</b>（例：'+esc(p.upc)+'_主图_01.jpg）；第 1 张主图为带王冠标记的<b>白底主图</b>；主图/详情图里标签没拍全时，用 <b>'+esc(p.upc)+'_标签_01.jpg</b> 单独上传完整标签图。点击 <b>管理素材</b> 可替换、删除、拖拽添加；删除的素材会进入回收站并记录删除人，支持恢复。批量补图可到「03 批量入库 → 素材批量入库」。</div>')
+        : '')
     + '</div>';
 
   /* 标签信息（可编辑） */
@@ -4736,12 +5049,6 @@ function renderDetail(){
       +   '<button class="btn primary" id="saveBasic">'+icon('check',14)+'保存基础信息</button></div>'
       + '</div>';
   } else {
-    const ing = p.ingredients
-      ? '<div class="v">'+esc(p.ingredients)+'</div>'
-      : '<div class="v"><span class="tag warn">待补录 · 编辑补全</span></div>';
-    const sell = p.sellpoint
-      ? '<div class="v">'+esc(p.sellpoint)+'</div>'
-      : '<div class="v"><span class="tag warn">待提炼 · 属性→利益点</span></div>';
     /* 标签图（label JPG）：让运营在「标签信息」区能直接看到标签原图，核对 UPC/执行标准 */
     const labelImgSrc = (p.assets && p.assets.label) ? assetSrc(p, 'label', 0) : '';
     const labelThumb = labelImgSrc
@@ -4754,22 +5061,7 @@ function renderDetail(){
       + '<div class="node-head"><span class="section-title">标签信息</span><span class="tag brand">来自标签批量入库</span><span class="spacer"></span>'
       +   '<button class="btn" data-edit-basic>'+icon('plus',14)+'编辑基础信息</button></div>'
       + labelThumb
-      + '<div class="kv">'
-      +   '<div class="k">商品名称</div><div class="v">'+esc(p.name)+'</div>'
-      +   '<div class="k">货号</div><div class="v">'+esc(p.id)+'</div>'
-      +   '<div class="k">UPC 条形码</div><div class="v" style="font-family:ui-monospace,Consolas,monospace">'+(p.upc ? esc(p.upc) : '<span class="upc-none">无 UPC · 标签无条码，待补录</span>')+'</div>'
-      +   '<div class="k">品类</div><div class="v">'+esc(p.cat)+'</div>'
-      +   '<div class="k">净含量</div><div class="v">'+esc(p.spec)+'</div>'
-      +   '<div class="k">保质期</div><div class="v">'+esc(p.shelfLife)+'</div>'
-      +   '<div class="k">配料表</div>'+ing
-      +   '<div class="k">致敏物质</div><div class="v">'+esc(p.allergen || '无')+'</div>'
-      +   '<div class="k">贮存条件</div><div class="v">'+esc(p.storage)+'</div>'
-      +   '<div class="k">执行标准</div><div class="v">'+esc(p.std)+'</div>'
-      +   '<div class="k">SC 许可</div><div class="v">'+esc(p.sc)+'</div>'
-      +   '<div class="k">产地</div><div class="v">'+esc(p.origin)+'</div>'
-      +   '<div class="k">生产商</div><div class="v">'+esc(p.maker)+'</div>'
-      +   '<div class="k">核心卖点</div>'+sell
-      + '</div></div>';
+      + '<div class="kv">' + kvRowsHtml(p) + '</div></div>';
   }
 
   const chips = CH_KEYS.map(k => {
@@ -4777,13 +5069,8 @@ function renderDetail(){
     return '<button class="chip'+(k === tab ? ' active' : '')+(has ? '' : ' off')+'" data-chtab="'+k+'">'
       + CH[k].name+(has ? '' : ' · 未标注')+'</button>';
   }).join('');
-  const chHtml =
-    '<div class="card node">'
-    + '<div class="node-head"><span class="section-title">渠道上架信息</span><span class="tag mute">按渠道规则逐项校验</span></div>'
-    + '<div class="chips">'+chips+'</div>'
-    + '<div class="note">校验维度：基础信息 · 素材要求 · 资质合规 · 供货与入仓（'+esc(CH[tab].name)+' 上架规则）</div>'
-    + (p.ch[tab] ? chTabBodyHtml(p, tab) : chEmptyHtml(p, tab))
-    + '</div>';
+  /* 渠道上架信息板块已按用户要求删除（渠道相关操作保留在右侧「UPC 码 · 渠道标注」与「渠道上架包」视图） */
+  const chHtml = '';
 
   /* 右侧：UPC 标注 + 进度 + 定价测算 + 创意部对接 */
   const toggles = CH_KEYS.map(k => {
@@ -4846,7 +5133,7 @@ function renderDetail(){
     +   '<button class="btn primary" data-copylist="'+tab+'"'+(p.ch[tab] ? '' : ' disabled')+'>'+icon('copy',14)+'复制上架信息</button>'
     + '</div></div>'
     + '<div class="detail-grid">'
-    +   '<div class="col-stack">'+assetsHtml+labelHtml+chHtml+'</div>'
+    +   '<div class="col-stack">'+assetsHtml+labelHtml+chHtml+certsCardHtml(p)+'</div>'
     +   '<div class="col-stack">'
     +     '<div class="card node">'
     +       '<div class="section-title">UPC 码 · 渠道标注</div>'
@@ -4854,14 +5141,7 @@ function renderDetail(){
     +       '<div class="ch-toggles">'+toggles+'</div>'
     +       '<div class="note">UPC 是资产唯一键：勾选渠道 = 把该产品标注到对应渠道上架队列；取消勾选即从该渠道移除。</div>'
     +     '</div>'
-    +     '<div class="card node">'
-    +       '<div class="section-title">渠道上架进度</div>'
-    +       progRows
-    +       '<div class="btn-row" style="margin-top:10px"><button class="btn" id="detailToChannel">'+icon('store',14)+'去渠道上架包查看 / 补全</button></div>'
-    +       (gap ? '<div class="note">素材缺口：<b>'+esc(gap)+'</b>，已同步到总览的「待创意部交付」清单。</div>' : '')
-    +     '</div>'
-    +     skuHtml
-    +     calcHtml
+    +     boxSpecHtml(p)
     +     '<div class="card node">'
     +       '<div class="section-title">创意部对接</div>'
     +       '<div class="link-item">'+icon('image',14)+'<button class="txt" id="specBtn">素材交付规范（主图 / 详情图 / 标签 JPG）</button></div>'
@@ -4954,6 +5234,78 @@ function renderDetail(){
   v.querySelectorAll('[data-go-trash]').forEach(el => el.addEventListener('click', () => go({view:'trash'})));
   const toChan = v.querySelector('#detailToChannel');
   if (toChan) toChan.addEventListener('click', () => go({view:'channels', chanSel:state.chTab && p.ch[state.chTab] ? state.chTab : (Object.keys(p.ch)[0] || 'pdd')}));
+  /* 箱规表格导入（xlsx / csv）/ 清除 */
+  const bsImport = v.querySelector('#boxSpecImport');
+  if (bsImport) bsImport.addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    inp.style.position = 'fixed'; inp.style.opacity = '0'; inp.style.pointerEvents = 'none';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', async () => {
+      const f = (inp.files || [])[0];
+      if (inp.parentNode) document.body.removeChild(inp);
+      if (!f){ toast('未选择箱规表格'); return; }
+      try {
+        const buf = await f.arrayBuffer();
+        const rows = /\.xlsx$/i.test(f.name) ? await readXlsxRows(buf) : readCsvRows(new TextDecoder('utf-8').decode(buf));
+        const bs = boxSpecFromRows(rows, f.name);
+        if (!bs){ toast('没有从表格里解析出箱规行（需包含 商品名称 / 商品条码 / 型号 等列）'); return; }
+        p.boxSpec = bs;
+        p.updated = fmtTimeShort();
+        syncProductCloud(p);
+        renderDetail();
+        toast('箱规已导入 ' + bs.items.length + ' 行（来源 ' + f.name + '），已保存并同步云端');
+      } catch (err) { toast('箱规表格解析失败：' + (err && err.message || err)); }
+    });
+    inp.click();
+  });
+  /* 供应商资质 / 质检报告：上传（PDF/JPG/PNG）与移除 */
+  v.querySelectorAll('[data-cert-up]').forEach(btn => btn.addEventListener('click', () => {
+    const kind = btn.getAttribute('data-cert-up');
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.pdf,application/pdf,.jpg,.jpeg,.png,image/*';
+    inp.style.position = 'fixed'; inp.style.opacity = '0'; inp.style.pointerEvents = 'none';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', async () => {
+      const f = (inp.files || [])[0];
+      if (inp.parentNode) document.body.removeChild(inp);
+      if (!f) return;
+      const isPdf = /\.pdf$/i.test(f.name || '');
+      const isImg = /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name || '');
+      if (!isPdf && !isImg){ toast('只支持 PDF / JPG / PNG'); return; }
+      if (f.size > 20 * 1024 * 1024){ toast('文件超过 20MB，请压缩后再上传'); return; }
+      toast('正在上传「' + f.name + '」到云端…');
+      try {
+        let path = '';
+        if (window.ASSET_SB && window.ASSET_SB.enabled && window.ASSET_SB.uploadImage){
+          /* 图片走 uploadImage；PDF 用同一个 storage 上传（image 文件名不影响存储，PDF 用 cert 目录） */
+          path = await window.ASSET_SB.uploadImage(f, p.id, 'cert', (p.id || 'cert') + '_' + kind + '_' + Date.now() + (isPdf ? '.pdf' : ''));
+        } else { path = 'local'; }
+        CERTS_DB[p.id] = CERTS_DB[p.id] || [];
+        CERTS_DB[p.id].push({id:'C' + Date.now(), kind: kind, name: f.name, path: path, ext: isPdf ? 'pdf' : 'img', by: (state.account && state.account.name) || '', at: fmtTime()});
+        await pushCertsDb();
+        renderDetail();
+        toast('已上传并绑定到 ' + p.name + '（' + certKindLabel(kind) + '）');
+      } catch (e) { toast('资质上传失败：' + (e && e.message || e)); }
+    });
+    inp.click();
+  }));
+  v.querySelectorAll('[data-cert-del]').forEach(btn => btn.addEventListener('click', () => {
+    const i = parseInt(btn.getAttribute('data-cert-del'), 10);
+    const arr = CERTS_DB[p.id] || [];
+    if (i < 0 || i >= arr.length) return;
+    const nm = arr[i].name;
+    if (!confirm('确定移除「' + nm + '」？')) return;
+    arr.splice(i, 1);
+    pushCertsDb();
+    renderDetail();
+    toast('已移除：' + nm);
+  }));
+  const bsClear = v.querySelector('#boxSpecClear');
+  if (bsClear) bsClear.addEventListener('click', () => {
+    if (!confirm('确定清除该产品的箱规信息？')) return;
+    p.boxSpec = null; p.updated = fmtTimeShort(); syncProductCloud(p); renderDetail(); toast('已清除箱规信息');
+  });
 
   /* 预览 */
   v.querySelectorAll('[data-labelimg]').forEach(el => el.addEventListener('click', () => {
@@ -5116,6 +5468,13 @@ function renderDetail(){
   });
 
   /* 编辑基础信息 */
+  v.querySelectorAll('[data-kvcopy]').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation();
+    const val = el.getAttribute('data-kvcopy') || '';
+    if (!val) return;
+    copyText(val);
+    toast('已复制：' + val.slice(0, 40));
+  }));
   v.querySelectorAll('[data-edit-basic]').forEach(el => el.addEventListener('click', () => {
     state.edit = 'basic';
     state.form = {name:p.name, spec:p.spec, cat:p.cat, cost:p.cost || '', sellpoint:p.sellpoint || '',
@@ -5534,10 +5893,14 @@ function openAddMemberModal(){
 
 function renderTeam(){
   const me = currentUser();
-  const rows = USERS.map(u => {
+  const isOwner = me.role === 'owner';
+  /* 权限隔离：只有管理员（owner）能看到全部成员并切换身份；
+     普通成员只能看到自己这一条，不能看到别人、不能切换为别人。 */
+  const visibleUsers = isOwner ? USERS : USERS.filter(u => u.id === me.id);
+  const rows = visibleUsers.map(u => {
     const rm = ROLE_META[u.role] || {name:u.role};
     const isMe = u.id === me.id;
-    const roleSel = '<select class="role-sel" data-role-user="'+u.id+'"'+(me.role !== 'owner' ? ' disabled' : '')+'>'
+    const roleSel = '<select class="role-sel" data-role-user="'+u.id+'"'+(isOwner ? '' : ' disabled')+'>'
       + Object.keys(ROLE_META).map(k => '<option value="'+k+'"'+(u.role === k ? ' selected' : '')+'>'+ROLE_META[k].name+'</option>').join('')
       + '</select>';
     return '<div class="team-row'+(isMe ? ' me' : '')+'">'
@@ -5547,8 +5910,8 @@ function renderTeam(){
       + '<div class="team-role">'+roleSel+'</div>'
       + '<div class="team-act">'
       +   '<span class="team-login">'+esc(u.username || '—')+'</span>'
-      +   (me.role === 'owner' ? '<button class="btn tiny" data-reset-pwd="'+u.id+'">重置密码</button>' : '')
-      +   '<button class="btn" data-switch-user="'+u.id+'">'+(isMe ? '当前身份' : '切换为此人')+'</button>'
+      +   (isOwner ? '<button class="btn tiny" data-reset-pwd="'+u.id+'">重置密码</button>' : '')
+      +   (isOwner ? '<button class="btn" data-switch-user="'+u.id+'">'+(isMe ? '当前身份' : '切换为此人')+'</button>' : '')
       + '</div>'
       + '</div>';
   }).join('');
@@ -5565,18 +5928,23 @@ function renderTeam(){
     +   '<span class="spacer"></span><button class="btn" id="changeMyPwd">修改我的密码</button></div>'
     +   '<div class="note">登录账号 <b>'+esc(me.username || me.account || '—')+'</b> · 登录后可在「团队与权限」由管理员调整角色与密码（写云端 ck_state.asset_auth / asset_perms）。</div>'
     + '</div>'
-    + '<div class="card node"><div class="node-head"><span class="section-title">团队成员</span><span class="tag mute">'+USERS.length+' 人</span>'
+    + '<div class="card node"><div class="node-head"><span class="section-title">'+(isOwner ? '团队成员' : '我的账号')+'</span><span class="tag mute">'+(isOwner ? (USERS.length + ' 人') : (me.role === 'editor' ? '编辑者' : '只读'))+'</span>'
     +   '<span class="spacer"></span>'
-    +   (me.role === 'owner' ? '<button class="btn primary" id="addMemberBtn">'+icon('plus',14)+'新增成员</button>' : '')
+    +   (isOwner ? '<button class="btn primary" id="addMemberBtn">'+icon('plus',14)+'新增成员</button>' : '')
     + '</div>'
     +   '<div class="team-list">'+rows+'</div>'
-    +   (me.role === 'owner' ? '<div class="note">新增成员会立即生成登录账号并写云端（ck_state.asset_auth），把账号密码发给对方即可登录。</div>' : '')
+    +   (isOwner
+        ? '<div class="note">新增成员会立即生成登录账号并写云端（ck_state.asset_auth），把账号密码发给对方即可登录。</div>'
+        : '<div class="note">你只能看到自己的账号；如需切换成员或调整权限，请联系管理员。</div>')
     + '</div>'
     + '<div class="card node" style="margin-top:24px"><div class="node-head"><span class="section-title">角色权限说明</span></div>'+permRows+'</div>';
 
   const v = byId('view');
   v.querySelectorAll('[data-switch-user]').forEach(btn => btn.addEventListener('click', () => {
+    /* 只有超级管理员可以切换为他人；普通成员不可自我切换身份 */
+    if (currentUser().role !== 'owner'){ toast('只有管理员可以切换成员身份'); return; }
     const id = btn.getAttribute('data-switch-user');
+    if (id === currentUser().id) return;
     if (setCurrentUser(id)){ renderTeam(); toast('当前操作人已切换为：' + currentUser().name); }
   }));
   /* 管理员新增成员（生成登录账号 + 密码，写云端） */
@@ -5772,8 +6140,38 @@ function startCloudSync(){
   window.addEventListener('online', () => refreshCloud(true));
   window.addEventListener('focus', () => { if (Date.now() - cloudPullAt > 4000) refreshCloud(true); });
 }
+/* 导航历史栈：任何界面都能点「返回上一级」回到来处（不刷新页面 → 不会丢登录态）
+   记录 {view, pid, chanSel}，只存最近 20 条 */
+const NAV_STACK = [];
+function pushNavSnapshot(){
+  try {
+    const snap = {view:state.view, pid:state.pid || null, chanSel:state.chanSel || null};
+    const top = NAV_STACK[NAV_STACK.length - 1];
+    if (top && top.view === snap.view && top.pid === snap.pid && top.chanSel === snap.chanSel) return;
+    NAV_STACK.push(snap);
+    if (NAV_STACK.length > 20) NAV_STACK.shift();
+  } catch (e) {}
+}
+function updateBackBtn(){
+  const b = byId('backBtn'); if (!b) return;
+  const canBack = state.view !== 'overview' && NAV_STACK.length > 1;
+  b.hidden = !canBack;
+}
+function goBack(){
+  if (NAV_STACK.length > 1){ NAV_STACK.pop(); }
+  const prev = NAV_STACK[NAV_STACK.length - 1] || {view:'overview'};
+  const patch = {view: prev.view || 'overview'};
+  if (prev.pid) patch.pid = prev.pid;
+  if (prev.chanSel) patch.chanSel = prev.chanSel;
+  /* go 内部会再 pushNavSnapshot，这里临时屏蔽，避免重复入栈 */
+  window.__suppressNavPush = true;
+  go(patch);
+  window.__suppressNavPush = false;
+}
 function go(patch){
   if (patch.view && patch.view !== 'overview') patch.focus = '';
+  /* 在改 view 之前先记录当前所在位置，再切换 */
+  if (!window.__suppressNavPush) pushNavSnapshot();
   Object.assign(state, patch);
   refreshCloud();
   state.edit = null; state.editCh = null; state.form = null;
@@ -5788,8 +6186,16 @@ function go(patch){
   else if (state.view === 'account') renderAccount();
   else if (state.view === 'team') renderTeam();
   else if (state.view === 'trash') renderTrash();
-  else renderDetail();
+  else {
+    renderDetail();
+    /* 进入产品详情：异步拉一次资质/质检报告（ck_state.asset_certs），回来再重绘 */
+    if (typeof pullCertsDb === 'function' && window.ASSET_SB && window.ASSET_SB.enabled !== false){
+      const _pid = state.pid;
+      pullCertsDb().then(() => { try { if (state.view === 'detail' && state.pid === _pid) renderDetail(); } catch (e) {} });
+    }
+  }
   bindDragDelete();
+  updateBackBtn();
   /* 异步补拉云端，保证五个模块切换时展示最新数据（不阻塞首屏） */
   try { if (typeof refreshCloud === 'function') refreshCloud(true); } catch (e) {}
   byId('view').scrollTop = 0;
@@ -5983,6 +6389,7 @@ async function imageBlobOf(src, kind, filename){
   const b = await (await fetch(src)).blob();
   return {blob:b, name: /^blob:/.test(src) ? base + extForType(b.type) : base + '.jpg'};
 }
+/* 详情页「下载全部素材」：按用户要求直接逐个下载图片文件（不再打包 ZIP） */
 async function downloadAssetPackage(p){
   const list = [];
   ['main', 'detail', 'label'].forEach(kind => {
@@ -5992,20 +6399,19 @@ async function downloadAssetPackage(p){
     }
   });
   if (!list.length){ toast('该商品暂无素材可下载'); return; }
-  toast('正在打包 ' + list.length + ' 张素材…');
-  const entries = [];
+  toast('正在下载 ' + list.length + ' 个文件…');
+  let ok = 0;
   for (const it of list){
     try {
       const r = await imageBlobOf(it.src, it.kind, it.name);
       if (!r || !r.blob) continue;
-      const buf = new Uint8Array(await r.blob.arrayBuffer());
-      entries.push({name: PKG_FOLDER[it.kind] + '/' + r.name, data:buf});
+      downloadBlob(r.blob, r.name);
+      ok++;
+      await new Promise(res => setTimeout(res, 180));   /* 间隔触发，避免浏览器拦截多文件下载 */
     } catch (e) {}
   }
-  if (!entries.length){ toast('打包失败：没有可下载的图片'); return; }
-  const zipName = safeFile('川珍_' + p.name + '_' + p.upc + '_素材包.zip');
-  downloadBlob(zipBlob(entries), zipName);
-  toast('已打包下载 ' + entries.length + ' 张：' + zipName);
+  if (!ok) { toast('下载失败：没有可下载的图片'); return; }
+  toast('已开始下载 ' + ok + ' 个文件（如被浏览器拦截，请允许本站多文件下载）');
 }
 async function downloadIntakePackage(){
   const items = assetFileItems().filter(it => it.sel);
@@ -6195,6 +6601,12 @@ function handleTrashDrop(payload){
 }
 function bindShell(){
   bindAssetPreviewModal();
+  /* 返回上一级：回溯上一个视图，不刷新页面 */
+  const backBtn = byId('backBtn');
+  if (backBtn) backBtn.addEventListener('click', goBack);
+  /* 初始化历史栈：当前在资产总览 */
+  if (!NAV_STACK.length) NAV_STACK.push({view: state.view || 'overview', pid:null, chanSel:null});
+  updateBackBtn();
   byId('view').addEventListener('click', e => {
     const b = e.target.closest('[data-demo]');
     if (b) toast('原型演示：' + (b.getAttribute('data-demo') || b.textContent.trim().replace(/\s+/g, '')));
@@ -6258,6 +6670,12 @@ function bindShell(){
     if (e.key === 'Enter'){ e.preventDefault(); doTopSearch(); }
   });
   byId('topSearchBtn').addEventListener('click', doTopSearch);
+  /* 顶栏搜索：清空按钮（整体删除 ×）+ 有内容才显示 */
+  const topClear = byId('topSearchClear');
+  const syncTopClear = () => { if (topClear) topClear.hidden = !topSearch.value; };
+  topSearch.addEventListener('input', syncTopClear);
+  if (topClear) topClear.addEventListener('click', () => { topSearch.value = ''; syncTopClear(); topSearch.focus(); });
+  syncTopClear();
   document.addEventListener('keydown', e => {
     if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){
       e.preventDefault(); topSearch.focus();
@@ -6346,7 +6764,8 @@ window.ASSET_SB = {
   function pickCols(p) { return {
     id: p.id, upc: p.upc || '', name: p.name || '', short: p.short || '', cat: p.cat || '', spec: p.spec || '',
     hue: typeof p.hue === 'number' ? p.hue : 14,
-    sellpoint: p.sellpoint || '', cost: p.cost || '', size: p.size || '', weight: p.weight || '', carton: p.carton || '',
+    sellpoint: p.sellpoint || '', cost: p.cost || '', size: p.size || '', weight: p.weight || '',
+    carton: p.boxSpec ? ('BOXSPEC:' + JSON.stringify(p.boxSpec)) : (p.carton || ''),
     skus: p.skus || [], ingredients: p.ingredients || '', allergen: p.allergen || '', shelf_life: p.shelfLife || '',
     storage: p.storage || '', std: p.std || '', sc: p.sc || '', maker: p.maker || '', origin: p.origin || '',
     assets: p.assets || { main: 0, detail: 0, label: 0 },
@@ -6355,11 +6774,17 @@ window.ASSET_SB = {
     updated_at: new Date().toISOString()
   }; }
   function rowToProduct(r) {
+    let boxSpec = null, carton = r.carton || '';
+    if (carton.indexOf('BOXSPEC:') === 0){
+      try { boxSpec = JSON.parse(carton.slice(8)); carton = ''; } catch (e) { boxSpec = null; }
+    }
     return Object.assign({}, r, {
       shelfLife: r.shelf_life || '',
       assets: r.assets || { main: 0, detail: 0, label: 0 },
       imgs: r.imgs || { main: [], detail: [], label: [] },
-      ch: r.ch || {}
+      ch: r.ch || {},
+      boxSpec: boxSpec,
+      carton: carton
     });
   }
   async function pullProducts() {
