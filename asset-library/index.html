@@ -8095,6 +8095,8 @@ window.ASSET_SB = {
 };
 (function (S) {
   function base() { return S.url.replace(/\/+$/, ''); }
+  /* R25：云端关闭（测试 / 离线）时所有写请求直接拒绝，防止测试数据写到线上 */
+  function cloudOff(){ return S.enabled === false; }
   function headers(extra) {
     return Object.assign({
       apikey: S.key,
@@ -8116,6 +8118,8 @@ window.ASSET_SB = {
   }
   async function req(path, opt) {
     opt = opt || {};
+    /* R25 防护：云端关闭（测试 / 离线）时读写都直接失败，绝不碰线上数据 */
+    if (S.enabled === false){ var e0 = new Error('云端已关闭'); e0.code = 'off'; throw e0; }
     var r = await fetch(base() + '/rest/v1/' + path, {
       method: opt.method || 'GET',
       headers: headers(opt.headers),
@@ -8194,6 +8198,7 @@ window.ASSET_SB = {
   }
   async function pushPermsKey(key, data) {
     try {
+      if (cloudOff()) return false;
       await req('ck_state', {
         method: 'POST', body: JSON.stringify({ key: key, value: data }),
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }
@@ -8203,6 +8208,7 @@ window.ASSET_SB = {
   }
   async function pushPerms(data) {
     try {
+      if (cloudOff()) return false;
       await req('ck_state', {
         method: 'POST', body: JSON.stringify({ key: 'asset_perms', value: data }),
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }
@@ -8221,6 +8227,7 @@ window.ASSET_SB = {
   }
   async function pushTrash(data) {
     try {
+      if (cloudOff()) return false;
       await req('ck_state', {
         method: 'POST', body: JSON.stringify({ key: 'asset_trash', value: data }),
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }
