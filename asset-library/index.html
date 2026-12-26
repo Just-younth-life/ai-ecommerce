@@ -8422,8 +8422,10 @@ function initLoginGate(){
       e.preventDefault(); submit();
     }
   });
-  /* 已登录（localStorage 有登录态）直接进主界面，否则显示登录页；刷新后保持当前所在页面 */
-  const _li = loggedInUser();
+  /* 已登录（localStorage 有登录态）直接进主界面，否则显示登录页；刷新后保持当前所在页面。
+     R25：同步云端期间用户可能已登录 → 只要登录键在，就别再 showLogin 把登录页弹回来 */
+  var _li = loggedInUser();
+  if (!_li){ try { var lk0 = localStorage.getItem(AUTH_LS_KEY); if (lk0) _li = USERS.find(function(u){ return u.id === lk0; }) || null; } catch (e0) {} }
   if (_li){ try { setCurrentUser(_li.id); } catch (e) {} hideLogin(); }
   else { showLogin(); }
 }
