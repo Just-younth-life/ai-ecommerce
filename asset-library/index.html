@@ -7882,6 +7882,28 @@ function showLogin(){
   const lv = byId('loginView'); if (lv) lv.hidden = false;
   const app = document.querySelector('.app'); if (app) app.style.display = 'none';
   const u = byId('loginUser'); if (u) setTimeout(() => { try { u.focus(); } catch (e) {} }, 30);
+  /* 每次显示登录页都确保云端账号表已同步（幂等，失败不影响显示） */
+  try { if (typeof syncAuthFromCloud === 'function') syncAuthFromCloud(); } catch (e) {}
+}
+/* 同步云端账号/权限到本地 USERS（幂等）：bootAuth 与 showLogin 都会调 */
+function syncAuthFromCloud(){
+  if (window.__authSyncing) return Promise.resolve(true);
+  if (!window.ASSET_SB || !window.ASSET_SB.pullPerms){ window.__authReady = true; return Promise.resolve(true); }
+  window.__authSyncing = true;
+  return Promise.all([
+    Promise.resolve(window.ASSET_SB.pullPerms('asset_auth')).catch(function(){ return null; }),
+    Promise.resolve(window.ASSET_SB.pullPerms('asset_perms')).catch(function(){ return null; })
+  ]).then(function(res){
+    var auth = res[0], perms = res[1];
+    try { if (auth) applyAuthFromCloud(auth); } catch (e) {}
+    try { if (perms) applyPermsFromCloud(perms); } catch (e) {}
+    window.__authReady = true;
+    try { window.__authSyncing = false; } catch (e) {}
+    return true;
+  }).catch(function(){
+    try { window.__authSyncing = false; } catch (e) {}
+    return false;
+  });
 }
 function hideLogin(){
   const lv = byId('loginView'); if (lv) lv.hidden = true;
@@ -7964,40 +7986,24 @@ function initLoginGate(){
 /* 先同步初始化登录门禁（按钮/回车立刻可用），再异步从云端拉账号密码与权限。
    这样即便云端请求慢，用户也能立即输入并登录，不会被「延迟 showLogin」踢回登录页。 */
 initLoginGate();
-/* 启动同步云端账号：兼容老浏览器（不用 async/await），拉 asset_auth + asset_perms 后合并到 USERS */
+/* 启动同步云端账号：兼容老浏览器（不用 async/await） */
 (function bootAuth(){
   window.__authReady = false;
   function finishAuth(){ window.__authReady = true;
-      /* 云端返回后，只有「当前未登录」时才需要按门禁重新显示登录页；已登录绝不能重置界面 */
-      var li = loggedInUser();
-      if (!li) {
-        var lv = byId('loginView'); if (lv && lv.hidden) showLogin();
-      } else {
-        try { setCurrentUser(li.id); } catch (e) {}
-        var lv2 = byId('loginView'); if (lv2 && !lv2.hidden) hideLogin();
-      }
+    var li = loggedInUser();
+    if (!li) {
+      var lv = byId('loginView'); if (lv && lv.hidden) showLogin();
+    } else {
+      try { setCurrentUser(li.id); } catch (e) {}
+      var lv2 = byId('loginView'); if (lv2 && !lv2.hidden) hideLogin();
+    }
   }
   try {
-    if (!window.ASSET_SB || !window.ASSET_SB.pullPerms){ finishAuth(); return; }
-    Promise.all([
-      Promise.resolve(window.ASSET_SB.pullPerms('asset_auth')).catch(function(){ return null; }),
-      Promise.resolve(window.ASSET_SB.pullPerms('asset_perms')).catch(function(){ return null; })
-    ]).then(function(res){
-      var auth = res[0], perms = res[1];
-      if (auth) applyAuthFromCloud(auth);
-      if (perms) applyPermsFromCloud(perms);
-    }).catch(function(){}).then(function(){
-      window.__authReady = true;
-      /* 云端返回后，只有「当前未登录」时才需要按门禁重新显示登录页；已登录绝不能重置界面 */
-      var li = loggedInUser();
-      if (!li) {
-        var lv = byId('loginView'); if (lv && lv.hidden) showLogin();
-      } else {
-        try { setCurrentUser(li.id); } catch (e) {}
-        var lv2 = byId('loginView'); if (lv2 && !lv2.hidden) hideLogin();
-      }
-    });
-  } catch (e) { window.__authReady = true; }
+    if (typeof syncAuthFromCloud === 'function'){
+      var p = syncAuthFromCloud();
+      if (p && p.then) p.then(finishAuth); else finishAuth();
+    } else finishAuth();
+  } catch (e) { finishAuth(); }
 })();
 </script>
 </body>
