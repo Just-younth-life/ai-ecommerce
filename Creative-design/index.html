@@ -2914,18 +2914,24 @@ function wbShowLogin(){
   var go=async function(){
     var un=document.getElementById('wbLgUser').value.trim(), pw=document.getElementById('wbLgPass').value;
     var msg=document.getElementById('wbLgMsg');
-    if(!un){msg.textContent='请输入账号';return}
-    if(!pw){msg.textContent='请输入密码';return}
-    if(!WB_AUTH._loaded){await wbLoadAuthCloud()}
-    const _lu=un.toLowerCase();var u=WB_AUTH.users.find(function(x){return (String(x.username||'').toLowerCase()===_lu)||(String(x.name||'').toLowerCase()===_lu)||(String(x.account||'').toLowerCase()===_lu)});
-    if(!u){msg.textContent='账号不存在：'+un;return}
-    if(u.password!==pw){msg.textContent='密码错误';return}
-    WB_AUTH.curId=u.id;
-    try{localStorage.setItem(WB_AUTH_LS,u.id)}catch(e){}
-    var box=document.getElementById('wbLogin'); if(box)box.remove();
-    wbApplyUser();
-    var label=(u.role==='admin'?'总管理员':(u.role==='ops'?'运营':'美工'));
-    toast('欢迎，'+u.name+'（'+label+'）');
+    try{
+      if(!un){msg.textContent='请输入账号';return}
+      if(!pw){msg.textContent='请输入密码';return}
+      msg.textContent='正在验证…';
+      await wbLoadAuthCloud();
+      /* 云端账号优先：按 username 精确匹配，再按 name/account 匹配；同名时优先账号完全一致的那条 */
+      const _lu=un.toLowerCase();
+      var cands=WB_AUTH.users.filter(function(x){return (String(x.username||'').toLowerCase()===_lu)||(String(x.name||'').toLowerCase()===_lu)||(String(x.account||'').toLowerCase()===_lu)});
+      if(!cands.length){msg.textContent='账号不存在：'+un;return}
+      var u=cands.find(function(x){return String(x.password||'')===pw})||cands[0];
+      if(u.password!==pw){msg.textContent='密码错误（如忘记密码请联系管理员重置）';return}
+      WB_AUTH.curId=u.id;
+      try{localStorage.setItem(WB_AUTH_LS,u.id)}catch(e){}
+      var box=document.getElementById('wbLogin'); if(box)box.remove();
+      wbApplyUser();
+      var label=(u.role==='admin'?'总管理员':(u.role==='ops'?'运营':'美工'));
+      toast('欢迎，'+u.name+'（'+label+'）');
+    }catch(err){ msg.textContent='登录失败：'+String(err&&err.message||err).slice(0,60); }
   };
   setTimeout(function(){
     var b=document.getElementById('wbLgGo'); if(b)b.onclick=go;
@@ -3058,11 +3064,11 @@ function wbSlug(name){
   // 全中文无映射：用拼音字母+短时间戳，保证可登录
   return 'user'+String(Date.now()).slice(-5);
 }
-function wbPersistUsers(){
-  const payload={users:WB_AUTH.users.map(u=>({id:u.id,name:u.name,username:u.username,password:u.password})),updated:new Date().toISOString()};
+async function wbPersistUsers(){
   try{
+    const payload={users:WB_AUTH.users.map(u=>({id:u.id,name:u.name,username:u.username,password:u.password,role:u.role||'design'})),updated:new Date().toISOString()};
     localStorage.setItem('cz_wb_users',JSON.stringify(payload));
-    fetch('https://ybwwdogsduxizahjggtr.supabase.co/rest/v1/ck_state',{method:'POST',headers:{apikey:'sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT',Authorization:'Bearer sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT','Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key:'asset_auth',value:payload})}).catch(()=>{});
+    await fetch('https://ybwwdogsduxizahjggtr.supabase.co/rest/v1/ck_state',{method:'POST',headers:{apikey:'sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT',Authorization:'Bearer sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT','Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key:'asset_auth',value:payload})});
   }catch(e){}
 }
 function wbEditMember(id){
