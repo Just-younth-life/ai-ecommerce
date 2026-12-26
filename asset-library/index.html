@@ -344,6 +344,10 @@
   .boxspec-tbl th,.boxspec-tbl td{border:1px solid #000;padding:6px 8px;text-align:left;white-space:nowrap}
   .boxspec-tbl th{background:#000;color:#fff;font-size:11px;letter-spacing:.04em}
   .boxspec-tbl tbody tr:nth-child(even){background:#fafafa}
+  /* R25 箱规单条可复制 */
+  .boxspec-one{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+  .boxspec-val{flex:0 0 auto;font:800 20px/1.2 var(--font-mono,ui-monospace);letter-spacing:.02em;background:#fffdf6;border:2px solid #000;padding:8px 14px;user-select:all;cursor:text}
+  .boxspec-copy{flex:0 0 auto}
   /* 批量粘贴建档（R20）：整行复制粘贴 → 自动拆列拆分UPC/规格/箱规（列之间 Tab 或逗号；一行一个商品） */
   .np-paste{border:2px dashed #000;background:#fffdf6;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
   .np-paste textarea{width:100%;min-height:96px;border:2px solid #000;background:#fff;padding:10px 12px;font:600 13px/1.7 var(--font-sans);color:#000;resize:vertical;outline:none}
@@ -409,6 +413,25 @@
   .asset-edit .ae-btn.del:hover{background:var(--pink);border-color:var(--pink);color:#fff}
   .asset-add{aspect-ratio:4/3;border:2px dashed #000;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:background .2s ease,color .2s ease}
   .asset-add:hover{background:#000;color:#fff}
+  /* R25 渠道物料包 / 单张可编辑素材 */
+  .asset-pkg-badge{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.02em;border:1px solid #000;padding:1px 6px;background:#e9f7e9}
+  .asset-edit .ae-preview{border:0;padding:0;background:none;cursor:zoom-in;display:block;width:100%}
+  .asset-edit .ae-img{border:2px solid #000}
+  .asset-edit.ro .ae-img{opacity:.96}
+  .asset-edit .ae-acts{flex-wrap:wrap}
+  .asset-edit .ae-btn{padding:5px 6px;font-size:11px}
+  .ch-pkg-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .ch-pkg-tag{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;border:1px solid #000;padding:0 4px;background:#fff}
+  .ch-pkg-tag i{width:6px;height:6px;border-radius:50%;display:inline-block}
+  .pkg-bar{margin-bottom:0}
+  .pkg-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .pkg-chips .chip{display:inline-flex;align-items:center;gap:6px}
+  .chip-dot{width:8px;height:8px;display:inline-block;border-radius:50%}
+  .pkg-pick{border:2px dashed #000;background:#fffdf6;padding:8px 10px;margin:8px 0 10px;display:flex;flex-direction:column;gap:6px}
+  .pkg-pick .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .upload-rules{border-left:4px solid #000;padding-left:10px;margin:10px 0 0;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.6}
+  .upload-rules b{background:#fff3b0;padding:0 3px}
+  .ur-row{white-space:normal}
   /* 运营只读查看设计交付素材：卡片只预览 / 下载，不提供替换 / 删除 / 添加 */
   .asset-ro .asset{cursor:zoom-in}
   .asset-ro-badge{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:none;border:1px solid #000;padding:1px 6px;background:#fff}
@@ -2169,6 +2192,16 @@ function chTagsHtml(p){
   if (!keys.length) return '<span class="tag mute">未标注渠道</span>';
   return keys.map(k => '<span class="tag">'+CH[k].short+'</span>').join('');
 }
+/* R25：产品库每行显示该产品已建的渠道物料包（京东/天猫…各自一套），没有物料包的渠道不算 */
+function chPkgTagsHtml(p){
+  const cs = pkgCounts(p);
+  const ks = CH_KEYS.filter(k => cs[k]);
+  if (!ks.length) return '';
+  return '<span class="ch-pkg-tags">' + ks.map(k => {
+    const c = cs[k];
+    return '<span class="ch-pkg-tag" title="' + esc(CH[k].name) + ' 渠道物料包：主图 ' + c.main + ' / 详情 ' + c.detail + ' / 标签 ' + c.label + '"><i style="background:' + CH[k].dot + '"></i>' + esc(CH[k].short) + ' ' + c.main + '/' + c.detail + '</span>';
+  }).join('') + '</span>';
+}
 function assetMiniHtml(p, mainMin){
   const a = p.assets;
   const cell = (n, need) => '<b class="'+(n >= need ? '' : 'lack')+'">'+n+'</b>';
@@ -2956,6 +2989,62 @@ function parseAssetName(file){
   const kind = m[2].indexOf('主') === 0 ? 'main' : (m[2].indexOf('详') === 0 ? 'detail' : 'label');
   return {upc:m[1], kind, seq:m[3] || ''};
 }
+/* R25：素材文件归属判定（批量上传不混乱）
+   - 主图：文件名含「主图」，或不在 images 里且文件名形如 01-1.jpg / 02.jpg / 01.jpg
+   - 详情图：路径或文件名含 image / images / 详情 / 详情页（例：思其味孜然粒105克平盖260521/images/川珍孜然粒105g平盖详情_01.jpg）
+   - 标签：路径或文件名含 标签 / 包装 / label
+   - 白底首图：文件名含「白底」或「加包装」，或「主图自然风」这类主图展示图 → 排主图第 1 张 */
+function assetPathOf(u){
+  return String((u && (u.rel || u.name)) || '').replace(/\\/g, '/');
+}
+function assetKindByPath(rel){
+  const p = String(rel || '').replace(/\\/g, '/');
+  if (/(^|\/)images?\//i.test(p) || /详情页|详情图?/i.test(p)) return 'detail';
+  if (/标签|包装|\blabel\b/i.test(p)) return 'label';
+  return 'main';
+}
+function assetKindOfFile(rel, name){
+  const p = String(rel || '').replace(/\\/g, '/');
+  return assetKindByPath(p + '/' + String(name || ''));
+}
+/* 详情图顺序：按文件名 natSort（自然排序：2.jpg 在 10.jpg 前），不按原子上传顺序乱排 */
+function natCompare(a, b){
+  const sa = String(a || ''), sb = String(b || '');
+  const re = /(\d+)|(\D+)/g;
+  const xa = sa.match(re) || [], xb = sb.match(re) || [];
+  const n = Math.max(xa.length, xb.length);
+  for (let i = 0; i < n; i++){
+    const x = xa[i] || '', y = xb[i] || '';
+    if (!x || !y) return x ? 1 : (y ? -1 : 0);
+    const xn = /^\d+/.test(x), yn = /^\d+/.test(y);
+    if (xn && yn){
+      const d = parseInt(x, 10) - parseInt(y, 10);
+      if (d) return d;
+    } else {
+      const c = x < y ? -1 : (x > y ? 1 : 0);
+      if (c) return c;
+    }
+  }
+  return 0;
+}
+/* 白底首图判定：文件名里的信号词，或详情里第一张「白底 / 加包装」 */
+function isMainHeroName(name){
+  const b = String(name || '').replace(/\.[^.]+$/, '');
+  return /白底|加包装|主图自然风/.test(b);
+}
+/* 一张上传图片的归类（返回 {kind, seq, hero, why}；hero=是主图第 1 张白底） */
+function assetClassifyUpload(u){
+  const rel = assetPathOf(u), name = String(u.name || '');
+  const base = name.replace(/\.[^.]+$/, '');
+  let kind = assetKindOfFile(rel, name);
+  /* 文件名写明的「主图 / 详情 / 标签」优先级最高（如 干辣椒105g主图121.jpg） */
+  if (/主图/.test(base)) kind = 'main';
+  else if (/详情/.test(base)) kind = 'detail';
+  else if (/标签|包装/.test(base)) kind = 'label';
+  /* 主图第一张 = 白底产品 + 一个碗：优先找文件名带「白底 / 加包装」的 */
+  const hero = kind === 'main' && isMainHeroName(name);
+  return {kind, hero, why: (/(^|\/)images?\//i.test(rel) ? 'images 文件夹' : (hero ? '白底 / 加包装首图' : (kind === 'detail' ? '文件名含详情' : (kind === 'label' ? '文件名含标签' : '主图'))))};
+}
 const ASSET_KIND_NAME = {main:'主图', detail:'详情图', label:'标签 JPG'};
 /* 13 位 UPC 校验（EAN-13 校验位）：拼多多/天猫/京东条码基本都是 692 开头的 13 位 */
 function isValidUpc13(code){
@@ -3006,8 +3095,10 @@ function mainShowcaseHtml(items){
 function guessAssetForFile(file, batchPid){
   const raw = String(file || '');
   const base = raw.replace(/\.[^.]+$/, '');
-  let kind = 'main';
-  if (/详情|images|详情页/i.test(raw)) kind = 'detail';
+  const pth = raw.replace(/\\/g, '/');
+  let kind = assetKindOfFile(raw, raw);
+  if (/主图/.test(base)) kind = 'main';
+  else if (/详情|详情页/i.test(raw) || /(^|\/)images?\//i.test(pth)) kind = 'detail';
   else if (/标签|包装|label/i.test(raw)) kind = 'label';
   else if (/^\d+_\d+|^画板\s*\d+|^\d{1,2}\.jpg$/i.test(base) && batchPid) kind = 'detail';
   let mp = findProductForLabel(base);
@@ -3017,11 +3108,36 @@ function guessAssetForFile(file, batchPid){
     const bp = PRODUCTS.find(x => x.id === batchPid);
     if (bp){ mp = {p:bp}; by = '同批产品匹配'; }
   }
+  /* R25 单产品文件夹兜底：文件夹里只有 白底.jpg / 01-1.jpg / 02.jpg + images/ 这类通用命名，
+     整个文件夹只对应一个产品（同批只有一个产品，或当前只上传了一个产品的素材）→ 归到它 */
+  if (!mp || !mp.p){
+    const only = batchOnlyProduct();
+    if (only){ mp = {p:only}; by = '同文件夹匹配'; }
+  }
   if (!mp || !mp.p) return null;
   const seqM = base.match(/(\d{1,3})$/);
-  return {upc: mp.p.upc || '', kind, seq: seqM ? seqM[1] : '', guessed: true, pid: mp.p.id, pname: mp.p.name, by};
+  return {upc: mp.p.upc || '', kind, seq: seqM ? seqM[1] : '', guessed: true, pid: mp.p.id, pname: mp.p.name, by, hero: kind === 'main' && isMainHeroName(raw)};
 }
 /* 本批素材的主产品（按文件名能唯一匹配出来时） */
+/* R25：本批素材是否只对应一个产品（用于「白底.jpg / 01-1.jpg / 02.jpg」这类通用文件名的兜底归属） */
+function batchOnlyProduct(){
+  const ids = {};
+  (state.assetUploads || []).forEach(u => {
+    const rel = String(u.rel || '').replace(/\\/g, '/');
+    const parts = rel.split('/').filter(Boolean);
+    const folder = parts.length > 1 ? parts[parts.length - 2] : '';
+    const g = findProductForLabel(folder) || findProductForLabel(String(u.name || '').replace(/\.[^.]+$/, ''));
+    if (g && g.p) ids[g.p.id] = (ids[g.p.id] || 0) + 1;
+  });
+  const keys = Object.keys(ids);
+  if (keys.length !== 1){
+    /* 整批只上传了一个产品的文件（例如只拍了一个产品：白底.jpg + images/ 详情）→ 取该批唯一匹配到的产品 */
+    const one = batchMainPid();
+    if (one) return PRODUCTS.find(x => x.id === one) || null;
+    return null;
+  }
+  return PRODUCTS.find(x => x.id === keys[0]) || null;
+}
 function batchMainPid(){
   const ids = {};
   (state.assetUploads || []).forEach(u => {
@@ -3043,6 +3159,31 @@ function assetFileItems(){
   });
   return out;
 }
+/* R25：把一批上传统一按「文件夹 / 产品名 / 白底 / images 顺序」重排，返回按产品分组后的有序列表：
+   每组 {p, main:[...], detail:[...], label:[...]}，主图第 1 张 = 白底产品 + 碗，详情按文件名自然顺序（2 在 10 前）。 */
+function assetReorderUploads(){
+  const ups = state.assetUploads || [];
+  const bp = batchMainPid();
+  const groups = {};
+  ups.forEach((u, i) => {
+    const it = assetFileItems()[i];
+    if (!it || !it.data) return;
+    const p = it.data.pid ? PRODUCTS.find(x => x.id === it.data.pid) : PRODUCTS.find(x => x.upc === it.data.upc);
+    if (!p) return;
+    const cls = assetClassifyUpload(u);
+    if (!groups[p.id]) groups[p.id] = {p, main:[], detail:[], label:[]};
+    groups[p.id][cls.kind].push({u, i, rel:assetPathOf(u), hero:cls.hero, name:u.name});
+  });
+  Object.keys(groups).forEach(pid => {
+    const g = groups[pid];
+    /* 主图：白底 / 加包装的排第 1，其余按自然顺序 */
+    g.main.sort((a, b) => (b.hero ? 1 : 0) - (a.hero ? 1 : 0) || natCompare(a.name, b.name));
+    /* 详情：按用户给的 images 文件夹顺序 → 自然排序（不改变设计交付顺序） */
+    g.detail.sort((a, b) => natCompare(a.rel, b.rel) || natCompare(a.name, b.name));
+    g.label.sort((a, b) => natCompare(a.rel, b.rel));
+  });
+  return groups;
+}
 
 function replaceAssetFile(type, idx, file){
   const url = fileUrl(file);
@@ -3050,7 +3191,7 @@ function replaceAssetFile(type, idx, file){
     const u = state.assetUploads[idx];
     if (!u){ toast('文件不存在'); return; }
     try { URL.revokeObjectURL(u.url); } catch (e) {}
-    u.url = url; u.name = file.name; u.sel = true;
+    u.url = url; u.name = file.name; if (file._rel) u.rel = file._rel; u.sel = true;
   } else {
     state.assetHidden[type + ':' + idx] = true;
     state.assetUploads.push({name:file.name, url:url, sel:true});
@@ -3098,7 +3239,13 @@ function pvInfo(it){
   const d = it.d;
   const p = d ? (d.pid ? (PRODUCTS.find(x => x.id === d.pid) || null) : PRODUCTS.find(x => x.upc === d.upc)) : null;
   if (!d) return {txt:'命名不符合规范（需 UPC_类型_序号.jpg），也没能按产品名匹配', bad:true};
-  if (p) return {txt:p.name + ' · ' + ASSET_KIND_NAME[d.kind || 'main'] + (d.guessed ? '（按产品名自动匹配）' : ''), bad:false};
+  if (p){
+    const u = state.assetUploads && state.assetUploads[it.idx];
+    const cls = u ? assetClassifyUpload(u) : {kind:(d.kind || 'main'), hero:false, why:''};
+    const hero = (cls.kind === 'main' && cls.hero) ? ' · 白底首图' : '';
+    const seq = d.kind === 'detail' && d.seq ? '（第 ' + d.seq + ' 张）' : '';
+    return {txt:p.name + ' · ' + ASSET_KIND_NAME[cls.kind] + hero + seq + (d.guessed ? ' · ' + cls.why : ''), bad:false};
+  }
   return {txt:(d.upc ? 'UPC ' + d.upc + ' 未在资产库' : '没有匹配到产品') + (d.kind ? ' · ' + ASSET_KIND_NAME[d.kind] : ''), bad:true};
 }
 function renderAssetPreviewModal(){
@@ -3326,18 +3473,33 @@ function assetIntakeHtml(){
       + '<span class="note">把本批标签原图与主图 / 详情图 / 标签 JPG 按 UPC 合并到同一产品，张数与云端同步更新。</span></div>'
       + '</div>'
     : '';
+  /* R25 渠道物料包选择：本次上传的素材归到哪个渠道（不选 = 通用素材） */
+  const chPkgPick = '<div class="pkg-pick" id="assetPkgPick">'
+    + '<div class="section-title">这份物料属于哪个渠道？</div>'
+    + '<div class="chips">'
+    +   '<button type="button" class="ch-chip'+( !state.assetCh ? ' on' : '')+'" data-assetch="" aria-pressed="'+(!state.assetCh)+'"><span class="ck-box">'+( !state.assetCh ? icon('check',11) : '')+'</span>通用（所有渠道共用）</button>'
+    +   CH_KEYS.map(k => '<button type="button" class="ch-chip'+(state.assetCh === k ? ' on' : '')+'" data-assetch="'+k+'" aria-pressed="'+(state.assetCh === k)+'"><span class="ck-box">'+(state.assetCh === k ? icon('check',11) : '')+'</span>'+CH[k].name+'</button>').join('')
+    + '</div>'
+    + '<div class="note">一套物料只归属一个渠道：选了渠道 → 写入该渠道独立物料包（不影响其它渠道）；不选 → 写通用素材。例：京东超市的银耳主图/详情、天猫超市的孜然主图/详情各自一份。</div>'
+    + '</div>';
   const dropPanel = seriesHtml + '<div class="card scan-card">'
     + '<div class="section-title">上传主图 / 详情图 / 标签 JPG 文件包</div>'
+    + chPkgPick
     + '<div class="dropzone" id="assetDropzone" role="button" tabindex="0" aria-label="点击或拖拽上传主图、详情图、标签文件包">'+icon('image',24)
     +   '<div class="dz-t">把素材拖到这里，或点击选择</div></div>'
     + '<div class="btn-row"><button class="btn" id="assetFolderBtn" title="一次选中整个文件夹（可含两层子目录），带入里面所有 JPG / PNG">'+icon('inbox',14)+'上传整个文件夹</button>'
     +   '<button class="btn" id="assetZipBtn" title="选一个 .zip 压缩包，自动解压并带入里面的 JPG / PNG">'+icon('box',14)+'上传 ZIP 压缩包</button>'
     +   '<button class="btn" id="assetAddQuick">'+icon('plus',14)+'添加图片</button>'
     +   '<span class="spacer"></span><span class="note">上限 120 张/次 · 支持多层文件夹与 ZIP</span></div>'
+    + '<div class="note upload-rules">'
+    +   '<div class="ur-row"><b>主图</b>：文件名含「主图」或不在 images 里；<b>第 1 张 = 白底产品 + 一个碗</b>（文件名含「白底 / 加包装 / 主图自然风」的自动排首）。</div>'
+    +   '<div class="ur-row"><b>详情</b>：<b>images 文件夹</b>里的图（含 详情）按文件名自然顺序上传，不改变原顺序（2.jpg 在 10.jpg 前）。</div>'
+    +   '<div class="ur-row"><b>标签</b>：文件名含「标签 / 包装」，单独归入标签 JPG。上传后不在此处混合，各渠道物料包互不串。</div>'
+    + '</div>'
     + '<div class="btn-row"><button class="btn tiny" id="assetAllOn" title="全选">全选</button>'
     +   '<button class="btn tiny" id="assetAllOff" title="取消全选">取消全选</button>'
     +   '<span class="note">已选 <b>'+selN+'</b> / '+items.length+' 张</span><span class="spacer"></span>'
-    +   '<button class="btn primary" id="assetGo"'+(selN ? '' : ' disabled')+'>'+icon('scan',14)+'解析文件名并入库</button></div></div>';
+    +   '<button class="btn primary" id="assetGo"'+(selN ? '' : ' disabled')+'>'+icon('scan',14)+'解析并按顺序入库'+(state.assetCh ? '（'+CH[state.assetCh].name+'）' : '')+'</button></div></div>';
 
   const hasHidden = Object.keys(state.assetHidden || {}).length > 0;
   const listPanel = '<div class="card scan-card asset-list-card" id="assetListPanel">'
@@ -3376,39 +3538,60 @@ function toggleAssetAll(on){
 function applyAssetBatch(){
   if (!requireCan('import', '导入 / 归档素材')) return;
   try { closeAssetPreviewModal(); } catch (e) {}
+  const selCh = state.assetCh || '';   /* R25：本次上传归属的渠道物料包（空 = 通用素材，旧行为） */
   const items = assetFileItems().filter(it => it.sel);
   if (!items.length){ toast('请先选择要入库的素材文件'); return; }
   const res = [];
   const plan = {};
-  items.forEach(it => {
-    const d = it.data;
+  /* R25 按产品分组排序：主图白底/加包装第 1，详情按 images 自然顺序，标签按路径顺序 */
+  const groups = assetReorderUploads();
+  const ordered = [];
+  Object.keys(groups).forEach(pid => {
+    const g = groups[pid];
+    ['main', 'detail', 'label'].forEach(k => {
+      g[k].forEach(x => {
+        const it = items.find(y => y.type === 'upload' && y.idx === x.i);
+        if (it) ordered.push({it, hero:x.hero, kind:k});
+      });
+    });
+  });
+  /* 没归档到任何产品的（未匹配 / 非上传）按原顺序追加，统一报跳过 */
+  items.forEach(it => { if (!ordered.some(o => o.it === it)) ordered.push({it, kind:(it.data && it.data.kind) || 'main', hero:false}); });
+
+  ordered.forEach(o => {
+    const it = o.it, d = it.data;
     if (!d){ res.push({file:it.file, status:'skip', msg:'跳过：文件名不符合命名规范（UPC_主图 / 详情 / 标签_序号.jpg），也没能按产品名匹配到产品'}); return; }
-    /* 先按 UPC 匹配；非规范命名（guessAssetForFile）用 pid / 产品名匹配 */
     let p = d.pid ? PRODUCTS.find(x => x.id === d.pid) : (d.upc ? PRODUCTS.find(x => x.upc === d.upc) : null);
     if (!p){ res.push({file:it.file, status:'skip', data:d, msg:'跳过：' + (d.upc ? ('UPC ' + d.upc + ' 尚未入库，') : '') + '没匹配到产品，请先到「标签批量入库」完成新品入库，或把文件名改成 产品名/含UPC'}); return; }
+    const kind = o.kind;
     if (!plan[p.id]) plan[p.id] = {p, counts:{main:0, detail:0, label:0}, urls:{main:[], detail:[], label:[]}};
-    plan[p.id].counts[d.kind] += 1;
-    plan[p.id].urls[d.kind].push(it.thumb || null);
-    res.push({file:it.file, status:'ok', kind:d.kind, p, thumb:it.thumb || null, msg:'', __folder:!!(it.type === 'upload' && state.assetUploads[it.idx] && state.assetUploads[it.idx].folder)});
+    plan[p.id].counts[kind] += 1;
+    plan[p.id].urls[kind].push(it.thumb || null);
+    res.push({file:it.file, status:'ok', kind, p, thumb:it.thumb || null, msg:'', hero:!!o.hero,
+      __folder:!!(it.type === 'upload' && state.assetUploads[it.idx] && state.assetUploads[it.idx].folder)});
   });
   Object.keys(plan).forEach(pid => {
     const x = plan[pid], p = x.p;
-    const before = Object.assign({}, p.assets);
-    ['main', 'detail', 'label'].forEach(k => { p.assets[k] += x.counts[k]; });
-    const imgs = ensureImgs(p);
+    /* R25：选中渠道物料包 → 写入该渠道自己的物料包；否则写通用素材（旧行为不变） */
+    const target = selCh ? pkgEnsure(p, selCh) : ensureImgs(p);
+    const before = selCh ? {main:target.main.length, detail:target.detail.length, label:target.label.length} : Object.assign({}, p.assets);
+    if (!selCh){
+      ['main', 'detail', 'label'].forEach(k => { p.assets[k] += x.counts[k]; });
+    }
     ['main', 'detail', 'label'].forEach(k => {
-      x.urls[k].forEach((u, j) => { imgs[k][before[k] + j] = u; });
+      const arr = selCh ? (target[k] || (target[k] = [])) : ensureImgs(p)[k];
+      x.urls[k].forEach((u, j) => { arr.push(u); });
     });
     p.updated = fmtTimeShort();
-    if (window.ASSET_SB && window.ASSET_SB.enabled && x.counts.label){
-      try { p.assets.label = Math.max(p.assets.label || 0, 1); } catch (e) {}
-    }
     const parts = [];
     ['main', 'detail', 'label'].forEach(k => {
-      if (x.counts[k]) parts.push(ASSET_KIND_NAME[k] + ' ' + before[k] + ' → ' + p.assets[k] + ' 张');
+      if (x.counts[k]) parts.push(ASSET_KIND_NAME[k] + ' ' + before[k] + ' → ' + before[k] + ' + ' + x.counts[k] + ' 张');
     });
     res.forEach(r => {
-      if (r.status === 'ok' && r.p === p) r.msg = p.name + ' · ' + ASSET_KIND_NAME[r.kind] + '已归档（' + parts.join('；') + '）' + (p.assets.main < 5 ? ' · 主图仍不足 5 张' : '');
+      if (r.status === 'ok' && r.p === p){
+        const tail = (selCh ? ' · ' + CH[selCh].name + ' 渠道物料包' : '') + (r.hero ? ' · 白底首图' : '');
+        r.msg = p.name + ' · ' + ASSET_KIND_NAME[r.kind] + '已归档（' + parts.join('；') + '）' + tail + (r.kind === 'main' && !r.hero ? '' : '');
+      }
     });
   });
   const okN = res.filter(r => r.status === 'ok').length;
@@ -3428,7 +3611,7 @@ function applyAssetBatch(){
       Promise.all(uploads.map(u => window.ASSET_SB.uploadImage(u.file, u.p.id, u.kind).then(path => { u.path = path; })))
         .then(() => {
           uploads.forEach(u => {
-            const arr = u.p.imgs[u.kind];
+            const arr = selCh ? u.p.chImgs[selCh][u.kind] : u.p.imgs[u.kind];
             const i = arr.indexOf(u.blobUrl);
             if (i >= 0) arr[i] = u.path;
           });
@@ -3443,12 +3626,12 @@ function applyAssetBatch(){
   }
   if (okN){
     Object.keys(plan).forEach(pid => markLocalDirty(plan[pid].p));
-    Object.keys(plan).forEach(pid => markLocalDirty(plan[pid].p));
     const names = Object.keys(plan).map(pid => plan[pid].p.name).join('、');
     const upcs = Object.keys(plan).map(pid => plan[pid].p.upc).join(' / ');
-    pushHistory({kind:'素材入库', title:'素材批量入库 · 归档 ' + okN + ' 张（主图 / 详情图 / 标签 JPG）', pname:names || '—', upc:upcs || '—',
+    const mainHero = res.filter(r => r.status === 'ok' && r.hero).map(r => r.file);
+    pushHistory({kind:'素材入库', title:'素材批量入库 · 归档 ' + okN + ' 张（主图 / 详情图 / 标签 JPG）' + (selCh ? ' · ' + CH[selCh].name : ''), pname:names || '—', upc:upcs || '—',
       qty:'归档 ' + okN + ' 张' + (res.length - okN ? ' · 跳过 ' + (res.length - okN) + ' 张' : ''), operator:state.account.name, role:state.account.role, time:fmtTime(),
-      source:'03 批量入库 · 素材批量入库', status:'已归档', note:'按文件名 UPC_类型_序号.jpg 自动归档到对应商品；主图不足 5 张的商品会在 05 渠道上架包标红。'});
+      source:'03 批量入库 · 素材批量入库', status:'已归档', note:'主图第 1 张为白底（如「白底.jpg / 银耳加包装.png」），详情按 images 文件夹顺序；' + (selCh ? '归属 ' + CH[selCh].name + ' 渠道物料包。' : '写入通用素材。') + (mainHero.length ? ' 白底首图：' + mainHero.join('、') : '')});
   }
   state.assetResult = res;
   renderScan();
@@ -3669,7 +3852,7 @@ function addAssetFiles(files, opts){
     state.assetUploads = [];
   }
   const base = state.assetUploads.length;
-  imgs.forEach(f => state.assetUploads.push({name:f.name, rel:(f.webkitRelativePath || ''), url:fileUrl(f), file:f, sel:true, folder:!!(opts && opts.folder), previewError:false}));
+  imgs.forEach(f => state.assetUploads.push({name:f.name, rel:(f.webkitRelativePath || f._rel || ''), url:fileUrl(f), file:f, sel:true, folder:!!(opts && opts.folder), previewError:false}));
   state.assetSel = state.assetSel || [];
   while (state.assetSel.length < base + imgs.length) state.assetSel.push(true);
   state.assetResult = null;
@@ -3752,7 +3935,7 @@ function unzipImages(arrayBuffer, cb){
     if (!want.length) return cb({images: [], skipped: entries.length});
     const out = [];
     let pending = want.length;
-    const finish = () => { if (--pending === 0) cb({images: out.sort((a, b) => a.name.localeCompare(b.name, 'zh')), skipped: entries.length - out.length}); };
+    const finish = () => { if (--pending === 0){ const sp = (x) => String(x.path || x.name || '').replace(/\\/g, '/'); out.sort((a, b) => (function(x, y){ const n = Math.max(x.length, y.length); const rx = /(\d+)|(\D+)/g, xa = x.match(rx) || [], ya = y.match(rx) || []; for (let i = 0; i < Math.max(xa.length, ya.length); i++){ const a2 = xa[i] || '', b2 = ya[i] || ''; if (!a2 || !b2) return a2 ? 1 : (b2 ? -1 : 0); if (/^\d+$/.test(a2) && /^\d+$/.test(b2)){ const d = parseInt(a2,10) - parseInt(b2,10); if (d) return d; } else if (a2 !== b2) return a2 < b2 ? -1 : 1; } return 0; })(sp(a) + '|' + a.name, sp(b) + '|' + b.name)); cb({images: out, skipped: entries.length - out.length}); } };
     const fail = (msg) => { if (!out.err) { out.err = msg; cb(null, msg); } };
     want.forEach(e => {
       try {
@@ -3766,7 +3949,8 @@ function unzipImages(arrayBuffer, cb){
         const build = (bytes) => {
           const mime = /\.png$/i.test(base) ? 'image/png' : 'image/jpeg';
           const file = new File([bytes], base, {type: mime});
-          out.push({name: base, file});
+          file._rel = e.name;
+          out.push({name: base, file, path: e.name});
           finish();
         };
         if (e.method === 0){
@@ -3883,7 +4067,8 @@ function assetBatchSummary(res){
   const ups = res.filter(r => r.data && r.data.upc).map(r => r.data.upc);
   const uniq = Array.from(new Set(ups));
   const skipped = res.filter(r => r.status !== 'ok').length;
-  return '整夹上传完成：' + res.length + ' 个文件 · 归档 ' + (res.length - skipped) + ' 张' + (skipped ? ' · 跳过 ' + skipped + ' 张' : '') + (uniq.length ? ' · 涉及 '+uniq.length+' 个 UPC' : '');
+  const heroes = res.filter(r => r.hero).map(r => r.file);
+  return '整夹上传完成：' + res.length + ' 个文件 · 归档 ' + (res.length - skipped) + ' 张' + (skipped ? ' · 跳过 ' + skipped + ' 张' : '') + (uniq.length ? ' · 涉及 '+uniq.length+' 个 UPC' : '') + (heroes.length ? ' · 白底首图 ' + heroes.slice(0,3).join('/') : '');
 }
 
 async function startBatch(){
@@ -4184,6 +4369,11 @@ function bindScan(){
     if (folderBtn) folderBtn.addEventListener('click', pickAssetFolder);
     const zipBtn = v.querySelector('#assetZipBtn');
     if (zipBtn) zipBtn.addEventListener('click', () => pickZip('asset'));
+    /* R25：上传归属渠道物料包选择 */
+    v.querySelectorAll('[data-assetch]').forEach(b => b.addEventListener('click', () => {
+      state.assetCh = b.getAttribute('data-assetch') || '';
+      renderScan();
+    }));
     const allOn = v.querySelector('#assetAllOn'); if (allOn) allOn.addEventListener('click', () => toggleAssetAll(true));
     const allOff = v.querySelector('#assetAllOff'); if (allOff) allOff.addEventListener('click', () => toggleAssetAll(false));
     const pkgBtn = v.querySelector('#assetPkgBtn');
@@ -4417,7 +4607,7 @@ function renderProducts(){
       + '<div class="mono">'+(p.upc ? esc(p.upc) : '<span class="upc-none" title="标签上没有条码，待补录">无 UPC</span>')+'</div>'
       + '<div class="nm">'+esc(p.name)+'</div>'
       + '<div>'+esc(p.spec)+'</div>'
-      + '<div class="ch-cell">'+chTagsHtml(p)+'</div>'
+      + '<div class="ch-cell">'+chTagsHtml(p)+chPkgTagsHtml(p)+'</div>'
       + '<div class="asset-mini">'+assetMiniHtml(p)+'</div>'
       + '<div>'+esc(p.updated)+'</div>'
       + '<div><button class="prod-del" data-pdel="'+p.id+'" title="删除：移入回收站" aria-label="删除 '+esc(p.name)+'">'+icon('close',14)+'</button></div>';
@@ -4531,6 +4721,57 @@ function ensureImgs(p){
     p.imgs[k] = arr.slice(0, p.assets[k]);
   });
   return p.imgs;
+}
+
+/* ============================================================
+   R25 · 渠道物料包（核心定位：UPC 基础档案唯一，一套物料只归属一个渠道）
+   - p.chImgs = { jd:{main:[], detail:[], label:[]}, tm:{...}, ... }
+   - 一个产品可以绑定 N 个渠道物料包；各渠道互不混用
+   - 还没有渠道物料的旧数据：继续用 p.imgs（通用素材）兜底，首次按渠道修改时把通用素材复制一份进来
+   - 物料类型 key：main（主图）/ detail（详情图）/ label（包装标签 JPG）
+   ============================================================ */
+const PKG_KINDS = ['main', 'detail', 'label'];
+function pkgInit(p){
+  if (!p.chImgs || typeof p.chImgs !== 'object') p.chImgs = {};
+  return p.chImgs;
+}
+function pkgHas(p, k){ return !!(p && p.chImgs && p.chImgs[k]); }
+function pkgEnsure(p, k){
+  pkgInit(p);
+  if (!p.chImgs[k]){
+    p.chImgs[k] = {main:[], detail:[], label:[]};
+    /* 首次创建渠道物料包：把该产品通用素材复制一份作为起点，副本改动不影响通用素材 */
+    const base = ensureImgs(p);
+    PKG_KINDS.forEach(t => { p.chImgs[k][t] = (base[t] || []).slice(); });
+  }
+  const pk = p.chImgs[k];
+  PKG_KINDS.forEach(t => { if (!Array.isArray(pk[t])) pk[t] = []; });
+  return pk;
+}
+/* 当前查看的素材：已建渠道物料 → 该渠道自己的；否则通用素材 */
+function curImgs(p, k){
+  if (k && pkgHas(p, k)) return pkgEnsure(p, k);
+  return ensureImgs(p);
+}
+function pkgCounts(p){
+  const out = {};
+  Object.keys(p.chImgs || {}).forEach(k => {
+    const pk = p.chImgs[k] || {};
+    out[k] = {main:(pk.main || []).length, detail:(pk.detail || []).length, label:(pk.label || []).length};
+  });
+  return out;
+}
+function pkgAllCounts(p){
+  let main = 0, detail = 0, label = 0;
+  Object.keys(pkgCounts(p)).forEach(k => { const c = pkgCounts(p)[k]; main += c.main; detail += c.detail; label += c.label; });
+  return {main, detail, label};
+}
+function pkgThumb(p, k){
+  if (k && pkgHas(p, k)){
+    const a = p.chImgs[k].main || [];
+    if (a[0]) return (window.ASSET_SB && window.ASSET_SB.publicUrl) ? window.ASSET_SB.publicUrl(a[0]) : a[0];
+  }
+  return thumbSrc(p, 0);
 }
 /* 产品缩略图：优先真实主图（Storage 公开 URL），否则 artSvg 占位 */
 function thumbSrc(p, i){
@@ -4733,51 +4974,85 @@ function pickFiles(multiple, cb, folder){
   document.body.appendChild(inp);
   inp.addEventListener('change', () => {
     const files = Array.from(inp.files || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
+    files.forEach(f => { if (!f._rel && f.webkitRelativePath) f._rel = f.webkitRelativePath; });
     if (inp.parentNode) document.body.removeChild(inp);
     cb(files);
   });
   inp.click();
 }
-function assetGroupHtml(title, kind, count, need, p){
-  /* R19：运营侧只读预览——不再进入素材编辑（替换 / 删除 / 添加）模式 */
-  const editing = false;
+/* R25 素材区（产品资产库 · 详情页）：
+   - 按所选渠道显示该渠道自己的物料包（p.chImgs[ch]）；该渠道还没有物料包时按通用素材显示（只读，提示点「建立渠道物料包」）
+   - 任何一张都能单独替换 / 删除，也能整组新增 / 整组重新上传；操作直接写回该渠道物料包并同步云端
+   - 主图第 1 张 = 白底产品 + 一个碗：上传时按 白底 / 加包装 文件名自动排首，也可手动「设为首图」 */
+function assetGroupHtml(title, kind, cnt, need, p){
+  const chk = state.chTab && CH[state.chTab] ? state.chTab : '';
+  const isPkg = !!(chk && pkgHas(p, chk));
+  const canEdit = can('edit') || can('import');
+  const list = isPkg ? (p.chImgs[chk] && p.chImgs[chk][kind]) || [] : (p.imgs && p.imgs[kind]) || [];
+  const count = list.length;
+  const pub = u => (u && window.ASSET_SB && window.ASSET_SB.publicUrl) ? window.ASSET_SB.publicUrl(u) : u;
   let imgs = '';
-  if (editing){
-    const list = state.assetDraft[kind] || [];
-    count = list.length;
-    for (let i = 0; i < count; i++){
-      const src = list[i] || artSvg(kind, p, i);
-      const cap = title + ' ' + String(i + 1).padStart(2, '0') + '.jpg';
-      imgs += '<div class="asset-edit" draggable="true" data-dr-agasset="'+kind+':'+i+'" title="可拖到右上角回收站删除">'
-        + '<div class="ae-imgwrap">'
-        +   (kind === 'main' && i === 0 ? '<span class="crown-badge">'+crownSvg()+'白底主图</span>' : '')
-        +   '<img class="ae-img" src="'+src+'" alt="'+esc(p.name)+' '+title+' '+(i + 1)+'" draggable="false" />'
-        + '</div>'
-        + '<span class="ae-cap">'+cap+'</span>'
-        + '<div class="ae-acts">'
-        +   '<button class="ae-btn" data-as-replace="'+kind+':'+i+'" aria-label="替换'+title+' '+(i+1)+'">替换</button>'
-        +   '<button class="ae-btn del" data-as-del="'+kind+':'+i+'" aria-label="删除'+title+' '+(i+1)+'">删除</button>'
-        + '</div></div>';
-    }
-    imgs += '<button class="asset-add" data-as-add="'+kind+'">'+icon('plus',18)+'<span>添加'+title+'</span></button>';
-  } else {
-    for (let i = 0; i < count; i++){
-      const src = assetSrc(p, kind, i);
-      const cap = title + ' ' + String(i + 1).padStart(2, '0') + '.jpg';
-      imgs += '<button class="asset" data-preview data-dl-name="'+esc(assetSeqName(p, kind, i))+'" data-dl-kind="'+kind+'" aria-label="预览 '+esc(p.name)+' '+title+' '+(i + 1)+'">'
-        + (kind === 'main' && i === 0 ? '<span class="crown-badge asset-crown">'+crownSvg()+'白底主图</span>' : '')
-        + '<img src="'+src+'" alt="'+esc(p.name)+' '+title+' '+(i + 1)+'" loading="lazy" decoding="async" />'
-        + '<span>'+cap+'</span></button>';
-    }
-    if (!count) imgs = '<div class="asset-ph">'+icon('image',20)+'<span>待创意部交付</span></div>';
+  for (let i = 0; i < count; i++){
+    const raw = list[i];
+    const src = raw ? pub(raw) : artSvg(kind, p, i);
+    const cap = title + ' ' + String(i + 1).padStart(2, '0') + '.jpg';
+    imgs += '<div class="asset-edit'+(isPkg ? '' : ' ro')+'" data-aasset="'+kind+':'+i+'">'
+      + '<div class="ae-imgwrap">'
+      +   (kind === 'main' && i === 0 ? '<span class="crown-badge">'+crownSvg()+'白底主图</span>' : '')
+      +   '<button class="ae-preview" data-preview data-dl-name="'+esc(assetSeqName(p, kind, i))+'" data-dl-kind="'+kind+'" aria-label="预览 '+esc(p.name)+' '+title+' '+(i + 1)+'"><img class="ae-img" src="'+src+'" alt="'+esc(p.name)+' '+title+' '+(i + 1)+'" draggable="false" /></button>'
+      + '</div>'
+      + '<span class="ae-cap">'+cap+'</span>'
+      + (isPkg && canEdit
+          ? '<div class="ae-acts">'
+            + '<button type="button" class="ae-btn" data-am-replace="'+kind+':'+i+'" title="替换这一张">替换</button>'
+            + (kind === 'main' && i > 0 ? '<button type="button" class="ae-btn" data-am-hero="'+kind+':'+i+'" title="设为主图第 1 张（白底首图）">设首图</button>' : '')
+            + '<button type="button" class="ae-btn del" data-am-del="'+kind+':'+i+'" title="删除这一张">删除</button>'
+            + '</div>'
+          : '')
+      + '</div>';
   }
+  if (isPkg && canEdit){
+    imgs += '<button type="button" class="asset-add" data-am-add="'+kind+'" title="新增'+title+'（可多选，自动按文件名排序）">'+icon('plus',18)+'<span>添加'+title+'</span></button>';
+  }
+  if (!count) imgs = '<div class="asset-ph">'+icon('image',20)+'<span>'+(isPkg ? ('该渠道暂无' + title + '，点「添加' + title + '」上传') : ('待创意部交付' + (kind === 'main' ? '（主图第 1 张为白底产品 + 碗）' : '')))+'</span></div>';
   const lack = count < need;
-  return '<div class="asset-group"'+(editing ? ' data-as-drop="'+kind+'"' : '')+'>'
+  return '<div class="asset-group">'
     + '<div class="ag-head"><span>'+title+'</span>'
-    + '<span class="ag-count'+(lack ? ' lack' : '')+'">'+(editing ? '当前 ' : '已交付 ') + count + ' 张'+(lack ? ' · 渠道要求 ≥ '+need+' 张' : '')+'</span>'
-    + (editing ? '<span class="ag-count">可拖拽图片到此添加</span>' : '<span class="asset-ro-badge" title="仅可查看 / 预览 / 下载，不能修改">'+icon('image',11)+'仅预览 · 设计上传</span>')
+    + '<span class="ag-count'+(lack ? ' lack' : '')+'">当前 ' + count + ' 张'+(lack ? ' · 要求 ≥ '+need+' 张' : '')+'</span>'
+    + (isPkg
+        ? '<span class="asset-pkg-badge">'+esc(CH[chk].name)+' 渠道物料包 · 可单张修改</span>'
+        : '<span class="asset-ro-badge" title="该渠道还没有自己的物料包，先建立渠道物料包再修改">'+icon('image',11)+'通用素材 · 只读</span>')
     + '</div>'
     + '<div class="asset-grid">'+imgs+'</div></div>';
+}
+/* 渠道物料包切换条：给运营直接看「这个产品的 N 个渠道物料包」，每个渠道各自一套主图/详情/标签 */
+function channelPkgBarHtml(p){
+  const keys = Object.keys(p.ch || {});
+  if (!keys.length) return '';
+  const counts = pkgCounts(p);
+  const chips = keys.map(k => {
+    const c = counts[k];
+    const on = state.chTab === k;
+    const has = !!c;
+    return '<button type="button" class="chip'+(on ? ' active' : '')+(has ? '' : ' off')+'" data-chtab="'+k+'">'
+      + (has ? ('<span class="chip-dot" style="background:'+CH[k].dot+'"></span>') : '')
+      + esc(CH[k].name)
+      + (has ? ' · 主' + c.main + ' 详' + c.detail + ' 标' + c.label : ' · 未建物料包')
+      + '</button>';
+  }).join('');
+  return '<div class="card node pkg-bar" id="pkgBar">'
+    + '<div class="section-title">渠道物料包</div>'
+    + '<div class="note">一条产品（UPC 为唯一主键）可以绑定 <b>N 个渠道物料包</b>：一套物料只归属一个渠道，各渠道互不混用；点渠道切换查看该渠道自己的主图 / 详情图 / 标签 JPG。</div>'
+    + '<div class="pkg-chips">'+chips+'</div>'
+    + '</div>';
+}
+/* R25 渠道物料包：点击「建立渠道物料包」→ 把通用素材复制一份作为起点（可在弹窗里选择是否带入） */
+function pkgCreate(p, k, withCommon){
+  const pk = pkgEnsure(p, k);
+  if (!withCommon) { pk.main = []; pk.detail = []; pk.label = []; }
+  p.updated = fmtTimeShort();
+  syncProductCloud(p);
+  toast('已建立「' + CH[k].name + '」渠道物料包' + (withCommon ? '（已带入通用素材 ' + (pk.main.length + pk.detail.length) + ' 张作为起点）' : '（空白，可单独上传该渠道物料）'));
 }
 
 function chTabBodyHtml(p, k){
@@ -5205,26 +5480,30 @@ function pushCertsDb(){
   return Promise.resolve(false);
 }
 
+/* R25 箱规只显示一条可直接复制的箱规（如 105g*30），不再铺整张宽表格：
+   取值顺序：型号列（最右列=箱规）→ 规格列 → 装箱数/箱规列 → 产品档案里的 carton/箱规字段 */
+function boxSpecText(p){
+  const bs = p.boxSpec || {};
+  const items = bs.items || [];
+  for (const it of items){
+    const v = String(it.model || it.spec || it.perBox || '').trim();
+    if (v) return v;
+  }
+  return String(p.carton || '').trim();
+}
 function boxSpecHtml(p){
   const bs = p.boxSpec || {};
   const items = bs.items || [];
-  const rows = items.length
-    ? items.map(it => '<tr>'
-        + '<td>' + esc(it.name || p.name) + '</td>'
-        + '<td>' + esc(it.upc || p.upc || '') + '</td>'
-        + '<td>' + esc(it.spec || it.model || '') + '</td>'
-        + '<td>' + esc(it.model || '') + '</td>'
-        + '</tr>').join('')
-    : '';
+  const txt = boxSpecText(p);
   return '<div class="card node" id="boxSpecCard">'
     + '<div class="section-title">箱规信息</div>'
-    + '<div class="note">箱规由供应链以<b>表格（Excel / CSV）或图片</b>提供：最右侧「型号」列就是箱规（如 105g*30 / 150g*24）。导入后按 UPC 自动联动产品资产库：已有产品写箱规，新 UPC 自动建档。</div>'
-    + (items.length
-        ? '<table class="boxspec-tbl"><thead><tr><th>商品名称</th><th>商品多条码</th><th>规格（箱规）</th><th>型号</th></tr></thead><tbody>'+rows+'</tbody></table>'
-          + '<div class="note">来源：' + esc(bs.source || '—') + ' · 更新 ' + esc(bs.updated || '—') + '</div>'
+    + (txt
+        ? '<div class="boxspec-one"><code class="boxspec-val" id="boxSpecVal">'+esc(txt)+'</code>'
+          + '<button class="btn tiny boxspec-copy" id="boxSpecCopy" title="复制箱规">'+icon('copy',12)+'复制</button></div>'
+          + '<div class="note">来源：' + esc(bs.source || '手工录入') + ' · 更新 ' + esc(bs.updated || '—') + '</div>'
         : '<div class="asset-ph">'+icon('image',20)+'<span>尚未导入箱规（表格或图片）</span></div>')
     + '<div class="btn-row"><button class="btn tiny" id="boxSpecImport">'+icon('inbox',12)+'导入箱规（表格 / 图片）</button>'
-    +   (items.length ? '<button class="btn tiny" id="boxSpecClear">清除箱规</button>' : '')
+    +   (items.length || p.carton ? '<button class="btn tiny" id="boxSpecClear">清除箱规</button>' : '')
     + '</div>'
     + '</div>';
 }
@@ -5480,7 +5759,7 @@ function applyBoxSpecToProducts(bs, sourceName){
       if (idx > -1) p.boxSpec.items[idx] = it; else p.boxSpec.items.push(it);
       p.boxSpec.source = sourceName || p.boxSpec.source || '';
       p.boxSpec.updated = fmtTime();
-      if (!p.carton) p.carton = it.model || it.perBox || '';
+      p.carton = it.model || it.perBox || p.carton || '';   /* R25：箱规联动写回产品档案的箱规字段 */
       p.updated = fmtTimeShort();
       syncProductCloud(p);
       res.updated.push(p);
@@ -5583,21 +5862,28 @@ function renderDetail(){
     need.detail = Math.max(need.detail, CH[k].need.detail);
   });
 
-  /* 素材区 */
+  /* 素材区（R25）：按渠道物料包展示与修改 —— 主图第 1 张白底，详情按 images 顺序，单张可替换/删除/新增 */
   const gap = gapText(p);
-  const assetsEditing = state.edit === 'assets' && state.assetDraft;
-  /* R19（流程约束）：运营只能查看 / 预览 / 下载「设计上传的素材文件」，不能修改（替换 / 删除 / 添加）；
-     素材由设计（创意部）在其账号上传，运营侧不再出现「管理素材 / 修改主图 / 替换 / 删除」等入口。 */
+  const curCh = tab;
+  const curIsPkg = pkgHas(p, curCh);
+  const curCounts = curIsPkg ? p.chImgs[curCh] : ensureImgs(p);
+  const curMain = curCounts.main.length, curDetail = curCounts.detail.length, curLabel = curCounts.label.length;
   const assetsHtml =
-    '<div class="card node asset-ro">'
-    + '<div class="node-head"><span class="section-title">设计交付素材</span>'
-    +   '<span class="tag mute">主图 / 详情图 / 标签 JPG</span><span class="spacer"></span>'
+    '<div class="card node asset-edit-card">'
+    + '<div class="node-head"><span class="section-title">渠道物料素材</span>'
+    +   '<span class="tag '+(curIsPkg ? 'ok' : 'mute')+'">'+(p.ch[curCh] ? esc(CH[curCh].name) + (curIsPkg ? ' · 渠道物料包' : ' · 通用素材（只读）') : '通用素材')+'</span><span class="spacer"></span>'
+    +   (curIsPkg ? '' : '<button class="btn tiny" id="pkgCreateBtn" title="给这个渠道建立独立的物料包：可把通用素材复制一份作为起点，之后只改这个渠道的物料">'+icon('plus',12)+'建立渠道物料包</button>')
     +   '<button class="btn" data-pkg-dl>'+icon('inbox',14)+'下载全部素材</button><button class="btn" id="applyAssets">'+icon('inbox',14)+'申请补图</button><button class="btn" data-go-trash>'+icon('inbox',14)+'回收站（'+trashActive().length+'）</button>'
     + '</div>'
-    + assetGroupHtml('主图', 'main', p.assets.main, need.main, p)
-    + assetGroupHtml('详情图', 'detail', p.assets.detail, need.detail, p)
-    + assetGroupHtml('标签 JPG', 'label', p.assets.label, 1, p)
-    + '<div class="note">素材由<b>设计（创意部）上传并负责修改</b>；运营这里只能<b>查看 / 预览 / 下载</b>，不能替换、删除或添加。缺图请点「申请补图」发起物料任务流转给设计。' + (gap ? ' 当前缺口：' + esc(gap) : '') + '</div>'
+    + assetGroupHtml('主图', 'main', curMain, need.main, p)
+    + assetGroupHtml('详情图', 'detail', curDetail, need.detail, p)
+    + assetGroupHtml('标签 JPG', 'label', curLabel, 1, p)
+    + '<div class="note">'
+    +   (curIsPkg
+          ? '本渠道物料包可直接修改：<b>替换 / 删除某一张</b>，或<b>整组添加</b>；主图第 1 张为<b>白底产品 + 一个碗</b>，可在其余主图上点「设首图」调整；详情图按 <b>images 文件夹原顺序</b> 排列，不改变设计交付顺序。'
+          : '当前显示的是通用素材（只读）。点上方「建立渠道物料包」可按渠道单独维护一套物料（主图 / 详情图 / 标签 JPG），各渠道互不混用。')
+    +   (gap ? ' 当前缺口：' + esc(gap) : '')
+    + '</div>'
     + '</div>';
 
   /* 标签信息（可编辑） */
@@ -5678,7 +5964,7 @@ function renderDetail(){
     +   (state.pid ? '<button class="btn" id="detailBoxImport" title="导入供应链箱规表（表格 / 截图）：按 UPC 联动写回产品资产库">'+icon('inbox',14)+'导入箱规表</button>' : '')
     + '</div></div>'
     + '<div class="detail-grid">'
-    +   '<div class="col-stack">'+flowHtml+assetsHtml+labelHtml+chHtml+'</div>'
+    +   '<div class="col-stack">'+channelPkgBarHtml(p)+assetsHtml+flowHtml+labelHtml+chHtml+'</div>'
     +   '<div class="col-stack">'
     +     '<div class="card node" id="channelCard">'
     +       '<div class="section-title">UPC 码 · 渠道标注</div>'
@@ -5700,10 +5986,105 @@ function renderDetail(){
   const v = byId('view');
   v.querySelectorAll('[data-pkg-dl]').forEach(el => el.addEventListener('click', () => downloadAssetPackage(p)));
 
-  /* R19：运营不能修改设计上传的素材文件（只能查看预览 / 下载）。
-     替换 / 删除 / 添加 入口已从运营界面移除；保留旧事件处理只做防御：若被触发，明确拒绝。 */
+  /* R25 渠道物料包：单张替换 / 删除 / 新增 / 设首图 / 建立渠道物料包 */
+  (function bindChannelPkg(p, v){
+    const chk = state.chTab && CH[state.chTab] ? state.chTab : '';
+    const cur = () => { pkgEnsure(p, chk); return p.chImgs[chk]; };
+    const commit = (msg) => {
+      p.updated = fmtTimeShort();
+      syncProductCloud(p);
+      if (msg) toast(msg);
+      renderDetail();
+    };
+    const createBtn = v.querySelector('#pkgCreateBtn');
+    if (createBtn) createBtn.addEventListener('click', () => {
+      if (!chk){ toast('请先在产品右侧勾选/标注一个渠道'); return; }
+      if (!can('edit') && !can('import')){ toast('权限不足：当前身份不能修改素材'); return; }
+      pkgEnsure(p, chk);   /* 默认把通用素材带入作为起点，可继续单张替换 */
+      commit('已建立「' + CH[chk].name + '」渠道物料包：带入通用素材 ' + (p.chImgs[chk].main.length + p.chImgs[chk].detail.length + p.chImgs[chk].label.length) + ' 张，可直接单张修改');
+    });
+    v.querySelectorAll('[data-am-replace]').forEach(el => el.addEventListener('click', () => {
+      const parts = el.getAttribute('data-am-replace').split(':');
+      const kind = parts[0], idx = parseInt(parts[1], 10);
+      if (!chk || !pkgHas(p, chk)){ toast('请先建立该渠道物料包'); return; }
+      if (!can('edit') && !can('import')){ toast('权限不足：当前身份不能修改素材'); return; }
+      pickFiles(false, files => {
+        if (!files.length){ toast('未选择图片，已取消替换'); return; }
+        const pk = cur();
+        const arr = pk[kind] || (pk[kind] = []);
+        const f = files[0];
+        const url = fileUrl(f);
+        const pos = idx;
+        arr[pos] = url;   /* 先把本地预览占位，上传成功后替换成云端路径 */
+        renderDetail();
+        toast('正在替换 ' + ASSET_KIND_NAME[kind] + ' ' + String(pos + 1).padStart(2, '0') + ' …');
+        if (window.ASSET_SB && window.ASSET_SB.enabled && window.ASSET_SB.uploadImage){
+          window.ASSET_SB.uploadImage(f, p.id, kind)
+            .then(path => {
+              pk[kind][pos] = path;
+              p.updated = fmtTimeShort();
+              return window.ASSET_SB.pushProduct(p);
+            })
+            .then(() => { renderDetail(); toast('已替换 ' + ASSET_KIND_NAME[kind] + ' ' + String(pos + 1).padStart(2, '0') + ' 并同步云端'); })
+            .catch(e => toast('替换上传失败：' + (e && e.message || e) + '（已保留本地预览，请重试）'));
+        }
+      });
+    }));
+    v.querySelectorAll('[data-am-hero]').forEach(el => el.addEventListener('click', () => {
+      const parts = el.getAttribute('data-am-hero').split(':');
+      const kind = parts[0], idx = parseInt(parts[1], 10);
+      if (!chk || !pkgHas(p, chk)) return;
+      if (!can('edit') && !can('import')){ toast('权限不足：当前身份不能修改素材'); return; }
+      const arr = cur()[kind] || [];
+      if (idx <= 0 || idx >= arr.length) return;
+      const [x] = arr.splice(idx, 1);
+      arr.unshift(x);
+      commit('已把这张设为' + ASSET_KIND_NAME[kind] + '第 1 张（白底首图）');
+    }));
+    v.querySelectorAll('[data-am-del]').forEach(el => el.addEventListener('click', () => {
+      const parts = el.getAttribute('data-am-del').split(':');
+      const kind = parts[0], idx = parseInt(parts[1], 10);
+      if (!chk || !pkgHas(p, chk)) return;
+      if (!can('delete', '删除素材')) return;
+      if (!confirm('确定删除「' + CH[chk].name + '」渠道物料包的' + ASSET_KIND_NAME[kind] + ' ' + String(idx + 1).padStart(2, '0') + ' 吗？删除后其他张的顺序会自动前移，并立即同步云端。')) return;
+      const arr = cur()[kind] || [];
+      const [removed] = arr.splice(idx, 1);
+      try { pushTrash(p, kind, {index:idx, name:assetSeqName(p, kind, idx), src:removed}, '资产详情 · ' + CH[chk].name + ' 渠道物料包'); } catch (e) {}
+      p.updated = fmtTimeShort();
+      syncProductCloud(p);
+      renderDetail();
+      updateTrashBadge();
+      toast('已删除「' + CH[chk].name + '」渠道物料包的' + ASSET_KIND_NAME[kind] + ' ' + String(idx + 1).padStart(2, '0') + '（可在回收站恢复）');
+    }));
+    v.querySelectorAll('[data-am-add]').forEach(el => el.addEventListener('click', () => {
+      const kind = el.getAttribute('data-am-add');
+      if (!chk || !pkgHas(p, chk)){ toast('请先建立该渠道物料包'); return; }
+      if (!can('import', '导入素材')) return;
+      pickFiles(true, files => {
+        if (!files.length){ toast('未选择图片'); return; }
+        const pk = cur();
+        const arr = pk[kind] || (pk[kind] = []);
+        const base = arr.length;
+        files.forEach(f => arr.push(fileUrl(f)));
+        renderDetail();
+        toast('正在把 ' + files.length + ' 张' + ASSET_KIND_NAME[kind] + ' 归档到「' + CH[chk].name + '」渠道物料包…');
+        const tasks = files.map((f, j) => {
+          const pos = base + j;
+          if (window.ASSET_SB && window.ASSET_SB.enabled && window.ASSET_SB.uploadImage){
+            return window.ASSET_SB.uploadImage(f, p.id, kind).then(path => { pk[kind][pos] = path; return path; });
+          }
+          return Promise.resolve(arr[pos]);
+        });
+        Promise.all(tasks)
+          .then(() => { p.updated = fmtTimeShort(); return (window.ASSET_SB && window.ASSET_SB.pushProduct) ? window.ASSET_SB.pushProduct(p) : null; })
+          .then(() => { renderDetail(); toast('已添加 ' + files.length + ' 张' + ASSET_KIND_NAME[kind] + ' 到「' + CH[chk].name + '」渠道物料包并同步云端'); })
+          .catch(e => toast('上传失败：' + (e && e.message || e) + '（部分张数未保存，请刷新重试）'));
+      });
+    }));
+  })(p, v);
+
   const enterAssetEdit = () => {
-    toast('运营只能查看 / 预览 / 下载设计上传的素材，不能修改；需要补图请点「申请补图」发起物料任务');
+    toast('该产品当前显示的是通用素材（只读）。点「建立渠道物料包」后即可按渠道单独替换 / 删除 / 添加');
   };
   const editAssetsBtn = v.querySelector('[data-edit-assets]');
   if (editAssetsBtn) editAssetsBtn.addEventListener('click', enterAssetEdit);
@@ -5782,6 +6163,14 @@ function renderDetail(){
   if (bsImport) bsImport.addEventListener('click', pickBoxSpecFile);
   const detailBoxImport = v.querySelector('#detailBoxImport');
   if (detailBoxImport) detailBoxImport.addEventListener('click', pickBoxSpecFile);
+  /* R25 箱规一键复制（只复制箱规本身，如 105g*30） */
+  const bsCopy = v.querySelector('#boxSpecCopy');
+  if (bsCopy) bsCopy.addEventListener('click', () => {
+    const t = (boxSpecText(p) || '').trim();
+    if (!t){ toast('还没有箱规可复制'); return; }
+    if (typeof copyText === 'function') copyText(t);
+    toast('已复制箱规：' + t);
+  });
   /* 供应商资质 / 质检报告：上传（PDF/JPG/PNG）与移除 */
   v.querySelectorAll('[data-cert-up]').forEach(btn => btn.addEventListener('click', () => {
     const kind = btn.getAttribute('data-cert-up');
@@ -6158,12 +6547,14 @@ function renderDetail(){
 }
 
 function calcPricing(){
-  const cost = parseFloat(byId('calcCost').value) || 0;
-  let m = (parseFloat(byId('calcMargin').value) || 0) / 100;
+  /* R25：定价测算区块可能已不在详情页渲染结果里 → 空节点直接跳过，避免整段 renderDetail 中断 */
+  const costEl = byId('calcCost'), marginEl = byId('calcMargin'), couponEl = byId('calcCoupon'), promoEl = byId('calcPromo'), out = byId('calcOut');
+  if (!costEl || !marginEl || !couponEl || !promoEl || !out) return;
+  const cost = parseFloat(costEl.value) || 0;
+  let m = (parseFloat(marginEl.value) || 0) / 100;
   if (m >= 0.95) m = 0.95;
-  const cp = parseFloat(byId('calcCoupon').value) || 0;
-  const pm = parseFloat(byId('calcPromo').value) || 0;
-  const out = byId('calcOut');
+  const cp = parseFloat(couponEl.value) || 0;
+  const pm = parseFloat(promoEl.value) || 0;
   if (!(cost > 0)){ out.innerHTML = '<span class="note">填写成本后自动测算「建议标价 / 到手价 / 单件毛利」</span>'; return; }
   const net = cost / (1 - m);
   const list = net + cp + pm;
@@ -7312,15 +7703,21 @@ function folderZipName(p){
   return safeFile((p.name || p.upc || '商品') + '_' + (p.upc || p.id || '') + '_素材');
 }
 async function downloadAssetPackage(p){
+  /* R25：当前查看的是哪个渠道，就打包该渠道物料包（各渠道物料互不混用）；没有渠道物料包时打包通用素材 */
+  const chk = state.chTab && CH[state.chTab] ? state.chTab : '';
+  const usePkg = !!(chk && pkgHas(p, chk));
+  const srcImgs = usePkg ? pkgEnsure(p, chk) : ensureImgs(p);
+  const pubU = u => (u && window.ASSET_SB && window.ASSET_SB.publicUrl) ? window.ASSET_SB.publicUrl(u) : u;
   const list = [];
   ['main', 'detail', 'label'].forEach(kind => {
-    const n = p.assets[kind] || 0;
-    for (let i = 0; i < n; i++){
-      list.push({kind:kind, name:assetSeqName(p, kind, i), src:assetSrc(p, kind, i)});
+    const arr = (srcImgs[kind] || []);
+    for (let i = 0; i < arr.length; i++){
+      const raw = arr[i];
+      if (raw) list.push({kind:kind, name:assetSeqName(p, kind, i), src:pubU(raw)});
     }
   });
-  if (!list.length){ toast('该商品暂无素材可下载'); return; }
-  const folder = folderZipName(p);
+  if (!list.length){ toast('该' + (usePkg ? ('渠道【' + CH[chk].name + '】') : '商品') + '暂无素材可下载'); return; }
+  const folder = folderZipName(p) + (usePkg ? '_' + CH[chk].name : '');
   const entries = [];
   const failed = [];
   let done = 0;
