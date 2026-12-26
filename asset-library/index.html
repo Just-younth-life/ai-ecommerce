@@ -8435,12 +8435,17 @@ initLoginGate();
 (function bootAuth(){
   window.__authReady = false;
   function finishAuth(){ window.__authReady = true;
+    /* 若用户在云端同步期间已经登录（doLogin 后 localStorage 已有登录键），保留登录态，不要被同步回来时的登录页覆盖 */
     var li = loggedInUser();
+    if (!li){ try { var lk = localStorage.getItem(AUTH_LS_KEY); if (lk) li = USERS.find(function(u){ return u.id === lk; }) || null; } catch (e0) {} }
     if (!li) {
-      var lv = byId('loginView'); if (lv && lv.hidden) showLogin();
+      /* 关键：只有在「确实没有登录键」时才显示登录页；如果登录键存在（用户刚登录 / 已登录），绝不把登录页重新弹出 */
+      var hasKey = false; try { hasKey = !!localStorage.getItem(AUTH_LS_KEY); } catch (e0) {}
+      if (!hasKey){ var lv = byId('loginView'); if (lv && lv.hidden) showLogin(); }
     } else {
       try { setCurrentUser(li.id); } catch (e) {}
       var lv2 = byId('loginView'); if (lv2 && !lv2.hidden) hideLogin();
+    try { renderNav(); renderCrumb(); } catch (e2) {}
     }
   }
   try {
