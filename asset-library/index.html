@@ -1900,6 +1900,18 @@ function applyAuthFromCloud(auth){
   });
   return n;
 }
+/* R25 修复：R21 起「登录态只放内存」的 loggedInUser 定义在后续改动中被覆盖丢失 → 刷新后门禁拿不到登录态误显示登录页 /
+   当前用户被回落成 USERS[0]。重新补回：
+   - 登录态持久化（localStorage AUTH_LS_KEY），刷新 / 重新打开都保持登录；
+   - 每次打开页面仍会显示登录页（未登录时 showLogin）；
+   - 已登录用户按 AUTH_LS_KEY 恢复，不再回落成第一个人 */
+function loggedInUser(){
+  try {
+    var id = localStorage.getItem(AUTH_LS_KEY) || sessionStorage.getItem(AUTH_LS_KEY) || '';
+    if (!id) return null;
+    return USERS.find(u => u.id === id) || null;
+  } catch (e) { return null; }
+}
 /* R24：登录更友好——账号可填 登录账号 / 姓名 / 账号工号（大小写不敏感）；没设密码的云端成员明确提示 */
 function doLogin(username, password){
   const uname = String(username || '').trim();
@@ -1929,7 +1941,7 @@ function doLogout(){
 }
 const USER_LS_KEY = 'ck_asset_user_v1';
 function currentUserId(){
-  try { return localStorage.getItem(USER_LS_KEY) || ''; } catch (e) { return ''; }
+  try { return localStorage.getItem(USER_LS_KEY) || localStorage.getItem(AUTH_LS_KEY) || ''; } catch (e) { return ''; }
 }
 function currentUser(){
   const id = currentUserId();
