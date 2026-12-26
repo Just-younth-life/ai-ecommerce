@@ -4382,7 +4382,7 @@ function renderProducts(){
   byId('view').innerHTML =
     '<div class="page-title-row">'
     + '<div class="title-col"><div class="kicker">02 / Asset Library</div><h1>产品资产库</h1><div class="desc">标签信息与创意部素材（主图 / 详情图 / 标签 JPG）按 UPC 码归档，可按渠道分类筛选查看。</div></div>'
-    + '<div class="btn-group"><button class="btn" id="newUpcBtn" title="也可以回到首页点「新建 UPC 档案」">'+icon('plus',14)+'新建 UPC 档案</button><button class="btn" id="histOpenBtn">'+icon('inbox',14)+'历史入库记录</button><button class="btn" data-go-scan>'+icon('scan',14)+'批量入库</button></div></div>'
+    + '<div class="btn-group"><button class="btn" id="newUpcBtn" title="也可以回到首页点「新建 UPC 档案」">'+icon('plus',14)+'新建 UPC 档案</button><button class="btn" data-boxspec-import title="导入供应链箱规表（表格 / 截图）：按 UPC 自动建档或写入已有产品箱规">'+icon('inbox',14)+'导入箱规表</button><button class="btn" id="histOpenBtn">'+icon('inbox',14)+'历史入库记录</button><button class="btn" data-go-scan>'+icon('scan',14)+'批量入库</button></div></div>'
     + '<div class="filter-bar">'
     +   '<label class="field search-field">'+icon('search',18)
     +     '<span class="sf-tag">UPC</span>'
@@ -4401,6 +4401,8 @@ function renderProducts(){
     + (pages > 1 ? '<div class="pager">'+pgBtns.join('')+'</div>' : '');
 
   const v = byId('view');
+  /* R23：产品资料库也要能导入箱规表（按 UPC 联动建新档案 / 合并已有产品箱规） */
+  v.querySelectorAll('[data-boxspec-import]').forEach(btn => btn.addEventListener('click', () => { if (typeof pickBoxSpecFile === 'function') pickBoxSpecFile(); else toast('请刷新页面后再试'); }));
   const input = v.querySelector('[data-q]');
   const qClear = v.querySelector('[data-q-clear]');
   /* R20：一键删除 × 常驻显示（有内容才可点，无内容置灰） */
@@ -5087,10 +5089,9 @@ function kvRowsHtml(p){
    支持上传 .xlsx/.csv 表格导入并保存到产品 JSON（p.boxSpec）：
      p.boxSpec = {items:[{name, spec, perBox, size, gross, net}], source:'...xlsx', updated:'...'} */
 /* 供应商资质 / 产品第三方质检报告：PDF 或图片，自动绑定到当前 UPC 产品（p.certs 存 ck_state.asset_certs，按产品 id 归档） */
+/* R23：供应商资质暂不需要（用户要求删去）；左列不再渲染资质卡，只保留右列「第三方质检报告」 */
 const CERT_KINDS2 = [
-  {kind:'supplier', label:'供应商资质'},
-  {kind:'report', label:'第三方质检报告'},
-  {kind:'lic', label:'SC 生产许可 / 营业执照'}
+  {kind:'report', label:'第三方质检报告'}
 ];
 let CERTS_DB = {};      /* { [pid]: [{id,kind,name,path,by,at,ext}] } —— 从 ck_state.asset_certs 拉取 */
 let META_DB = {};       /* { [pid]: {brand, supplier, flowStatus, createdBy, createdAt} } —— ck_state.asset_meta（商品主表扩展字段） */
@@ -5116,8 +5117,8 @@ function certsCardHtml(p, opts){
   opts = opts || {};
   const list = certsOf(p);
   /* R19：质检报告 / 资质放到右侧栏（运营建档后直接上传）；「供应商资质」「SC 生产许可 / 营业执照」保留在左列 */
-  const kinds = opts.onlyReport ? [{kind:'report', label:'第三方质检报告'}] : CERT_KINDS2.filter(x => x.kind !== 'report');
-  const shownList = opts.onlyReport ? list.filter(c => c.kind === 'report') : list.filter(c => c.kind !== 'report');
+  const kinds = [{kind:'report', label:'第三方质检报告'}];
+  const shownList = list.filter(c => c.kind === 'report');
   const rows = shownList.length ? shownList.map((c, i) =>
       '<div class="cert-row"><span class="cert-kind">' + esc(certKindLabel(c.kind)) + '</span>'
       + '<span class="cert-name">' + esc(c.name) + '</span>'
@@ -5128,7 +5129,7 @@ function certsCardHtml(p, opts){
       + '</div>').join('')
     : '<div class="asset-ph">' + icon('inbox', 20) + '<span>尚未上传资质 / 质检报告</span></div>';
   return '<div class="card node" id="certsCard">'
-    + '<div class="node-head"><span class="section-title">' + (opts.onlyReport ? '第三方质检报告' : '供应商资质 · SC 许可') + '</span><span class="tag ' + (shownList.length ? 'ok' : 'warn') + '">' + (shownList.length ? ('已上传 ' + shownList.length + ' 份') : '待上传') + '</span><span class="spacer"></span>'
+    + '<div class="node-head"><span class="section-title">第三方质检报告</span><span class="tag ' + (shownList.length ? 'ok' : 'warn') + '">' + (shownList.length ? ('已上传 ' + shownList.length + ' 份') : '待上传') + '</span><span class="spacer"></span>'
     +   kinds.map(x => '<button class="btn tiny" data-cert-up="' + x.kind + '">' + icon('plus', 12) + x.label + '</button>').join('')
     + '</div>'
     + '<div class="note">支持 <b>PDF / JPG / PNG</b>，上传后自动绑定当前产品的 UPC 并保存到云端（可按批次上传多份）。' + (opts.onlyReport ? '运营在这里上传即可，不必等设计。' : '') + '</div>'
@@ -5159,18 +5160,15 @@ function boxSpecHtml(p){
     ? items.map(it => '<tr>'
         + '<td>' + esc(it.name || p.name) + '</td>'
         + '<td>' + esc(it.upc || p.upc || '') + '</td>'
-        + '<td>' + esc(it.spec || p.spec || '') + '</td>'
+        + '<td>' + esc(it.spec || it.model || '') + '</td>'
         + '<td>' + esc(it.model || '') + '</td>'
-        + '<td>' + esc(it.perBox != null ? it.perBox : '') + '</td>'
-        + '<td>' + esc(it.size || '') + '</td>'
-        + '<td>' + esc(it.gross != null ? it.gross : '') + '</td>'
         + '</tr>').join('')
     : '';
   return '<div class="card node" id="boxSpecCard">'
     + '<div class="section-title">箱规信息</div>'
-    + '<div class="note">箱规由供应链以<b>表格（Excel / CSV）或图片</b>提供：可导入 商品名称 / 商品条码 / 规格 / 型号 / 装箱数 / 外箱尺寸 / 毛重。</div>'
+    + '<div class="note">箱规由供应链以<b>表格（Excel / CSV）或图片</b>提供：最右侧「型号」列就是箱规（如 105g*30 / 150g*24）。导入后按 UPC 自动联动产品资产库：已有产品写箱规，新 UPC 自动建档。</div>'
     + (items.length
-        ? '<table class="boxspec-tbl"><thead><tr><th>商品名称</th><th>商品条码</th><th>规格</th><th>型号</th><th>装箱数</th><th>外箱尺寸</th><th>毛重</th></tr></thead><tbody>'+rows+'</tbody></table>'
+        ? '<table class="boxspec-tbl"><thead><tr><th>商品名称</th><th>商品多条码</th><th>规格（箱规）</th><th>型号</th></tr></thead><tbody>'+rows+'</tbody></table>'
           + '<div class="note">来源：' + esc(bs.source || '—') + ' · 更新 ' + esc(bs.updated || '—') + '</div>'
         : '<div class="asset-ph">'+icon('image',20)+'<span>尚未导入箱规（表格或图片）</span></div>')
     + '<div class="btn-row"><button class="btn tiny" id="boxSpecImport">'+icon('inbox',12)+'导入箱规（表格 / 图片）</button>'
@@ -5272,6 +5270,18 @@ function boxSpecRowsFromOcrText(texts){
   const splitMulti = l => { const c = l.split(/\t|\s{2,}/).map(x => x.trim()).filter(Boolean); return c.length > 1 ? c : null; };
   const multi = lines.map(splitMulti);
   const multiCount = multi.filter(Boolean).length;
+  /* R23：整行文本（OCR 把一行表格识别成一条）——先判断，避免被 multi 直切当单列行吞掉 */
+  const inlineRe2 = /(\d{13})\s*(?:\d+)?\s*(\d+(?:\.\d+)?\s*(?:g|kg|ml|L)?\s*[*xX×]\s*\d+)/;
+  if (multiCount < Math.max(1, lines.length / 2) && lines.some(l => inlineRe2.test(l))){
+    const outIn = [['商品名称', '商品多条码', '账面库存', '型号']];
+    lines.forEach(l => {
+      const m = inlineRe2.exec(l);
+      if (!m) return;
+      const name = l.replace(m[0], '').replace(/[\s\d]+$/, '').trim();
+      outIn.push([name, m[1], '', m[2]]);
+    });
+    if (outIn.length > 1) return outIn;
+  }
   if (multiCount >= Math.max(1, lines.length / 2)) return multi.map((c, i) => c || [lines[i]]);
   /* 每行单格：找表头行（含「商品名称 / 条码 / 型号」等关键词）确定列数 */
   const headIdx = lines.findIndex(l => /商品名称|条码|商品多条码|型号|账面库存/.test(l));
@@ -5302,6 +5312,19 @@ function boxSpecRowsFromOcrText(texts){
     }
     if (out2.length > 1) return out2;
   }
+  /* R23：OCR 偶尔把一整行表格识别成一条文本（如「聚山味x川珍艳椒150g袋装 6922547694679 0 150g*24」）
+     → 兜底正则：拆出 13 位 UPC 和形如 150g*24 / 50g*40 的箱规 */
+  const inlineRe = /(\d{13})\s*(?:\d+)?\s*(\d+(?:\.\d+)?\s*(?:g|kg|ml|L)?\s*[*xX×]\s*\d+)/;
+  if (body.some(l => inlineRe.test(l))){
+    const out3 = [header];
+    body.forEach(l => {
+      const m = inlineRe.exec(l);
+      if (!m) return;
+      const name = l.replace(m[0], '').replace(/[\s\d]+$/, '').trim();
+      out3.push([name, m[1], '', m[2]]);
+    });
+    if (out3.length > 1) return out3;
+  }
   const out = [header];
   for (let i = 0; i < body.length; i += n){
     const chunk = body.slice(i, i + n);
@@ -5331,11 +5354,14 @@ function boxSpecFromRows(rows, filename){
   for (let i = hIdx + 1; i < rows.length; i++){
     const r = rows[i] || [];
     if (!r.some(x => String(x || '').trim())) continue;
+    const modelV = cModel >= 0 ? String(r[cModel] || '').trim() : '';
+    const specV = cSpec >= 0 ? String(r[cSpec] || '').trim() : '';
     items.push({
       name: cName >= 0 ? String(r[cName] || '').trim() : '',
       upc: cUpc >= 0 ? String(r[cUpc] || '').trim() : '',
-      spec: cSpec >= 0 ? String(r[cSpec] || '').trim() : '',
-      model: cModel >= 0 ? String(r[cModel] || '').trim() : '',
+      /* R23：这张箱规表最右侧「型号」列就是箱规（如 105g*30 / 150g*24）；规格列没给就留空，由产品档案自己的 spec 兜底展示 */
+      spec: specV,
+      model: modelV,
       perBox: cPer >= 0 ? String(r[cPer] || '').trim() : '',
       size: cSize >= 0 ? String(r[cSize] || '').trim() : '',
       gross: cGross >= 0 ? String(r[cGross] || '').trim() : ''
@@ -5344,6 +5370,42 @@ function boxSpecFromRows(rows, filename){
   if (!items.length) return null;
   return {items, source: filename || '', updated: fmtTime()};
 }
+
+/* R23：全局箱规导入入口（详情页 / 产品库共用）——支持 .xlsx / .csv / 截图 OCR；解析后按 UPC 联动产品资产库 */
+function pickBoxSpecFile(){
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.xlsx,.csv,image/*,.jpg,.jpeg,.png,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    inp.style.position = 'fixed'; inp.style.opacity = '0'; inp.style.pointerEvents = 'none';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', async () => {
+      const f = (inp.files || [])[0];
+      if (inp.parentNode) document.body.removeChild(inp);
+      if (!f){ toast('未选择箱规文件'); return; }
+      try {
+        let rows;
+        if (/^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name || '')){
+          toast('正在识别箱规图片上的文字…');
+          const du = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+          const ocr = await ocrImage(du);
+          rows = boxSpecRowsFromOcrText(ocr.texts || []);
+        } else {
+          const buf = await f.arrayBuffer();
+          rows = /\.xlsx$/i.test(f.name) ? await readXlsxRows(buf) : readCsvRows(new TextDecoder('utf-8').decode(buf));
+        }
+        const bs = boxSpecFromRows(rows, f.name);
+        if (!bs){ toast('没有从表格里解析出箱规行（需包含 商品名称 / 商品多条码 / 型号 等列）'); return; }
+        /* R22/R23 联动：按 UPC 写回产品库——已有 UPC 合并箱规；新 UPC 自动建档；按名称兜底匹配 */
+        const res = applyBoxSpecToProducts(bs, f.name);
+        const hint = boxSpecApplyHint(res);
+        try { renderDetail(); } catch (e) {}
+        toast('箱规已导入 ' + bs.items.length + ' 行（' + f.name + '）· ' + hint + ' · 已同步云端');
+        if (res.created.length) setTimeout(() => toast('已自动新增 ' + res.created.length + ' 个 UPC 档案到产品资产库（来源箱规表），可在「产品资产库」查看'), 1200);
+      } catch (err) { toast('箱规表格解析失败：' + (err && err.message || err)); }
+    });
+    inp.click();
+}
+
+
 /* 箱规导入联动（R22）：把供应链箱规表里的行按 UPC 落到产品库：
    - UPC 已存在 → 合并箱规到该产品并同步云端；
    - UPC 不存在 → 自动新建一条「待补资料」商品档案（UPC/名称/规格 取来源），并把箱规写给它；
@@ -5377,9 +5439,9 @@ function applyBoxSpecToProducts(bs, sourceName){
     /* 新产品：UPC 建档 */
     let id = 'CZ-U' + upc.slice(-6);
     let n = 0; while (PRODUCTS.some(x => x.id === id)){ n++; id = 'CZ-U' + upc.slice(-6) + n; }
-    const spec = it.spec || (String(it.model || '').match(/^\d+(?:\.\d+)?\s*(?:g|kg|ml|L)/i) || [''])[0] || '';
-    /* 规格：优先用表格的「规格」列；没有就用「型号」里的克重（如 999g*6 → 999g）；都没有就用箱规型号兜底 */
-    const specBest = spec || (String(it.model || '').match(/\d+(?:\.\d+)?\s*(?:g|kg|ml|L|克|千克|毫升)/i) || [''])[0] || it.model || it.perBox || '';
+    /* 规格（显示用克重）：优先取「规格」列；没有就从「型号」里挑克重（888g*5 → 888g）；都没有就保留箱规型号 */
+    const specRaw = String(it.spec || '').trim();
+    const specBest = specRaw || (String(it.model || '').match(/\d+(?:\.\d+)?\s*(?:g|kg|ml|L|克|千克|毫升)/i) || [''])[0] || '';
     const p2 = {
       id, upc, name: it.name || ('UPC ' + upc), short: (it.name || '').replace(/^.*?\s*/, '').slice(0, 6), cat:'香辛料',
       spec: specBest, hue:14, brand: BRAND_DEFAULT, supplier:'', carton: it.model || it.perBox || '',
@@ -5561,9 +5623,10 @@ function renderDetail(){
     +   '<button class="btn" id="shareAsset">'+icon('link',14)+'分享资产卡</button>'
     +   '<button class="btn primary" data-copylist="'+tab+'"'+(p.ch[tab] ? '' : ' disabled')+'>'+icon('copy',14)+'复制上架信息</button>'
     +   '<button class="btn" id="detailDelBtn" title="删除该商品：移入回收站，可在右上角恢复">'+icon('close',14)+'删除商品</button>'
+    +   (state.pid ? '<button class="btn" id="detailBoxImport" title="导入供应链箱规表（表格 / 截图）：按 UPC 联动写回产品资产库">'+icon('inbox',14)+'导入箱规表</button>' : '')
     + '</div></div>'
     + '<div class="detail-grid">'
-    +   '<div class="col-stack">'+flowHtml+assetsHtml+labelHtml+chHtml+certsCardHtml(p, {onlyReport:false})+ '</div>'
+    +   '<div class="col-stack">'+flowHtml+assetsHtml+labelHtml+chHtml+'</div>'
     +   '<div class="col-stack">'
     +     '<div class="card node" id="channelCard">'
     +       '<div class="section-title">UPC 码 · 渠道标注</div>'
@@ -5664,38 +5727,9 @@ function renderDetail(){
   if (toChan) toChan.addEventListener('click', () => go({view:'channels', chanSel:state.chTab && p.ch[state.chTab] ? state.chTab : (Object.keys(p.ch)[0] || 'pdd')}));
   /* 箱规表格导入（xlsx / csv）/ 清除 */
   const bsImport = v.querySelector('#boxSpecImport');
-  if (bsImport) bsImport.addEventListener('click', () => {
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = '.xlsx,.csv,image/*,.jpg,.jpeg,.png,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    inp.style.position = 'fixed'; inp.style.opacity = '0'; inp.style.pointerEvents = 'none';
-    document.body.appendChild(inp);
-    inp.addEventListener('change', async () => {
-      const f = (inp.files || [])[0];
-      if (inp.parentNode) document.body.removeChild(inp);
-      if (!f){ toast('未选择箱规文件'); return; }
-      try {
-        let rows;
-        if (/^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name || '')){
-          toast('正在识别箱规图片上的文字…');
-          const du = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
-          const ocr = await ocrImage(du);
-          rows = boxSpecRowsFromOcrText(ocr.texts || []);
-        } else {
-          const buf = await f.arrayBuffer();
-          rows = /\.xlsx$/i.test(f.name) ? await readXlsxRows(buf) : readCsvRows(new TextDecoder('utf-8').decode(buf));
-        }
-        const bs = boxSpecFromRows(rows, f.name);
-        if (!bs){ toast('没有从表格里解析出箱规行（需包含 商品名称 / 商品条码 / 型号 等列）'); return; }
-        /* R22 联动：按 UPC 写回产品库——已有 UPC 合并箱规；新 UPC 自动建档；按名称兜底匹配 */
-        const res = applyBoxSpecToProducts(bs, f.name);
-        const hint = boxSpecApplyHint(res);
-        renderDetail();
-        toast('箱规已导入 ' + bs.items.length + ' 行（' + f.name + '）· ' + hint + ' · 已同步云端');
-        if (res.created.length) setTimeout(() => toast('已自动新增 ' + res.created.length + ' 个 UPC 档案到产品资产库（来源箱规表），可在「产品资产库」查看'), 1200);
-      } catch (err) { toast('箱规表格解析失败：' + (err && err.message || err)); }
-    });
-    inp.click();
-  });
+  if (bsImport) bsImport.addEventListener('click', pickBoxSpecFile);
+  const detailBoxImport = v.querySelector('#detailBoxImport');
+  if (detailBoxImport) detailBoxImport.addEventListener('click', pickBoxSpecFile);
   /* 供应商资质 / 质检报告：上传（PDF/JPG/PNG）与移除 */
   v.querySelectorAll('[data-cert-up]').forEach(btn => btn.addEventListener('click', () => {
     const kind = btn.getAttribute('data-cert-up');
