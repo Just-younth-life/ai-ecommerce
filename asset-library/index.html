@@ -7890,10 +7890,18 @@ function syncAuthFromCloud(){
   if (window.__authSyncing) return Promise.resolve(true);
   if (!window.ASSET_SB || !window.ASSET_SB.pullPerms){ window.__authReady = true; return Promise.resolve(true); }
   window.__authSyncing = true;
-  return Promise.all([
-    Promise.resolve(window.ASSET_SB.pullPerms('asset_auth')).catch(function(){ return null; }),
-    Promise.resolve(window.ASSET_SB.pullPerms('asset_perms')).catch(function(){ return null; })
-  ]).then(function(res){
+  /* 带时间戳绕开浏览器/CDN 对 GET 的缓存：直接调用底层 req */
+  var pull = function(k){
+    try {
+      if (window.ASSET_SB && window.ASSET_SB.req){
+        return window.ASSET_SB.req('ck_state?select=key,value&key=eq.' + encodeURIComponent(k) + '&_t=' + Date.now())
+          .then(function(r){ var row = r && r.data && r.data[0]; return row && row.value ? row.value : null; })
+          .catch(function(){ return null; });
+      }
+    } catch (e) {}
+    return Promise.resolve(window.ASSET_SB.pullPerms(k)).catch(function(){ return null; });
+  };
+  return Promise.all([pull('asset_auth'), pull('asset_perms')]).then(function(res){
     var auth = res[0], perms = res[1];
     try { if (auth) applyAuthFromCloud(auth); } catch (e) {}
     try { if (perms) applyPermsFromCloud(perms); } catch (e) {}
@@ -7921,28 +7929,46 @@ function initLoginGate(){
     if (err) err.hidden = true;
     submitting = true;
     try {
-      const ok = doLogin(u ? u.value : '', p ? p.value : '');
-      if (!ok){
-        if (err){
-          err.hidden = false;
-          err.textContent = window.__authReady ? '账号或密码不正确，请重新输入或联系管理员' : '正在同步云端账号，请稍候再点一次登录';
-        }
-        return;
-      }
-      try {
-        const r = byId('loginRemember');
-        if (r && r.checked) localStorage.setItem('ck_asset_remember_v1', (u ? u.value : '').trim());
-        else localStorage.removeItem('ck_asset_remember_v1');
-      } catch (e) {}
-      hideLogin();
-      /* R24：登录后留在上次所在页面（刷新后仍记得），没有记录才回总览 */
-      if (typeof go === 'function') go({ view: state.view || 'overview' });
-      /* 登录成功后把云端账号表中的权限再同步一次，保证新成员角色/部门正确 */
-      try { if (window.ASSET_SB && window.ASSET_SB.pullPerms) window.ASSET_SB.pullPerms('asset_perms').then(p => { if (p && applyPermsFromCloud(p)) { try { renderNav(); } catch (e) {} } }).catch(() => {}); } catch (e) {}
+      /* R24：点登录时先拉一次云端账号表（绕开浏览器缓存），拿到后再校验；拉不到就用当前 USERS 校验 */
+      const done = () => {
+        try {
+          const ok = doLogin(u ? u.value : '', p ? p.value : '');
+          if (!ok){
+            if (err){
+              err.hidden = false;
+              err.textContent = window.__authReady ? '账号或密码不正确，请重新输入或联系管理员' : '正在同步云端账号，请稍候再点一次登录';
+            }
+            return;
+          }
+          try {
+            const r = byId('loginRemember');
+            if (r && r.checked) localStorage.setItem('ck_asset_remember_v1', (u ? u.value : '').trim());
+            else localStorage.removeItem('ck_asset_remember_v1');
+          } catch (e) {}
+          hideLogin();
+          /* 登录后留在上次所在页面，没有记录才回总览 */
+          if (typeof go === 'function') go({ view: state.view || 'overview' });
+          /* 登录成功后把云端账号表中的权限再同步一次 */
+          try { if (window.ASSET_SB && window.ASSET_SB.pullPerms) window.ASSET_SB.pullPerms('asset_perms').then(p => { if (p && applyPermsFromCloud(p)) { try { renderNav(); } catch (e) {} } }).catch(() => {}); } catch (e) {}
+        } catch (e) {
+          if (err){ err.hidden = false; err.textContent = '登录异常：' + (e && e.message ? e.message : e); }
+          try { console.error('[login]', e); } catch (e2) {}
+        } finally { submitting = false; }
+      };
+      if (window.ASSET_SB && window.ASSET_SB.enabled !== false && window.ASSET_SB.pullPerms){
+        /* 先强制刷新一次云端账号表（不带缓存参数）；最多等 2.5 秒，失败照常校验 */
+        let settled = false;
+        const run = () => { if (settled) return; settled = true; done(); };
+        try {
+          Promise.resolve(syncAuthFromCloud()).then(run).catch(run);
+          setTimeout(run, 2500);
+        } catch (e) { run(); }
+      } else done();
     } catch (e) {
       if (err){ err.hidden = false; err.textContent = '登录异常：' + (e && e.message ? e.message : e); }
       try { console.error('[login]', e); } catch (e2) {}
-    } finally { submitting = false; }
+      submitting = false;
+    }
   };
   if (btn) btn.addEventListener('click', submit);
   const onEnter = (el) => {
