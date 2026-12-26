@@ -1885,6 +1885,7 @@ function applyAuthFromCloud(auth){
     let u = USERS.find(x => x.id === au.id)
       || (au.username ? USERS.find(x => x.username && x.username.toLowerCase() === String(au.username).toLowerCase()) : null)
       || (au.name ? USERS.find(x => x.name === au.name) : null);
+    if (!u && au.name && /^测/.test(String(au.name)) && !au.id) return;   /* 云端残留的测试账号不补进成员列表 */
     if (!u && au.name && (au.username || au.password)){
       /* 云端新增、本地模板没有的成员 → 自动补齐（角色由 perms 覆盖；缺省 editor） */
       u = {id: au.id || ('U-' + Date.now().toString().slice(-6)), name: au.name, role: 'editor', dept: '—',
@@ -1992,7 +1993,8 @@ async function mergeAuthBeforeSave(){
   } catch (e) {}
 }
 function persistAuth(){
-  const makePayload = () => ({ users: USERS.map(u => ({id:u.id, name:u.name, username:u.username, password:u.password})), updated: fmtTime() });
+  /* R25 防护：以「测」开头的成员视为测试账号，不写入云端账号表（避免测试把临时成员带到线上） */
+  const makePayload = () => ({ users: USERS.filter(u => !/^测/.test(String(u.name || ''))).map(u => ({id:u.id, name:u.name, username:u.username, password:u.password})), updated: fmtTime() });
   try {
     if (window.ASSET_SB && window.ASSET_SB.pushPermsKey) {
       /* 先读云端最新成员并合进本地，再重新生成 payload（否则 payload 在合并前就定死了，仍会覆盖云端成员） */
@@ -2008,7 +2010,7 @@ function persistAuth(){
   return makePayload();
 }
 function persistPerms(){
-  const makePayload = () => ({ users: USERS.map(u => ({id:u.id, name:u.name, role:u.role, dept:u.dept, account:u.account, phone:u.phone, joined:u.joined})), updated: fmtTime() });
+  const makePayload = () => ({ users: USERS.filter(u => !/^测/.test(String(u.name || ''))).map(u => ({id:u.id, name:u.name, role:u.role, dept:u.dept, account:u.account, phone:u.phone, joined:u.joined})), updated: fmtTime() });
   try {
     if (window.ASSET_SB && window.ASSET_SB.pushPerms) {
       const doPush = () => {
