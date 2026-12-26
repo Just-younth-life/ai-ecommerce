@@ -416,3 +416,29 @@
 7. 新建 UPC：UPC 校验错误提示、正确 UPC 创建成功并跳到详情，`meta` 含 brand/supplier/flowStatus/createdBy；
 8. 箱规 OCR：真实箱规截图（钉钉 v2-0bb3…png）识别出 5 行（名称/UPC/规格型号）；
 9. 回归 56/12/10/5/7 全过；JS 语法 OK。
+
+---
+
+# 规格 v20（2026-12-26 11:00）· R19 成员 / 提醒栏只显示缺项 / 加粗光标 / 导航顺序 / 新建 UPC 移到首页 + 运营上架流程重构
+
+## 用户反馈（11:00，附 4 张截图 + UPC 主键说明）
+1. 新增成员：王文、黄朝霞（密码同 cz123456）；
+2. 提醒栏只显示「缺少的提醒」，不缺的不显示，一排看完；
+3. 搜索框光标加粗更明显；工作台顺序 02 与 03 对调；新建 UPC 档案移回首页；
+4. 工作台贴合运营「上架新品 + 用 UPC 搜老品」：新建 UPC 后右侧直接点渠道、填箱规（表格 / 截图）、上传质检报告（PDF / 图片）；运营不能修改设计上传的素材，只能查看预览。
+
+## 实施
+- **成员**：`USERS` 新增 `U-006 王文 (wangwen)`、`U-007 黄朝霞 (huangzhaoxia)`，`role=editor`、`dept=电商运营部`、密码 `cz123456`；云端 `ck_state.asset_auth` / `asset_perms` 已同步；`applyAuthFromCloud` 兼容云端新增成员自动补齐；`applyPermsFromCloud` 同步部门。
+- **提醒栏**：`alertDefs = [noup, nolabel, lowmain, nostd].filter(n>0)` 只渲染缺项；`.alert-grid{display:flex;flex-wrap:nowrap}` 单行不换行（窄屏缩字号）；全不缺时 `.alert-clear`「全部齐全」；删除「已标注渠道 SKU 总量」块（渠道总量保留在下方渠道卡片标题）。
+- **光标**：`.hero-input` / `.search` 增加 `i.caret-bar`（5px × 32px 红色 `#e60012`，闪烁），`bindThickCaret()` 用隐藏镜像 span 测宽定位到真实字符位置；原生 `caret-color:transparent` 隐藏细光标。
+- **导航顺序**：`NAV_ITEMS = [overview, products, scan]`，`navActiveIndex()` 同步；页面角标改为 `02 / Asset Library`、`02 / Asset Card`；`renderNav` glider 定位后 rAF + `document.fonts.ready` 再对齐。
+- **新建 UPC 移到首页**：Hero 搜索框右侧 `.hero-newupc`「新建 UPC 档案」；弹窗 `.modal-body.wide-box` 撑满 860px（修复两列被 760 截断）；关闭按当前 view 重绘。
+- **详情页流程重构**（UPC 主键文档）：
+  - 左列：`#flowCard` 上架进度（5 大关键项：UPC 条码 / 箱规信息 / 质检报告 / 包装标签 / 主图+详情；✅/🔴、缺项标红、提示岗位）+ 设计交付素材（只读：`.asset-ro`，卡片 `仅预览 · 设计上传`，去掉管理素材 / 替换 / 删除 / 添加入口；`assetGroupHtml` editing 恒 false、`enterAssetEdit` 只 toast）+ 标签信息 + 供应商资质；
+  - 右列：UPC 码 · 渠道标注 → 箱规信息（表格 / 图片）→ 第三方质检报告 `#reportSlot`（PDF/图片）→ 创意部对接（发起物料任务 / 规范 / 目录）；
+  - 渠道标注门禁：`flowGateForChannel()` 5 项资料齐全才允许勾选/标注渠道，缺项拦截并提示缺什么；
+  - `issueMaterialTask()` 写 `ck_state.asset_meta[p.id].job`（UPC / 商品名 / 规格 / 需求 / 指派设计 / 时间 / 状态）并写历史记录；
+  - 右列报告 `#certsCard` 用 `Array.from(card.querySelectorAll('[data-cert-del]')).indexOf(btn)` 定位删除。
+- **登录页**：品牌区加黄色下划线；输入框聚焦改浅底 + 粉色内描边（原黑底白字看不清）。
+
+## 验收（本地 CDP `verify_r19.py` 28/28；回归 56/12/10/5/7 全过）
