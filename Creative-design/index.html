@@ -1497,66 +1497,91 @@ aside.tasks,#tkTab{display:none!important}
 
     <!-- ============ 表格批量改字（编号=图片名，按表格修改点改字） ============ -->
     <div id="pane-main" class="hide">
-      <div class="card">
-        <div class="ct"><h2>① 上传主图（文件名 = 编号）</h2><span class="hint">支持批量上传</span></div>
-        <div class="drop" id="txmDrop">
-          <div class="big">点击上传主图，或拖拽多张到这里</div>
-          <div class="small">文件名会被当作编号与表格匹配；同一编号多张图会依次改字</div>
-          <button class="btn primary" id="txmPick">选择主图</button>
-          <input type="file" id="txmFile" accept="image/*" multiple hidden>
-        </div>
-        <div class="thumbs" id="txmThumbs"></div>
-        <div class="empty" id="txmEmpty">还没有上传主图</div>
-      </div>
-
-      <div class="card">
-        <div class="ct"><h2>② 导入表格（编号 → 修改点）</h2><span class="hint">支持 CSV / Excel / 直接粘贴 · 列名自动识别</span></div>
-        <div class="grid2">
-          <div class="fld"><label>导入 CSV / Excel</label><input class="inp" type="file" id="txmCsvFile" accept=".csv,.txt,.xlsx,.xls"></div>
-          <div class="fld"><label>粘贴表格</label><button class="btn sm" id="txmParsePaste">解析粘贴内容</button></div>
-        </div>
-        <div class="fld" style="margin-top:10px"><label>表格内容 / 粘贴区</label>
-          <textarea id="txmCsvText" rows="4" placeholder="编号,修改点&#10;01,把 500g 改为 250g&#10;02,价格 29.9 改为 19.9；卖点改为「当季新货」"></textarea>
-        </div>
-        <div class="bar"><button class="btn" id="txmSample">下载样例 CSV</button><span class="st" id="txmCsvSt">未导入表格</span></div>
-        <div id="txmPreview" style="display:none;margin-top:10px;max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:8px"></div>
-      </div>
-
-      <div class="card">
-        <div class="ct"><h2>②′ 模板框选（换模板必用 · 不画框则按默认版式）</h2><span class="hint">在图上按住左键拖框：改字区=只改这一块，保护区=一个像素都不动</span></div>
-        <div class="grid2">
-          <div class="fld"><label>用哪张图框选</label><select class="inp" id="txmBoxImg"></select></div>
-          <div class="fld"><label>新框的角色</label>
-            <div class="row"><select class="inp" id="txmBoxRole" style="width:auto"><option value="text">改字区（只改这里）</option><option value="protect">保护区（完全不改）</option></select>
-            <button class="btn sm" id="txmBoxUndo">删最后一个框</button><button class="btn sm" id="txmBoxClear">清空框</button></div>
+      <style>
+        .txm3{display:grid;grid-template-columns:270px minmax(0,1fr) 300px;gap:14px;align-items:start}
+        .txm3 .txm-col{min-width:0;display:flex;flex-direction:column;gap:12px}
+        .txm3 .card{margin-bottom:0}
+        .txm3 canvas{max-height:44vh !important}
+        @media(max-width:1100px){.txm3{grid-template-columns:1fr}}
+        .txm3 .bk-hd{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+        .txm3 .bk-hd h3{font-size:13px;font-weight:800;margin:0;color:var(--tx)}
+        .txm3 .bk-hd .bk-n{width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+        .txm3 .bk-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+        .txm3 .bk-sub{font-size:11px;color:var(--tx3);line-height:1.6;margin:0 0 8px}
+      </style>
+      <!-- 横向三栏：主图素材 / 画布框选 / 批量表格；底部通栏：参数执行 + 结果 -->
+      <div class="txm3">
+        <!-- 左栏：主图素材 -->
+        <div class="txm-col">
+          <div class="bk-card">
+            <div class="bk-hd"><span class="bk-n">1</span><h3>主图素材（按编号匹配）</h3></div>
+            <div class="bk-sub">文件名 = 编号，用来和表格编号匹配；同编号多张依次处理</div>
+            <div class="drop" id="txmDrop">
+              <div class="big">点击上传主图，或拖拽多张到这里</div>
+              <div class="small">支持批量上传 · 文件名 = 编号</div>
+              <button class="btn primary" id="txmPick">选择主图</button>
+              <input type="file" id="txmFile" accept="image/*" multiple hidden>
+            </div>
+            <div class="thumbs" id="txmThumbs"></div>
+            <div class="empty" id="txmEmpty">还没有上传主图</div>
           </div>
         </div>
-        <div id="txmBoxWrap" style="display:none;margin-top:10px;text-align:center;background:var(--green-x);border-radius:10px;padding:8px">
-          <canvas id="txmBoxCv" style="max-width:100%;max-height:60vh;cursor:crosshair;border-radius:8px"></canvas>
+
+        <!-- 中栏：画布 + 框选 -->
+        <div class="txm-col">
+          <div class="bk-card">
+            <div class="bk-hd"><span class="bk-n">2</span><h3>画布框选 ｜ 改字区 / 保护区</h3></div>
+            <div class="bk-sub">在图上按住左键拖框：改字区=只改这一块，保护区=一个像素都不动</div>
+            <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">
+              <select class="inp" id="txmBoxImg" style="width:auto;min-width:170px"></select>
+              <select class="inp" id="txmBoxRole" style="width:auto"><option value="text">改字区（只改这里）</option><option value="protect">保护区（完全不改）</option></select>
+              <button class="btn sm" id="txmBoxUndo">删最后一个框</button>
+              <button class="btn sm" id="txmBoxClear">清空框</button>
+            </div>
+            <div id="txmBoxWrap" style="display:none;margin-top:6px;text-align:center;background:var(--green-x);border-radius:10px;padding:8px">
+              <canvas id="txmBoxCv" style="max-width:100%;max-height:44vh;cursor:crosshair;border-radius:8px"></canvas>
+            </div>
+            <div class="mini" id="txmBoxList" style="margin-top:8px;display:none"></div>
+            <div class="mini" style="margin-top:6px;color:var(--tx3)">改字区：仅该区域跟随表格文字修改；保护区：像素完全保留不动</div>
+          </div>
         </div>
-        <div class="mini" id="txmBoxList" style="margin-top:8px;display:none"></div>
-        <div class="tip info">换别的促销模板时：把「左侧时间下方的产品信息」整个框成<b>保护区</b>，再把要改的卖点/数字各框成<b>改字区</b>；没框到的区域一律保持原图像素，导出仍按原图尺寸，不降清晰度。</div>
+
+        <!-- 右栏：批量表格 -->
+        <div class="txm-col">
+          <div class="bk-card">
+            <div class="bk-hd"><span class="bk-n">3</span><h3>批量表格（编号匹配修改内容）</h3></div>
+            <div class="bk-sub">CSV / Excel / 直接粘贴 · 列名自动识别</div>
+            <div class="fld"><label>导入 CSV / Excel</label><input class="inp" type="file" id="txmCsvFile" accept=".csv,.txt,.xlsx,.xls"></div>
+            <div class="fld" style="margin-top:8px"><label>表格内容 / 粘贴区</label>
+              <textarea id="txmCsvText" rows="4" placeholder="编号,修改点&#10;01,把 500g 改为 250g&#10;02,价格 29.9 改为 19.9；卖点改为「当季新货」"></textarea>
+            </div>
+            <div class="bar"><button class="btn sm" id="txmParsePaste">解析粘贴内容</button><button class="btn sm" id="txmSample">下载样例 CSV</button><span class="st" id="txmCsvSt">未导入表格</span></div>
+            <div id="txmPreview" style="display:none;margin-top:8px;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="ct"><h2>③ 执行改字</h2><span class="hint" id="txmEngTag">AI 改字</span></div>
+      <!-- 底部通栏：参数 & 执行 + 结果 -->
+      <div class="card" style="margin-top:14px">
+        <div class="ct"><h2>执行改字</h2><span class="hint" id="txmEngTag">AI 改字</span></div>
         <div class="grid2">
           <div class="fld"><label>补充要求（可选，追加到每张图）</label><input class="inp" id="txmNote" placeholder="例：价格字号保持最大，卖点用红色"></div>
           <div class="fld"><label>输出文件名</label><input class="inp" value="编号 + .jpg" disabled></div>
         </div>
         <div class="bar"><button class="btn primary" id="txmGo">开始改字并生成</button><button class="btn" id="txmZip">下载到文件夹</button><button class="btn" id="txmClear">清空结果</button><span class="st" id="txmSt">等待任务</span></div>
-        <div class="warn">AI 只改表格里写明的字/数字：保持原图字体、字号、颜色、描边、排版与位置；不新增文字、不改商品与背景；文案需符合电商主图规范（不使用极限词）。</div>
+        <div class="mini" style="margin-top:8px;color:var(--tx3)">AI 只改表格里写明的字/数字：保持原图字体、字号、颜色、描边、排版与位置；不新增文字、不改商品与背景；文案需符合电商主图规范（不使用极限词）。</div>
       </div>
 
-      <div class="card">
-        <div class="ct"><h2>④ 改字结果</h2><span class="hint">点击预览 · 可单张或下载文件夹</span></div>
+      <div class="card" style="margin-top:14px">
+        <div class="ct"><h2>改字结果</h2><span class="hint">点击预览，单张下载 / 下载到文件夹</span></div>
         <div class="res-grid" id="txmGrid"></div>
-        <div class="empty" id="txmOutEmpty">暂无结果</div>
+        <div class="empty" id="txmOutEmpty">暂无结果，请先完成素材、表格、框选配置</div>
       </div>
     </div>
 
     <!-- ============ 主图生成（AI 生图） ============ -->
-    <div id="pane-gen">
+    
+<div id="pane-gen">
       <div class="info-bar" id="linkBar">链路状态：正在读取模型配置…</div>
       <div class="info-bar" style="background:var(--green-x);border-color:var(--green-l);color:var(--green-d)">主图生成：① 上传产品参考图 → ② 填产品名称 / 卖点文案 / 其他 → ③ 选图片类型与比例 → ④ 生成。右侧「生成记录」保留每批结果，可再次预览下载。</div>
 
@@ -1894,10 +1919,51 @@ aside.tasks,#tkTab{display:none!important}
           <li data-bs="table"><b>4</b>导入文案表</li>
           <li data-bs="gen"><b>5</b>生成并下载</li>
         </ol>
-        <div class="stage-head"><span class="stage-badge">一</span><span class="stage-t">阶段一 · 换产品图</span></div>
-        <div class="grid3 bulk-grid">
-            <div class="card">
-              <div class="ct"><h2>① 主图＋阴影</h2><span class="hint">主图＝整框模板（最底层）；阴影/底图＝中间层 · 两张固定到批量结束，可手动删除</span></div>
+
+        <!-- ===== 横向三栏：素材上传 / 画布与框选 / 批量文案 ===== -->
+        <style>
+          .bk3{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;align-items:start}
+          .bk3 .bk-col{min-width:0;display:flex;flex-direction:column;gap:14px}
+          .bk3 .card{margin-bottom:0}
+          .bk3 canvas{max-height:40vh !important}
+          .bk3 .thumbs{max-height:120px;overflow:auto}
+          @media(max-width:1180px){.bk3{grid-template-columns:1fr}}
+          .bk-hd{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+          .bk-hd h3{font-size:13px;font-weight:800;margin:0;color:var(--tx)}
+          .bk-hd .bk-n{width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+          .bk-hd .bk-tip{font-size:11px;color:var(--tx3);font-weight:400}
+          .bk-sub{font-size:11px;color:var(--tx3);line-height:1.6;margin:0 0 6px}
+          .bk-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+        
+/* ===== 技能卡片库改版：大屏三列网格 + 预览态/展开态分层 ===== */
+#pane-skill .sk-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;align-items:start}
+@media(max-width:1180px){#pane-skill .sk-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){#pane-skill .sk-grid{grid-template-columns:1fr!important}}
+#pane-skill .sk-card{border-radius:14px!important;padding:14px 15px!important;gap:8px!important;transition:transform .12s ease,box-shadow .12s ease;position:relative}
+#pane-skill .sk-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.09)!important}
+#pane-skill .sk-meta{gap:5px}
+#pane-skill .sk-tier{font-size:11px;padding:1px 7px;font-weight:700}
+#pane-skill .sk-desc{background:transparent!important;padding:0!important;font-size:12px;line-height:1.65;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+#pane-skill .sk-card.open .sk-desc{-webkit-line-clamp:unset;overflow:visible}
+#pane-skill .sk-acts{margin-top:2px}
+#pane-skill .sk-exp{border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+#pane-skill .sk-exp-hd{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--tx3);cursor:pointer;user-select:none;font-weight:600}
+#pane-skill .sk-exp-hd:hover{color:var(--green-d)}
+#pane-skill .sk-exp-arrow{display:inline-block;width:12px;font-size:10px}
+#pane-skill .sk-exp-body{margin-top:8px}
+#pane-skill .sk-ta{min-height:120px!important;font-size:12px!important;line-height:1.65!important}
+#pane-skill .sk-filter{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;padding:8px 14px!important;gap:6px!important;scrollbar-width:thin}
+#pane-skill .sk-filter .sk-tab{flex:0 0 auto}
+#pane-skill .sk-filter .sk-search{margin-left:auto;position:sticky;right:0;background:var(--card)}
+#pane-skill .sk-grid .pager{grid-column:1/-1;display:flex;justify-content:center;margin-top:6px}
+</style>
+        <div class="bk3">
+          <!-- 左栏：模板 & 素材上传 -->
+          <div class="bk-col">
+            <div class="bk-card">
+              <div class="bk-hd"><span class="bk-n">1</span><h3>模板 &amp; 素材上传</h3></div>
+              <div class="bk-sub">叠加顺序：主图（最底层）→ 阴影/底图 → 克重圆标 → 产品图</div>
+              <div class="mini" style="margin:8px 0 4px;font-weight:700">底层模板 · 主图（整框模板）</div>
               <div class="drop" id="bulkDrop">
                 <div class="big">点击上传主图（整框模板），或拖拽到这里</div>
                 <button class="btn primary" id="bulkPick">选择主图</button>
@@ -1905,7 +1971,8 @@ aside.tasks,#tkTab{display:none!important}
               </div>
               <div class="thumbs" id="bulkThumbs"></div>
               <div class="empty" id="bulkEmpty">还没有上传主图</div>
-              <div class="mini" style="margin:10px 0 6px">阴影 / 底图（中间层，叠在主图之上、产品图之下）</div>
+
+              <div class="mini" style="margin:10px 0 4px;font-weight:700">中间层 · 阴影 / 底图</div>
               <div class="drop" id="bulkShadowDrop" style="margin-top:4px">
                 <div class="big">点击上传阴影 / 底图，或拖拽到这里</div>
                 <button class="btn primary" id="bulkShadowPick">选择阴影/底图</button>
@@ -1913,7 +1980,8 @@ aside.tasks,#tkTab{display:none!important}
               </div>
               <div class="thumbs" id="bulkShadowThumbs"></div>
               <div class="empty" id="bulkShadowEmpty">还没有上传阴影/底图</div>
-              <div class="mini" style="margin:10px 0 6px">克重圆标（规格贴纸底图，可在分层里拖动缩放）</div>
+
+              <div class="mini" style="margin:10px 0 4px;font-weight:700">中间层 · 克重圆标（规格贴纸）</div>
               <div class="drop" id="bulkBadgeDrop" style="margin-top:4px">
                 <div class="big">点击上传克重圆标 / 规格贴纸，或拖拽到这里</div>
                 <button class="btn primary" id="bulkBadgePick">选择克重圆标</button>
@@ -1921,126 +1989,115 @@ aside.tasks,#tkTab{display:none!important}
               </div>
               <div class="thumbs" id="bulkBadgeThumbs"></div>
               <div class="empty" id="bulkBadgeEmpty">还没有上传克重圆标</div>
-            </div>
-            <div class="card">
-              <div class="ct"><h2>② 产品图</h2><span class="hint">每款 1–3 张产品图 · 文件名必须用「编号-1 / 编号-2 / 编号-3」（如 01-1.jpg）</span></div>
+
+              <div class="mini" style="margin:10px 0 4px;font-weight:700">产品图组（每款 1–3 张）</div>
               <div class="drop" id="bulkImgDrop">
                 <div class="big">点击上传产品图，或拖拽多张</div>
-                <div class="small">支持 PNG / JPG（如 01-1.png、01-2.png），文件名 = 编号-1 / 编号-2 / 编号-3</div>
+                <div class="small">支持 PNG / JPG；文件名 = 编号-1 / 编号-2 / 编号-3（如 01-1.png）</div>
                 <button class="btn primary" id="bulkImgPick">选择产品图</button>
                 <input type="file" id="bulkImgFile" accept="image/*" multiple hidden>
               </div>
               <div class="thumbs" id="bulkImgThumbs"></div>
               <div class="empty" id="bulkImgEmpty">还没有上传产品图</div>
             </div>
-        </div>
+          </div>
 
-        <div class="card">
-          <div class="ct"><h2>③ 框选产品位 · 模板画布</h2><span class="hint">在下方画布上按住左键拖框；阶段一框产品位，阶段二框文字位</span></div>
-          <div class="row" style="flex-wrap:wrap;gap:8px">
-            <span class="mini">产品图位数</span>
-            <select class="inp" id="bulkSlotN" style="width:auto">
-              <option value="1">1 张/款</option><option value="2">2 张/款</option><option value="3" selected>3 张/款</option>
-            </select>
-            <select class="inp" id="bulkRoleViewP" style="width:auto">
-              <option value="p1">产品图位 1</option><option value="p2">产品图位 2</option><option value="p3">产品图位 3</option>
-            </select>
-            <button class="btn sm" id="bulkBoxClear">清空框</button>
-            <span class="mini" id="bulkBoxHint">框完自动切下一个</span>
-            <select class="inp" id="bulkRoleSel" style="display:none" aria-hidden="true"></select>
-            <select class="inp" id="bulkFit" style="width:auto;margin-left:auto">
-              <option value="contain" selected>完整显示（contain · 不变形）</option>
-              <option value="cover">铺满裁切（cover · 更饱满）</option>
-            </select>
-          </div>
-          <div id="bulkWrap" style="display:none;margin-top:10px;text-align:center;background:var(--green-x);border-radius:10px;padding:8px">
-            <canvas id="bulkCv" style="max-width:100%;max-height:52vh;cursor:crosshair;border-radius:8px"></canvas>
-          </div>
-          <div class="mini" id="bulkBoxSt" style="margin-top:8px">未框选</div>
-          <div class="info-bar" id="bulkLayHint" style="display:none;margin-top:8px"></div>
-        </div>
-
-        <div class="card" id="bulkPreviewCard">
-          <div class="ct"><h2>分层预览 · 产品微调</h2><span class="hint">主图就位、产品图上传并框好产品位后自动出预览；画布上可拖动、滚轮缩放、方向键微调，双击还原</span></div>
-          <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-            <select class="inp" id="bulkLayerRow" style="width:auto;min-width:190px" aria-label="选择分层微调的编号"></select>
-            <button class="btn sm primary" id="bulkLBuild">生成分层预览</button>
-            <button class="btn sm" id="bulkLExport">导出当前定稿</button>
-            <button class="btn sm" id="bulkLImportBtn">导入拆层 PNG</button>
-            <input type="file" id="bulkLImport" accept="image/*" multiple hidden>
-          </div>
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start">
-            <div style="background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;max-height:62vh;overflow:auto">
-              <canvas id="bulkLCv" style="max-width:100%;max-height:58vh;cursor:move;border-radius:8px;background:var(--card);display:inline-block"></canvas>
-            </div>
-            <div>
-              <div class="mini" id="bulkLInfo" style="margin-bottom:6px">未选中图层</div>
-              <div style="border:1px solid var(--line);border-radius:10px;max-height:52vh;overflow:auto" id="bulkLLs"></div>
-            </div>
-          </div>
-          <div class="mini" style="margin-top:8px">本预览调整图片层：主图（背景）、阴影/底图、克重圆标、产品图 1/2/3（文字层蓝框=④ 框的文字位）；名称、卖点、价格等文字在批量生成时按表格在框内原位重绘（AI 沿用原字样式）；阶段二框过文字位时位置以框为准。调好的位置/缩放会记住到该编号。</div>
-        </div>
-
-        <div class="card adv" id="bulkAdv">
-          <div class="ct adv-bar" id="bulkAdvToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="bulkAdvBody">
-            <h2>高级：工程导入导出 · 中台回传 · 拆层</h2>
-            <span class="hint"><span class="adv-caret">▸</span> 默认收起</span>
-          </div>
-          <div id="bulkAdvBody" style="display:none;margin-top:12px">
-          <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-            <span class="mini">中台回传</span>
-            <input class="inp" id="bulkHookUrl" placeholder="http://中台/webhook/工单状态" style="flex:1;min-width:190px" aria-label="中台回传地址">
-            <input class="inp" id="bulkTicket" placeholder="工单号" style="width:120px" aria-label="工单号">
-          </div>
-          <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-            <button class="btn sm" id="bulkProjOut">导出工程</button>
-            <button class="btn sm" id="bulkProjInBtn">导入工程</button>
-            <input type="file" id="bulkProjIn" accept=".json,application/json" hidden>
-            <span class="mini">chaihua</span>
-            <input class="inp" id="bulkChaiUrl" placeholder="http://127.0.0.1:8000" style="width:170px">
-            <button class="btn sm" id="bulkChaiRun">调用拆层</button>
-          </div>
-          </div>
-        </div>
-
-        <div class="stage-head" style="margin-top:18px"><span class="stage-badge">二</span><span class="stage-t">阶段二 · 批量改文案</span></div>
-        <div class="grid2" style="align-items:start">
-          <div style="min-width:0">
-            <div class="card">
-              <div class="ct"><h2>④ 框选文字位</h2><span class="hint">在下方参照画布上按住左键拖框（画布=⑥ 分层微调后的结果）</span></div>
-              <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-                <button class="btn sm" id="bulkTRefBase" title="把 ⑥ 分层微调后的结果（产品层位置/缩放/显隐 + 文字层位置）作为这里的底图画出来">刷新为分层结果</button>
-                <button class="btn sm" id="bulkTResetBoxes" title="清掉所有文字位框，重新在底图上框（不清产品位与分层）">清空文字位框</button>
-                <span class="mini" id="bulkTBaseNote">底图：原始模板（未做分层微调）</span>
+          <!-- 中栏：分层预览 + 框选（两层画布：阶段一产品位 / 阶段二文字位） -->
+          <div class="bk-col">
+            <div class="bk-card">
+              <div class="bk-hd"><span class="bk-n">2</span><h3>分层预览 ｜ 框选文字位</h3><span class="bk-tip">在画布上拖框；所见即所得</span></div>
+              <div class="row" style="flex-wrap:wrap;gap:8px">
+                <span class="mini">产品图位数</span>
+                <select class="inp" id="bulkSlotN" style="width:auto">
+                  <option value="1">1 张/款</option><option value="2">2 张/款</option><option value="3" selected>3 张/款</option>
+                </select>
+                <select class="inp" id="bulkRoleViewP" style="width:auto">
+                  <option value="p1">产品图位 1</option><option value="p2">产品图位 2</option><option value="p3">产品图位 3</option>
+                </select>
+                <button class="btn sm" id="bulkBoxClear">清空框</button>
+                <span class="mini" id="bulkBoxHint">框完自动切下一个</span>
+                <select class="inp" id="bulkRoleSel" style="display:none" aria-hidden="true"></select>
+                <select class="inp" id="bulkFit" style="width:auto;margin-left:auto">
+                  <option value="contain" selected>完整显示（contain · 不变形）</option>
+                  <option value="cover">铺满裁切（cover · 更饱满）</option>
+                </select>
               </div>
-              <div class="row">
-                <select class="inp" id="bulkRoleViewT" style="width:auto">
+              <div id="bulkWrap" style="display:none;margin-top:8px;text-align:center;background:var(--green-x);border-radius:10px;padding:8px">
+                <canvas id="bulkCv" style="max-width:100%;max-height:40vh;cursor:crosshair;border-radius:8px"></canvas>
+              </div>
+              <div class="mini" id="bulkBoxSt" style="margin-top:6px">未框选</div>
+              <div class="info-bar" id="bulkLayHint" style="display:none;margin-top:6px"></div>
+
+              <div class="row" style="margin:8px 0 6px;flex-wrap:wrap;gap:6px">
+                <select class="inp" id="bulkLayerRow" style="width:auto;min-width:160px" aria-label="选择分层微调的编号"></select>
+                <button class="btn sm primary" id="bulkLBuild">生成分层预览</button>
+                <button class="btn sm" id="bulkLExport">导出当前定稿</button>
+                <button class="btn sm" id="bulkLImportBtn">导入拆层 PNG</button>
+                <input type="file" id="bulkLImport" accept="image/*" multiple hidden>
+              </div>
+              <div id="bulkPreviewCard" style="display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px;align-items:start">
+                <div style="background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;max-height:46vh;overflow:auto">
+                  <canvas id="bulkLCv" style="max-width:100%;max-height:42vh;cursor:move;border-radius:8px;background:var(--card);display:inline-block"></canvas>
+                </div>
+                <div>
+                  <div class="mini" id="bulkLInfo" style="margin-bottom:6px">未选中图层</div>
+                  <div style="border:1px solid var(--line);border-radius:10px;max-height:42vh;overflow:auto" id="bulkLLs"></div>
+                </div>
+              </div>
+
+              <div class="row" style="margin:8px 0 6px;flex-wrap:wrap;gap:6px">
+                <button class="btn sm" id="bulkTRefBase" title="把分层微调后的结果作为底图画出来">刷新为分层结果</button>
+                <button class="btn sm" id="bulkTResetBoxes" title="清掉所有文字位框，重新在底图上框">清空文字位框</button>
+                <span class="mini" id="bulkTBaseNote">底图：原始模板（未做分层微调）</span>
+                <select class="inp" id="bulkRoleViewT" style="width:auto;margin-left:auto">
                   <option value="time">活动时间</option><option value="name">产品名称</option><option value="sell">卖点 1</option><option value="sell2">卖点 2</option><option value="sell3">卖点 3</option><option value="spec">规格/克数</option><option value="price">价格</option>
                 </select>
               </div>
-              <div id="bulkWrapT" style="display:none;margin-top:8px;text-align:center;background:var(--green-x);border-radius:10px;padding:8px">
-                <canvas id="bulkCvT" style="max-width:100%;max-height:46vh;cursor:crosshair;border-radius:8px"></canvas>
+              <div id="bulkWrapT" style="display:none;margin-top:6px;text-align:center;background:var(--green-x);border-radius:10px;padding:8px">
+                <canvas id="bulkCvT" style="max-width:100%;max-height:36vh;cursor:crosshair;border-radius:8px"></canvas>
               </div>
-              <div class="fld" style="margin-top:8px"><label for="bulkTextMode">文字改法</label><select class="inp" id="bulkTextMode" title="AI 原位改写 = 模型在框内重绘文字并沿用原字样式（和表格改字同一套）">
-                <option value="local">本地绘制（免费 · 快 · 离线兜底，字体风格不还原）</option>
-                <option value="ai" selected>AI 原位改写（模型渲染，沿用原字样式 · 每处 1 次调用）</option>
-              </select></div>
+            </div>
+
+            <div class="bk-card" id="bulkAdv">
+              <div class="bk-hd"><h3>高级：工程导入导出 · 中台回传 · 拆层</h3><span class="bk-tip">默认收起</span>
+                <button class="btn sm" id="bulkAdvToggle" aria-expanded="false" style="margin-left:auto">展开 ▾</button>
+              </div>
+              <div id="bulkAdvBody" style="display:none;margin-top:8px">
+                <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                  <span class="mini">中台回传</span>
+                  <input class="inp" id="bulkHookUrl" placeholder="http://中台/webhook/工单状态" style="flex:1;min-width:150px" aria-label="中台回传地址">
+                  <input class="inp" id="bulkTicket" placeholder="工单号" style="width:110px" aria-label="工单号">
+                </div>
+                <div class="row" style="margin-bottom:0;flex-wrap:wrap;gap:6px">
+                  <button class="btn sm" id="bulkProjOut">导出工程</button>
+                  <button class="btn sm" id="bulkProjInBtn">导入工程</button>
+                  <input type="file" id="bulkProjIn" accept=".json,application/json" hidden>
+                  <span class="mini">拆层</span>
+                  <input class="inp" id="bulkChaiUrl" placeholder="http://127.0.0.1:8000" style="width:150px">
+                  <button class="btn sm" id="bulkChaiRun">调用拆层</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div style="min-width:0">
-            <div class="card">
-              <div class="ct"><h2>⑤ 文案表</h2><span class="hint">CSV / Excel · 列名自动识别</span></div>
+
+          <!-- 右栏：批量文案表 -->
+          <div class="bk-col">
+            <div class="bk-card">
+              <div class="bk-hd"><span class="bk-n">3</span><h3>批量文案表</h3></div>
+              <div class="bk-sub">CSV / Excel · 列名自动识别 · 粘贴表格解析</div>
               <div class="fld"><label>上传表格文件</label><input class="inp" type="file" id="bulkTable" accept=".csv,.txt,.xlsx,.xls"></div>
-              <div class="fld" style="margin-top:10px"><label>表格内容 / 粘贴区</label><textarea id="bulkText" rows="5" placeholder="编号,产品名称,卖点,规格,价格,活动时间,产品图1,产品图2&#10;01,川珍红花椒 500g,麻香浓郁,500g,¥19.9,12.20–01.20,01-1.jpg,&#10;02,川珍青花椒 250g,清鲜麻香,250g,¥12.8,12.20–01.20,02-1.jpg,02-2.jpg&#10;"></textarea></div>
+              <div class="fld" style="margin-top:8px"><label>表格内容 / 粘贴区</label><textarea id="bulkText" rows="5" placeholder="编号,产品名称,卖点,规格,价格,活动时间,产品图1,产品图2&#10;01,川珍红花椒 500g,麻香浓郁,500g,¥19.9,12.20–01.20,01-1.jpg,&#10;02,川珍青花椒 250g,清鲜麻香,250g,¥12.8,12.20–01.20,02-1.jpg,02-2.jpg&#10;"></textarea></div>
               <div class="bar"><button class="btn sm" id="bulkSample">下载样例</button><button class="btn sm" id="bulkParse">解析粘贴内容</button><span class="st" id="bulkTableSt">未导入表格</span></div>
-              <div id="bulkPrev" style="display:none;margin-top:10px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px"></div>
+              <div id="bulkPrev" style="display:none;margin-top:8px;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px"></div>
             </div>
           </div>
         </div>
+
+        <!-- ===== 底部通栏：生成任务 + 结果 ===== -->
         <div class="precheck" id="bulkPrecheck" style="display:none" role="status" aria-live="polite"></div>
-        <div class="card">
-          <div class="ct"><h2>⑥ 生成与下载</h2><span class="hint">可看可下载，批量结果在此打包导出</span></div>
-          <div class="bar"><button class="btn primary" id="bulkGo">开始批量生成</button><button class="btn" id="bulkGoImgOnly" title="只把产品图批量换进模板，文案/卖点/价格等原样不动；不需要选文字框、不需要文案列">只换产品图（不改字）</button><button class="btn" id="bulkZip">下载到文件夹</button><span class="st" id="bulkSt">等待任务</span></div>
+        <div class="card" style="margin-top:14px">
+          <div class="ct"><h2>生成任务 &amp; 结果</h2><span class="hint">按框选区域 AI 原位改字 · 沿用原字样式 · 失败留原样</span></div>
+          <div class="bar"><button class="btn primary" id="bulkGo">开始批量生成</button><button class="btn" id="bulkGoImgOnly" title="只把产品图批量换进模板，文案/卖点/价格等原样不动">只换产品图（不改字）</button><button class="btn" id="bulkZip">下载到文件夹</button><span class="st" id="bulkSt">等待任务</span></div>
           <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">
             <span class="mini">导出尺寸</span>
             <select class="inp" id="bulkOutSize" style="width:auto">
@@ -2051,17 +2108,16 @@ aside.tasks,#tkTab{display:none!important}
             </select>
           </div>
           <div id="bulkJobs" style="display:none;margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:220px"></div>
-          <div class="warn">文字改法：AI 原位改写（模型渲染，沿用原字样式）为默认；失败一律留原样，不回退本地字体。本地绘制仅作为离线兜底手动选择。</div>
-        </div>
-        <div class="card">
-          <div class="ct"><h2>⑦ 生成结果</h2><span class="hint">点击预览 · 可单张或下载文件夹</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+            <h3 style="font-size:13px;font-weight:800;margin:0">结果预览</h3>
+            <span class="mini">点击预览 · 可单张或下载文件夹</span>
+          </div>
           <div class="res-grid" id="bulkGrid"></div>
           <div class="empty" id="bulkOutEmpty">暂无结果</div>
         </div>
       </div>
     </div>
 
-    <!-- ============ 技能卡片库 ============ -->
     <div id="pane-skill" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
       <div class="sk-toolsbar" id="skTopBar" style="margin-top:10px"></div>
       <div id="skillTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
@@ -2858,7 +2914,6 @@ function wbShowLogin(){
       '<input id="wbLgPass" type="password" autocomplete="current-password" placeholder="请输入密码" style="width:100%;box-sizing:border-box;padding:12px 14px;border:3px solid #000;background:#fff;font-size:14px;font-weight:700;color:#000;outline:none;border-radius:0;box-shadow:4px 4px 0 #000">'+
       '<div id="wbLgMsg" style="min-height:20px;font-size:12px;font-weight:800;color:#FF006E;margin-top:10px"></div>'+
       '<button id="wbLgGo" style="width:100%;padding:14px 0;border:3px solid #000;border-radius:0;background:#FF006E;color:#fff;font-size:16px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:6px 6px 0 #000;transition:transform .05s ease,box-shadow .05s ease;margin-top:2px" onmouseover="this.style.transform=\'translate(3px,3px)\';this.style.boxShadow=\'3px 3px 0 #000\'" onmouseout="this.style.transform=\'\';this.style.boxShadow=\'6px 6px 0 #000\'" onmousedown="this.style.transform=\'translate(6px,6px)\';this.style.boxShadow=\'0 0 0 #000\'" onmouseup="this.style.transform=\'translate(3px,3px)\';this.style.boxShadow=\'3px 3px 0 #000\'">登 录 →</button>'+
-      '<div style="margin-top:14px;padding:10px 12px;border:3px solid #000;background:#00D9FF;font-size:11.5px;font-weight:700;color:#000;line-height:1.7">账号由管理员在右上角「账号设置 → 成员管理」分配<br>美工 / 管理员可编辑与生成 · 运营账号只读查看</div>'+
      '</div>'+
     '</div>'+
    '</div>');
@@ -3544,11 +3599,18 @@ function skillPack(s,liveText){const t=(s.tpl&&LAYERS[s.tpl])||(!s.tpl&&s.packKi
  const neg=SKILL_NEG_BASE.concat(extraNeg.length?[extraNeg.join('、')]:[]);
  return ['# SKILL / '+s.name,'','## 角色与目标','你是电商视觉提示词专家。基于「'+title+'」分层骨架，把美工提供的事实改写为可直接用于豆包/即梦的中文提示词；只描述可见事实，不臆造品牌、参数、认证、功效、价格。','','## 分层提示词（按层拼装；美工改哪层就改哪层，其余不动）',...lines,'','## 通用负面提示词（每次必带）',neg.map((n,i)=>(i+1)+'. '+n).join('\n'),'','## 渠道追加负面词（按所用渠道挑一组带上）',Object.keys(NEG_CHANNEL).map(ch=>'- '+ch+'：'+NEG_CHANNEL[ch].join('、')).join('\n'),'','## 输出格式','【正向提示词】按上面各层顺序拼成一段连贯中文，不重复、不堆砌。','【负面提示词】上面通用负面词整段照抄，再按渠道追加。','【自检】商品结构/颜色/Logo/文字准确；画幅留白正确；无极限词与虚构认证。','','## 合规红线','1. AI 生成文字不可用于合规核对，包装文字须来自设计源稿。','2. 涉及极限词/虚假宣传须人工核对当前平台政策，不虚构合规承诺。','3. 食品标签强制项必须人工核对。'].join('\n')}
 function skillTierLabel(t){return t===0?'🟢 零门槛':(t===1?'🟡 需配置':'🔴 需付费')}
-function skillCardHtml(s){const tplName=(s.tpl&&LAYERS[s.tpl]&&LAYERS[s.tpl].tpl)||(s.packKind==='white'?'白底主图模板':'');const dirty=isDirty(s);const verN=(SK.ver[s.id]||[]).length;const txt=effPrompt(s);
- return '<div class="sk-hd"><div class="sk-ic">'+(s.ic||'🧩')+'</div><div style="flex:1;min-width:0"><div class="sk-name">'+esc(s.name)+'</div><div class="sk-meta"><span class="sk-grp">'+esc(s.grp)+'</span>'+(s.wf?'<span class="sk-wf">工作流</span>':'')+(tplName?'<span class="sk-tpl">分层·'+esc(tplName)+'</span>':'')+(s.own?'<span class="sk-tag own">我的</span>':'')+(verN?'<span class="sk-tag ver">v'+verN+'</span>':'')+'<span class="sk-tier t'+(s.tier==null?0:s.tier)+'">'+skillTierLabel(s.tier==null?0:s.tier)+'</span></div></div><div class="sk-tools"><button data-hist="'+s.id+'" title="版本历史" aria-label="查看版本历史">🕘</button><button data-edit="'+s.id+'" title="编辑" aria-label="编辑提示词">✏️</button><button data-del="'+s.id+'" title="回收站" aria-label="移到回收站">🗑</button></div></div>'+
- '<div class="sk-desc">'+esc(s.desc)+'</div>'+(s.merge?'<div><span class="sk-merge">🔗 已合并：'+esc(s.merge)+'</span></div>':'')+(dirty?'<div><span class="ver-tip">✎ 有未保存改动</span></div>':'')+
- '<div class="sk-label">提示词（可改，改动自动记版本）</div><textarea class="sk-ta" data-id="'+s.id+'" aria-label="提示词" spellcheck="false">'+esc(txt)+'</textarea>'+
- '<div class="sk-acts"><button class="sk-copy" data-copy="'+s.id+'">📋 复制提示词</button><button class="sk-copy pack" data-pack="'+s.id+'">📦 复制 Skill 包</button></div>'}
+function skillCardHtml(s){const tplName=(s.tpl&&LAYERS[s.tpl]&&LAYERS[s.tpl].tpl)||(s.packKind==='white'?'白底主图模板':'');const dirty=isDirty(s);const verN=(SK.ver[s.id]||[]).length;const txt=effPrompt(s);const tier=(s.tier==null?0:s.tier);
+ return '<div class="sk-hd"><div class="sk-ic">'+(s.ic||'🧩')+'</div><div style="flex:1;min-width:0"><div class="sk-name">'+esc(s.name)+'</div>'+
+  '<div class="sk-meta"><span class="sk-tier t'+tier+'">'+skillTierLabel(tier)+'</span><span class="sk-grp">'+esc(s.grp)+'</span>'+(s.wf?'<span class="sk-wf">工作流</span>':'')+(tplName?'<span class="sk-tpl">分层·'+esc(tplName)+'</span>':'')+(s.own?'<span class="sk-tag own">我的</span>':'')+(verN?'<span class="sk-tag ver">v'+verN+'</span>':'')+'</div></div>'+
+  '<div class="sk-tools"><button data-hist="'+s.id+'" title="版本历史" aria-label="查看版本历史">🕘</button><button data-edit="'+s.id+'" title="编辑" aria-label="编辑提示词">✏️</button><button data-del="'+s.id+'" title="回收站" aria-label="移到回收站">🗑</button></div></div>'+
+  '<div class="sk-desc">'+esc(s.desc)+'</div>'+
+  '<div class="sk-acts"><button class="sk-copy" data-copy="'+s.id+'">📋 复制提示词</button><button class="sk-copy pack" data-pack="'+s.id+'">📦 复制 Skill 包</button></div>'+
+  '<div class="sk-exp"><div class="sk-exp-hd" data-exp="'+s.id+'"><span class="sk-exp-arrow">▸</span> 展开提示词（可改，改动自动记版本）'+(dirty?'<span class="ver-tip" style="margin-left:6px">✎ 有未保存改动</span>':'')+(s.merge?'<span class="sk-merge" style="margin-left:6px">🔗 已合并：'+esc(s.merge)+'</span>':'')+'</div>'+
+   '<div class="sk-exp-body" style="display:none"><textarea class="sk-ta" data-id="'+s.id+'" aria-label="提示词" spellcheck="false">'+esc(txt)+'</textarea>'+
+   (s.merge?'<div style="margin-top:6px"><span class="sk-merge">🔗 已合并：'+esc(s.merge)+'</span></div>':'')+'</div></div>'}
+function bindSkillExp(){const toggle=hd=>{const body=hd.parentNode.querySelector('.sk-exp-body');if(!body)return;const open=body.style.display!=='none';body.style.display=open?'none':'block';hd.querySelector('.sk-exp-arrow').textContent=open?'▸':'▾';const card=hd.closest('.sk-card');if(card)card.classList.toggle('open',!open)};
+ $$('.sk-exp-hd').forEach(hd=>hd.onclick=e=>{e.stopPropagation();toggle(hd)});
+ $$('.sk-card').forEach(card=>{card.addEventListener('click',e=>{if(e.target.closest('button,textarea,a,.sk-tools,input,select'))return;const hd=card.querySelector('.sk-exp-hd');if(hd)toggle(hd)})});}
 function renderSkillGrid(){const q=SK.skillQ.trim().toLowerCase();const list=allSkills().filter(s=>(SK.skillGrp==='全部'||s.grp===SK.skillGrp)&&(!q||(s.name+s.desc+s.grp+(s.tpl||'')+(s.merge||'')).toLowerCase().indexOf(q)>-1)&&!(SK.hidden||[]).includes(s.id));
  const grid=document.createElement('div');grid.className='sk-grid';grid.id='skGrid';
  if(!list.length){grid.innerHTML='<div class="sk-empty">没有匹配的技能。换个词，或点「＋ 新建技能」自己加一个。</div>';return grid}
@@ -3612,6 +3674,7 @@ function bindSkillCopy(){$$('[data-copy]').forEach(b=>b.onclick=e=>{e.stopPropag
  $$('.sk-ta').forEach(ta=>{const id=ta.dataset.id;ta.addEventListener('input',()=>{SK.edits[id]=ta.value;const card=ta.closest('.sk-card');if(card)card.classList.toggle('unsaved',ta.value!==(allSkills().find(x=>x.id===id)||{}).prompt)});ta.addEventListener('blur',()=>{const v=ta.value;if(v!==(SK.ver[id]&&SK.ver[id][0]&&SK.ver[id][0].text)){pushVer(id,v);saveSkillStore()}})});
  $$('[data-hist]').forEach(b=>b.onclick=e=>{e.stopPropagation();openSkillHistory(b.dataset.hist)});$$('[data-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();openSkillEdit(b.dataset.edit)});$$('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();deleteSkill(b.dataset.del)});
  const more=$('#skMore');if(more)more.onclick=()=>{SK.skillPage=(SK.skillPage||1)+1;renderSkillWall()};
+ try{bindSkillExp()}catch(e){}
  bindSkillDrag()}
 let SKDRAG={card:null,grp:null};
 function bindSkillDrag(){$$('.sk-card').forEach(card=>{card.addEventListener('dragstart',e=>{SKDRAG.card=card.dataset.id;card.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',card.dataset.id)}catch(err){}});card.addEventListener('dragend',()=>{card.classList.remove('dragging');$$('.sk-tab').forEach(t=>t.classList.remove('dover'));$$('.sk-card').forEach(c=>c.classList.remove('dropzone'));SKDRAG.card=null});card.addEventListener('dragover',e=>{if(!SKDRAG.card||SKDRAG.card===card.dataset.id)return;e.preventDefault();card.classList.add('dropzone')});card.addEventListener('dragleave',()=>card.classList.remove('dropzone'));card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('dropzone');if(!SKDRAG.card||SKDRAG.card===card.dataset.id)return;const dst=allSkills().find(x=>x.id===card.dataset.id);if(dst)moveSkillToGroup(SKDRAG.card,dst.grp)})});
@@ -4295,7 +4358,7 @@ async function doTz(){
  try{tzLoadShow('正在翻译 '+TZ.files.length+' 张图片…','模型正在按原版式重绘英文文字，通常每张 30–90 秒，请勿关闭页面')}catch(e){}
  try{cubeLoopShow('AI 正在翻译图片…','已上传 '+TZ.files.length+' 张 · 正在按原版式重绘英文文字')}catch(e){}
  if(eng!=='mock')await svcHealth();
- const rounds=Math.max(1,Math.min(3,+TZ.rounds||2));
+ const rounds=2; /* 后端默认 2 轮翻译（首译 + 补漏），前端不显示选择 */
  const fails=[];
  try{
   clearTzOut();const seen={};
@@ -4386,7 +4449,6 @@ function renderTzPanel(){const p=$('#tzPanel');if(!p)return;p.innerHTML='';
   '<div class="fld" style="margin-top:8px"><label>生图模型（工具服务不可用时使用）</label><select class="inp" id="tzModel">'+(mOpts||'<option value="">未配置可用供应商</option>')+'</select></div>'+
   '<div class="fld" style="margin-top:8px"><label>目标语言</label><input class="inp" value="英语 English（中译英）" disabled></div>'+
   '<div class="fld" style="margin-top:8px"><label>术语对照表（每行 中文=英文，优先使用）</label><textarea id="tzGloss" rows="5" class="inp" spellcheck="false">'+esc(TZ.glossary)+'</textarea><div class="hint">品牌、品名、规格用固定译法，保证整批一致；未列出的词会自动翻译。</div></div>'+
-  '<div class="fld" style="margin-top:8px"><label>翻译轮次（推荐 2 轮：先整图翻译，再自动补漏残留中文）</label><select class="inp" id="tzRounds"><option value="1"'+(+TZ.rounds===1?' selected':'')+'>1 轮（最快，可能漏字）</option><option value="2"'+((+TZ.rounds||2)===2?' selected':'')+'>2 轮（首译 + 补漏，推荐）</option><option value="3"'+(+TZ.rounds===3?' selected':'')+'>3 轮（彻底补漏，耗时更久）</option></select><div class="hint">后续轮次只补译残留中文，已译英文和商品保持不变；轮次越多越完整，耗时也越长。</div></div>'+
   '<div class="fld" style="margin-top:8px"><label>译文英文（仅可商用字体）</label><select class="inp" id="tzFont">'+REP_FONTS.map(x=>'<option value="'+esc(x.f)+'"'+(TZ.font===x.f?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select><div class="hint">字体风格会写进翻译提示词要求模型对齐；清单均为开源/免费可商用（思源、霞鹜文楷、鸿蒙黑体、普惠体），不含微软雅黑/宋体/楷体。</div></div>'+
   '<div class="grid3" style="margin-top:8px"><div class="fld"><label>输出格式</label><div class="ratio-row" id="tzFmt"><button data-fmt="png" class="'+(TZ.fmt==='png'?'on':'')+'">PNG</button><button data-fmt="jpg" class="'+(TZ.fmt==='jpg'?'on':'')+'">JPG</button></div></div><div class="fld"><label>文件名后缀</label><input class="inp" id="tzSuffix" value="'+esc(TZ.suffix)+'" placeholder="_EN"></div><div class="fld"><label>处理方式</label><input class="inp" value="原位替换 · 保留版式" disabled></div></div>'+
   '<div class="tip warn" style="margin-top:6px">翻译只改文字内容与字形，不改商品、包装图案与构图；英文译法、规格与合规信息请人工复核后再上架。</div>');
@@ -4491,7 +4553,7 @@ function tzSimplify(){
  }
  if(!document.getElementById('tzLang')){
   const d=document.createElement('div');d.className='fld';d.style.marginTop='10px';
-  d.innerHTML='<label>目标语言</label><select class="inp" id="tzLang"><option value="en">英文（默认）</option><option value="ja">日文</option><option value="ko">韩文</option><option value="es">西班牙语</option><option value="de">德语</option></select><div class="hint">引擎、接口路由与模型由后台自动判断，不用选。</div>';
+  d.innerHTML='<label>目标语言</label><select class="inp" id="tzLang"><option value="en">英文（默认）</option><option value="ja">日文</option><option value="ko">韩文</option><option value="es">西班牙语</option><option value="de">德语</option></select>';
   const hd=panel.querySelector('.hd');
   if(hd&&hd.parentNode===panel&&hd.nextSibling)panel.insertBefore(d,hd.nextSibling);else panel.insertBefore(d,panel.firstChild);
   const sel=d.querySelector('#tzLang');sel.value=TZ.lang||'en';sel.onchange=()=>{TZ.lang=sel.value;toast('目标语言：'+sel.options[sel.selectedIndex].text)};
@@ -5614,7 +5676,7 @@ function updateBulkPrecheck(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='批量预检问题清单.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  };
 }
-function bulkAdvOpen(open){const b=$('#bulkAdvBody'),c=$('#bulkAdv'),t=$('#bulkAdvToggle');if(!b)return;b.style.display=open?'block':'none';if(c)c.classList.toggle('open',open);if(t)t.setAttribute('aria-expanded',open?'true':'false')}
+function bulkAdvOpen(open){const b=$('#bulkAdvBody'),c=$('#bulkAdv'),t=$('#bulkAdvToggle');if(!b)return;b.style.display=open?'block':'none';if(c)c.classList.toggle('open',open);if(t){t.setAttribute('aria-expanded',open?'true':'false');t.textContent=open?'收起 ▴':'展开 ▾'}}
 /* 主图 + 产品图 + 至少一个产品框都就绪后，首次自动生成分层预览，不用再手动找按钮 */
 function bulkMaybeAutoBuild(){
  if(BULK.main && BULK.imgs.length && (BULK.boxes.p1||BULK.boxes.p2||BULK.boxes.p3) && !BULK.layers.length && !BULK._auto){
@@ -5889,7 +5951,7 @@ async function bulkBuildLayers(row, opts){
   placed.push(g);
   ls.push({id:p[0],name:'产品图 '+p[1]+'（'+f.name+'）',kind:'img',src:bulkCutWhite(f.img),fit:bulkFitMode(),vis:true,z:p[1],x:g.x,y:g.y,w:g.w,h:g.h,ox:g.x,oy:g.y,ow:g.w,oh:g.h});
  });
- const tm=(($('#bulkTextMode')||{}).value==='local')?'local':'ai';
+ const tm='ai'; /* 后端默认 AI 原位改写，前端不再显示选择 */
  /* 只出图片层时（预览）：如果阶段二已经框了文字位，也补一个「原图贴片」文字层进去，
     这样 ⑥ 里能直接看到/微调文字位，不会出现"框了但预览里没有" */
  if(imageOnly){
@@ -6212,7 +6274,7 @@ async function bulkRun(imageOnly){
  const btn=$('#bulkGo'),st=$('#bulkSt');
  const _iss=bulkIssues();
  if(st)st.textContent='预检：'+(_iss.rows.length?('⚠ '+_iss.rows.length+' 行有问题（见上方清单）'):'数据齐全，开始生成');
- const tmode=(!imageOnly&&(($('#bulkTextMode')||{}).value==='ai'))?'ai':'local';
+ const tmode=imageOnly?'local':'ai'; /* 桌面端默认 AI，无下拉可选 */
  if(tmode==='ai'){
   const per=Math.max(1,['time','name','sell','sell2','sell3','spec','price'].filter(k=>BULK.boxes[k]||BULK.boxes.txt).length);
   const calls=BULK.rows.length*per;
