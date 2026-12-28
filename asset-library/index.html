@@ -3016,13 +3016,16 @@ function assetPathOf(u){
 }
 function assetKindByPath(rel){
   const p = String(rel || '').replace(/\\/g, '/');
-  if (/(^|\/)images?\//i.test(p) || /详情页|详情图?/i.test(p)) return 'detail';
+  if (/(^|\/)images?\//i.test(p)) return 'detail';       /* images 文件夹 = 详情（按详情名） */
   if (/标签|包装|\blabel\b/i.test(p)) return 'label';
   return 'main';
 }
 function assetKindOfFile(rel, name){
   const p = String(rel || '').replace(/\\/g, '/');
-  return assetKindByPath(p + '/' + String(name || ''));
+  const n = String(name || '');
+  if (/详情页|详情图?/.test(n)) return 'detail';
+  if (/标签|包装|\blabel\b/i.test(n)) return 'label';
+  return assetKindByPath(p + '/' + n);
 }
 /* 详情图顺序：按文件名 natSort（自然排序：2.jpg 在 10.jpg 前），不按原子上传顺序乱排 */
 function natCompare(a, b){
@@ -3049,18 +3052,147 @@ function isMainHeroName(name){
   const b = String(name || '').replace(/\.[^.]+$/, '');
   return /白底|加包装|主图自然风/.test(b);
 }
+/* ============================================================
+   R26 · 标签图 OCR 取 UPC（上传素材时用：文件名没有 UPC / 产品名时，从图片里的条码数字反查）
+   - 只对「没有 UPC、也没有产品名」的图跑，且优先跑「尺寸偏竖、像标签/包装」的图
+   - 复用现有 ocrImage（线上 /api/ocr + ocr.space 兜底），失败静默跳过（不影响入库）
+   - 命中后在文件上写 ocrUpc / ocrMatched，预览与入库时提示并直接归到该 UPC 的产品
+   ============================================================ */
+function upcFromOcrTexts(texts){
+  /* 13 位 EAN：优先 692/697/690 等 69 开头；其次任意 13 位合法校验；再退 12 位 */
+  const join = (texts || []).join('\n');
+  const pools = join.match(/\d[\d\s]{10,20}\d/g) || [];
+  const cands = [];
+  pools.forEach(p => { const d = p.replace(/\D/g, ''); cands.push(d); });
+  const pick13 = (d) => {
+    for (let k = 0; k + 13 <= d.length; k++){
+      const c = d.slice(k, k + 13);
+      if (!/^\d{13}$/.test(c)) continue;
+      if (typeof isValidUpc13 === 'function' && isValidUpc13(c)) return c;
+    }
+    return '';
+  };
+  let upc = '';
+  for (const d of cands){ if (/^(690|691|692|693|694|695|696|697|698|699|49|45)/.test(d) && d.length >= 13){ const c = pick13(d); if (c){ upc = c; break; } } }
+  if (!upc) for (const d of cands){ const c = pick13(d); if (c){ upc = c; break; } }
+  if (!upc) for (const d of cands){ if (d.length === 12){ upc = '0' + d; break; } }
+  return upc || '';
+}
+/* 给一批上传图片中「匹配不到产品」的图跑 OCR 取 UPC，命中 UPC 库里的产品就补上归属 */
+async function ocrUploadsForUpc(list){
+  const arr = list || state.assetUploads || [];
+  /* 候选：还没归属产品、而且文件名/路径里看不出 UPC 的图 */
+  const todo = [];
+  arr.forEach(u => {
+    if (!u || u.ocrUpc || u.ocrBusy) return;
+    const it = assetFileItems().find(x => x.type === 'upload' && x.idx === arr.indexOf(u));
+    if (it && it.data) return;             /* 已经能匹配到产品的不用 OCR */
+    const raw = (u.rel || '') + u.name;
+    if (/\d{13}/.test(raw)) return;        /* 文件名已有 UPC */
+    todo.push(u);
+  });
+  if (!todo.length) return 0;
+  /* 最多 OCR 6 张（上传体验优先），按「更像标签」的优先：文件名含标签/包装 > 竖图 */
+  todo.sort((a, b) => {
+    const ha = /标签|包装|label/i.test((a.rel || '') + a.name) ? 1 : 0;
+    const hb = /标签|包装|label/i.test((b.rel || '') + b.name) ? 1 : 0;
+    if (ha !== hb) return hb - ha;
+    const sa = a.size ? (a.size.h > a.size.w ? 1 : 0) : 0;
+    const sb = b.size ? (b.size.h > b.size.w ? 1 : 0) : 0;
+    return sb - sa;
+  });
+  let hit = 0;
+  for (const u of todo.slice(0, 6)){
+    u.ocrBusy = true;
+    try {
+      const res = await ocrImage(u.url);
+      const upc = upcFromOcrTexts(res && res.texts || []);
+      u.ocrUpc = upc || '';
+      if (upc){
+        const p = PRODUCTS.find(x => (x.upc || '') === upc);
+        if (p){ u.ocrPid = p.id; hit++; }
+      }
+    } catch (e) { u.ocrUpc = ''; }
+    finally { u.ocrBusy = false; }
+    /* 每识别出一张就刷新一下（不阻塞） */
+    try { if (state.view === 'scan' && state.scanMode === 'asset') renderScan(); } catch (e0) {}
+    try { const pm = byId('assetPreviewModal'); if (pm && !pm.hidden) renderAssetPreviewModal(); } catch (e0) {}
+  }
+  return hit;
+}
+
+/* ============================================================
+   R26 · 上传图片尺寸判定（不依赖文件名）
+   规则（来自美工实际交付）：
+   - 主图：800×800（或方形且边长≥700，如天猫 750×750）
+   - 详情图：不是 800×800（通常 750×1200 长图，或宽 750 的详情切片）
+   - images/ 文件夹下的图片：按详情图名字（详情/详情页）归详情，不看尺寸
+   ============================================================ */
+const IMG_SIZE_CACHE = {};   /* blob url / 存储路径 -> {w,h} */
+function probeImageSize(url){
+  if (!url) return Promise.resolve(null);
+  if (IMG_SIZE_CACHE[url]) return Promise.resolve(IMG_SIZE_CACHE[url]);
+  return new Promise(res => {
+    try {
+      const im = new Image();
+      im.onload = () => { const r = {w:im.naturalWidth || im.width, h:im.naturalHeight || im.height}; if (r.w && r.h) IMG_SIZE_CACHE[url] = r; res(r); };
+      im.onerror = () => res(null);
+      im.src = url;
+    } catch (e) { res(null); }
+  });
+}
+/* 给本批上传的图片补尺寸（异步，结果缓存；渲染时用缓存，未回来前按文件名归类） */
+function probeUploadSizes(list){
+  const arr = list || state.assetUploads || [];
+  const jobs = [];
+  arr.forEach(u => { if (u && u.url && !u.size && !IMG_SIZE_CACHE[u.url]) jobs.push(probeImageSize(u.url).then(r => { if (r) u.size = r; })); });
+  if (!jobs.length) return Promise.resolve(0);
+  return Promise.all(jobs).then(() => jobs.length);
+}
+function isMainSize(sz){
+  if (!sz) return false;
+  if (sz.w === sz.h && sz.w >= 700 && sz.w <= 900) return true;   /* 800×800 / 750×750 方形主图 */
+  return false;
+}
+function isDetailSize(sz){
+  if (!sz) return false;
+  return sz.h > sz.w || (sz.w === 750) || (sz.h >= 1000);          /* 长图 / 详情切片 */
+}
+/* 图片尺寸 → 类别：方形(700-900) → 主图；长图(高>宽 或 高≥1000) → 详情图 */
+function assetKindBySize(sz){
+  if (!sz) return '';
+  if (isMainSize(sz)) return 'main';
+  if (isDetailSize(sz)) return 'detail';
+  return '';
+}
+function sizeText(sz){ return sz ? (sz.w + '×' + sz.h) : ''; }
+/* R26：上传图片最终归类（优先级：文件名写明的类型 > images 文件夹 > 尺寸 > 文件名/路径关键词） */
+function assetClassifyUpload26(u){
+  const rel = assetPathOf(u), name = String(u.name || ''), base = name.replace(/\.[^.]+$/, '');
+  let kind = '';
+  /* 1) 文件名明确写「标签图 / 标签」→ 标签 JPG（即使 800×800 也不混进主图） */
+  if (/标签图?|\blabel\b/i.test(base)) kind = 'label';
+  /* 2) 尺寸其次：800×800（或 750×750）方形图 = 主图；长图 / 宽 750 详情切片 = 详情 */
+  if (!kind && u.size){
+    const bySz = assetKindBySize(u.size);
+    if (bySz) kind = bySz;
+  }
+  /* 3) images 文件夹 = 详情（按详情名） */
+  if (!kind && /(^|\/)images?\//i.test(rel)) kind = 'detail';
+  /* 4) 文件名写明的类型 */
+  if (!kind && /主图/.test(base)) kind = 'main';
+  if (!kind && /详情/.test(base)) kind = 'detail';
+  if (!kind && /包装|label/i.test(base)) kind = 'label';
+  if (!kind) kind = assetKindOfFile(rel, name);
+  const hero = kind === 'main' && isMainHeroName(name);
+  const why = kind === 'detail' && /(^|\/)images?\//i.test(rel) ? 'images 文件夹（按详情名）'
+    : (u.size ? ('尺寸 ' + sizeText(u.size)) : (kind === 'main' ? '主图' : kind === 'label' ? '标签 / 包装' : '默认'));
+  return {kind, hero, why, size: u.size || null};
+}
+
 /* 一张上传图片的归类（返回 {kind, seq, hero, why}；hero=是主图第 1 张白底） */
 function assetClassifyUpload(u){
-  const rel = assetPathOf(u), name = String(u.name || '');
-  const base = name.replace(/\.[^.]+$/, '');
-  let kind = assetKindOfFile(rel, name);
-  /* 文件名写明的「主图 / 详情 / 标签」优先级最高（如 干辣椒105g主图121.jpg） */
-  if (/主图/.test(base)) kind = 'main';
-  else if (/详情/.test(base)) kind = 'detail';
-  else if (/标签|包装/.test(base)) kind = 'label';
-  /* 主图第一张 = 白底产品 + 一个碗：优先找文件名带「白底 / 加包装」的 */
-  const hero = kind === 'main' && isMainHeroName(name);
-  return {kind, hero, why: (/(^|\/)images?\//i.test(rel) ? 'images 文件夹' : (hero ? '白底 / 加包装首图' : (kind === 'detail' ? '文件名含详情' : (kind === 'label' ? '文件名含标签' : '主图'))))};
+  return assetClassifyUpload26(u);
 }
 const ASSET_KIND_NAME = {main:'主图', detail:'详情图', label:'标签 JPG'};
 /* 13 位 UPC 校验（EAN-13 校验位）：拼多多/天猫/京东条码基本都是 692 开头的 13 位 */
@@ -3109,15 +3241,13 @@ function mainShowcaseHtml(items){
    - 类型：含「详情」或路径有 images/详情 → detail；含「标签」或「包装」→ label；否则 main
    - 产品：先按 UPC（若文件名有 13 位数字），再按 findProductForLabel（产品名匹配）
    返回与 parseAssetName 同结构 {upc, kind, seq, guessed:true} 或 null */
-function guessAssetForFile(file, batchPid){
+function guessAssetForFile(file, batchPid, size){
   const raw = String(file || '');
   const base = raw.replace(/\.[^.]+$/, '');
   const pth = raw.replace(/\\/g, '/');
-  let kind = assetKindOfFile(raw, raw);
-  if (/主图/.test(base)) kind = 'main';
-  else if (/详情|详情页/i.test(raw) || /(^|\/)images?\//i.test(pth)) kind = 'detail';
-  else if (/标签|包装|label/i.test(raw)) kind = 'label';
-  else if (/^\d+_\d+|^画板\s*\d+|^\d{1,2}\.jpg$/i.test(base) && batchPid) kind = 'detail';
+  /* R26：分类与 assetClassifyUpload26 完全一致：尺寸优先（800×800 主图 / 长图详情）> images 详情 > 文件名（主图/详情/标签） */
+  const cls0 = assetClassifyUpload26({ name:String(base), rel:pth, size:size || null });
+  let kind = cls0.kind;
   let mp = findProductForLabel(base);
   let by = '产品名匹配';
   /* 同批兜底：文件名叫 1_01.jpg / 画板1.jpg 这类无产品名的，若这批里只有一个产品被其它文件匹配到 → 归到它 */
@@ -3133,7 +3263,7 @@ function guessAssetForFile(file, batchPid){
   }
   if (!mp || !mp.p) return null;
   const seqM = base.match(/(\d{1,3})$/);
-  return {upc: mp.p.upc || '', kind, seq: seqM ? seqM[1] : '', guessed: true, pid: mp.p.id, pname: mp.p.name, by, hero: kind === 'main' && isMainHeroName(raw)};
+  return {upc: mp.p.upc || '', kind, seq: seqM ? seqM[1] : '', guessed: true, pid: mp.p.id, pname: mp.p.name, by, hero: kind === 'main' && isMainHeroName(raw), size: size || null};
 }
 /* 本批素材的主产品（按文件名能唯一匹配出来时） */
 /* R25：本批素材是否只对应一个产品（用于「白底.jpg / 01-1.jpg / 02.jpg」这类通用文件名的兜底归属） */
@@ -3142,8 +3272,10 @@ function batchOnlyProduct(){
   (state.assetUploads || []).forEach(u => {
     const rel = String(u.rel || '').replace(/\\/g, '/');
     const parts = rel.split('/').filter(Boolean);
-    const folder = parts.length > 1 ? parts[parts.length - 2] : '';
-    const g = findProductForLabel(folder) || findProductForLabel(String(u.name || '').replace(/\.[^.]+$/, ''));
+    const folders = parts.slice(0, -1).reverse();
+    let g = null;
+    for (const fo of folders){ if (fo.length >= 2){ g = findProductForLabel(fo); if (g && g.p) break; } }
+    if (!g || !g.p) g = findProductForLabel(String(u.name || '').replace(/\.[^.]+$/, ''));
     if (g && g.p) ids[g.p.id] = (ids[g.p.id] || 0) + 1;
   });
   const keys = Object.keys(ids);
@@ -3158,7 +3290,13 @@ function batchOnlyProduct(){
 function batchMainPid(){
   const ids = {};
   (state.assetUploads || []).forEach(u => {
-    const g = findProductForLabel(String(u.name || '').replace(/\.[^.]+$/, ''));
+    const rel = String(u.rel || '').replace(/\\/g, '/');
+    const parts = rel.split('/').filter(Boolean);
+    /* R26：产品可能在【外层文件夹】也可能在【上一层文件夹】（如 …/聚山味孜然粒50g/白底.jpg） */
+    const folders = parts.slice(0, -1).reverse();
+    let g = null;
+    for (const fo of folders){ if (fo.length >= 2){ g = findProductForLabel(fo); if (g && g.p) break; } }
+    if (!g || !g.p) g = findProductForLabel(String(u.name || '').replace(/\.[^.]+$/, ''));
     if (g && g.p) ids[g.p.id] = (ids[g.p.id] || 0) + 1;
   });
   const keys = Object.keys(ids);
@@ -3171,7 +3309,17 @@ function assetFileItems(){
   const bp = batchMainPid();
   (state.assetUploads || []).forEach((u, i) => {
     const d0 = parseAssetName(u.name);
-    const d = d0 || guessAssetForFile((u.rel || '') + u.name, bp);
+    const sz = u.size || IMG_SIZE_CACHE[u.url] || null;
+    let d = d0 || guessAssetForFile((u.rel || '') + u.name, bp, sz);
+    /* R26：文件名匹配不到产品时，用该图 OCR 到的 UPC 反查（u.ocrUpc 由 ocrUploadsForUpc 写入） */
+    if (!d && u.ocrUpc){
+      const p0 = PRODUCTS.find(x => (x.upc || '') === u.ocrUpc);
+      if (p0){
+        const cls = assetClassifyUpload26(u);
+        d = {upc:p0.upc || '', kind:cls.kind, seq:'', guessed:true, pid:p0.id, pname:p0.name, by:'标签 OCR', hero:cls.hero, size:sz || null, ocr:true};
+      }
+    }
+    if (d && sz) d.size = sz;
     out.push({type:'upload', idx:i, file:u.name, sel:u.sel !== false, thumb:u.url, data:d, fileObj:u.file, previewError:u.previewError, guessed:!d0});
   });
   return out;
@@ -3195,8 +3343,12 @@ function assetReorderUploads(){
     const g = groups[pid];
     /* 主图：白底 / 加包装的排第 1，其余按自然顺序 */
     g.main.sort((a, b) => (b.hero ? 1 : 0) - (a.hero ? 1 : 0) || natCompare(a.name, b.name));
-    /* 详情：按用户给的 images 文件夹顺序 → 自然排序（不改变设计交付顺序） */
-    g.detail.sort((a, b) => natCompare(a.rel, b.rel) || natCompare(a.name, b.name));
+    /* 详情：images 目录里的切片优先（按文件名自然序，_01→_02→_10），根目录长图（如 xxx详情.jpg 790×9251）排最后 */
+    g.detail.sort((a, b) => {
+      const ia = /(^|\/)images?\//i.test(a.rel) ? 0 : 1, ib = /(^|\/)images?\//i.test(b.rel) ? 0 : 1;
+      if (ia !== ib) return ia - ib;
+      return natCompare(a.name, b.name) || natCompare(a.rel, b.rel);
+    });
     g.label.sort((a, b) => natCompare(a.rel, b.rel));
   });
   return groups;
@@ -3260,8 +3412,9 @@ function pvInfo(it){
     const u = state.assetUploads && state.assetUploads[it.idx];
     const cls = u ? assetClassifyUpload(u) : {kind:(d.kind || 'main'), hero:false, why:''};
     const hero = (cls.kind === 'main' && cls.hero) ? ' · 白底首图' : '';
+    const szTxt = d.size ? ' · ' + sizeText(d.size) : '';
     const seq = d.kind === 'detail' && d.seq ? '（第 ' + d.seq + ' 张）' : '';
-    return {txt:p.name + ' · ' + ASSET_KIND_NAME[cls.kind] + hero + seq + (d.guessed ? ' · ' + cls.why : ''), bad:false};
+    return {txt:p.name + ' · ' + ASSET_KIND_NAME[cls.kind] + hero + szTxt + seq + (d.ocr ? ' · 按标签图 OCR 的 UPC 匹配' : (d.guessed ? ' · ' + cls.why : '')), bad:false};
   }
   return {txt:(d.upc ? 'UPC ' + d.upc + ' 未在资产库' : '没有匹配到产品') + (d.kind ? ' · ' + ASSET_KIND_NAME[d.kind] : ''), bad:true};
 }
@@ -3509,8 +3662,8 @@ function assetIntakeHtml(){
     +   '<button class="btn" id="assetAddQuick">'+icon('plus',14)+'添加图片</button>'
     +   '<span class="spacer"></span><span class="note">上限 120 张/次 · 支持多层文件夹与 ZIP</span></div>'
     + '<div class="note upload-rules">'
-    +   '<div class="ur-row"><b>主图</b>：文件名含「主图」或不在 images 里；<b>第 1 张 = 白底产品 + 一个碗</b>（文件名含「白底 / 加包装 / 主图自然风」的自动排首）。</div>'
-    +   '<div class="ur-row"><b>详情</b>：<b>images 文件夹</b>里的图（含 详情）按文件名自然顺序上传，不改变原顺序（2.jpg 在 10.jpg 前）。</div>'
+    +   '<div class="ur-row"><b>主图</b>：<b>800×800</b> 方形图（或文件名含「主图」）；<b>第 1 张 = 白底产品 + 一个碗</b>（文件名含「白底 / 加包装 / 主图自然风」的自动排首）。</div>'
+    +   '<div class="ur-row"><b>详情</b>：放在 <b>images 文件夹</b>里、按详情图命名（如 xxx详情_01.jpg）；不是 800×800 的长图也会自动认作详情。按文件名自然顺序上传，不改变原顺序。</div>'
     +   '<div class="ur-row"><b>标签</b>：文件名含「标签 / 包装」，单独归入标签 JPG。上传后不在此处混合，各渠道物料包互不串。</div>'
     + '</div>'
     + '<div class="btn-row"><button class="btn tiny" id="assetAllOn" title="全选">全选</button>'
@@ -3552,9 +3705,12 @@ function toggleAssetAll(on){
   renderScan();
 }
 
-function applyAssetBatch(){
+async function applyAssetBatch(){
   if (!requireCan('import', '导入 / 归档素材')) return;
   try { closeAssetPreviewModal(); } catch (e) {}
+  /* R26：入库前确保每张图的尺寸已探测（主图 800×800 / 详情长图），再给未匹配到产品的图 OCR 取 UPC 兜底 */
+  try { await probeUploadSizes(state.assetUploads); } catch (e) {}
+  try { await ocrUploadsForUpc(state.assetUploads); } catch (e) {}
   const selCh = state.assetCh || '';   /* R25：本次上传归属的渠道物料包（空 = 通用素材，旧行为） */
   const items = assetFileItems().filter(it => it.sel);
   if (!items.length){ toast('请先选择要入库的素材文件'); return; }
@@ -3577,9 +3733,9 @@ function applyAssetBatch(){
 
   ordered.forEach(o => {
     const it = o.it, d = it.data;
-    if (!d){ res.push({file:it.file, status:'skip', msg:'跳过：文件名不符合命名规范（UPC_主图 / 详情 / 标签_序号.jpg），也没能按产品名匹配到产品'}); return; }
+    if (!d){ res.push({file:it.file, status:'skip', msg:'跳过：图片没能匹配到产品（需文件名含 UPC / 产品名，或在同一个产品文件夹里上传）'}); return; }
     let p = d.pid ? PRODUCTS.find(x => x.id === d.pid) : (d.upc ? PRODUCTS.find(x => x.upc === d.upc) : null);
-    if (!p){ res.push({file:it.file, status:'skip', data:d, msg:'跳过：' + (d.upc ? ('UPC ' + d.upc + ' 尚未入库，') : '') + '没匹配到产品，请先到「标签批量入库」完成新品入库，或把文件名改成 产品名/含UPC'}); return; }
+    if (!p){ res.push({file:it.file, status:'skip', data:d, msg:'跳过：' + (d.upc ? ('UPC ' + d.upc + ' 尚未入库，') : '') + '没匹配到产品（图片类型已按尺寸/文件名识别），请先到「标签批量入库」完成新品入库，或把文件名改成 产品名/含UPC'}); return; }
     const kind = o.kind;
     if (!plan[p.id]) plan[p.id] = {p, counts:{main:0, detail:0, label:0}, urls:{main:[], detail:[], label:[]}};
     plan[p.id].counts[kind] += 1;
@@ -3878,7 +4034,15 @@ function addAssetFiles(files, opts){
   renderScan();
   /* 上线后文件多时列表很长：直接弹窗网格展示，不占页面 */
   try { openAssetPreviewModal('asset'); } catch (e) {}
-  toast(((opts && opts.fromZip) ? 'ZIP 已解压并带入 ' : ((opts && opts.folder) ? '文件夹已带入 ' : '已添加 ')) + imgs.length + ' 张素材，等待解析文件名');
+  /* R26：异步探测每张图片尺寸（800×800 主图 / 长图详情），回来后重算归类并刷新 */
+  probeUploadSizes(state.assetUploads).then(n => {
+    if (!n) return;
+    try { if (state.view === 'scan' && state.scanMode === 'asset') renderScan(); } catch (e) {}
+    try { if (!byId('assetPreviewModal').hidden) renderAssetPreviewModal(); } catch (e) {}
+    /* R26：文件名/尺寸都匹配不到产品的图 → OCR 标签图取 UPC，反查产品归属 */
+    return ocrUploadsForUpc(state.assetUploads);
+  }).catch(() => {});
+  toast(((opts && opts.fromZip) ? 'ZIP 已解压并带入 ' : ((opts && opts.folder) ? '文件夹已带入 ' : '已添加 ')) + imgs.length + ' 张素材，正在按尺寸/文件名识别主图与详情…');
 }
 
 /* ============================================================
@@ -4146,11 +4310,16 @@ function ocrReadyMsg(){
    1) 文件名里 13 位 UPC → 精确匹配
    2) 文件名去掉 品牌/日期/转曲/规格/序号 后与产品名做包含匹配（去空格，带/不带规格都试） */
 function normProdName(x){
-  return String(x || '').replace(/\.[^.]+$/, '').replace(/[\s_\-（）()【】\[\]·.,，、]/g, '')
-    .replace(/^川珍|^聚山味|^聚山味川珍/g, '').replace(/\d{4}[.\-年]?\d{1,2}[.\-月]?\d{1,2}日?/g, '')
-    .replace(/\d{6,}\s*转曲|转曲|拷贝|副本|final|copy/gi, '')
-    .replace(/\d+(?:\.\d+)?(?:g|kg|克|千克|ml|mL|毫升|L|升)/gi, '')
-    .replace(/[$\d]+$/g, '');
+  let s = String(x || '').replace(/\.[^.]+$/, '');
+  s = s.replace(/[（(]?(?:PDD|拼多多|京东|天猫|猫超|小象|抖音|快手)[）)]?/gi, ' ');   /* 渠道前缀：文件夹名常带【PDD】/（拼多多） */
+  s = s.replace(/[\s_\-（）()【】\[\]·.,，、]/g, '');
+  s = s.replace(/^川珍|^聚山味|^聚山味川珍/g, '');
+  s = s.replace(/包装更新|包装升级|主图详情|详情资料|资料/g, '');
+  s = s.replace(/\d{4}[.\-年]?\d{1,2}[.\-月]?\d{1,2}日?/g, '');
+  s = s.replace(/\d{6,}\s*转曲|转曲|拷贝|副本|final|copy/gi, '');
+  s = s.replace(/\d+(?:\.\d+)?(?:g|kg|克|千克|ml|mL|毫升|L|升)/gi, '');
+  s = s.replace(/[$\d]+$/g, '');
+  return s;
 }
 function findProductForLabel(file){
   const fn = String(file || '');
