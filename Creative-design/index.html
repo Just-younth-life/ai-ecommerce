@@ -1952,11 +1952,21 @@ aside.tasks,#tkTab{display:none!important}
           .bk-status{font-size:12px;color:#b26a00;min-height:18px;margin-bottom:6px}
           .bk-bottom{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
           @media(max-width:1100px){.bk-bottom{grid-template-columns:1fr}}
+          .sku-thumb{flex:0 0 auto;width:104px;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--card);cursor:pointer;text-align:center}
+          .sku-thumb .cv{width:94px;height:94px;display:grid;place-items:center;background:#fff;border-radius:5px;overflow:hidden}
+          .sku-thumb .cv canvas{width:94px;height:94px;display:block}
+          .sku-thumb .nm{font-size:10.5px;color:var(--tx3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          .sku-thumb.active{border-color:#1F6FEB;box-shadow:0 0 0 2px rgba(31,111,235,.22)}
+          .sku-thumb.warn{border-color:#e5a000}.sku-thumb.err{border-color:#d92d20}
+          .sku-thumb.warn .nm{color:#b26a00}.sku-thumb.err .nm{color:#b42318}
+          #bulkCtxMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;font-size:12px;color:var(--tx);border-radius:5px;cursor:pointer}
+          #bulkCtxMenu button:hover{background:var(--green-x)}
+          #bulkPropPanel input[type=range]{accent-color:var(--green)}
         </style>
         <div class="bk-lay" id="bkTop">
           <!-- 左：图层栈 -->
           <div class="bk-card">
-            <div class="bk-hd"><span class="bk-n">1</span><h3>分层模板配置</h3><span class="bk-tip" title="按 PS 习惯：面板越靠上图层越靠前（文字 → 规格贴纸 → 阴影 → 产品图 → 底版）；↑ 前移一层，↓ 后移一层">PS 图层顺序 ⓘ</span></div>
+            <div class="bk-hd"><span class="bk-n">1</span><h3>模板布局</h3><span class="bk-tip" title="按 PS 习惯：面板越靠上图层越靠前（文字 → 规格贴纸 → 阴影 → 产品图 → 底版）；↑ 前移一层，↓ 后移一层">图层顺序 ⓘ</span></div>
             <div class="bk-stack">
               <div class="st-item" data-st="bg">
                 <div class="st-hd"><span class="st-no">底版</span>包装底版（模板）</div>
@@ -2005,35 +2015,44 @@ aside.tasks,#tkTab{display:none!important}
 
           <!-- 右：画布 + 框选 -->
           <div class="bk-card">
-            <div class="bk-hd"><span class="bk-n">2</span><h3>框选定位</h3><span class="bk-tip" title="框一次产品位与文字位，所有批量产品复用这套位置">框一次，批量复用 ⓘ</span><span style="margin-left:auto;font-size:11px;color:var(--tx3)" id="bkLayerCnt"></span></div>
+            <div class="bk-hd"><span class="bk-n">2</span><h3>画布预览与框选</h3><span class="bk-tip" title="直接在预览图上拖框、拖拽调整位置；后台自动解析图层并回传坐标，无需手动刷新">所见即所得 · 后台自动分层 ⓘ</span><span style="margin-left:auto;font-size:11px;color:var(--tx3)" id="bkLayerCnt"></span></div>
             <div class="bk-status" id="bulkBoxSt">还未框选产品位置：在画布上按住左键拖动框出产品位</div>
             <div class="info-bar" id="bulkLayHint" style="display:none;margin-bottom:6px"></div>
             <div class="bk-canvas-tools">
+              <button class="btn sm" id="bulkModePreview" title="用调好的批量出图，产品框锁定，不能拖乱">批量预览</button>
+              <button class="btn sm" id="bulkModeEdit" title="设计师编辑模板：拖拽/缩放产品框与文字框，调好保存为模板">模板编辑</button>
+              <button class="btn sm" id="bulkLockBtn" title="锁定模板布局，防止批量出图时误拖">🔒 已锁定</button>
+              <span style="width:1px;height:18px;background:var(--line);margin:0 2px"></span>
               <select class="inp" id="bulkRoleViewP" style="width:auto"><option value="p1">产品位 1</option><option value="p2">产品位 2</option><option value="p3">产品位 3</option></select>
               <button class="btn sm" id="bulkBoxClear">清空框</button>
               <span class="mini" id="bulkBoxHint">框完自动切下一个</span>
               <select class="inp" id="bulkRoleSel" style="display:none" aria-hidden="true"></select>
               <span style="flex:1"></span>
-              <button class="btn sm" id="bulkLBuild">生成分层预览</button>
               <button class="btn sm" id="bulkLExport">导出当前定稿</button>
               <button class="btn sm" id="bulkLImportBtn">导入拆层 PNG</button>
               <input type="file" id="bulkLImport" accept="image/*" multiple hidden>
             </div>
+            <div id="bulkHoverTip" style="display:none;margin-top:5px;padding:4px 9px;border-radius:6px;background:rgba(31,111,235,.10);color:#1F6FEB;font-size:11.5px">鼠标落在产品位：点击可批量替换产品图</div>
             <div id="bulkWrap" style="display:none;margin-top:4px;text-align:center;background:var(--green-x);border-radius:10px;padding:8px">
               <canvas id="bulkCv" style="max-width:100%;max-height:40vh;cursor:crosshair;border-radius:8px"></canvas>
             </div>
+            <div id="bulkSkuStrip" style="display:none;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--card)">
+              <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="mini" style="font-weight:600">批量预览 · 点缩略图切换画布</span><span class="mini" id="bulkSkuNote"></span></div>
+              <div id="bulkSkuList" style="display:flex;gap:7px;overflow-x:auto;padding-bottom:3px"></div>
+            </div>
             <div id="bulkPreviewCard" style="display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:10px;align-items:start;margin-top:8px">
-              <div style="background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;max-height:44vh;overflow:auto">
+              <div style="position:relative;background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;max-height:44vh;overflow:auto">
                 <canvas id="bulkLCv" style="max-width:100%;max-height:40vh;cursor:move;border-radius:8px;background:var(--card);display:inline-block"></canvas>
+                <div id="bulkCtxMenu" style="display:none;position:absolute;z-index:30;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;text-align:left"></div>
               </div>
               <div>
                 <div class="row" style="margin-bottom:6px;gap:6px"><select class="inp" id="bulkLayerRow" style="width:auto;flex:1;min-width:0" aria-label="选择分层微调的编号"></select><button class="btn sm" id="bulkBatchPair2" title="一次给全部行批量换产品图1/2/3">批量换图</button></div>
                 <div class="mini" id="bulkLInfo" style="margin-bottom:6px">未选中图层</div>
-                <div style="border:1px solid var(--line);border-radius:10px;max-height:34vh;overflow:auto" id="bulkLLs"></div>
+                <div id="bulkPropPanel" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin-bottom:8px;background:var(--green-x)"><div class="mini" style="color:var(--tx3);line-height:1.6">点画布上的产品框或文字框，这里会显示它的属性（来源 / 缩放 / 对齐 / 锁定 / 重置）。</div></div>
+                <div style="border:1px solid var(--line);border-radius:10px;max-height:28vh;overflow:auto" id="bulkLLs"></div>
               </div>
             </div>
             <div class="row" style="margin:8px 0 6px;flex-wrap:wrap;gap:6px">
-              <button class="btn sm" id="bulkTRefBase" title="把分层微调后的结果作为底图画出来">刷新为分层结果</button>
               <button class="btn sm" id="bulkTResetBoxes" title="清掉所有文字位框，重新在底图上框">清空文字位框</button>
               <span class="mini" id="bulkTBaseNote">底图：原始模板（未做分层微调）</span>
               <select class="inp" id="bulkRoleViewT" style="width:auto;margin-left:auto">
@@ -2064,10 +2083,16 @@ aside.tasks,#tkTab{display:none!important}
               </div>
             </details>
             <div class="bk-card" id="bulkAdv" style="margin-top:8px;border-style:dashed">
-              <div class="bk-hd" style="margin:0"><h3 style="font-size:12px">高级：工程导入导出 · 中台回传 · 拆层</h3>
+              <div class="bk-hd" style="margin:0"><h3 style="font-size:12px">高级：重新解析图层（排错用）· 工程导入导出 · 中台回传 · 拆层</h3>
                 <button class="btn sm" id="bulkAdvToggle" aria-expanded="false" style="margin-left:auto;font-size:11px;padding:3px 8px">展开 ▾</button>
               </div>
               <div id="bulkAdvBody" style="display:none;margin-top:8px">
+                <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                  <span class="mini">排错</span>
+                  <button class="btn sm" id="bulkLBuild" title="仅图层识别异常或错位时使用；平时会自动静默解析">重新解析图层（排错用）</button>
+                  <button class="btn sm" id="bulkTRefBase" title="把分层微调后的结果作为下一步文字框选的底图">刷新为分层结果</button>
+                  <span class="mini" style="color:var(--tx3)">平时无需点击，上传后自动完成</span>
+                </div>
                 <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
                   <span class="mini">中台回传</span>
                   <input class="inp" id="bulkHookUrl" placeholder="http://中台/webhook/工单状态" style="flex:1;min-width:150px" aria-label="中台回传地址">
@@ -5989,12 +6014,41 @@ function bulkPairModal(){
  },0);
 }
 /* bulkRole() 由账号体系函数提供：总管理员/美工可操作，运营账号只读 */
+/* ========== 画布模式：批量预览（默认锁定） / 模板编辑（解锁后可拖拽） ========== */
+BULK.mode=(function(){try{return localStorage.getItem('cz_bulk_mode')==='edit'?'edit':'preview'}catch(e){return 'preview'}})();
+BULK.lock=(function(){try{return localStorage.getItem('cz_bulk_lock')!=='0'}catch(e){return true}})();
+BULK._lh=[];BULK._skuCache={};BULK._snap=null;
+function bulkCanEdit(){return BULK.mode==='edit'&&!BULK.lock&&bulkRole()!=='ops'}
+function bulkSyncModeUI(){
+ const e=$('#bulkModeEdit'),p=$('#bulkModePreview'),lk=$('#bulkLockBtn'),cv=$('#bulkLCv');
+ if(e){e.classList.toggle('primary',BULK.mode==='edit');e.title=BULK.mode==='edit'?'当前：模板编辑模式':'切换到模板编辑（调整占位框位置）'}
+ if(p){p.classList.toggle('primary',BULK.mode==='preview');p.title=BULK.mode==='preview'?'当前：批量预览模式（布局锁定）':'切换到批量预览（锁定布局，放心批量出图）'}
+ if(lk){lk.textContent=BULK.lock?'🔒 已锁定':'🔓 可拖拽';lk.classList.toggle('primary',!BULK.lock);
+  lk.title=BULK.lock?'布局已锁定，防止误拖；模板编辑时需先解锁':'布局已解锁，可在画布上拖拽调整'}
+ if(cv)cv.style.cursor=bulkCanEdit()?'move':'default';
+}
+function bulkSetMode(m){
+ BULK.mode=(m==='edit')?'edit':'preview';
+ try{localStorage.setItem('cz_bulk_mode',BULK.mode)}catch(e){}
+ bulkSyncModeUI();
+ if(BULK.mode==='edit'&&BULK.lock)toast('已切到模板编辑：点「🔒 已锁定」解锁后即可在画布上拖拽调位置');
+ else if(BULK.mode==='preview'){BULK.lock=true;try{localStorage.setItem('cz_bulk_lock','1')}catch(e){}bulkSyncModeUI();toast('已切到批量预览：布局已自动锁定')}
+}
+function bulkSetLock(v){
+ BULK.lock=!!v;try{localStorage.setItem('cz_bulk_lock',BULK.lock?'1':'0')}catch(e){}
+ if(BULK.lock&&BULK.mode!=='preview')BULK.mode='preview';
+ bulkSyncModeUI();toast(BULK.lock?'布局已锁定（模板已保存，批量出图不会拖乱）':'布局已解锁：可在画布上拖拽/缩放，调完点「批量预览」保存并锁定');
+}
+/* 只深拷贝几何/状态字段，src（Image/Canvas 对象）保留原引用，撤销后才能继续正常渲染 */
+function bulkPushHist(){
+ try{BULK._lh=BULK._lh||[];BULK._lh.push(BULK.layers.map(l=>Object.assign({},l)));if(BULK._lh.length>40)BULK._lh.shift()}catch(e){}
+}
 function applyBulkRole(){
  const ro=bulkRole()==='ops';
  const _u=wbCurrentUser();const _rn=_u?(_u.role==='admin'?'总管理员':(_u.role==='ops'?'运营':'美工')):'未登录';
  const tag=$('#bulkRoleTag');if(tag)tag.textContent='角色：'+_rn+(ro?'（只读查看）':'（可操作）');
  const btn=$('#bulkRoleBtn');if(btn)btn.style.display='none';
- ['#bulkGo','#bulkGoImgOnly','#bulkPick','#bulkBoxClear','#bulkParse','#bulkSample','#bulkImgPick','#bulkBatchPair','#bulkBatchPair2','#bulkFile','#bulkImgFile','#bulkTable','#bulkText','#bulkFit','#bulkTextMode','#bulkLBuild','#bulkLExport','#bulkLImportBtn','#bulkConc','#bulkChaiRun','#bulkChaiUrl','#bulkRoleViewP','#bulkRoleViewT','#bulkRoleSel'].forEach(s=>{const e=$(s);if(e)e.disabled=ro});
+ ['#bulkGo','#bulkGoImgOnly','#bulkPick','#bulkBoxClear','#bulkParse','#bulkSample','#bulkImgPick','#bulkBatchPair','#bulkBatchPair2','#bulkFile','#bulkImgFile','#bulkTable','#bulkText','#bulkFit','#bulkTextMode','#bulkLBuild','#bulkLExport','#bulkLImportBtn','#bulkConc','#bulkChaiRun','#bulkChaiUrl','#bulkRoleViewP','#bulkRoleViewT','#bulkRoleSel','#bulkModeEdit','#bulkModePreview','#bulkLockBtn'].forEach(s=>{const e=$(s);if(e)e.disabled=ro});
  const wrap=$('#bulkWrap');if(wrap)wrap.style.pointerEvents=ro?'none':'auto';
  const btns=document.querySelectorAll('#pane-bulk .drop');btns.forEach(d=>d.style.pointerEvents=ro?'none':'auto');
 }
@@ -6149,6 +6203,7 @@ function renderBulk(){
  updateBulkSteps();updateBulkPrecheck();try{bulkSyncGo()}catch(e){}
  bulkMaybeAutoBuild();
  bulkRenderLayHint();
+ try{bulkSkuPreview()}catch(e){console.warn('[SKU预览] 生成失败',e)}
 }
 /* 批量页常驻提示：产品图已上传却没进预览（没框 / 没匹配）时直接写在 ③ 卡片下方，
    不用去翻 toast 或右侧图层列表，解决「传了产品图但分层预览没东西」的困惑 */
@@ -6211,7 +6266,9 @@ function bulkAdvOpen(open){const b=$('#bulkAdvBody'),c=$('#bulkAdv'),t=$('#bulkA
 /* 主图 + 产品图 + 至少一个产品框都就绪后，首次自动生成分层预览，不用再手动找按钮 */
 function bulkMaybeAutoBuild(){
  if(BULK.main && BULK.imgs.length && (BULK.boxes.p1||BULK.boxes.p2||BULK.boxes.p3) && !BULK.layers.length && !BULK._auto){
-  BULK._auto=true; setTimeout(()=>{bulkLBuild().catch(e=>{console.error('[分层预览] 自动生成失败',e);toast('分层预览生成失败：'+(e&&e.message||e))})},120);
+  BULK._auto=true;
+  const st=$('#bulkBoxSt');if(st&&!st.dataset.origSt){st.dataset.origSt=st.textContent;st.textContent='正在自动识别图层…（无需手动刷新）'}
+  setTimeout(()=>{bulkLBuild().catch(e=>{console.error('[分层预览] 自动生成失败',e);toast('分层预览生成失败：'+(e&&e.message||e))}).finally(()=>{if(st&&st.dataset.origSt){st.textContent=st.dataset.origSt;delete st.dataset.origSt}})},120);
  }
 }
 function bulkClearOut(){BULK.out.forEach(o=>{try{if(o.url&&o.url.indexOf('blob:')===0)URL.revokeObjectURL(o.url)}catch(e){}});BULK.out=[];DL_SEL.bulk.clear()}
@@ -6662,17 +6719,147 @@ function bulkRenderLayers(ls){
  ls.filter(l=>l.vis).sort((a,b)=>a.z-b.z).forEach(l=>bulkDrawLayer(c,l,W,H));
  return cv;
 }
+function bulkHandlePos(l,W){
+ const r=Math.max(7,Math.round(W*0.012));
+ return [{k:'nw',x:l.x,y:l.y},{k:'ne',x:l.x+l.w,y:l.y},{k:'sw',x:l.x,y:l.y+l.h},{k:'se',x:l.x+l.w,y:l.y+l.h}].map(h=>({k:h.k,x:h.x,y:h.y,r:r}));
+}
+/* 吸附：拖拽框边缘/中心接近画布中线或四分之一线时对齐，返回吸附后的坐标与参考线 */
+function bulkSnapEdge(v,W){
+ const guides=[0,Math.round(W*0.25),Math.round(W*0.5),Math.round(W*0.75),W];
+ const th=Math.max(4,Math.round(W*0.008));let best=guides[0],bd=1e9;
+ guides.forEach(g=>{const d=Math.abs(v-g);if(d<bd){bd=d;best=g}});
+ return bd<=th?{v:best,line:best}:{v:v,line:null};
+}
+function bulkSnapRect(x,y,w,h,W,H){
+ const gx=[x,x+w/2,x+w].map(v=>bulkSnapEdge(v,W)).filter(o=>o.line!==null);
+ const gy=[y,y+h/2,y+h].map(v=>bulkSnapEdge(v,H)).filter(o=>o.line!==null);
+ if(gx.length){const s=bulkSnapEdge(x+w/2,W);x+=s.v-(x+w/2)}
+ if(gy.length){const s=bulkSnapEdge(y+h/2,H);y+=s.v-(y+h/2)}
+ return {x:x,y:y,vx:gx.length?bulkSnapEdge(x+w/2,W).line:null,vy:gy.length?bulkSnapEdge(y+h/2,H).line:null};
+}
 function bulkDrawEditor(){
  const cv=$('#bulkLCv');if(!cv)return;
- if(!BULK.layers.length){cv.width=600;cv.height=600;const c0=cv.getContext('2d');c0.fillStyle='#f6f7f9';c0.fillRect(0,0,600,600);return}
+ if(!BULK.layers.length){cv.width=600;cv.height=600;const c0=cv.getContext('2d');c0.fillStyle='#f6f7f9';c0.fillRect(0,0,600,600);bulkRenderPropPanel();return}
  const W=bulkLW(),H=bulkLH();
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const c=cv.getContext('2d');c.clearRect(0,0,W,H);c.drawImage(bulkRenderLayers(BULK.layers),0,0);
+ /* 吸附参考线（淡蓝虚线） */
+ if(BULK._snap&&(BULK._snap.vx!=null||BULK._snap.vy!=null)){
+  c.save();c.strokeStyle='rgba(31,111,235,.55)';c.lineWidth=Math.max(1,Math.round(W*0.0015));c.setLineDash([6,6]);
+  if(BULK._snap.vx!=null){c.beginPath();c.moveTo(BULK._snap.vx,0);c.lineTo(BULK._snap.vx,H);c.stroke()}
+  if(BULK._snap.vy!=null){c.beginPath();c.moveTo(0,BULK._snap.vy);c.lineTo(W,BULK._snap.vy);c.stroke()}
+  c.restore();
+ }
  const l=BULK.layers[BULK.lsel];
- if(l&&l.id!=='bg'){c.save();c.strokeStyle='#1F6FEB';c.lineWidth=Math.max(2,Math.round(W*0.002));c.setLineDash([12,8]);c.strokeRect(l.x,l.y,l.w,l.h);c.restore()}
+ if(l&&l.id!=='bg'){
+  c.save();c.strokeStyle='#1F6FEB';c.lineWidth=Math.max(2,Math.round(W*0.002));c.setLineDash([12,8]);c.strokeRect(l.x,l.y,l.w,l.h);c.restore();
+  /* 四角缩放手柄：仅模板编辑且已解锁时出现 */
+  if(bulkCanEdit()&&!l.lock){
+   bulkHandlePos(l,W).forEach(h=>{c.save();c.fillStyle='#fff';c.strokeStyle='#1F6FEB';c.lineWidth=Math.max(2,Math.round(W*0.002));c.fillRect(h.x-h.r,h.y-h.r,h.r*2,h.r*2);c.strokeRect(h.x-h.r,h.y-h.r,h.r*2,h.r*2);c.restore()});
+  }
+ }
  const inf=$('#bulkLInfo');
  if(inf){inf.textContent=l?('当前：'+l.name+' · x'+Math.round(l.x)+' y'+Math.round(l.y)+' · '+Math.round(l.w)+'×'+Math.round(l.h)+'（画布 '+W+'×'+H+'）'+(l.lock?' · 已锁定':'')):'未选中图层（点画布上的产品/文字即可选中）'}
- bulkStoreCurrent();
+ bulkSyncModeUI();bulkRenderPropPanel();bulkStoreCurrent();
+}
+/* 右侧「选中项属性面板」：选中画布元素才出现，参数与画布双向同步 */
+function bulkRenderPropPanel(){
+ const box=$('#bulkPropPanel');if(!box)return;
+ const l=BULK.layers[BULK.lsel],W=bulkLW(),H=bulkLH();
+ if(!l||l.id==='bg'){
+  const sig='empty';
+  if(box.dataset.sig===sig)return;
+  box.dataset.sig=sig;
+  box.innerHTML='<div class="mini" style="color:var(--tx3);line-height:1.6">点画布上的产品框或文字框，这里会显示它的属性（来源 / 缩放 / 对齐 / 锁定 / 重置）。</div>';
+  return;
+ }
+ const sig=[BULK.lrow,l.id,l.name,l.lock,bulkCanEdit()].join('|');
+ const scale=l.ow?Math.round((l.w/l.ow)*100):100;
+ if(box.dataset.sig===sig){
+  const p=box.querySelector('#bulkPropPos'),s=box.querySelector('#bulkPropScale');
+  if(p)p.textContent='x'+Math.round(l.x)+' y'+Math.round(l.y)+' · '+Math.round(l.w)+'×'+Math.round(l.h);
+  if(s)s.value=scale;
+  return;
+ }
+ box.dataset.sig=sig;
+ const src=l.kind==='cv'?'模板原图贴片':(l.id.indexOf('p')===0?esc(String(l.name).replace(/^产品图\s*\d+\s*（|）$/g,'')):(l.id==='bg'?'模板底版':'图层素材'));
+ const editable=bulkCanEdit()&&!l.lock;
+ box.innerHTML='<div class="mini" style="font-weight:600;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(l.name)+'">当前选中 · '+esc(l.name)+'</div>'+
+  '<div class="mini" style="color:var(--tx3);margin-bottom:4px">来源：'+src+'</div>'+
+  '<div class="mini" id="bulkPropPos" style="color:var(--tx3);margin-bottom:6px">x'+Math.round(l.x)+' y'+Math.round(l.y)+' · '+Math.round(l.w)+'×'+Math.round(l.h)+'</div>'+
+  '<div class="row" style="gap:4px;margin-bottom:6px"><span class="mini" style="width:42px">缩放</span><input type="range" id="bulkPropScale" min="20" max="260" value="'+Math.min(260,Math.max(20,scale))+'" '+(editable?'':'disabled')+' style="flex:1;min-width:0"><span class="mini" id="bulkPropScaleV">'+scale+'%</span></div>'+
+  '<div class="row" style="gap:4px;margin-bottom:6px"><span class="mini" style="width:42px">对齐</span>'+
+   '<button class="btn sm" data-palign="left" '+(editable?'':'disabled')+'>左</button><button class="btn sm" data-palign="center" '+(editable?'':'disabled')+'>居中</button><button class="btn sm" data-palign="right" '+(editable?'':'disabled')+'>右</button></div>'+
+  '<div class="row" style="gap:6px;flex-wrap:wrap"><label class="mini" style="cursor:pointer"><input type="checkbox" id="bulkPropLock" '+(l.lock?'checked':'')+'> 锁定位置</label>'+
+   '<label class="mini" style="cursor:pointer"><input type="checkbox" id="bulkPropRatio" checked> 等比例</label></div>'+
+  '<div class="row" style="gap:4px;margin-top:7px"><button class="btn sm" id="bulkPropReset" '+(bulkCanEdit()?'':'disabled')+'>重置默认</button>'+(/^p[123]$/.test(l.id)?'<button class="btn sm" id="bulkPropChange" title="批量替换产品图">换产品图</button>':'')+'</div>';
+ const rs=box.querySelector('#bulkPropScale');
+ if(rs)rs.oninput=()=>{
+  if(!bulkCanEdit()||l.lock)return;
+  bulkPushHist();const k=Math.max(0.2,Math.min(2.6,(+rs.value||100)/100)),ratio=box.querySelector('#bulkPropRatio');
+  const keep=!(ratio&&ratio.checked)&&l.ow&&l.oh,ox=l.ow*k,oy=keep?l.oh*k:l.h*k,cx=l.x+l.w/2,cy=l.y+l.h/2;
+  l.w=Math.max(8,Math.round(ox));l.h=Math.max(8,Math.round(oy));l.x=Math.round(cx-l.w/2);l.y=Math.round(cy-l.h/2);
+  bulkDrawEditor();
+ };
+ box.querySelectorAll('[data-palign]').forEach(b=>b.onclick=()=>{
+  if(!bulkCanEdit()||l.lock)return;
+  bulkPushHist();const a=b.dataset.palign;
+  l.x=a==='left'?0:(a==='center'?Math.round((W-l.w)/2):Math.round(W-l.w));
+  bulkDrawEditor();toast('已'+(a==='left'?'左':a==='center'?'居中':'右')+'对齐');
+ });
+ const lk=box.querySelector('#bulkPropLock');if(lk)lk.onchange=()=>{l.lock=lk.checked;bulkRenderPropPanel();bulkDrawEditor();bulkRenderLayerList()};
+ const pr=box.querySelector('#bulkPropReset');if(pr)pr.onclick=()=>{bulkPushHist();l.x=l.ox;l.y=l.oy;l.w=l.ow;l.h=l.oh;bulkDrawEditor();toast('已重置到模板默认位置')};
+ const ch=box.querySelector('#bulkPropChange');if(ch)ch.onclick=()=>bulkPairModal();
+}
+function bulkUndoLayer(){
+ if(!BULK._lh||!BULK._lh.length)return false;
+ BULK.layers=BULK._lh.pop();bulkStoreCurrent();bulkDrawEditor();bulkRenderLayerList();toast('已撤销上一步画布调整');
+ return true;
+}
+/* 横向 SKU 批量预览：上传表格后本地静默渲染前 40 条缩略图（不走 AI），点选即切画布 */
+function bulkSkuActive(){
+ const box=$('#bulkSkuList');if(!box)return;
+ box.querySelectorAll('[data-sku]').forEach(el=>el.classList.toggle('active',+el.dataset.sku===BULK.lrow));
+}
+async function bulkSkuPreview(){
+ const box=$('#bulkSkuList'),wrap=$('#bulkSkuStrip');if(!box||!wrap)return;
+ if(!BULK.main||!BULK.rows.length){wrap.style.display='none';return}
+ wrap.style.display='block';
+ const rows=BULK.rows.slice(0,40),note=$('#bulkSkuNote');
+ if(note)note.textContent=BULK.rows.length>40?('显示前 40 / '+BULK.rows.length+' 条 · 缺图黄框 · 缺字段红框'):(BULK.rows.length+' 条 · 缺图黄框 · 缺字段红框');
+ const sig=[BULK.rows.length,BULK.main.name,BULK.imgs.length,Object.keys(BULK.boxes||{}).map(k=>BULK.boxes[k]?k:'').join(',')].join('|');
+ const probs={};try{bulkIssues().rows.forEach(x=>{probs[x.code]=x.probs})}catch(e){}
+ if(box.dataset.sig===sig&&box.children.length===rows.length){
+  box.querySelectorAll('[data-sku]').forEach((el,i)=>{const p=probs[rows[i].code]||'';el.classList.toggle('warn',/缺产品图/.test(p));el.classList.toggle('err',!!p&&!/缺产品图/.test(p));el.title=rows[i].code+(p?' · '+p:'');});
+  bulkSkuActive();return;
+ }
+ box.dataset.sig=sig;
+ box.innerHTML=rows.map((r,i)=>'<div class="sku-thumb" data-sku="'+i+'"><div class="cv"></div><div class="nm">'+esc(r.code)+(r.name?' · '+esc(r.name):'')+'</div></div>').join('');
+ box.querySelectorAll('[data-sku]').forEach(el=>{
+  const i=+el.dataset.sku,r=rows[i],p=probs[r.code]||'';
+  if(/缺产品图/.test(p))el.classList.add('warn');
+  if(p&&!/缺产品图/.test(p))el.classList.add('err');
+  el.title=r.code+(p?' · '+p:'(预检通过)');
+  el.onclick=()=>{BULK.lrow=i;const lr=$('#bulkLayerRow');if(lr)lr.value=String(i);bulkSkuActive();bulkLBuild()};
+ });
+ bulkSkuActive();
+ let idx=0;
+ const next=async()=>{
+  if(idx>=rows.length)return;
+  const i=idx++,r=rows[i],slot=box.querySelector('[data-sku="'+i+'"] .cv');
+  try{
+   const ls=await bulkBuildLayers(r,{imageOnly:true});
+   const st=BULK.layerStore[r.code]||[];
+   st.forEach(s=>{const t=ls.find(l=>l.id===s.id);if(t){t.x=s.x;t.y=s.y;t.w=s.w;t.h=s.h;t.vis=s.vis;t.z=s.z}});
+   const cv=bulkRenderLayers(ls),th=document.createElement('canvas');th.width=94;th.height=94;
+   const tc=th.getContext('2d'),k=Math.min(94/cv.width,94/cv.height),dw=Math.max(1,Math.round(cv.width*k)),dh=Math.max(1,Math.round(cv.height*k));
+   tc.fillStyle='#fff';tc.fillRect(0,0,94,94);tc.drawImage(cv,0,0,dw,dh,Math.round((94-dw)/2),Math.round((94-dh)/2),dw,dh);
+   if(slot&&box.querySelector('[data-sku="'+i+'"]'))slot.appendChild(th);
+  }catch(e){}
+  if(idx%4===0)await new Promise(r2=>setTimeout(r2,0));
+  setTimeout(next,0);
+ };
+ setTimeout(next,0);
 }
 /* 按 PS 习惯调整层级：dir=+1 前移一层（与紧挨着的前一层交换 z），dir=-1 后移一层 */
 function bulkLayerShift(i,dir){
@@ -7198,52 +7385,151 @@ async function bulkZip(){
   if(!BULK.layers.length)bulkLBuild();
   const cv=$('#bulkLCv');if(cv&&cv.scrollIntoView)cv.scrollIntoView({block:'center',behavior:'smooth'});
  }catch(e){}},160)})}
- /* 分层微调 */
+ /* 分层微调 / 画布直接交互 */
  const lb=$('#bulkLBuild');if(lb)lb.onclick=bulkLBuild;
  const le=$('#bulkLExport');if(le)le.onclick=bulkLExport;
  const liBtn=$('#bulkLImportBtn'),liFile=$('#bulkLImport');
  if(liBtn&&liFile)liBtn.onclick=()=>liFile.click();
  if(liFile)liFile.onchange=e=>{const fs=Array.prototype.slice.call(e.target.files||[]);e.target.value='';bulkLImport(fs)};
- const lrow=$('#bulkLayerRow');if(lrow)lrow.onchange=()=>{BULK.lrow=+lrow.value||0;if(BULK.layers.length)bulkLBuild()};
+ const lrow=$('#bulkLayerRow');if(lrow)lrow.onchange=()=>{BULK.lrow=+lrow.value||0;if(BULK.layers.length)bulkLBuild();bulkSkuActive()};
  const chai=$('#bulkChaiRun');if(chai)chai.onclick=bulkChaiSplit;
  const pjOut=$('#bulkProjOut');if(pjOut)pjOut.onclick=bulkProjExport;
  const pjBtn=$('#bulkProjInBtn'),pjFile=$('#bulkProjIn');
  if(pjBtn&&pjFile)pjBtn.onclick=()=>pjFile.click();
  if(pjFile)pjFile.onchange=e=>{const f=(e.target.files||[])[0];e.target.value='';if(f)bulkProjImport(f)};
+ const me=$('#bulkModeEdit'),mp=$('#bulkModePreview'),lkBtn=$('#bulkLockBtn');
+ if(me)me.onclick=()=>bulkSetMode('edit');
+ if(mp)mp.onclick=()=>bulkSetMode('preview');
+ if(lkBtn)lkBtn.onclick=()=>bulkSetLock(!BULK.lock);
+ /* 双击文字层：直接改当前行对应字段文案（后台仍走同一套分层渲染） */
+ function bulkEditTextLayer(l){
+  const key=String(l.id||'').replace(/^text_/,'');
+  const row=BULK.rows[Math.min(BULK.lrow,BULK.rows.length-1)];
+  if(!row)return;
+  const v=window.prompt('修改「'+l.name+'」文案（写入编号 '+row.code+'）：',row[key]||'');
+  if(v===null)return;
+  row[key]=String(v).trim();
+  const sb=$('#bulkSkuList');if(sb)sb.dataset.sig='';
+  bulkRenderPropPanel();bulkSkuPreview();toast('已写入表格行 '+row.code+'，点「批量生成」后生效');
+ }
+ /* 右键菜单：更换产品图 / 锁定 / 重置默认 / 隐藏 */
+ function bulkCtxMenu(e,l){
+  const menu=$('#bulkCtxMenu');if(!menu)return;
+  const isProd=/^p[123]$/.test(l.id),isTxt=/^text_/.test(l.id),can=bulkCanEdit();
+  menu.innerHTML=[isProd?'<button data-c="change">更换产品图（批量）</button>':'',
+   (can&&isTxt)?'<button data-c="edit">修改该文字内容</button>':'',
+   can?'<button data-c="lock">'+(l.lock?'解锁位置':'锁定位置')+'</button>':'',
+   can?'<button data-c="reset">重置为默认位置</button>':'',
+   can?'<button data-c="vis">'+(l.vis?'隐藏该层':'显示该层')+'</button>':''].filter(Boolean).join('');
+  const pr=lcv.parentElement.getBoundingClientRect();
+  menu.style.left=Math.max(4,Math.min(pr.width-160,e.clientX-pr.left))+'px';
+  menu.style.top=Math.max(4,Math.min(pr.height-170,e.clientY-pr.top))+'px';
+  menu.style.display='block';
+  menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   menu.style.display='none';const c=b.dataset.c;
+   if(c==='change')bulkPairModal();
+   else if(c==='edit')bulkEditTextLayer(l);
+   else if(c==='lock'){bulkPushHist();l.lock=!l.lock}
+   else if(c==='reset'){bulkPushHist();l.x=l.ox;l.y=l.oy;l.w=l.ow;l.h=l.oh}
+   else if(c==='vis'){bulkPushHist();l.vis=!l.vis}
+   bulkDrawEditor();bulkRenderLayerList();
+  });
+ }
+ document.addEventListener('click',e=>{const m=$('#bulkCtxMenu');if(m&&!e.target.closest('#bulkCtxMenu'))m.style.display='none'});
  const lcv=$('#bulkLCv');
  if(lcv){
   let drag=null;
   const pos=e=>{const r=lcv.getBoundingClientRect();return {x:(e.clientX-r.left)*(lcv.width/r.width),y:(e.clientY-r.top)*(lcv.height/r.height)}};
+  const hitLayer=p=>{
+   for(let i=BULK.layers.length-1;i>=0;i--){const l=BULK.layers[i];if(!l.vis||l.id==='bg')continue;
+    if(p.x>=l.x&&p.x<=l.x+l.w&&p.y>=l.y&&p.y<=l.y+l.h)return i}
+   return -1;
+  };
+  const hoverTip=$('#bulkHoverTip');
   lcv.addEventListener('mousedown',e=>{
    if(bulkRole()==='ops'||!BULK.layers.length)return;
-   const p=pos(e);let hit=-1;
-   for(let i=BULK.layers.length-1;i>=0;i--){const l=BULK.layers[i];if(!l.vis||l.id==='bg'||l.lock)continue;if(p.x>=l.x&&p.x<=l.x+l.w&&p.y>=l.y&&p.y<=l.y+l.h){hit=i;break}}
-   if(hit<0)return;
-   BULK.lsel=hit;drag={i:hit,dx:p.x-BULK.layers[hit].x,dy:p.y-BULK.layers[hit].y};
+   const p=pos(e),W=bulkLW();
+   /* 编辑模式且解锁：优先命中四角缩放手柄 */
+   if(bulkCanEdit()&&BULK.lsel>=0){
+    const cur=BULK.layers[BULK.lsel];
+    if(cur&&cur.id!=='bg'&&!cur.lock){
+     const hs=bulkHandlePos(cur,W).find(h=>Math.abs(p.x-h.x)<=h.r+3&&Math.abs(p.y-h.y)<=h.r+3);
+     if(hs){const _pr=$('#bulkPropRatio');bulkPushHist();drag={i:BULK.lsel,mode:'resize',k:hs.k,ratio:e.shiftKey||!!(_pr&&_pr.checked),ow:cur.w,oh:cur.h,cx:cur.x+cur.w/2,cy:cur.y+cur.h/2};e.preventDefault();return}
+    }
+   }
+   let hit=hitLayer(p);
+   if(hit<0){BULK.lsel=-1;bulkDrawEditor();bulkRenderLayerList();return}
+   BULK.lsel=hit;const l=BULK.layers[hit];
+   /* 预览模式锁定布局：只选中查看，hover 提示批量替换产品图，不进入拖动 */
+   if(!bulkCanEdit()||l.lock){bulkDrawEditor();bulkRenderLayerList();
+    if(/^p[123]$/.test(l.id)&&hoverTip){hoverTip.style.display='block';hoverTip.textContent='产品位已锁定 · 点击此项可批量替换产品图';hoverTip.onclick=()=>bulkPairModal()}
+    return}
+   bulkPushHist();drag={i:hit,mode:'move',dx:p.x-l.x,dy:p.y-l.y};
    bulkDrawEditor();bulkRenderLayerList();e.preventDefault();
   });
-  lcv.addEventListener('mousemove',e=>{if(!drag)return;const p=pos(e),l=BULK.layers[drag.i];const g=Math.max(4,Math.round(bulkLW()/100));l.x=Math.round((p.x-drag.dx)/g)*g;l.y=Math.round((p.y-drag.dy)/g)*g;bulkDrawEditor()});
-  window.addEventListener('mouseup',()=>{drag=null});
+  lcv.addEventListener('mousemove',e=>{
+   const p=pos(e),W=bulkLW(),H=bulkLH();
+   if(!drag){
+    BULK._snap=null;
+    if(bulkCanEdit()&&hoverTip){const hover=BULK.layers[hitLayer(p)];
+     if(hover&&/^p[123]$/.test(hover.id)&&!hover.lock){hoverTip.style.display='block';hoverTip.textContent='产品位：拖动调位置 · 四角缩放 · Shift 等比例 · 右键换图/锁定';hoverTip.onclick=null}
+     else hoverTip.style.display='none'}
+    return;
+   }
+   const l=BULK.layers[drag.i];if(!l)return;
+   const g=Math.max(4,Math.round(W/100));
+   if(drag.mode==='move'){
+    let nx=Math.round((p.x-drag.dx)/g)*g,ny=Math.round((p.y-drag.dy)/g)*g;
+    const s=bulkSnapRect(nx,ny,l.w,l.h,W,H);nx=Math.round(s.x/g)*g;ny=Math.round(s.y/g)*g;
+    l.x=nx;l.y=ny;BULK._snap={vx:s.vx,vy:s.vy};
+   }else{
+    const k=drag.k,ratio=drag.ratio,left=k.indexOf('w')>=0,top=k.indexOf('n')>=0;
+    let x1=left?Math.min(p.x,l.x+l.w-16):l.x, y1=top?Math.min(p.y,l.y+l.h-16):l.y;
+    let x2=left?l.x:Math.max(p.x,l.x+16), y2=top?l.y:Math.max(p.y,l.y+16);
+    if(ratio&&drag.ow&&drag.oh){const k2=Math.max((x2-x1)/drag.ow,(y2-y1)/drag.oh,0.1);
+     if(left){x1=Math.round(x2-drag.ow*k2)}else{x2=Math.round(x1+drag.ow*k2)}
+     if(top){y1=Math.round(y2-drag.oh*k2)}else{y2=Math.round(y1+drag.oh*k2)}}
+    const sx=bulkSnapEdge(left?x1:x2,W).line,sy=bulkSnapEdge(top?y1:y2,H).line;
+    if(sx!=null){if(left)x1=sx;else x2=sx}
+    if(sy!=null){if(top)y1=sy;else y2=sy}
+    l.x=Math.max(0,Math.round(x1));l.y=Math.max(0,Math.round(y1));l.w=Math.max(8,Math.round(x2-x1));l.h=Math.max(8,Math.round(y2-y1));
+    BULK._snap={vx:sx,vy:sy};
+   }
+   bulkDrawEditor();
+  });
+  lcv.addEventListener('mouseleave',()=>{if(hoverTip)hoverTip.style.display='none'});
+  window.addEventListener('mouseup',()=>{drag=null;BULK._snap=null;bulkDrawEditor()});
   lcv.addEventListener('wheel',e=>{
-   if(bulkRole()==='ops')return;const l=BULK.layers[BULK.lsel];if(!l||l.id==='bg'||l.lock)return;
-   e.preventDefault();const k=e.deltaY<0?1.04:0.96,cx=l.x+l.w/2,cy=l.y+l.h/2;
-   l.w=Math.max(8,Math.round(l.w*k));l.h=Math.max(8,Math.round(l.h*k));
+   if(!bulkCanEdit())return;const l=BULK.layers[BULK.lsel];if(!l||l.id==='bg'||l.lock)return;
+   e.preventDefault();bulkPushHist();const k=e.deltaY<0?1.04:0.96,cx=l.x+l.w/2,cy=l.y+l.h/2;
+   const keep=e.shiftKey;l.w=Math.max(8,Math.round(l.w*k));l.h=Math.max(8,Math.round(keep&&l.oh?l.oh*(l.w/l.ow):l.h*k));
    l.x=Math.round(cx-l.w/2);l.y=Math.round(cy-l.h/2);bulkDrawEditor();
   },{passive:false});
-  lcv.addEventListener('dblclick',()=>{const l=BULK.layers[BULK.lsel];if(!l)return;l.x=l.ox;l.y=l.oy;l.w=l.ow;l.h=l.oh;bulkDrawEditor()});
+  lcv.addEventListener('dblclick',e=>{
+   const l=BULK.layers[BULK.lsel];if(!l)return;
+   if(/^text_/.test(l.id)){bulkEditTextLayer(l);return}
+   if(/^p[123]$/.test(l.id)){bulkPairModal();return}
+   bulkPushHist();l.x=l.ox;l.y=l.oy;l.w=l.ow;l.h=l.oh;bulkDrawEditor();
+  });
+  lcv.addEventListener('contextmenu',e=>{
+   const l=BULK.layers[BULK.lsel];if(!l||l.id==='bg'||bulkRole()==='ops')return;
+   e.preventDefault();bulkCtxMenu(e,l);
+  });
   document.addEventListener('keydown',e=>{
    const pane=$('#pane-bulk');if(!pane||pane.classList.contains('hide'))return;
    const tag=((e.target&&e.target.tagName)||'').toLowerCase();
    if(tag==='input'||tag==='textarea'||tag==='select')return;
-   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){if(BULK._hist&&BULK._hist.length){BULK.boxes=BULK._hist.pop();drawBulkCv();renderBulk();toast('已撤销上一步框选');e.preventDefault()}return}
+   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();
+    if(!bulkUndoLayer()&&BULK._hist&&BULK._hist.length){BULK.boxes=BULK._hist.pop();drawBulkCv();renderBulk();toast('已撤销上一步框选')}return}
    if(e.key==='Escape'){BULK.lsel=-1;bulkDrawEditor();bulkRenderLayerList();return}
+   if(!bulkCanEdit())return;
    const l=BULK.layers[BULK.lsel];if(!l||l.lock||l.id==='bg')return;
    const s=e.shiftKey?10:1;let dx=0,dy=0;
    if(e.key==='ArrowLeft')dx=-s;else if(e.key==='ArrowRight')dx=s;else if(e.key==='ArrowUp')dy=-s;else if(e.key==='ArrowDown')dy=s;else return;
-   e.preventDefault();l.x+=dx;l.y+=dy;bulkDrawEditor();
+   e.preventDefault();bulkPushHist();l.x+=dx;l.y+=dy;bulkDrawEditor();
   });
  }
- bulkDrawEditor();bulkRenderLayerList();
+ bulkSyncModeUI();bulkDrawEditor();bulkRenderLayerList();
  renderBulk();
 })();
 
