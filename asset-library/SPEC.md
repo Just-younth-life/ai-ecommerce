@@ -562,3 +562,14 @@
   - 线上真实 OCR `live_r27_real.py`：上传真实标签图（.gh_work/qhfp_label_test.jpg）→ 3 轮轮询内 OCR 返回 37 行文本 → 读出 `6922547693344` → 自动匹配产品「聚山味 青红花椒粉 100g」（CZ-JSW-QHFP100）；
   - 回归：verify_r26 16/16、verify_r26_real 10/10、live_r26_real 10/10、live_r25_flow 17/17、R19–R25 全过；云端产品 10 个、账号 11 人未被污染。
 - **线上**：index.html 551,836 字节 · md5 8d1687013d。
+
+## R28（2026-12-28）UI 全面改为 Apple 风格
+用户提供 Apple 风格规范（浅灰画布 #f5f5f7 / 白卡 24px / 系统蓝 #0071e3 / 500ms 缓动 / SF Pro Display / 无粗黑边框 / 无多种强调色）。
+- **实现方式**：不重写 933 个类名，而是「令牌替换 + 主题覆盖层」：
+  - `:root` 变量改为 Apple 令牌（`--apple-grey #f5f5f7`、`--card-white #ffffff`、`--system-blue #0071e3`、`--success-green #34c759`、`--alert-red #ff3b30`、`--text-1 #1d1d1f`、`--text-2 #86868b`、`--r-card 24px`、`--r-btn 999px`、`--r-input 12px`、`--ease-apple cubic-bezier(0.25,0.1,0.25,1)`、`--dur 500ms`、`--shadow-card / --shadow-card-hover / --shadow-btn`）；旧变量 `--pink/--mint/--yellow/--ink/--rule...` 全部映射到新色板，全站引用自动跟随；
+  - 在 `</style>` 前注入主题覆盖层（约 400 行 CSS）：侧栏毛玻璃白 + 胶囊导航（选中=系统蓝）、48px Vibrancy 顶栏、白卡 24px 圆角、按钮全圆角（主按钮系统蓝 + 蓝光晕）、输入框 12px 圆角灰底 + 聚焦 2px 蓝环、标签胶囊、首页 Hero 改黑色舞台（56px 标题）、渠道卡/统计卡白底悬浮、详情页右侧 #channelCard 保留黑色舞台、弹窗白卡 24px、上传预览网格卡片化、登录页白卡 28px + 系统蓝胶囊按钮；
+  - 二次清理残留粗黑边框（详情页 barcode/kv/label-figure、批量入库 scan-preview/batch-thumb/review-thumb、团队页/账号页输入框、.modal-body、.panel、.mp-card 等）。
+- **动效**：hover 上浮 + 阴影扩散 500ms `cubic-bezier(0.25,0.1,0.25,1)`；`prefers-reduced-motion` 下全部关闭。
+- **验证**：截图走查（登录/首页/产品库/详情/批量上传/上传预览弹窗/渠道/团队/账号/回收站）；`live_r28.py` 10/10（画布灰、字体栈、白卡 24px 圆角无粗黑边、登录胶囊蓝、主按钮系统蓝、侧栏毛玻璃、OCR 按钮仍在）；回归 verify_r27 9/9、r26 16/16、r26_real 10/10、r25 20/20、r25_flow 17/17、R19 28/28、R20 18/18、R21 24/24、R22 22/22、R23 19/19、R24 10/10。
+- **测试断言更新**（原断言测的是旧漫画配色）：R19 光标 → 2px 系统蓝；R20 登录页聚焦 → 白底 + 2px 蓝环；R22 角色下拉 → 浅灰底黑字。
+- **线上**：index.html 601,542 字节 · md5 ce7cb39861；云端 10 个产品 / 11 个账号未被污染。
