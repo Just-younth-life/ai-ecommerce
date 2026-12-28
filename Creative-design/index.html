@@ -2224,7 +2224,7 @@ const DEF={
     {id:'tt2',name:'tt-image-2（定位固定选型）',model:'tt-image-2',endpoint:'',apiKey:'',resolution:'1024x1024',savePath:'./outputs/',price:'待接入',enabled:false,independent:false,analysis:'a1',mode:'text',protocol:'openai',bodyTpl:''}
   ],
   analysis:[
-    {id:'a1',name:'凌霄（DeepSeek）',model:'deepseek-flash',endpoint:'https://api.deepseek.com',apiKey:'',price:'按 token',enabled:true}
+    {id:'a1',name:'凌霄（DeepSeek）',model:'deepseek-chat',endpoint:'/api/proxy/analysis',apiKey:'',price:'按 token',enabled:true}
   ],
   queue:{concurrency:2,batchMax:30,timeout:600,retry:1},
   tool:{svcBase:'/api/proxy',negExtra:'',retextMode:'ai'}
@@ -2273,6 +2273,14 @@ function loadCfg(){try{const r=localStorage.getItem('cz_wb_v2');if(r){const c=JS
     if(/doubao-seedream-5-0-pro/i.test(tag)||/\bpro\b/i.test(String(p.name||''))){p.endpoint=PROXY+'/v1/pro/images/generations';return}
     if(/seedream|doubao/i.test(tag)){p.endpoint=PROXY+'/v1/flash/images/generations'}
    })}
+  /* v8：分析模型统一走同源代理 /api/proxy/analysis（前端不存 Key），DeepSeek 模型名用 deepseek-chat */
+  if(!c.cfgVer||c.cfgVer<8){cfg.cfgVer=8;
+   if(cfg.analysis&&Array.isArray(cfg.analysis)){cfg.analysis.forEach(a=>{if(!a)return;
+    const ep=String(a.endpoint||'');
+    if(/api\.deepseek\.com/i.test(ep)||/\/v1\/analysis/i.test(ep)||!ep)a.endpoint='/api/proxy/analysis';
+    if(/^deepseek-flash$/i.test(String(a.model||'')))a.model='deepseek-chat';
+   })}
+  }
   /* 兜底（每次加载都执行）：MiniMax 前端不带 Key，直连官方域名必然 401，强制改走本机代理 */
   (cfg.image||[]).forEach(p=>{
    if(p.protocol==='minimax'&&!p.apiKey&&!/\/api\/proxy/i.test(p.endpoint||''))p.endpoint='/api/proxy/v1/mm/images/generations'});
