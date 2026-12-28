@@ -321,6 +321,27 @@
   .tag-can{display:inline-block;background:var(--primary-l);color:var(--primary);font-size:10px;font-weight:600;border-radius:5px;padding:2px 7px;margin-left:6px}
   .report-pre{background:#0f1a33;color:#dbe6ff;border-radius:10px;padding:14px;font-size:11px;line-height:1.7;white-space:pre-wrap;max-height:260px;overflow:auto;font-family:Consolas,monospace}
 
+/* 登录门禁（与运营上架资料库同一套企业账号） */
+.pwa-login{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#f5f5f7;padding:24px}
+.pwa-login[hidden]{display:none}
+.pwa-card{width:100%;max-width:400px;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:16px;padding:36px 34px;box-shadow:0 12px 40px rgba(0,0,0,.05)}
+.pwa-brand{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.pwa-mark{background:#1c1c1e;color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600;letter-spacing:.5px}
+.pwa-btitle{font-size:13px;color:#636366}
+.pwa-h1{font-size:28px;font-weight:600;color:#1c1c1e;margin:0 0 6px;letter-spacing:-.4px}
+.pwa-h1 em{font-style:normal;color:#0071e3}
+.pwa-sub{font-size:13px;color:#6e6e73;margin:0 0 24px}
+.pwa-inp{margin-bottom:14px}
+.pwa-inp input{width:100%;height:44px;border:1px solid rgba(0,0,0,.16);border-radius:10px;background:#fff;padding:0 14px;font-size:14px;color:#1c1c1e;outline:none;transition:border-color .18s,box-shadow .18s}
+.pwa-inp input:focus{border-color:#0071e3;box-shadow:0 0 0 3px rgba(0,113,227,.15)}
+.pwa-err{font-size:12px;color:#c9302c;background:#fff2f2;border:1px solid rgba(201,48,44,.2);border-radius:8px;padding:9px 12px;margin-bottom:14px}
+.pwa-row{display:flex;align-items:center;justify-content:space-between;margin:6px 0 20px;font-size:12px;color:#515154}
+.pwa-row label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.pwa-row button{border:0;background:none;color:#0071e3;font-size:12px;cursor:pointer;padding:0}
+.pwa-btn{width:100%;height:44px;border:0;border-radius:10px;background:#0071e3;color:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .18s,transform .18s}
+.pwa-btn:hover{opacity:.9;transform:translateY(-1px)}
+.pwa-btn:disabled{opacity:.6;cursor:wait}
+.pwa-hint{font-size:11px;color:#8e8e93;line-height:1.7;margin-top:18px;text-align:center}
 </style>
 </head>
 <body>
@@ -347,7 +368,24 @@
   <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v3a6 6 0 0 1-12 0V8Z"/></symbol>
 </defs></svg>
 
-<div class="app">
+<div class="pwa-login" id="loginView">
+  <div class="pwa-card">
+    <div class="pwa-brand"><span class="pwa-mark">川珍</span><span class="pwa-btitle">包装审核工作台 · 登录</span></div>
+    <h1 class="pwa-h1">欢迎<em>登录</em></h1>
+    <p class="pwa-sub">请使用企业账号登录系统</p>
+    <div class="pwa-inp"><input id="pwaUser" type="text" autocomplete="username" placeholder="用户名 / 账号" aria-label="用户名或账号" /></div>
+    <div class="pwa-inp"><input id="pwaPwd" type="password" autocomplete="current-password" placeholder="密码" aria-label="密码" /></div>
+    <div class="pwa-err" id="pwaErr" hidden></div>
+    <div class="pwa-row">
+      <label><input type="checkbox" id="pwaRemember" checked />记住我</label>
+      <button type="button" id="pwaForgot">忘记密码？</button>
+    </div>
+    <button class="pwa-btn" id="pwaLoginBtn">登录</button>
+    <div class="pwa-hint">账号由管理员在「团队权限」里统一分配 · 登录状态保存在本机浏览器</div>
+  </div>
+</div>
+
+<div class="app" id="appRoot" style="display:none">
   <!-- TOPBAR -->
   <div class="topbar">
     <div class="brand">
@@ -357,7 +395,7 @@
     <div class="top-right">
       <div class="demo-tag" id="apiTag" title="点击配置识别模型"><span class="d" id="apiDot"></span><span id="apiTagText">API 未配置</span></div>
       <button class="icon-btn" id="btnApi" title="识别模型设置"><svg class="ico"><use href="#i-settings"/></svg></button>
-      <div class="user"><div class="av">审</div><span>审核员 · 川珍</span></div>
+      <div class="user"><div class="av" id="userAv">审</div><span id="userName">未登录</span><button class="x" id="btnLogout" title="退出登录" style="margin-left:8px;font-size:13px">退出</button></div>
     </div>
   </div>
 
@@ -373,7 +411,7 @@
     </nav>
     <div class="side-foot">
       <b>使用说明</b><br/>
-      上传包装图后点击「开始识别核对」，由识别模型提取标签字段并逐项比对；未配置模型时使用示例数据演示。
+      上传包装图后点击「开始识别核对」，识别 21 项标签字段并与白签文档逐项比对。
     </div>
   </aside>
 
@@ -381,7 +419,7 @@
   <main class="main" id="main">
     <div class="demo-banner" id="demoBanner">
       <svg class="ico"><use href="#i-info"/></svg>
-      <span>工作台已就绪：上传包装图 → 开始识别核对 → 查看字段比对 → 执行合规审核 → 导出结果。<b>识别模型可在右上角随时切换。</b></span>
+      <span>工作台已就绪：上传包装图 → 开始识别核对 → 查看字段比对 → 执行合规审核 → 导出结果。</span>
       <button class="x" onclick="document.getElementById('demoBanner').style.display='none'">×</button>
     </div>
     <div class="page" id="page"></div>
@@ -392,7 +430,6 @@
 <div class="overlay" id="overlay"><div class="prog-box">
   <div class="spin"></div>
   <h3 id="progTitle">正在识别标签…</h3>
-  <p id="progDesc">AI 视觉模型提取中</p>
   <div class="bar"><i id="progBar"></i></div>
   <div class="pt" id="progText">0%</div>
 </div></div>
@@ -647,8 +684,8 @@ function toast(msg){
   t.innerHTML='<svg class="ico"><use href="#i-check"/></svg><span>'+esc(msg)+'</span>';w.appendChild(t);
   setTimeout(()=>{t.style.opacity='0';t.style.transition='.3s';setTimeout(()=>t.remove(),300)},2600);
 }
-function progress(title,desc,cb){
-  $('#progTitle').textContent=title;$('#progDesc').textContent=desc;
+function progress(title){
+  $('#progTitle').textContent=title;
   const bar=$('#progBar'),txt=$('#progText');let p=0;$('#overlay').classList.add('show');bar.style.width='0';
   const iv=setInterval(()=>{
     p=Math.min(90,p+(Math.random()*12+8));bar.style.width=p+'%';txt.textContent=Math.round(p)+'%';
@@ -1183,8 +1220,8 @@ document.addEventListener('click',e=>{
       if(state.foods.length<=1){toast('至少保留一个食品');break;}
       state.foods.splice(+b.dataset.i,1);render();break;
     case 'run-compare':{
-      const p=progress('正在识别全部食品…','DeepSeek 云端识别图片 + 白签本地解析 + 21 项字段比对',()=>{});
-      runRecognition(state.foods.map((_,i)=>i),true,(cur,total,name)=>$('#progDesc').textContent='正在处理 '+cur+'/'+total+'：'+(name||'')).then(res=>{
+      const p=progress('正在识别全部食品…');
+      runRecognition(state.foods.map((_,i)=>i),true).then(res=>{
         p.done();
         if(res.demo){
           state.foods.forEach(f=>applyPreset(f));render();toast('示例识别完成（未上传真实图片/文档）');}
@@ -1198,7 +1235,7 @@ document.addEventListener('click',e=>{
     }
     case 'single-compare':{
       const i=+b.dataset.i;
-      const p=progress('正在识别标签…','VL 模型识别 + 白签解析 + 字段结构化提取',()=>{});
+      const p=progress('正在识别标签…');
       runRecognition([i],false).then(res=>{
         p.done();
         if(res.demo){applyPreset(state.foods[i]);render();toast('示例识别完成（未上传真实图片/文档）');}
@@ -1213,14 +1250,14 @@ document.addEventListener('click',e=>{
     case 'to-verify':state.page='verify';render();break;
     case 'run-verify':{
       const f=state.foods.find(x=>x.compared)||state.foods[0];
-      const p=progress('正在逐字段比对…','图片识别值 vs 白签文档值 差异检测',()=>{});
+      const p=progress('正在逐字段比对…');
       setTimeout(()=>{p.done();state.verifyDone=true;
         const d=(f.fields||[]).filter(x=>x.img!==x.doc).length;
         render();toast('比对完成：'+(d?('发现 '+d+' 项差异'):'全部字段一致'));},600);break;}
     case 'export-verify':exportXlsx('核对最终结果');break;
     case 'to-audit':state.page='audit';render();break;
     case 'run-audit':{
-      const p=progress('正在执行合规审核…','GB 7718-2025 + GB 28050 规则逐项校验',()=>{});
+      const p=progress('正在执行合规审核…');
       setTimeout(()=>{
         const f=state.foods[state.genTab]||state.foods[0];
         const issues=runRules(f);
@@ -1323,8 +1360,73 @@ $('#apiClose').onclick=closeApiModal;
 $('#apiMask').addEventListener('click',e=>{if(e.target===e.currentTarget)closeApiModal();});
 $('#btnSaveCfg').onclick=saveCfg;
 $('#btnTest').onclick=testCfg;
+/* 登录门禁：复用「运营上架资料库」同一套企业账号（ck_state.asset_auth） */
+const AUTH_URL='https://ybwwdogsduxizahjggtr.supabase.co/rest/v1/ck_state?select=key,value&key=eq.asset_auth';
+const AUTH_KEY='sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT';
+const AUTH_LS='cz_pack_login_v1';
+let AUTH_USERS=[];
+function loginErr(msg){const el=$('#pwaErr');el.textContent=msg;el.hidden=!msg;}
+async function loadAuthUsers(){
+  const r=await fetch(AUTH_URL,{headers:{apikey:AUTH_KEY,Authorization:'Bearer '+AUTH_KEY}});
+  if(!r.ok) throw new Error('账号服务连接失败（HTTP '+r.status+'）');
+  const j=await r.json();const row=Array.isArray(j)?j[0]:null;
+  AUTH_USERS=(row&&row.value&&row.value.users)||[];
+  if(!AUTH_USERS.length) throw new Error('云端账号列表为空');
+}
+function showLogin(msg){
+  $('#appRoot').style.display='none';
+  $('#loginView').hidden=false;
+  $('#pwaPwd').value='';
+  loginErr(msg||'');
+}
+function enterApp(u){
+  $('#loginView').hidden=true;
+  $('#appRoot').style.display='';
+  $('#userName').textContent=(u.name||'用户')+' · 川珍';
+  $('#userAv').textContent=(u.name||'审').slice(0,1);
+}
+async function doLogin(){
+  const u=String($('#pwaUser').value||'').trim(),p=String($('#pwaPwd').value||'');
+  loginErr('');
+  if(!u){loginErr('请输入账号');return;}
+  if(!p){loginErr('请输入密码');return;}
+  const btn=$('#pwaLoginBtn');btn.disabled=true;btn.textContent='登录中…';
+  try{
+    await loadAuthUsers();
+    const k=u.toLowerCase();
+    const hit=AUTH_USERS.find(x=>[x.username,x.name,x.id].some(v=>String(v||'').toLowerCase()===k));
+    if(!hit) throw new Error('账号不存在：'+u+'（请使用管理员在「团队权限」里分配的账号）');
+    if(!hit.password) throw new Error('「'+hit.name+'」还没有设密码，请管理员在「团队权限」里设置后再登录');
+    if(hit.password!==p) throw new Error('密码错误，请重新输入（如忘记请联系管理员重置）');
+    const store=$('#pwaRemember').checked?localStorage:sessionStorage;
+    store.setItem(AUTH_LS,hit.id);
+    (store===localStorage?sessionStorage:localStorage).removeItem(AUTH_LS);
+    enterApp(hit);
+  }catch(e){loginErr(e.message||'登录失败，请重试');}
+  finally{btn.disabled=false;btn.textContent='登录';}
+}
+$('#pwaLoginBtn').onclick=doLogin;
+$('#pwaPwd').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+$('#pwaUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pwaPwd').focus();});
+$('#pwaForgot').onclick=()=>loginErr('请联系管理员在「团队权限」里重置密码');
+$('#btnLogout').onclick=()=>{
+  localStorage.removeItem(AUTH_LS);sessionStorage.removeItem(AUTH_LS);
+  showLogin();
+};
+
 /* init */
 render();
+(async function(){
+  const id=localStorage.getItem(AUTH_LS)||sessionStorage.getItem(AUTH_LS)||'';
+  if(!id){showLogin();}
+  try{
+    await loadAuthUsers();
+    if(id){
+      const u=AUTH_USERS.find(x=>x.id===id);
+      if(u) enterApp(u); else showLogin('登录状态已失效，请重新登录');
+    }
+  }catch(e){if(id) showLogin('账号服务连接失败，请重试：'+(e.message||e));}
+})();
 </script>
 </body>
 </html>
