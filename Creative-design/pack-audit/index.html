@@ -495,23 +495,22 @@ const API_BASE=(location.protocol==='file:'?'https://www.智脑.tech':'');
 
 /* 三个可切换通道：服务端（上线主用，Key 在 Vercel 环境变量） / 云端 DeepSeek 代理（无视觉，仅文本分析） / 本机 8879 */
 const CHANNELS={
-  server:{label:'服务端 VL 模型（上线主用）',sub:'Key 放 Vercel 环境变量 · 页面不存 Key'},
-  deepseek:{label:'DeepSeek 云端代理（深度分析）',sub:'www.智脑.tech/api/proxy/analysis'},
+  server:{label:'服务端 VL 模型（方舟 / Qwen）',sub:'Key 放 Vercel 环境变量 · 需开通视觉模型'},
+  deepseek:{label:'DeepSeek 云端代理（已配置 · 可直接用）',sub:'www.智脑.tech/api/proxy/analysis'},
   local:{label:'本机 8879 代理（离线调试）',sub:'127.0.0.1:8879/analysis'},
 };
 const PROVIDERS={
-  ark:{id:'ark',name:'豆包 VL（方舟）',env:'ARK_API_KEY',envHint:'ARK_VL_MODEL=doubao-1-5-vision-pro-32k-250115',model:'doubao-1-5-vision-pro-32k-250115',base:'',tag:'推荐 · 中文标签强',url:'https://console.volcengine.com/ark',urlLabel:'打开方舟控制台 → 开通视觉模型 → 创建 API Key',note:'拿到 Key 后到 Vercel 项目 → Settings → Environment Variables，新增 ARK_API_KEY（值=你的 Key，类型 Production）。'},
-  qwen:{id:'qwen',name:'Qwen-VL（通义）',env:'QWEN_API_KEY',envHint:'QWEN_VL_MODEL=qwen-vl-max',model:'qwen-vl-max',base:'',tag:'备选 · 有免费额度',url:'https://bailian.console.aliyun.com',urlLabel:'打开百炼控制台 → 开通 Qwen-VL → 创建 API Key',note:'拿到 Key 后在 Vercel 环境变量新增 QWEN_API_KEY（值=你的 Key）。'},
+  ark:{id:'ark',name:'豆包 VL（方舟）',env:'ARK_API_KEY',envHint:'ARK_VL_MODEL=doubao-1-5-vision-pro-32k-250115（或改成你已开通的模型 ID）',model:'doubao-1-5-vision-pro-32k-250115',base:'',tag:'中文标签强 · 需开通',url:'https://console.volcengine.com/ark',urlLabel:'打开方舟控制台 → 模型广场开通视觉模型 → 创建 API Key',note:'Key 已配（ARK_API_KEY）；若提示模型不存在，到控制台复制已开通的视觉模型 ID 填到下方“模型名”即可。'},
+  qwen:{id:'qwen',name:'Qwen-VL（通义）',env:'QWEN_API_KEY',envHint:'QWEN_VL_MODEL=qwen-vl-max',model:'qwen-vl-max',base:'',tag:'备选 · 需配 Key',url:'https://bailian.console.aliyun.com',urlLabel:'打开百炼控制台 → 开通 Qwen-VL → 创建 API Key',note:'拿到 Key 后在 Vercel 环境变量新增 QWEN_API_KEY，重新部署即可。'},
 };
-
-function defaultCfg(){return {id:'vl-srv-ark',provider:'ark',label:'豆包 VL（方舟）',base:'',model:'doubao-1-5-vision-pro-32k-250115',mode:'vision'};}
+function defaultCfg(){return {id:'deepseek-cloud',provider:'',label:'DeepSeek 云端',base:'deepseek-chat',model:'deepseek-chat',mode:'deepseek'};}
 function loadCfg(){
   try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null');
-    if(c&&c.mode==='server') return {id:'vl-srv-'+c.provider,provider:c.provider||'ark',label:(PROVIDERS[c.provider]||PROVIDERS.ark).name,base:c.base||'',model:c.model||'',mode:'server'};
-    if(c&&c.id==='deepseek-cloud') return {...c,mode:'deepseek'};
-    if(c&&c.id==='deepseek-local') return {...c,mode:'local'};
+    if(c&&c.mode==='server') return {id:'vl-srv-'+(c.provider||'ark'),provider:c.provider||'ark',label:(PROVIDERS[c.provider]||PROVIDERS.ark).name,base:c.base||'',model:c.model||'',mode:'server'};
+    if(c&&c.mode==='local') return {...c,mode:'local'};
+    if(c&&c.mode==='deepseek') return {id:'deepseek-cloud',provider:'',label:'DeepSeek 云端',base:'deepseek-chat',model:'deepseek-chat',mode:'deepseek'};
   }catch(e){}
-  return {...defaultCfg(),mode:'server'};
+  return defaultCfg();
 }
 let CFG=null;           // 当前生效配置（启动后由 detectServerCfg 填充）
 let ENV_STATUS={keys:{},online:false,checked:false,origin:''};
@@ -568,10 +567,8 @@ async function detectServerCfg(){
   }catch(e){}
   if(ENV_STATUS.online){
     const saved=loadCfg();
-    const prov=saved.mode==='server'?saved.provider:'ark';
-    const pr=PROVIDERS[prov]||PROVIDERS.ark;
-    CFG={id:'vl-srv-'+prov,provider:prov,label:pr.name,base:saved.mode==='server'?(saved.base||''):'',model:saved.mode==='server'?(saved.model||pr.model):pr.model,mode:'server'};
-    // 若保存的通道不是 server 且服务端已配好 Key，仍默认走服务端（更可靠）
+    // 服务端能力只作为“可用通道”标注；默认使用可直接运行的 DeepSeek 云端通道
+    CFG=saved.mode==='server'?{...saved,provider:saved.provider||'ark',label:(PROVIDERS[saved.provider||'ark']||PROVIDERS.ark).name,model:saved.model||(PROVIDERS[saved.provider||'ark']||PROVIDERS.ark).model,mode:'server'}:saved;
   } else {
     CFG=loadCfg();
   }
@@ -816,7 +813,16 @@ async function testCfg(){
     try{
       await detectServerCfg(); // 重新探测 key 配置
       const ready=channelReady('server');
-      if(ready.ok){out.className='test-out ok';out.textContent='连接成功 ✓ 服务端 '+ (PROVIDERS[CFG.provider]||PROVIDERS.ark).name+' 已配置 Key，可直接识别。';}
+      if(ready.ok){
+        // 真发一张 1x1 探测图验证模型是否已开通
+        const px='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+        try{
+          await callVisionModel([px],['probe.png'],CFG.provider);
+          out.className='test-out ok';out.textContent='连接成功 ✓ 服务端 '+ (PROVIDERS[CFG.provider]||PROVIDERS.ark).name+' 已通过探测，可直接识别。';
+        }catch(e){
+          out.className='test-out fail';out.textContent='Key 已配置，但模型探测失败：'+(e.message||e).slice(0,220);
+        }
+      }
       else{out.className='test-out fail';out.textContent='服务端已连通，但'+ready.why+'。请到 Vercel 环境变量添加后重新部署。';}
     }catch(e){out.className='test-out fail';out.textContent='连接失败：'+(e.message||e);}
     CFG=prev;return;

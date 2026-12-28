@@ -110,7 +110,7 @@ JSON 结构为：{"fields":{"食品名称":"","配料表":"","净含量":"","生
 查不到或图片中不存在的字段填空字符串 ""，不要编造。营养表按数值+单位（g/100g、kJ/100g、mg/100g）填写。`;
 
 async function callVision(body) {
-  const { dataUrls = [], fileNames = [], provider = 'ark' } = body || {};
+  const { dataUrls = [], fileNames = [], provider = 'ark', model: reqModel } = body || {};
   if (!dataUrls.length) return { error: '缺少图片' };
   const content = [{ type: 'text', text: VISION_HINT + '\n本次图片：' + fileNames.join('、') }];
   dataUrls.forEach((u) => content.push({ type: 'image_url', image_url: { url: u } }));
@@ -119,15 +119,22 @@ async function callVision(body) {
   if (provider === 'qwen') {
     base = process.env.QWEN_BASE || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
     key = (process.env.QWEN_API_KEY || '').trim();
-    model = process.env.QWEN_VL_MODEL || 'qwen-vl-max';
+    model = reqModel || process.env.QWEN_VL_MODEL || 'qwen-vl-max';
   } else if (provider === 'generic') {
     base = process.env.VISION_BASE || '';
     key = (process.env.VISION_API_KEY || '').trim();
-    model = process.env.VISION_MODEL || 'gpt-4o-mini';
+    model = reqModel || process.env.VISION_MODEL || 'gpt-4o-mini';
+  } else if (provider === 'deepseek') {
+    // 复用现有 /api/proxy/analysis 通道（DeepSeek 后端），走服务端转发，不暴露 Key
+    const dsKey = (process.env.DEEPSEEK_API_KEY || process.env.ANALYSIS_API_KEY || '').trim();
+    if (!dsKey) return { error: { code: 'NO_KEY', message: '服务端未配置 DEEPSEEK_API_KEY' } };
+    base = process.env.DEEPSEEK_BASE || 'https://api.deepseek.com';
+    key = dsKey;
+    model = reqModel || process.env.DEEPSEEK_MODEL || 'deepseek-chat';
   } else {
     base = process.env.ARK_VL_BASE || 'https://ark.cn-beijing.volces.com/api/v3';
     key = (process.env.ARK_API_KEY || process.env.ARK_KEY || '').trim();
-    model = process.env.ARK_VL_MODEL || 'doubao-1-5-vision-pro-32k-250115';
+    model = reqModel || process.env.ARK_VL_MODEL || 'doubao-1-5-vision-pro-32k-250115';
   }
   if (!key || !base) return { error: { code: 'NO_KEY', message: '服务端未配置该通道的 API Key（Vercel 环境变量）' } };
 
@@ -141,8 +148,11 @@ async function callVision(body) {
   });
   const text = await r.text();
   if (!r.ok) {
-    // 方舟部分模型要求走 /responses 或模型 ID 非默认，原样带回便于前端提示
-    return { error: { code: 'UPSTREAM_' + r.status, message: text.slice(0, 300) } };
+    let hint = '';
+    if (provider === 'ark' && /NotFound|does not exist|no access|ModelNotOpen/i.test(text)) {
+      hint = '（方舟账号未开通该视觉模型：请到方舟控制台开通 ' + model + '，或把 ARK_VL_MODEL 改为你已开通的视觉模型 ID，如 doubao-1.5-vision-pro-32k / doubao-seed-1-6-vision 等）';
+    }
+    return { error: { code: 'UPSTREAM_' + r.status, message: text.slice(0, 300) + hint } };
   }
   let data;
   try { data = JSON.parse(text); } catch (e) { return { error: { code: 'BAD_RESPONSE', message: text.slice(0, 200) } }; }
@@ -235,6 +245,10 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: true, service: 'pack-audit', keys: {
         ark: !!(process.env.ARK_API_KEY || process.env.ARK_KEY), qwen: !!process.env.QWEN_API_KEY,
         generic: !!process.env.VISION_API_KEY, deepseek: !!(process.env.DEEPSEEK_API_KEY || process.env.ANALYSIS_API_KEY),
+      }, models: {
+        ark: process.env.ARK_VL_MODEL || 'doubao-1-5-vision-pro-32k-250115',
+        qwen: process.env.QWEN_VL_MODEL || 'qwen-vl-max',
+        deepseek: process.env.DEEPSEEK_MODEL || 'deepseek-chat',
       } });
     }
     const body = await readBody(req);
