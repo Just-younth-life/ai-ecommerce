@@ -592,3 +592,15 @@
   - `prefers-reduced-motion: reduce` 下全部动画/过渡关闭。
 - **验证**：`live_r29.py` 10/10（白底 #ffffff、登录页白底、卡片 1px 描边、灰色加深 #515154、主按钮蓝胶囊+光晕、侧栏蓝胶囊、卡片 hover transform+0.5s、按钮 cubic-bezier、表格行左侧蓝条）；截图走查 6 个界面（登录/首页/产品库/详情/批量入库/团队）；功能回归 R19–R27 全部通过；云端 10 个产品 / 11 个账号未被污染。
 - **线上**：index.html 625,237 字节 · md5 8a7a7548bd。
+
+## R30（2026-12-28 12:10）标签图 OCR 读出 UPC 但库内没有 → 自动建档，整批不再失败
+用户反馈：上传「陕西梅花椒」标签图，图上条码 6922547693887（`6 922547 693887`）没被识别，导致图片无法批量上传。
+- **定位**：ocr.space 实测能读出 `6 922547 693887`，`upcFromOcrTexts` 能正确拼成 `6922547693887`（校验位通过）。真正原因是 **资产库里没有这个 UPC 的产品档案**（10 个产品里无 6922547693887）→ 整批图都匹配不到产品 → 全部显示「跳过：UPC 尚未入库 / 没匹配到产品」。
+- **实现（asset-library/index.html）**：
+  - 新增 `upcProductNameFromTexts(texts)`：从标签 OCR 文本取产品名（「产品名称：…」行 → 含品牌行 → 首行，剥离配料/保质期等后缀）；
+  - 新增 `ocrFindOrCreateProduct(upc, texts)`：库里已有该 UPC → 复用；没有 → `addProductFromData` 自动新建档案（名称取标签图产品名、`ocrNew=true` 标记），**UPC 为唯一主键，重复调用不重复建档**；
+  - `ocrUploadsForUpc` 读到 UPC 后直接调用 `ocrFindOrCreateProduct` 写 `u.ocrPid`，并返回 `created` 标志；
+  - `assetFileItems` 的本批 OCR 归位（`ocrHit` / 单张）兼容 `ocrPid`，新档案下的主图/详情/标签全部按尺寸归类；
+  - 入库结果 msg 标「已按 UPC 新建档」；预览弹窗提示由「库内没有这个 UPC，请先建档」改为「已按 UPC 新建档，可直接入库」；按钮 toast 区分「新建档案 / 匹配到」。
+- **验证（线上真实链路）**：`live_r30_real.py` —— 用用户截图（转 jpg 作为 File）走完整 `addAssetFiles` 链路：OCR 读出 `6922547693887` → 自动建档「陕西梅花椒」(ocrNew) → 文件归到该 UPC；`live_r30_flow.py` —— 标签 + 详情一批：入库后 `assets.detail 1 / label 2`，按 UPC 可检索 `searchable:true`，**无跳过**；`verify_r30.py` 10/10（含 800×800 主图 / 750×1200 详情分类、不重复建档）；回归 R19–R27 全过；云端未污染。
+- **线上**：index.html 627,504 字节 · md5 a6cab1c162。
