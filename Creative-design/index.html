@@ -3411,7 +3411,7 @@ const SVCDATA={photo:false,ai:false,iopaint:false,apis:[]};
 function svcBase(){return String((CFG.tool&&CFG.tool.svcBase)||'').replace(/\/$/,'')}
 async function svc(path,payload,timeout){timeout=timeout||180000;const base=svcBase();if(!base)throw new Error('未配置图像工具服务地址（模型配置→工具服务）');
  const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(timeout)});
- const d=await res.json().catch(()=>({ok:false,error:'返回非 JSON'}));if(!d.ok)throw new Error(d.error||'服务处理失败');return d}
+ const d=await res.json().catch(()=>({ok:false,error:'返回非 JSON'}));if(!d.ok){let em=d.error;if(em&&typeof em==='object')em=em.message||em.msg||em.code||JSON.stringify(em);throw new Error(String(em||'服务处理失败'))}return d}
 async function aiSvc(path,payload){return svc(path,payload,300000)}
 async function svcHealth(){const base=svcBase();if(!base){SVCDATA.photo=false;SVCDATA.ai=false;SVCDATA.iopaint=false;return null}
  try{const r=await fetch(base+'/health',{signal:AbortSignal.timeout(2200)});const d=await r.json();
@@ -4631,7 +4631,7 @@ function tzEngineHint(){
 }
 function renderTz(){const tri=$('#tzTri');if(!tri)return;tri.innerHTML='';const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;flex:1;min-height:0';const stage=document.createElement('div');stage.className='stage-wrap';const left=document.createElement('div');left.className='panel';left.style.cssText='display:flex;flex-direction:column;min-height:0';left.innerHTML='<div class="hd"><span>🌐 待翻译图片</span><span class="badge">支持批量 · 自动识别中文并原位译成英文 · 可在图上拖框标记不翻译区域</span><span style="flex:1"></span><button class="pill" id="tzAdd">＋ 加图</button><button class="pill" id="tzClear">全部清空</button></div><div class="paint-stage" id="tzStage"></div><div class="paint-foot" id="tzFoot"></div>';const right=document.createElement('div');right.className='panel';const rb=document.createElement('div');rb.className='scroll';rb.id='tzPanel';right.appendChild(rb);stage.appendChild(left);stage.appendChild(right);wrap.appendChild(stage);tri.appendChild(wrap);setTimeout(()=>{const a=$('#tzAdd');if(a)a.onclick=()=>$('#tzInput').click();const c=$('#tzClear');if(c)c.onclick=()=>{clearTzOut();TZ.files=[];TZ.cur=0;renderTz()};renderTzStage();renderTzPanel();updateTzTag()},0)}
 /* ==================== Tab1 表格改字（文件名=编号 → 表格修改点 → AI 原位改字） ==================== */
-const TXM={imgs:[],rows:[],out:[],busy:false,twoStep:true,retouch:false,norm800:false,boxes:[],boxIdx:0};
+const TXM={imgs:[],rows:[],out:[],busy:false,twoStep:true,retouch:false,norm800:false,boxes:[],boxIdx:0,boxesByImg:{},sel:new Set(),tplBoxes:null};
 /* 非文字区校验：与上传原图逐块比对，文字框以外出现明显改动即判为 Logo/商品被重绘（返回差异比例） */
 function txmGuard(base,cv){
  try{
