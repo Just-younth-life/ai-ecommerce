@@ -2203,7 +2203,7 @@ aside.tasks,#tkTab{display:none!important}
 
 <script>
 /* PROXY_BASE 必须最先定义：loadCfg() 在脚本更早处调用它（TDZ 否则被 catch 吞掉） */
-var PROXY_BASE=(location.protocol==='file:')?'http://127.0.0.1:8879':'https://ybwwdogsduxizahjggtr.supabase.co/functions/v1/proxy';
+var PROXY_BASE=(location.protocol==='file:')?'http://127.0.0.1:8879':'/api/proxy';
 /* __sbFetchWrap：调 Supabase Edge Function 时自动带 apikey（publishable key，公开值；Edge Function 默认 verify_jwt） */
 (function(){var K='sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT',H='ybwwdogsduxizahjggtr.supabase.co/functions/';var f=window.fetch;if(!f)return;window.fetch=function(u,o){var s=typeof u==='string'?u:(u&&u.url)||'';if(s.indexOf(H)>=0){o=Object.assign({},o||{});var hd=Object.assign({},o.headers||{});if(!hd.apikey)hd.apikey=K;if(!hd.Authorization)hd.Authorization='Bearer '+K;o.headers=hd}return f.call(this,u,o)}})();
 
@@ -2273,14 +2273,23 @@ function loadCfg(){try{const r=localStorage.getItem('cz_wb_v2');if(r){const c=JS
     if(/doubao-seedream-5-0-pro/i.test(tag)||/\bpro\b/i.test(String(p.name||''))){p.endpoint=PROXY+'/v1/pro/images/generations';return}
     if(/seedream|doubao/i.test(tag)){p.endpoint=PROXY+'/v1/flash/images/generations'}
    })}
-  /* v8：分析模型统一走同源代理 /api/proxy/analysis（前端不存 Key），DeepSeek 模型名用 deepseek-chat */
+  /* v8：分析模型统一走同源代理 /analysis（前端不存 Key）；DeepSeek 模型名用 deepseek-chat */
   if(!c.cfgVer||c.cfgVer<8){cfg.cfgVer=8;
    if(cfg.analysis&&Array.isArray(cfg.analysis)){cfg.analysis.forEach(a=>{if(!a)return;
     const ep=String(a.endpoint||'');
-    if(/api\.deepseek\.com/i.test(ep)||/\/v1\/analysis/i.test(ep)||!ep)a.endpoint='/api/proxy/analysis';
+    if(/api\.deepseek\.com/i.test(ep)||/\/v1\/analysis/i.test(ep)||/\/proxy\/v1\/analysis/i.test(ep)||/\/analysis\/?$/i.test(ep)||/\/proxy\/?$/i.test(ep)||!ep)a.endpoint='/analysis';
     if(/^deepseek-flash$/i.test(String(a.model||'')))a.model='deepseek-chat';
    })}
   }
+  /* 分析模型地址归一：相对短路径 /analysis → 当前环境的代理前缀；/proxy/v1/analysis 与 /api/proxy/v1/analysis 都归到 {PROXY}/analysis */
+  if(cfg.analysis&&Array.isArray(cfg.analysis)){cfg.analysis.forEach(a=>{if(!a)return;
+   let ep=String(a.endpoint||'').replace(/\/$/,'');
+   if(!ep)ep='/analysis';
+   ep=ep.replace(/\/(?:functions\/v1\/proxy|api\/proxy)\/v1\/analysis$/i,'/analysis');
+   ep=ep.replace(/\/(?:functions\/v1\/proxy|api\/proxy)\/analysis$/i,'/analysis');
+   if(/\/analysis$/i.test(ep)&&ep.indexOf('://')<0){ep=PROXY_BASE.replace(/\/$/,'')+'/analysis'}
+   a.endpoint=ep;
+  })}
   /* 兜底（每次加载都执行）：MiniMax 前端不带 Key，直连官方域名必然 401，强制改走本机代理 */
   (cfg.image||[]).forEach(p=>{
    if(p.protocol==='minimax'&&!p.apiKey&&!/\/api\/proxy/i.test(p.endpoint||''))p.endpoint='/api/proxy/v1/mm/images/generations'});
