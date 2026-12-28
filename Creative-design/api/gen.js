@@ -94,7 +94,7 @@ async function doImage(req, res, body) {
   const model = body.model || (body.pro && ARK_KEY ? PRO_MODEL : ARK_EDIT_MODEL);
   const key = /pro/i.test(model) ? ARK_KEY : ARK_KEY_FLASH;
   // 不在请求里塞图片对象时，仅文本 prompt；带参考图时走 image 字段（Seedream 图生图/编辑）
-  const payload = { model, prompt, size, response_format: 'url', watermark: false };
+  const payload = { model, prompt, size: ref ? (process.env.ARK_EDIT_SIZE || '2K') : size, response_format: 'url', watermark: false };
   if (ref) payload.image = String(ref);
   let o = await postJson(ARK_BASE + '/images/generations', payload, key, 110000);
   if ([429, 500, 502, 503, 504].includes(o.status)) {

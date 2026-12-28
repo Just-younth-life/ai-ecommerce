@@ -1,8 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": null,
-  "outputDirectory": ".",
-  "cleanUrls": false,
+  "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
     {
@@ -12,6 +10,14 @@
     {
       "source": "/index.html",
       "destination": "/index.html"
+    },
+    {
+      "source": "/pack-ref",
+      "destination": "/pack-ref/index.html"
+    },
+    {
+      "source": "/pack-ref/(.*)",
+      "destination": "/pack-ref/index.html"
     }
   ],
   "headers": [
@@ -27,6 +33,19 @@
     {
       "source": "/(.*)",
       "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/pack-ref/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        },
         {
           "key": "X-Robots-Tag",
           "value": "noindex"
