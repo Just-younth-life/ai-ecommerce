@@ -4362,15 +4362,18 @@ async function tzFinalize(t,cv,W,H,eng){
  if(pr.length){
   try{pr.forEach(b=>{const x1=Math.max(0,Math.round(b.x1*W)),y1=Math.max(0,Math.round(b.y1*H)),x2=Math.min(W,Math.round(b.x2*W)),y2=Math.min(H,Math.round(b.y2*H)),bw=Math.max(2,x2-x1),bh=Math.max(2,y2-y1);const pc=document.createElement('canvas');pc.width=bw;pc.height=bh;pc.getContext('2d').drawImage(t.img,x1,y1,bw,bh,0,0,bw,bh);if(typeof repFeatherMask==='function')repFeatherMask(pc,Math.max(2,Math.round(Math.min(bw,bh)*0.03)));cx.drawImage(pc,x1,y1)});console.log('[图片翻译] 已贴回 '+pr.length+' 个不翻译框：'+t.name)}catch(err){console.warn('[图片翻译] 贴回不翻译框失败：'+err)}
  }
- /* 清晰度对齐：右侧图 40% 起 + 左上角用上传原图像素，右侧再做 USM */
- try{
-  const cxp=cv.getContext('2d');
-  const tpX=Math.round(W*0.40);
-  if(tpX<W){cxp.drawImage(t.img,tpX,0,W-tpX,H,tpX,0,W-tpX,H);if(typeof txmSharpenRect==='function')txmSharpenRect(cv,tpX,0.55)}
-  const tlW2=Math.round(W*0.40),tlH2=Math.round(H*0.20);
-  if(tlW2>0&&tlH2>0)cxp.drawImage(t.img,0,0,tlW2,tlH2,0,0,tlW2,tlH2);
-  console.log('[图片翻译] 已按原图像素保护右侧图与左上角：'+t.name);
- }catch(err){console.warn('[图片翻译] 清晰度保护失败：'+err)}
+ /* 可选清晰度保护（默认关闭）：仅在用户主动开启时贴回右侧 40% 与左上角 40%×20% 原图像素。
+    注意这两块常包含主标题/清单右半，默认贴回会导致中文残留与中英叠字，故不能默认开启。 */
+ if(TZ.keepProduct){
+  try{
+   const cxp=cv.getContext('2d');
+   const tpX=Math.round(W*0.40);
+   if(tpX<W){cxp.drawImage(t.img,tpX,0,W-tpX,H,tpX,0,W-tpX,H);if(typeof txmSharpenRect==='function')txmSharpenRect(cv,tpX,0.55)}
+   const tlW2=Math.round(W*0.40),tlH2=Math.round(H*0.20);
+   if(tlW2>0&&tlH2>0)cxp.drawImage(t.img,0,0,tlW2,tlH2,0,0,tlW2,tlH2);
+   console.log('[图片翻译] 已按用户开启的清晰度保护贴回右侧 40% 与左上角：'+t.name+'（这两块中文会保留）');
+  }catch(err){console.warn('[图片翻译] 清晰度保护失败：'+err)}
+ }
  const mime=TZ.fmt==='jpg'?'image/jpeg':'image/png';
  const blob=await new Promise(res=>cv.toBlob(res,mime,0.94));
  return {cv,blob};
@@ -4382,7 +4385,7 @@ function tzOutName(t,seen){
 }
 async function tzOnce(src,prompt,p,eng,log){
  log=log||function(){};
- if(TZ.guard!==false)prompt+='\n【强制约束】完整保留原图构图、瓶身、分级图表、数字图形、背景光影；仅将「不翻译框」外的中文按术语表替换为对应英文；字体、位置、大小、色调与原图完全对齐；禁止新增或篡改主体元素；负向：禁止变形、重绘产品、图表、标识、Logo。参考权重 '+(TZ.fidelity||0.9)+'，编辑强度 0.25。';
+ if(TZ.guard!==false)prompt+='\n【强制约束】完整保留原图构图、瓶身、分级图表、数字图形、背景光影；仅将「不翻译框」外的中文按术语表替换为对应英文；先用原背景色/底栏把原中文笔画完全擦净，再在原位写英文，严禁中英文重叠、双语并列或留下中文残影；字体、位置、大小、色调与原图完全对齐；逐行检查主标题、橙色/红色促销贴、底部清单与规格数量、小字角标；禁止新增或篡改主体元素；负向：禁止变形、重绘产品、图表、标识、Logo。参考权重 '+(TZ.fidelity||0.9)+'，编辑强度 0.25。';
  let im=null;const errs=[];const data=tzPrepData(src,1600);let bal=false;
  /* 与表格改字同一规则：按原图尺寸出图，面积不足 921600 时按比例放大，避免 1024 中转导致发糊 */
  const ow=(src.img&&(src.img.naturalWidth||src.img.width))||src.width||1024;
@@ -4433,9 +4436,9 @@ async function tzOnce(src,prompt,p,eng,log){
 function tzPromptPass2(t){
  const m=tzMap(),gl=Object.keys(m).map(k=>k+'='+m[k]).join('；'),pr=tzProtect(t),keep=tzKeepWords();
  const prTxt=pr.map((b,i)=>'区域'+(i+1)+'（x '+Math.round(b.x1*100)+'%~'+Math.round(b.x2*100)+'%，y '+Math.round(b.y1*100)+'%~'+Math.round(b.y2*100)+'%）').join('；');
- return ['这是一张已经翻译过一轮的电商图片。请逐块检查整张画面，找出所有仍然残留的中文，并原位翻译为英文替换，确保画面最终不含任何中文（汉字、中文标点、中文单位）。',
- '重点检查容易遗漏的地方：小字、包装正面与侧面、配料表、净含量/规格、厂名厂址、产地、储存方法、保质期、执行标准、营养成分表、角标、促销贴、按钮文字、表头、口号、半透明或阴影处的文字、旋转或竖向文字、艺术字与印章。',
- '已经翻译好的英文文字、数字、英文标签保持不变，不要重译、不要改写、不要移动；',
+ return ['这是一张已经翻译过一轮的电商图片。请逐块检查整张画面（尤其主标题、底部清单、橙色/红色促销贴、右侧数量列），找出所有仍然残留的中文或中英叠字，先用周围底色把中文笔画彻底擦净，再在原位写英文替换，确保画面最终不含任何中文（汉字、中文标点、中文量词单位）。',
+ '重点检查容易遗漏的地方：主标题大字号、促销贴底栏、底部逐行清单与右侧「袋/桶/瓶/套」数量、小字、包装正面与侧面、配料表、净含量/规格、厂名厂址、产地、储存方法、保质期、执行标准、营养成分表、角标、按钮文字、表头、口号、半透明或阴影处的文字、旋转或竖向文字、艺术字与印章。中文量词与单位一律译为英文（袋=bag、桶=bucket、瓶=bottle、套=set、克=g、毫升=mL、升=L）；英文不得叠在原中文上，不得出现双语并列。',
+ '已经翻译好的英文文字、数字、英文标签保持不变，不要重译、不要改写、不要移动；底栏/色块位置与形状保持原样，不产生错位或覆盖；',
  '商品、包装图案、Logo、构图、光影、色调、背景保持不变，不新增任何文字、图标、水印；',
  keep.length?'品牌/保留词保持原样不翻译：'+keep.join('、')+'；':'',
  prTxt?'以下人工框选区域严禁任何改动（不翻译、不重绘）：'+prTxt+'；':'',
@@ -4481,7 +4484,7 @@ async function doTz(){
  try{tzLoadShow('正在翻译 '+TZ.files.length+' 张图片…','模型正在按原版式重绘英文文字，通常每张 30–90 秒，请勿关闭页面')}catch(e){}
  try{cubeLoopShow('AI 正在翻译图片…','已上传 '+TZ.files.length+' 张 · 正在按原版式重绘英文文字')}catch(e){}
  if(eng!=='mock')await svcHealth();
- const rounds=1; /* 首轮出图即可（省掉补漏轮 = 翻译快约 2x）；要补漏把 TZ_ROUNDS 设成 2 */
+ const rounds=(TZ.rounds===1?1:2); /* 默认 2 轮：首轮落地后再补漏残留中文；可在高级设置切「1 轮快出」 */
  const fails=[];
  try{
   clearTzOut();const seen={};
@@ -4525,21 +4528,8 @@ async function doTz(){
       console.log('[图片翻译] 第 '+rd+' 轮补漏完成：'+t.name);
      }catch(e){console.warn('[图片翻译] 第 '+rd+' 轮补漏失败，保留上一轮结果：'+(e.message||e));break;}
     }
-    const cx=cv.getContext('2d');
-    const pr=tzProtect(t);
-    if(pr.length){
-     try{pr.forEach(b=>{const x1=Math.max(0,Math.round(b.x1*W)),y1=Math.max(0,Math.round(b.y1*H)),x2=Math.min(W,Math.round(b.x2*W)),y2=Math.min(H,Math.round(b.y2*H)),bw=Math.max(2,x2-x1),bh=Math.max(2,y2-y1);const pc=document.createElement('canvas');pc.width=bw;pc.height=bh;pc.getContext('2d').drawImage(t.img,x1,y1,bw,bh,0,0,bw,bh);if(typeof repFeatherMask==='function')repFeatherMask(pc,Math.max(2,Math.round(Math.min(bw,bh)*0.03)));cx.drawImage(pc,x1,y1)});console.log('[图片翻译] 已贴回 '+pr.length+' 个不翻译框：'+t.name)}catch(err){console.warn('[图片翻译] 贴回不翻译框失败：'+err)}
     }
-    }
-    /* 清晰度对齐（与表格改字同一规则）：右侧图 40% 起 + 左上角一律用上传原图像素，右侧再做 USM；只有文字区来自 AI */
-    try{
-     const cxp=cv.getContext('2d');
-     const tpX=Math.round(W*0.40);
-     if(tpX<W){cxp.drawImage(t.img,tpX,0,W-tpX,H,tpX,0,W-tpX,H);if(typeof txmSharpenRect==='function')txmSharpenRect(cv,tpX,0.55)}
-     const tlW2=Math.round(W*0.40),tlH2=Math.round(H*0.20);
-     if(tlW2>0&&tlH2>0)cxp.drawImage(t.img,0,0,tlW2,tlH2,0,0,tlW2,tlH2);
-     console.log('[图片翻译] 已按原图像素保护右侧图与左上角：'+t.name);
-    }catch(err){console.warn('[图片翻译] 清晰度保护失败：'+err)}
+    /* 最终收尾：不翻译框贴回 + 可选清晰度保护，统一在 tzFinalize 内完成（避免重复贴回） */
     const fin=await tzFinalize(t,cv,W,H,eng);cv=fin.cv;const blob=fin.blob;
     const mime=TZ.fmt==='jpg'?'image/jpeg':'image/png';
     if(eng!=='mock'){const dr=tzDiffRatio(cv,t.img);console.log('[图片翻译] 与原图差异率 '+dr.toFixed(4));if(dr<0.004)toast('第 '+(i+1)+' 张返回与原图几乎一致：模型可能没有执行翻译（请确认选的是编辑协议模型，而不是文生图/占位）')}
@@ -4587,6 +4577,8 @@ function renderTzPanel(){const p=$('#tzPanel');if(!p)return;p.innerHTML='';
    '<div class="grid3" style="margin-top:8px"><div class="fld"><label>输出格式</label><div class="ratio-row" id="tzFmt"><button data-fmt="png" class="'+(TZ.fmt==='png'?'on':'')+'">PNG</button><button data-fmt="jpg" class="'+(TZ.fmt==='jpg'?'on':'')+'">JPG</button></div></div><div class="fld"><label>文件名后缀</label><input class="inp" id="tzSuffix" value="'+esc(TZ.suffix)+'" placeholder="_EN"></div><div class="fld"><label>文件命名</label><input class="inp" value="原文件名+后缀" disabled></div></div>'+
    '<div class="fld" style="margin-top:6px"><label>参考权重 <b id="tzFidVal">'+Math.round((TZ.fidelity||0.9)*100)+'%</b>（越高越锁原图）</label><input type="range" id="tzFid" min="85" max="95" value="'+Math.round((TZ.fidelity||0.9)*100)+'" style="width:100%"></div>'+
    '<div class="row" style="margin-top:6px"><label style="font-size:12px;color:var(--tx2)"><input type="checkbox" id="tzGuard" '+(TZ.guard!==false?'checked':'')+' style="margin-right:5px">主体保护（只改框外文字，框内像素原样贴回）</label></div>'+
+   '<div class="grid2" style="gap:8px;margin-top:8px"><div class="fld" style="margin:0"><label>翻译轮次</label><select class="inp" id="tzRounds"><option value="2"'+(TZ.rounds!==1?' selected':'')+'>2 轮（首译 + 补漏残留中文，推荐）</option><option value="1"'+(TZ.rounds===1?' selected':'')+'>1 轮（快出，可能漏译）</option></select><div class="hint">有主标题/清单/促销贴建议用 2 轮</div></div>'+
+   '<div class="fld" style="margin:0"><label>局部原图保护 <span style="opacity:.6;font-weight:400">ⓘ</span></label><label style="font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:5px;margin-top:6px"><input type="checkbox" id="tzKeepProduct" '+(TZ.keepProduct?'checked':'')+'>右侧 40% + 左上角原样贴回</label><div class="hint">防重绘发糊，但这两块中文会保留不译，默认关</div></div></div>'+
    '<div class="fld" style="margin-top:8px"><label>引擎</label><select class="inp" id="tzEngine"><option value="mock"'+(TZ.engine==='mock'?' selected':'')+'>Mock 模拟（不调 API）</option><option value="auto"'+(TZ.engine==='auto'?' selected':'')+'>自动（工具服务优先）</option><option value="svc"'+(TZ.engine==='svc'?' selected':'')+'>工具服务 /ai_edit</option><option value="model"'+(TZ.engine==='model'?' selected':'')+'>生图 / 编辑模型（按张计费）</option></select><div class="hint" id="tzEngHint"></div></div>'+
    '<div class="fld" style="margin-top:8px"><label>生图模型（工具服务不可用时使用）</label><select class="inp" id="tzModel">'+(mOpts||'<option value="">未配置可用供应商</option>')+'</select></div>'+
   '</div>';
@@ -4613,6 +4605,8 @@ function renderTzPanel(){const p=$('#tzPanel');if(!p)return;p.innerHTML='';
   tzEngineHint();
   const fid=$('#tzFid');if(fid)fid.oninput=()=>{TZ.fidelity=(+fid.value)/100;const v=$('#tzFidVal');if(v)v.textContent=fid.value+'%'};
   const gd=$('#tzGuard');if(gd)gd.onchange=e=>{TZ.guard=e.target.checked;toast(TZ.guard?'主体保护已开启：框内像素保持不变':'主体保护已关闭')};
+  const rds=$('#tzRounds');if(rds)rds.onchange=()=>{TZ.rounds=+rds.value;try{localStorage.setItem('CZ_TZ_ROUNDS',TZ.rounds)}catch(e){}toast(TZ.rounds===2?'2 轮翻译：首译后自动补漏残留中文':'1 轮快出：可能残留未译中文')};
+  const kp=$('#tzKeepProduct');if(kp)kp.onchange=()=>{TZ.keepProduct=kp.checked;try{localStorage.setItem('CZ_TZ_KEEPPRODUCT',TZ.keepProduct?'1':'0')}catch(e){}toast(TZ.keepProduct?'已开启局部原图保护：右侧 40% 与左上角中文将保留不译':'已关闭局部原图保护：全图中文都会被翻译')};
   document.querySelectorAll('#tzFmt button').forEach(b=>b.onclick=()=>{TZ.fmt=b.dataset.fmt;renderTzPanel()});
   renderTzOut();
  },0)}
@@ -4628,19 +4622,19 @@ function renderTzStage(){const st=$('#tzStage'),ft=$('#tzFoot');if(!st)return;co
  if(ft)ft.innerHTML='<span>'+esc(t.name)+'</span><b style="color:var(--tx2)">'+t.w+'×'+t.h+'</b><span>共 '+TZ.files.length+' 张</span><span style="color:#b23c00">在图上拖框 = 框内不翻译（可多框）</span><span class="eng-chip '+(SVCDATA.ai?'on':'off')+'">'+(SVCDATA.ai?'工具服务在线':'工具服务未连接')+'</span>'}
 
 /* ==================== 图片翻译（中→英） ==================== */
-const TZ={files:[],cur:0,out:[],fmt:'jpg',suffix:'_EN',engine:(function(){try{return localStorage.getItem('CZ_TZ_ENGINE')||'auto'}catch(e){return 'auto'}})(),modelId:'',font:(function(){try{return localStorage.getItem('CZ_TZ_FONT')||'Noto Sans SC'}catch(e){return 'Noto Sans SC'}})(),glossary:'川珍=Chuanzhen\n香辛料=Spices\n花椒=Sichuan Pepper\n干辣椒=Dried Chili',keepWords:'川珍\n佐食光\n稻稻熊\n聚山味\nChuanzhen',rounds:2,lang:(function(){try{return localStorage.getItem('CZ_TZ_LANG')||'en'}catch(e){return 'en'}})(),fidelity:0.9,guard:true,busy:false,_busyAt:0};
+const TZ={files:[],cur:0,out:[],fmt:'jpg',suffix:'_EN',engine:(function(){try{return localStorage.getItem('CZ_TZ_ENGINE')||'auto'}catch(e){return 'auto'}})(),modelId:'',font:(function(){try{return localStorage.getItem('CZ_TZ_FONT')||'Noto Sans SC'}catch(e){return 'Noto Sans SC'}})(),glossary:'川珍=Chuanzhen\n香辛料=Spices\n花椒=Sichuan Pepper\n干辣椒=Dried Chili',keepWords:'川珍\n佐食光\n稻稻熊\n聚山味\nChuanzhen',rounds:(function(){try{return +localStorage.getItem('CZ_TZ_ROUNDS')||2}catch(e){return 2}})(),keepProduct:(function(){try{return localStorage.getItem('CZ_TZ_KEEPPRODUCT')==='1'}catch(e){return false}})(),lang:(function(){try{return localStorage.getItem('CZ_TZ_LANG')||'en'}catch(e){return 'en'}})(),fidelity:0.9,guard:true,busy:false,_busyAt:0};
 function tzCur(){return TZ.files[TZ.cur]||null}
 function tzMap(){const m={};String(TZ.glossary||'').replace(/\r/g,'').split('\n').forEach(l=>{l=l.trim();if(!l)return;const i=l.search(/[=＝→]|=>/);if(i<1)return;const k=l.slice(0,i).trim(),v=l.slice(i).replace(/^\s*(=>|[=＝→])\s*/,'').trim();if(k&&v)m[k]=v});return m}
 function tzFontMeta(){return REP_FONTS.find(x=>x.f===TZ.font)||REP_FONTS[0]}
 function tzFontCss(){const f=tzFontMeta();return '"'+f.f+'",'+f.fb}
 function tzFontPrompt(){const f=tzFontMeta();return '译文英文使用「'+f.n+'」的字形风格（'+(f.fb.indexOf('serif')>=0?'衬线宋体':'无衬线黑体')+'），字重、行距与原图气质保持一致；'}
-function tzPrompt(){const m=tzMap(),gl=Object.keys(m).map(k=>k+'='+m[k]).join('；');return ['请把这张电商图片中所有中文文字翻译为英文，并在原文字位置替换为英文文字。','严格要求：','1. 只翻译文字：保持原有版式位置、对齐方式、行数层级、字号比例、'+tzFontPrompt()+'颜色、描边、底栏与背景不变；','2. 英文自然准确、符合电商表达，拼写与大小写正确，自动适配原文字区域，不溢出、不重叠、不被裁切，画面不得残留任何中文；','3. 商品本体、包装、Logo、图案、食材、构图、光影、色调、画质与背景保持不变，不新增或删除任何元素；','4. 不要新增原文没有的文字、价格、图标或水印，不改变图片尺寸比例；',gl?'5. 术语对照优先使用：'+gl+'。':'','只输出翻译后的图片。'].filter(Boolean).join('\n')}
+function tzPrompt(){const m=tzMap(),gl=Object.keys(m).map(k=>k+'='+m[k]).join('；');return ['请把这张电商图片中所有中文文字翻译为英文，并在原文字位置替换为英文文字。','严格要求：','1. 只翻译文字：先用周围原背景色/底栏把原中文笔画完全擦净，再在原位写英文，严禁中英文重叠、双语并列或留下中文残影；保持原有版式位置、对齐方式、行数层级、字号比例、'+tzFontPrompt()+'颜色、描边、底栏与背景不变，底栏色块不移位；','2. 英文自然准确、符合电商表达，拼写与大小写正确，自动适配原文字区域，不溢出、不重叠、不被裁切；主标题、促销贴、底部逐行清单与右侧数量列逐行检查，中文量词单位一并译成英文（袋=bag、桶=bucket、瓶=bottle、套=set、克=g、毫升=mL、升=L），画面不得残留任何中文；','3. 商品本体、包装、Logo、图案、食材、构图、光影、色调、画质与背景保持不变，不新增或删除任何元素；','4. 不要新增原文没有的文字、价格、图标或水印，不改变图片尺寸比例；',gl?'5. 术语对照优先使用：'+gl+'。':'','只输出翻译后的图片。'].filter(Boolean).join('\n')}
 function tzProtect(t){return t?(t.protect||(t.protect=[])):[]}
 function tzKeepWords(){return String(TZ.keepWords||'').split(/[\n,，、;；]+/).map(s=>s.trim()).filter(Boolean)}
 function tzPromptFor(t){
  const m=tzMap(),gl=Object.keys(m).map(k=>k+'='+m[k]).join('；'),pr=tzProtect(t),keep=tzKeepWords();
  const prTxt=pr.map((b,i)=>'区域'+(i+1)+'（x '+Math.round(b.x1*100)+'%~'+Math.round(b.x2*100)+'%，y '+Math.round(b.y1*100)+'%~'+Math.round(b.y2*100)+'%）').join('；');
- return ['请把这张电商图片中需要翻译的中文文字翻译为英文，并在原文字位置替换为英文文字。','严格要求：','1. 只翻译中文：保持原有版式位置、对齐方式、行数层级、字号比例、'+tzFontPrompt()+'颜色、描边、底栏与背景不变；','2. 英文自然准确、符合电商表达，拼写与大小写正确，自动适配原文字区域，不溢出、不重叠、不被裁切，画面不得残留中文；','3. 商品本体、包装、Logo、图案、食材、构图、光影、色调、画质与背景保持不变，不新增或删除任何元素；','4. 包装/标签上已经存在的英文文字、品牌名称、Logo、规格数字、编号、条形码保持原样，不重译、不改写、不重复翻译；',keep.length?'5. 以下品牌/保留词保持原样不翻译：'+keep.join('、')+'；':'',prTxt?'6. 以下人工框选的不翻译区域内的全部内容（中文、英文、图案、颜色、字形、边框）严禁翻译、修改、重绘或擦除，必须保持原样：'+prTxt+'；':'',gl?'7. 需要翻译的中文术语优先使用对照：'+gl+'。':'','只输出翻译后的图片。'].filter(Boolean).join('\n');
+ return ['请把这张电商图片中需要翻译的中文文字翻译为英文，并在原文字位置替换为英文文字。','严格要求：','1. 只翻译中文：先用周围原背景色/底栏把原中文笔画完全擦净，再在原位写英文，严禁中英文重叠、双语并列或留下中文残影；保持原有版式位置、对齐方式、行数层级、字号比例、'+tzFontPrompt()+'颜色、描边、底栏与背景不变，底栏色块不移位；','2. 英文自然准确、符合电商表达，拼写与大小写正确，自动适配原文字区域，不溢出、不重叠、不被裁切；主标题、橙色/红色促销贴、底部清单与右侧数量列逐行检查，中文量词单位一并译成英文（袋=bag、桶=bucket、瓶=bottle、套=set、克=g、毫升=mL、升=L），画面不得残留任何中文；','3. 商品本体、包装、Logo、图案、食材、构图、光影、色调、画质与背景保持不变，不新增或删除任何元素；','4. 包装/标签上已经存在的英文文字、品牌名称、Logo、规格数字、编号、条形码保持原样，不重译、不改写、不重复翻译；',keep.length?'5. 以下品牌/保留词保持原样不翻译：'+keep.join('、')+'；':'',prTxt?'6. 以下人工框选的不翻译区域内的全部内容（中文、英文、图案、颜色、字形、边框）严禁翻译、修改、重绘或擦除，必须保持原样：'+prTxt+'；':'',gl?'7. 需要翻译的中文术语优先使用对照：'+gl+'。':'','只输出翻译后的图片。'].filter(Boolean).join('\n');
 }
 function drawTzBoxes(){const ov=$('#tzOv'),img=$('#tzImg');if(!ov||!img||!img.naturalWidth)return;const r=img.getBoundingClientRect(),hr=img.parentNode.getBoundingClientRect();ov.style.left=(r.left-hr.left)+'px';ov.style.top=(r.top-hr.top)+'px';ov.style.width=r.width+'px';ov.style.height=r.height+'px';ov.innerHTML='';tzProtect(tzCur()).forEach((b,i)=>{const d=document.createElement('div');d.style.cssText='position:absolute;left:'+(b.x1*100)+'%;top:'+(b.y1*100)+'%;width:'+((b.x2-b.x1)*100)+'%;height:'+((b.y2-b.y1)*100)+'%;border:2px dashed #e65100;background:rgba(230,81,0,.16);color:#b23c00;font-size:12px;font-weight:700;padding:1px 4px;box-sizing:border-box;pointer-events:none;overflow:hidden';d.textContent='不译'+(i+1);ov.appendChild(d)})}
 function bindTzCanvas(){const ov=$('#tzOv'),img=$('#tzImg');if(!ov||!img||ov._tb||!img.naturalWidth)return;ov._tb=true;ov.addEventListener('mousedown',e=>{e.preventDefault();const r=img.getBoundingClientRect();TZ._drag={x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}})}
