@@ -4043,6 +4043,39 @@ function upcFromOcrTexts(texts){
            ③ 在库里按 UPC 找产品 → ④ 该产品下的主图/详情/标签全部按尺寸/命名归类 →
            ⑤ 文件名按 UPC_主图_01 / UPC_详情_01 / UPC_标签_01 命名 → ⑥ 产品按 UPC 可检索
    ============================================================ */
+/* R30：标签图 OCR 读出的 UPC 若库里没有对应产品 → 自动建档（UPC 为唯一主键），
+   这样「新品的标签 + 主图/详情」整批上传也能按 UPC 归档、按 UPC 检索，不再因库内无此 UPC 而整批失败。
+   已存在（含无 UPC 档案被 OCR 补上）则直接复用，不重复建。 */
+function upcProductNameFromTexts(texts){
+  const arr = (texts || []).map(x => String(x || '').trim()).filter(Boolean);
+  /* 1) 产品名称：xxx 2) 含「品牌/川珍/聚山味」的行 3) 首行 */
+  function clean(t){
+    let x = String(t || '').replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').replace(/^.*?产品名称[:：]\s*/, '');
+    x = x.split(/\s{2,}|\s*[：:]?\s*(配料|产品类型|执行标准|保质期|贮存|生产商|产地|净含量)[:：]?/)[0];
+    x = x.replace(/[（(][^）)]*[）)]/g, '').trim();
+    return x.replace(/\s+/g, ' ').slice(0, 24);
+  }
+  for (const t of arr){ if (/产品名称|品名/.test(t)){ const v = clean(t); if (v) return v; } }
+  for (const t of arr){ if (/川珍|聚山味/.test(t) && t.length <= 26 && !/产品名称|生产商|地址|有限公司/.test(t)){ const v = clean(t); if (v) return v; } }
+  const first = clean(arr[0] || '');
+  return first || '待补充';
+}
+function ocrFindOrCreateProduct(upc, texts){
+  if (!upc) return null;
+  let p = PRODUCTS.find(x => (x.upc || '') === upc);
+  if (p) return p;
+  /* 空 UPC 的旧档案（手填建档）不自动合并，避免误挂到别的产品 */
+  p = addProductFromData({
+    upc: upc,
+    name: upcProductNameFromTexts(texts),
+    short: (upcProductNameFromTexts(texts) || '新品').replace(/^川珍\s*/, '').slice(0, 4),
+    cat: '香辛料', spec: '', hue: 14
+  }, {});
+  p.ocrNew = true;
+  p.updated = fmtTimeShort();
+  return p;
+}
+
 function ocrPickLabelCandidates(){
   const arr = state.assetUploads || [];
   const out = [];
@@ -4069,7 +4102,7 @@ function findProductByOcrUpc(){
   const arr = state.assetUploads || [];
   for (const u of arr){
     if (u && u.ocrUpc){
-      const p = PRODUCTS.find(x => (x.upc || '') === u.ocrUpc);
+      const p = PRODUCTS.find(x => (x.upc || '') === u.ocrUpc) || PRODUCTS.find(x => x.id === u.ocrPid);
       if (p) return {p, u, upc: u.ocrUpc};
     }
   }
@@ -4090,14 +4123,15 @@ async function ocrUploadsForUpc(list){
       u.ocrUpc = upc || '';
       u.ocrTexts = res && res.texts || [];
       if (upc){
-        const p = PRODUCTS.find(x => (x.upc || '') === upc);
+        /* R30：库里没有这个 UPC → 按标签图 OCR 结果自动建档（档案名取标签上的产品名称） */
+        const p = ocrFindOrCreateProduct(upc, u.ocrTexts);
         if (p) u.ocrPid = p.id;
       }
     } catch (e) { u.ocrUpc = ''; u.ocrError = String(e && e.message || e).slice(0, 80); }
     finally { u.ocrBusy = false; }
     try { if (state.view === 'scan' && state.scanMode === 'asset') renderScan(); } catch (e0) {}
     try { const pm = byId('assetPreviewModal'); if (pm && !pm.hidden) renderAssetPreviewModal(); } catch (e0) {}
-    if (u.ocrUpc){ const p = PRODUCTS.find(x => (x.upc || '') === u.ocrUpc); if (p) return {p, u, upc:u.ocrUpc}; }
+    if (u.ocrUpc){ const p = PRODUCTS.find(x => (x.upc || '') === u.ocrUpc) || PRODUCTS.find(x => x.id === u.ocrPid); if (p) return {p, u, upc:u.ocrUpc, created:!!p.ocrNew}; }
   }
   return findProductByOcrUpc();
 }
@@ -4296,7 +4330,7 @@ function assetFileItems(){
   const bp = batchMainPid();
   /* R27：本批只要有一张图的标签 OCR 出了 UPC 并命中产品 → 本批所有「认不出产品」的图都归它 */
   let ocrHit = null;
-  (state.assetUploads || []).forEach(u => { if (!ocrHit && u && u.ocrUpc){ const p = PRODUCTS.find(x => (x.upc || '') === u.ocrUpc); if (p) ocrHit = p; } });
+  (state.assetUploads || []).forEach(u => { if (!ocrHit && u && u.ocrUpc){ const p = PRODUCTS.find(x => (x.upc || '') === u.ocrUpc) || PRODUCTS.find(x => x.id === u.ocrPid); if (p) ocrHit = p; } });
   (state.assetUploads || []).forEach((u, i) => {
     const d0 = parseAssetName(u.name);
     const sz = u.size || IMG_SIZE_CACHE[u.url] || null;
@@ -4308,7 +4342,7 @@ function assetFileItems(){
     }
     /* 单张自己的 OCR 命中（优先于同批推断） */
     if (!d && u.ocrUpc){
-      const p0 = PRODUCTS.find(x => (x.upc || '') === u.ocrUpc);
+      const p0 = PRODUCTS.find(x => (x.upc || '') === u.ocrUpc) || PRODUCTS.find(x => x.id === u.ocrPid);
       if (p0){
         const cls = assetClassifyUpload26(u);
         d = {upc:p0.upc || '', kind:cls.kind, seq:'', guessed:true, pid:p0.id, pname:p0.name, by:'标签 OCR · UPC ' + (p0.upc || ''), hero:cls.hero, size:sz || null, ocr:true};
@@ -4412,7 +4446,7 @@ function pvInfo(it){
     return {txt:p.name + ' · ' + ASSET_KIND_NAME[cls.kind] + hero + szTxt + seq + (d.ocr ? ' · 按标签图 OCR 的 UPC 匹配' : (d.guessed ? ' · ' + cls.why : '')), bad:false};
   }
   const uu2 = (it.mode === 'asset' && state.assetUploads) ? state.assetUploads[it.idx] : null;
-  const upcTxt = (uu2 && uu2.ocrUpc) ? ('标签 OCR 读到 UPC ' + uu2.ocrUpc + '（库内没有这个 UPC，请先到「标签批量入库」建档）') : (d.upc ? 'UPC ' + d.upc + ' 未在资产库' : '没有匹配到产品：可点上方「识别 UPC 并匹配产品」从标签图读 UPC');
+  const upcTxt = (uu2 && uu2.ocrUpc) ? ('标签 OCR 读到 UPC ' + uu2.ocrUpc + '（已按 UPC 新建档，可直接入库）') : (d.upc ? 'UPC ' + d.upc + ' 未在资产库' : '没有匹配到产品：可点上方「识别 UPC 并匹配产品」从标签图读 UPC');
   return {txt:upcTxt + (d.kind ? ' · ' + ASSET_KIND_NAME[d.kind] : ''), bad:true};
 }
 function renderAssetPreviewModal(){
@@ -4432,7 +4466,7 @@ function renderAssetPreviewModal(){
     const info = pvInfo(it);
     const key = it.mode + ':' + it.idx;
     const uu = (it.mode === 'asset' && state.assetUploads) ? state.assetUploads[it.idx] : null;
-    const ocrTag = (uu && uu.ocrBusy) ? '<span class="pv-ocr busy">识别中…</span>' : ((uu && uu.ocrUpc) ? '<span class="pv-ocr">UPC ' + esc(uu.ocrUpc) + (uu.ocrPid ? ' · 已匹配' : ' · 库内无此 UPC') + '</span>' : '');
+    const ocrTag = (uu && uu.ocrBusy) ? '<span class="pv-ocr busy">识别中…</span>' : ((uu && uu.ocrUpc) ? '<span class="pv-ocr">UPC ' + esc(uu.ocrUpc) + (uu.ocrPid ? ' · 已匹配' : ' · 已建档') + '</span>' : '');
     const thumb = it.thumb
       ? (it.previewError ? '<img src="'+ph2+'" alt="'+esc(it.file)+' 预览失败" />'
                          : '<img src="'+it.thumb+'" alt="'+esc(it.file)+' 预览" />')
@@ -4514,7 +4548,7 @@ async function runOcrMatchFromPreview(){
     const hit = await ocrUploadsForUpc(state.assetUploads);
     renderAssetPreviewModal();
     if (state.view === 'scan' && state.scanMode === 'asset') { try { renderScan(); } catch (e) {} }
-    if (hit && hit.p) toast('已识别 UPC ' + hit.upc + ' → 匹配到「' + hit.p.name + '」，本批图片已归到该产品');
+    if (hit && hit.p) toast('已识别 UPC ' + hit.upc + ' → ' + (hit.created ? '已按该 UPC 新建档案「' : '匹配到「') + hit.p.name + '」，本批图片已归到该产品');
     else {
       const tried = (state.assetUploads || []).filter(u => u.ocrUpc || u.ocrTexts || u.ocrBusy).length;
       const errUp = (state.assetUploads || []).filter(u => u.ocrError).length;
@@ -4763,7 +4797,7 @@ async function applyAssetBatch(){
     plan[p.id].counts[kind] += 1;
     plan[p.id].urls[kind].push(it.thumb || null);
     res.push({file:it.file, status:'ok', kind, p, thumb:it.thumb || null, msg:'', hero:!!o.hero,
-      ocr: !!(d && d.ocr), upcName: assetUpcName(p.upc, kind, (plan[p.id] ? plan[p.id].counts[kind] : 1)),
+      ocr: !!(d && d.ocr), created: !!p.ocrNew, upcName: assetUpcName(p.upc, kind, (plan[p.id] ? plan[p.id].counts[kind] : 1)),
       __folder:!!(it.type === 'upload' && state.assetUploads[it.idx] && state.assetUploads[it.idx].folder)});
   });
   Object.keys(plan).forEach(pid => {
@@ -4785,7 +4819,7 @@ async function applyAssetBatch(){
     });
     res.forEach(r => {
       if (r.status === 'ok' && r.p === p){
-        const tail = (selCh ? ' · ' + CH[selCh].name + ' 渠道物料包' : '') + (r.hero ? ' · 白底首图' : '') + (r.ocr ? ' · 按标签图 OCR 的 UPC 匹配' : '') + (r.upcName ? ' · 命名为 ' + r.upcName : '');
+        const tail = (selCh ? ' · ' + CH[selCh].name + ' 渠道物料包' : '') + (r.hero ? ' · 白底首图' : '') + (r.ocr ? ' · 按标签图 OCR 的 UPC 匹配' : '') + (r.created ? ' · 已按 UPC 新建档' : '') + (r.upcName ? ' · 命名为 ' + r.upcName : '');
         r.msg = p.name + ' · ' + ASSET_KIND_NAME[r.kind] + '已归档（' + parts.join('；') + '）' + tail;
       }
     });
@@ -5069,7 +5103,7 @@ function addAssetFiles(files, opts){
       if (!hit || !hit.p) return;
       try { if (state.view === 'scan' && state.scanMode === 'asset') renderScan(); } catch (e) {}
       try { if (!byId('assetPreviewModal').hidden) renderAssetPreviewModal(); } catch (e) {}
-      toast('已通过标签页 OCR 识别 UPC ' + hit.upc + ' → 匹配到「' + hit.p.name + '」，本批图片已按它归类');
+      toast('已通过标签页 OCR 识别 UPC ' + hit.upc + ' → ' + (hit.created ? '已按该 UPC 新建档案「' : '匹配到「') + hit.p.name + '」，本批图片已按它归类');
     })
     .catch(() => {});
   toast(((opts && opts.fromZip) ? 'ZIP 已解压并带入 ' : ((opts && opts.folder) ? '文件夹已带入 ' : '已添加 ')) + imgs.length + ' 张素材，正在按尺寸/文件名识别主图与详情…');
