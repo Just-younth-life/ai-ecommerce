@@ -3198,14 +3198,20 @@ function renderPForm(){const p=currentP(),f=$('#pform');if(!p){f.innerHTML='<div
    '<div class="info-bar '+(on?'ok':'')+'">'+(on?'已启用独立分析模型：'+esc(p.name)+'。':'独立分析模型未启用，将使用本地默认提示词。')+'</div>'+
    '<div class="grid2"><div class="fld"><label>名称</label><input class="inp" id="f_name" value="'+esc(p.name)+'"></div><div class="fld"><label>价格备注</label><input class="inp" id="f_price" value="'+esc(p.price||'')+'"></div></div>'+
    '<div class="fld" style="margin-top:12px"><label>接口地址（Base URL）</label><input class="inp" id="f_ep" value="'+esc(p.endpoint||'')+'" placeholder="https://api.deepseek.com"></div>'+
+   '<div class="mini" style="margin-top:4px;color:var(--tx3)">线上填 <b>/api/proxy/analysis</b> · 本机填 <b>http://127.0.0.1:8879/analysis</b>（Key 由代理保管，前端不存）</div>'+
    '<div class="grid2" style="margin-top:12px"><div class="fld"><label>API Key（后台/代理保管 · 前端不展示）</label><div class="mini" style="padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--card)">密钥已放后台/代理，页面不显示、不保存明文。<input type="hidden" id="f_key" value="'+esc(p.apiKey||'')+'"></div></div>'+
    '<div class="fld"><label>模型名</label><input class="inp" id="f_model" value="'+esc(p.model||'')+'" placeholder="deepseek-chat"></div></div>'+
    '<div class="swrow"><div><div class="lb">启用独立分析模型（总开关）</div><div class="ds">关闭后使用本地默认提示词</div></div><div class="sw'+(on?' on':'')+'" id="f_anaon"></div></div>'+
    '<div class="bar"><button class="btn" id="f_test">测试连接</button><span id="f_tr" class="mini"></span></div>'+
-   '<div class="warn">接口地址填代理：线上 <b>/api/proxy/v1/analysis</b>（Vercel 环境变量 <b>DEEPSEEK_API_KEY</b>），本机 <b>http://127.0.0.1:8879/v1/analysis</b>；前端不保存 Key。DeepSeek 官方模型名填 deepseek-chat，余额不足会返回 402。</div>';
+   '<div class="warn">接口地址填代理：线上 <b>/api/proxy/analysis</b>（Vercel 环境变量 <b>DEEPSEEK_API_KEY</b>），本机 <b>http://127.0.0.1:8879/analysis</b>；前端不保存 Key。DeepSeek 官方模型名填 deepseek-chat，余额不足会返回 402。</div>';
   bindEye();$('#f_anaon').onclick=()=>{collectForm();CFG.analysisOn=!CFG.analysisOn;saveCfg();renderPForm();renderSet();toast(CFG.analysisOn?'已启用独立分析模型':'已关闭，使用本地提示词')};
   $('#f_test').onclick=async()=>{collectForm();saveCfg();const r=$('#f_tr');if(!p.endpoint){r.textContent='请先填接口地址';return}r.textContent='测试中…';
-   try{const base=p.endpoint.replace(/\/$/,'');const url=base.indexOf('/chat/completions')>=0?base:base+'/chat/completions';
+   try{
+    const _raw=String(p.endpoint||'').replace(/\/$/,'');
+    const _isProxy=/\.tech|\/api\/proxy|127\.0\.0\.1:8879|localhost:8879/i.test(_raw);
+    const base='https://api.deepseek.com';
+    const url=base+'/chat/completions';
+    if(_isProxy){r.textContent='接口已有代理保管 Key，直接点「验证并保存」即可（测试连接只验直连 Key）';r.style.color='var(--tx3)';return}
     const hasKey=!!(p.apiKey&&String(p.apiKey).trim());
     if(!hasKey){r.textContent='缺少 API Key：前端不保存密钥，请把 DeepSeek Key 配到云端代理（Vercel 环境变量 DEEPSEEK_API_KEY）或本机代理 ark_proxy.ps1 / ds_key.txt 后重试';r.style.color='var(--red)';return}
     const x=await withTimeout(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authOf(p)),
