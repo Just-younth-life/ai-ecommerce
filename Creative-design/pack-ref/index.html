@@ -967,7 +967,9 @@ function mergeAgentBrief(base, ai) {
   if (!ai || typeof ai !== 'object') return base;
   const out = { ...base };
   const pick = (v, fallback) => (v && String(v).trim() ? String(v).trim() : fallback);
-  out.category = pick(ai.category, base.category);
+  // 品类核心词（卤料/花椒/辣椒/香辛料）必须与原始需求一致，避免 AI 写成泛化“香辛料”
+  const normCat = (v) => { const t = String(v || '').trim(); if (!t) return ''; if (/卤/.test(base.category) && /卤/.test(t)) return base.category; if (/花椒/.test(base.category) && /花椒|青椒|红椒/.test(t)) return base.category; if (/辣椒/.test(base.category) && /辣椒|香辣/.test(t)) return base.category; if (/香辛料/.test(base.category) && /香辛料|香叶|桂皮|八角/.test(t) && !/卤|花椒|辣椒/.test(t)) return base.category; return t; };
+  out.category = normCat(ai.category) || base.category;
   const tone = pick(ai.tone, '');
   if (tone) out.style = { ...base.style, tone };
   if (ai.styleId && ['guofeng','retail','realistic','xiangtu'].includes(ai.styleId) && ai.styleId !== base.style.id && !ai.tone) {
@@ -977,7 +979,9 @@ function mergeAgentBrief(base, ai) {
   out.palette = Array.isArray(ai.palette) && ai.palette.length ? ai.palette.slice(0, 4) : base.palette;
   out.forbid = Array.isArray(ai.forbid) && ai.forbid.length ? ai.forbid.filter((x) => typeof x === 'string') : base.forbid;
   out.elements = Array.isArray(ai.elements) && ai.elements.length ? ai.elements.filter((x) => typeof x === 'string').slice(0, 5) : base.elements;
-  out.audience = pick(ai.audience, base.audience);
+  const audBase = String(base.audience || '');
+  if (audBase && audBase !== '大众家庭用户') out.audience = audBase.length <= 26 ? audBase : audBase.split('、').slice(0, 3).join('、');
+  else out.audience = pick(ai.audience, base.audience);
   if (out.source !== 'deepseek') out.source = 'ai';
   return out;
 }
