@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
       return sendJson(res, 200, {
         ok: true, ai: !!ARK_KEY, apis: ['ark-gen', 'ark-edits', 'minimax'],
         model: DEFAULT_MODEL, minimax: !!MM_KEY,
-        endpoints: ['GET /health', 'GET /models', 'POST /v1/images/generations', 'POST /v1/flash/images/generations', 'POST /v1/pro/images/generations', 'POST /v1/mm/images/generations', 'POST /ai_edit', 'POST /v1/test']
+        endpoints: ['GET /health', 'GET /models', 'POST /v1/images/generations', 'POST /v1/flash/images/generations', 'POST /v1/pro/images/generations', 'POST /v1/mm/images/generations', 'POST /ai_edit', 'POST /v1/analysis', 'POST /v1/test']
       });
     }
 
