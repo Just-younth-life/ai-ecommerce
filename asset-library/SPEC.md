@@ -511,3 +511,19 @@
   - 「下载全部素材」按当前渠道打包（zip 名带 `_渠道名`）；`assetGroupHtml` 徽标「XX 渠道物料包 · 可单张修改」。
 - **保留未动**：右侧「渠道标注」的勾选与「待上架/已上架」开关本次未改（属用户操作习惯，改动前先确认）；核心定位里「不做渠道状态」可作为下一轮整改项。
 - **验收**：`verify_r25.py` 20/20、`verify_r25_flow.py` 17/17（入库写渠道包 / 白底首图 / images 顺序 / 单张删除不影响其它渠道与通用 / 箱规复制文本=180g*24）；回归 R24 10/10、R23 19/19、R22 22/22、R21 24/24、R20 18/18、R19 28/28 全过。
+
+## R25 收尾补充（2026-12-28 09:35）
+- **登录态回归修复（重要）**：R24 之后的改动把 `loggedInUser()` 的定义覆盖丢了 → 刷新后门禁误判未登录 / 当前用户回落成 USERS[0]。已补回：
+  - `loggedInUser()` 重新定义：读 `ck_asset_login_v1`（localStorage/sessionStorage），USERS 里找不到时返回占位 `{id}`（登录键在 = 已登录，不能被用户列表未同步完踢回登录页）。
+  - `currentUserId()` 优先 `AUTH_LS_KEY`；`currentUser()` 无登录态不再回落成第一个人（返回只读访客）。
+  - `bindShell()` 启动恢复当前用户时按「已登录用户 → 当前用户键 → 默认」顺序，不再让旧键残留把已登录的徐贵英改成 U-001（许沐澄）。
+  - `initLoginGate()` 只要登录键在就 hideLogin（不被云端同步期间的 showLogin 覆盖）；`bootAuth.finishAuth()` 只有确实没有登录键时才显示登录页；同步完成后补一次 renderNav/renderCrumb。
+  - 实测：登录 → 刷新后 `lv.hidden=true` 且 `currentUser()=徐贵英`；live_r24 after_reload_logged_in=true。
+- **测试不再污染线上云端**（根因：本地回归脚本关了 `ASSET_SB.enabled=false` 但 `pushMetaDb/pushCertsDb/syncTrashCloud/pushPermsKey/pushPerms/pushTrash` 没看开关，且 `req()` 无入口拦截；R22 测试用随机中文账号并把真实成员许沐澄账号改成 hujun185/abc123）：
+  - `req()` 入口：`S.enabled === false` 直接抛错不请求（读写全隔离）；
+  - `pushMetaDb/pushCertsDb/syncTrashCloud/pushPermsKey/pushPerms/pushTrash` 均加 `enabled === false` 短路；
+  - `persistAuth/persistPerms` 的 payload 过滤「测」开头测试成员；`applyAuthFromCloud` 不把云端残留测试账号补进本地；
+  - 云端已恢复：`asset_auth` 11 人密码 cz123456（许沐澄 xiaochuan）、`asset_perms` 11 人、`asset_meta` 清空、`asset_products` 删掉测试品 CZ-U567892（12-26 遗留），现 10 个真实产品。
+  - `reg_verify_r22.py` 改用固定测试账号「测R22临时成员」且不再改真实成员的账号密码。
+- **线上状态**：https://www.whzmfqm.cn/ 537,167 字节 · md5 4dd8c84eae（与本地一致）。验证：live_r24 全过（含刷新保持登录）；live_r25 20/20；live_r25_flow 17/17；本地 verify_r25 20/20、verify_r25_flow 17/17、R19 28/28、R20 18/18、R21 24/24、R22 22/22、R23 19/19、R24 10/10。
+- **体验细节**：云端同步完成、本地已登录时不再弹登录页；每次打开未登录仍显示登录页（R12 约定不变）。
