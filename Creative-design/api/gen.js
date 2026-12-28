@@ -124,6 +124,26 @@ async function doElement(req, res, body) {
   return send(res, 200, { ok: true, items: out, license: 'AI 生成 · 内部自有 · 免费商用' });
 }
 
+
+async function doBrief(req, res, body) {
+  const prompt = String(body.prompt || '').trim();
+  if (!prompt) return send(res, 400, { ok: false, error: '缺少 prompt' });
+  if (!DS_KEY) return send(res, 200, { ok: false, error: '未配置 DEEPSEEK_API_KEY' });
+  try {
+    const o = await postJson(DS_BASE + '/chat/completions', {
+      model: body.model || 'deepseek-chat',
+      messages: [{ role: 'system', content: '你是川珍香辛料食品包装需求翻译 Agent，只输出 JSON，不要解释。' }, { role: 'user', content: prompt }],
+      temperature: 0.5, max_tokens: 1200,
+    }, DS_KEY, 60000);
+    if (o.status !== 200 || !o.json) return send(res, 502, { ok: false, error: '分析模型失败 HTTP ' + o.status });
+    const txt = (((o.json.choices || [])[0] || {}).message || {}).content || '';
+    let data = null;
+    const m = txt.match(/\{[\s\S]*\}/);
+    if (m) { try { data = JSON.parse(m[0]); } catch (e) {} }
+    return send(res, 200, { ok: !!data, data, source: data ? 'deepseek' : 'local' });
+  } catch (e) { return send(res, 200, { ok: false, error: String(e.message || e).slice(0, 160) }); }
+}
+
 module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, {});
   const url = new URL(req.url, 'http://x');
@@ -136,6 +156,7 @@ module.exports = async (req, res) => {
     if (action === 'plan') return doPlan(req, res, body);
     if (action === 'image') return doImage(req, res, body);
     if (action === 'element') return doElement(req, res, body);
+    if (action === 'brief') return doBrief(req, res, body);
   }
   return send(res, 404, { ok: false, error: 'unknown action: ' + action });
 };
