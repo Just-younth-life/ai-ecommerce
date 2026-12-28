@@ -406,25 +406,14 @@
 <div class="modal-mask" id="apiMask"><div class="modal">
   <div class="modal-h"><h3><svg class="ico" style="color:var(--primary)"><use href="#i-settings"/></svg>识别模型设置</h3><button class="x" id="apiClose">×</button></div>
   <div class="modal-b">
-    <div style="font-size:11px;color:var(--t3);line-height:1.7;margin-bottom:12px">
-      上线后识别需要「能看懂图片」的视觉模型。推荐使用<b>豆包 VL（方舟）</b>或 <b>Qwen-VL（通义）</b>——按下方“去开通”注册后，
-      把 API Key 填到 Vercel 环境变量（名称见卡片）即可，页面不保存密钥。DeepSeek 无视觉能力，不用于图片识别。
-    </div>
-    <div class="channel-tabs" id="channelTabs"></div>
-    <div class="model-list" id="modelList"></div>
-    <div class="m-row">
-      <label>接口地址（高级，可留空使用默认）</label>
-      <input id="cfgBase" placeholder="留空使用默认地址" />
-      <div class="sub">默认：豆包 https://ark.cn-beijing.volces.com/api/v3 ；通义 https://dashscope.aliyuncs.com/compatible-mode/v1</div>
-    </div>
-    <div class="m-row">
-      <label>模型名</label>
-      <input id="cfgModel" placeholder="如 doubao-1-5-vision-pro-32k-250115 / qwen-vl-max" />
+    <div style="font-size:12px;color:var(--t2);line-height:1.8;margin-bottom:12px">
+      当前仅保留一个已验证可用的识别通道：<b>DeepSeek 云端代理</b>（<code>deepseek-chat</code>），已支持中文食品标签图片识别并输出 21 字段 JSON。<br>
+      接口地址：<code>https://www.智脑.tech/api/proxy/analysis</code>，密钥由服务端持有，页面不保存密钥。
     </div>
     <div class="test-out" id="testOut"></div>
     <div class="m-actions">
       <button class="btn sm" id="btnTest"><svg class="ico"><use href="#i-plug"/></svg>测试连接</button>
-      <button class="btn sm primary" id="btnSaveCfg">保存设置</button>
+      <button class="btn sm primary" id="btnSaveCfg">关闭</button>
     </div>
   </div>
 </div></div>
@@ -489,39 +478,13 @@ const RECORDS_SEED=[
 /* ============================================================
    API 配置
    ============================================================ */
-const CFG_KEY='cz_pack_cfg_v2';
 const CLOUD_BASE=(location.protocol==='file:'?'https://www.智脑.tech':'')+'/api/proxy/analysis';
 const API_BASE=(location.protocol==='file:'?'https://www.智脑.tech':'');
 
-/* 三个可切换通道：服务端（上线主用，Key 在 Vercel 环境变量） / 云端 DeepSeek 代理（无视觉，仅文本分析） / 本机 8879 */
-const CHANNELS={
-  server:{label:'服务端 VL 模型（方舟 / Qwen）',sub:'Key 放 Vercel 环境变量 · 需开通视觉模型'},
-  deepseek:{label:'DeepSeek 云端代理（已配置 · 可直接用）',sub:'www.智脑.tech/api/proxy/analysis'},
-  local:{label:'本机 8879 代理（离线调试）',sub:'127.0.0.1:8879/analysis'},
-};
-const PROVIDERS={
-  ark:{id:'ark',name:'豆包 VL（方舟）',env:'ARK_API_KEY',envHint:'ARK_VL_MODEL=doubao-1-5-vision-pro-32k-250115（或改成你已开通的模型 ID）',model:'doubao-1-5-vision-pro-32k-250115',base:'',tag:'中文标签强 · 需开通',url:'https://console.volcengine.com/ark',urlLabel:'打开方舟控制台 → 模型广场开通视觉模型 → 创建 API Key',note:'Key 已配（ARK_API_KEY）；若提示模型不存在，到控制台复制已开通的视觉模型 ID 填到下方“模型名”即可。'},
-  qwen:{id:'qwen',name:'Qwen-VL（通义）',env:'QWEN_API_KEY',envHint:'QWEN_VL_MODEL=qwen-vl-max',model:'qwen-vl-max',base:'',tag:'备选 · 需配 Key',url:'https://bailian.console.aliyun.com',urlLabel:'打开百炼控制台 → 开通 Qwen-VL → 创建 API Key',note:'拿到 Key 后在 Vercel 环境变量新增 QWEN_API_KEY，重新部署即可。'},
-};
-function defaultCfg(){return {id:'deepseek-cloud',provider:'',label:'DeepSeek 云端',base:'deepseek-chat',model:'deepseek-chat',mode:'deepseek'};}
-function loadCfg(){
-  try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null');
-    if(c&&c.mode==='server') return {id:'vl-srv-'+(c.provider||'ark'),provider:c.provider||'ark',label:(PROVIDERS[c.provider]||PROVIDERS.ark).name,base:c.base||'',model:c.model||'',mode:'server'};
-    if(c&&c.mode==='local') return {...c,mode:'local'};
-    if(c&&c.mode==='deepseek') return {id:'deepseek-cloud',provider:'',label:'DeepSeek 云端',base:'deepseek-chat',model:'deepseek-chat',mode:'deepseek'};
-  }catch(e){}
-  return defaultCfg();
-}
-let CFG=null;           // 当前生效配置（启动后由 detectServerCfg 填充）
-let ENV_STATUS={keys:{},online:false,checked:false,origin:''};
-
-function cfgActive(c){return c;}
-function endpointOf(cfg){
-  if(cfg.mode==='server') return API_BASE+'/api/audit?action=vision';
-  if(cfg.mode==='deepseek') return CLOUD_BASE;
-  return (cfg.base||'http://127.0.0.1:8879/analysis').replace(/\/$/,'');
-}
-function headersOf(cfg){return {'Content-Type':'application/json'};}
+/* 唯一可用识别通道：DeepSeek 云端代理 */
+function defaultCfg(){return {id:'deepseek-cloud',label:'DeepSeek 云端',model:'deepseek-chat',mode:'deepseek'};}
+let CFG=defaultCfg();
+function headersOf(){return {'Content-Type':'application/json'};}
 
 /** 把图片压到合适尺寸并转成 dataURL，避免超出接口限制 */
 async function fileToDataURL(file){
@@ -553,73 +516,25 @@ function normalizeOcrFields(raw){
   return out;
 }
 
-/** 服务端健康检查：探测本部署是否带了 /api/audit 以及哪些 Key 已配置（带超时，file:// 模式下跳过） */
-async function detectServerCfg(){
-  ENV_STATUS={keys:{},online:false,checked:true,origin:''};
-  if(location.protocol==='file:'){ CFG=loadCfg(); return; }
-  try{
-    const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),6000);
-    const r=await fetch(API_BASE+'/api/audit?action=health',{signal:ctrl.signal});clearTimeout(t);
-    if(r.ok){
-      const j=await r.json();
-      ENV_STATUS={keys:j.keys||{},online:!!j.ok,checked:true,origin:location.origin};
-    }
-  }catch(e){}
-  if(ENV_STATUS.online){
-    const saved=loadCfg();
-    // 服务端能力只作为“可用通道”标注；默认使用可直接运行的 DeepSeek 云端通道
-    CFG=saved.mode==='server'?{...saved,provider:saved.provider||'ark',label:(PROVIDERS[saved.provider||'ark']||PROVIDERS.ark).name,model:saved.model||(PROVIDERS[saved.provider||'ark']||PROVIDERS.ark).model,mode:'server'}:saved;
-  } else {
-    CFG=loadCfg();
-  }
-}
-
-/** 判断某通道当前是否可用 */
-function channelReady(mode){
-  if(mode==='server'){
-    if(!ENV_STATUS.online) return {ok:false,why:'未检测到 /api/audit 服务'};
-    const pr=PROVIDERS[CFG.provider]||PROVIDERS.ark;
-    if(ENV_STATUS.keys&&ENV_STATUS.keys[CFG.provider]) return {ok:true};
-    return {ok:false,why:'服务端未配置 '+pr.env};
-  }
-  if(mode==='deepseek') return {ok:true};
-  return {ok:true};
-}
-
-/** 调用识别模型：服务端 / 云端 DeepSeek / 本机代理三种通道 */
-async function callVisionModel(dataUrls, fileNames, provider){
-  const mode=CFG.mode;
-  let url,body;
-  if(mode==='server'){
-    url=endpointOf(CFG);
-    body={provider:provider||CFG.provider||'ark',dataUrls,fileNames};
-  }else{
-    url=endpointOf(CFG);
-    const text=`你是食品包装标签审核助手。请识别图片中的所有标签文字信息，并严格输出 JSON 对象，不要输出任何解释。
+/** 调用 DeepSeek 云端代理识别标签 21 字段 */
+async function callVisionModel(dataUrls, fileNames){
+  const text=`你是食品包装标签审核助手。请识别图片中的所有标签文字信息，并严格输出 JSON 对象，不要输出任何解释。
 JSON 结构为：{"fields":{"食品名称":"","配料表":"","净含量":"","生产日期":"","保质期":"","贮存条件":"","产品标准代号":"","食品生产许可证号":"","产地":"","致敏物质信息":"","能量 (kJ/100g)":"","蛋白质 (g/100g)":"","脂肪 (g/100g)":"","碳水化合物 (g/100g)":"","钠 (mg/100g)":"","生产商名称":"","生产商地址":"","生产商电话":"","委托方名称":"","被委托方名称":"","许可证号 (SC)":""}}
 查不到或图片中不存在的字段填空字符串 ""，不要编造。`+'\n本次图片：'+fileNames.join('、');
-    const content=[{type:'text',text}];
-    dataUrls.forEach(u=>content.push({type:'image_url',image_url:{url:u}}));
-    body={model:CFG.model||'deepseek-chat',temperature:0.1,max_tokens:2000,messages:[
-      {role:'system',content:'你是严谨的食品标签识别与合规审核助手。'},{role:'user',content}]};
-  }
+  const content=[{type:'text',text}];
+  dataUrls.forEach(u=>content.push({type:'image_url',image_url:{url:u}}));
+  const body={model:CFG.model,temperature:0.1,max_tokens:2000,messages:[
+    {role:'system',content:'你是严谨的食品标签识别与合规审核助手。'},{role:'user',content}]};
   const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),120000);
   let resp;
   try{
-    resp=await fetch(url,{method:'POST',headers:headersOf(CFG),body:JSON.stringify(body),signal:ctrl.signal});
+    resp=await fetch(CLOUD_BASE,{method:'POST',headers:headersOf(),body:JSON.stringify(body),signal:ctrl.signal});
   }finally{clearTimeout(timer);}
   let data=null;try{data=await resp.json();}catch(e){}
   if(!resp.ok){
     const msg=data?.error?.message||data?.error||JSON.stringify(data||{}).slice(0,180)||('HTTP '+resp.status);
     throw new Error((data?.error?.code?data.error.code+'：':'')+msg+'（HTTP '+resp.status+'）');
   }
-  if(mode==='server'){
-    if(data.error) throw new Error(data.error.message||data.error.code||'服务端识别失败');
-    let fields=data.fields;
-    if(typeof fields==='string'){try{fields=JSON.parse(fields);}catch(e){fields={}}}
-    return {fields:fields||{}};
-  }
-  // DeepSeek / 本机：客户端解析 choices
   let contentText=data?.choices?.[0]?.message?.content||'';
   if(Array.isArray(contentText)) contentText=contentText.map(c=>c.text||'').join('');
   const m=String(contentText).match(/\{[\s\S]*\}/);
@@ -759,78 +674,24 @@ function addRecord(type,name,extra={}){
 
 /* ---- API 状态标签 ---- */
 function refreshApiTag(){
-  const el=$('#apiDot'),tx=$('#apiTagText');
-  const ready=channelReady(CFG.mode);
-  const label=CFG.mode==='server'?(PROVIDERS[CFG.provider]||PROVIDERS.ark).name:(CFG.mode==='deepseek'?'DeepSeek 云端':'本机 8879');
-  if(ready.ok){el.className='d';tx.textContent='识别：'+label+' · 已配置';}
-  else{el.className='d warn';tx.textContent='识别：'+label+' · '+(ready.why||'未就绪');}
+  $('#apiDot').className='d';
+  $('#apiTagText').textContent='识别：'+CFG.label+' · 已配置';
 }
 function openApiModal(){
-  // 通道切换
-  $('#channelTabs').innerHTML=Object.keys(CHANNELS).map(k=>{
-    const c=CHANNELS[k];return `<button class="${CFG.mode===k?'on':''}" data-mode="${k}">${esc(c.label)}<small>${esc(c.sub)}</small></button>`;
-  }).join('');
-  // 模型提供方
-  $('#modelList').innerHTML=Object.keys(PROVIDERS).map(k=>{
-    const p=PROVIDERS[k];const keyOk=ENV_STATUS.keys&&ENV_STATUS.keys[k];
-    const on=CFG.mode==='server'&&CFG.provider===k;
-    return `<div class="model-item ${on?'on':''}" data-provider="${k}">
-      <span class="k-status ${keyOk?'ok':'miss'}"></span>
-      <div><div class="mi-t">${esc(p.name)}</div><div class="mi-s">${esc(p.model)} · 环境变量 ${esc(p.env)} ${keyOk?'· 已配置':'· 未配置'}</div></div>
-      <span class="pill ${p.id==='ark'?'blue':'cyan'} mi-tag">${esc(p.tag)}</span></div>`;
-  }).join('');
-  // 开通引导
-  const pr=PROVIDERS[CFG.provider]||PROVIDERS.ark;
-  let guide=$('#apiGuide');
-  if(!guide){guide=document.createElement('div');guide.id='apiGuide';guide.style.cssText='font-size:11px;color:var(--t2);line-height:1.7;background:#f7f9fd;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:12px';$('#modelList').parentNode.insertBefore(guide,$('#modelList'));}
-  guide.innerHTML=`<b>开通引导：</b>${esc(pr.urlLabel)}（<a href="${pr.url}" target="_blank" style="color:var(--primary)">打开</a>）→ 拿到 Key 后：${esc(pr.note)} ${esc(pr.envHint)}`;
-  $('#cfgBase').value=CFG.base||'';$('#cfgModel').value=CFG.model||pr.model;
   $('#testOut').className='test-out';
+  $('#testOut').textContent='';
   $('#apiMask').classList.add('show');
 }
 function closeApiModal(){$('#apiMask').classList.remove('show');}
-function saveCfg(){
-  if(CFG.mode==='server'){
-    const prov=CFG.provider||'ark';const pr=PROVIDERS[prov];
-    CFG={id:'vl-srv-'+prov,provider:prov,label:pr.name,base:$('#cfgBase').value.trim(),model:$('#cfgModel').value.trim()||pr.model,mode:'server'};
-  }else if(CFG.mode==='deepseek'){
-    CFG={id:'deepseek-cloud',provider:'',label:'DeepSeek 云端',base:$('#cfgModel').value.trim()||'deepseek-chat',model:$('#cfgModel').value.trim()||'deepseek-chat',mode:'deepseek'};
-  }else{
-    CFG={id:'local',provider:'',label:'本机 8879',base:$('#cfgBase').value.trim()||'http://127.0.0.1:8879/analysis',model:$('#cfgModel').value.trim()||'deepseek-chat',mode:'local'};
-  }
-  localStorage.setItem(CFG_KEY,JSON.stringify({mode:CFG.mode,provider:CFG.provider||'',base:CFG.base||'',model:CFG.model||''}));
-  refreshApiTag();closeApiModal();toast('已保存识别模型设置');
-}
+function saveCfg(){closeApiModal();}
 async function testCfg(){
   const out=$('#testOut');out.className='test-out';out.textContent='正在测试连接…';
-  const prev=CFG;
-  if(CFG.mode==='server'){
-    if(!ENV_STATUS.online){out.className='test-out fail';out.textContent='未检测到 /api/audit 服务；请在线上部署后使用，或改用 DeepSeek 云端通道。';CFG=prev;return;}
-    try{
-      await detectServerCfg(); // 重新探测 key 配置
-      const ready=channelReady('server');
-      if(ready.ok){
-        // 真发一张 1x1 探测图验证模型是否已开通
-        const px='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-        try{
-          await callVisionModel([px],['probe.png'],CFG.provider);
-          out.className='test-out ok';out.textContent='连接成功 ✓ 服务端 '+ (PROVIDERS[CFG.provider]||PROVIDERS.ark).name+' 已通过探测，可直接识别。';
-        }catch(e){
-          out.className='test-out fail';out.textContent='Key 已配置，但模型探测失败：'+(e.message||e).slice(0,220);
-        }
-      }
-      else{out.className='test-out fail';out.textContent='服务端已连通，但'+ready.why+'。请到 Vercel 环境变量添加后重新部署。';}
-    }catch(e){out.className='test-out fail';out.textContent='连接失败：'+(e.message||e);}
-    CFG=prev;return;
-  }
   try{
-    const url=CFG.mode==='deepseek'?CLOUD_BASE:(CFG.base||'http://127.0.0.1:8879/analysis');
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:CFG.model||'deepseek-chat',temperature:0.1,max_tokens:8,messages:[{role:'user',content:'回复 ok'}]})});
+    const r=await fetch(CLOUD_BASE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:CFG.model,temperature:0.1,max_tokens:8,messages:[{role:'user',content:'回复 ok'}]})});
     const txt=await r.text();
     if(!r.ok){out.className='test-out fail';out.textContent='连接失败 HTTP '+r.status+'：'+txt.slice(0,160);return;}
-    out.className='test-out ok';out.textContent='连接成功 ✓ 模型 '+(CFG.model||'deepseek-chat')+' 可用（'+url+'）';
+    out.className='test-out ok';out.textContent='连接成功 ✓ 模型 '+CFG.model+' 可用（'+CLOUD_BASE+'）';
   }catch(e){out.className='test-out fail';out.textContent='连接失败：'+(e.message||e);}
-  finally{CFG=prev;}
 }
 
 /* ============================================================
@@ -1139,7 +1000,7 @@ async function parseDocFile(file){
   const type=file.type||'';
   if(type.startsWith('image/')){
     const du=await fileToDataURL(file);
-    const raw=await callVisionModel([du],[file.name],CFG.provider);
+    const raw=await callVisionModel([du],[file.name]);
     return {fields:raw.fields||raw||{}};
   }
   if(lower.endsWith('.pdf')){
@@ -1232,7 +1093,7 @@ async function runRecognition(indices, all, onProgress){
         if(item.kind==='doc'){
           const r=await parseDocFile(item.doc.file);docRes=r;
         }else{
-          imgRaw=await callVisionModel(item.urls,item.names,CFG.provider);
+          imgRaw=await callVisionModel(item.urls,item.names);
         }
       }
       if(item.kind!=='doc'&&item.doc&&item.doc.file){
@@ -1310,26 +1171,8 @@ function bindDynamic(){
 }
 // 全局点击委托
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-page],[data-act],[data-mode],[data-provider]');
+  const b=e.target.closest('[data-page],[data-act]');
   if(!b)return;
-  // 设置弹窗里的通道/模型切换
-  if(b.dataset.mode){
-    CFG.mode=b.dataset.mode;
-    if(CFG.mode==='server'){const pr=PROVIDERS[CFG.provider]||PROVIDERS.ark;CFG.label=pr.name;CFG.model=CFG.model||pr.model;}
-    if(CFG.mode==='deepseek'){CFG.label='DeepSeek 云端';}
-    if(CFG.mode==='local'){CFG.label='本机 8879';}
-    openApiModal();
-    // 保持选中项
-    $$('#channelTabs button').forEach(x=>x.classList.toggle('on',x.dataset.mode===CFG.mode));
-    return;
-  }
-  if(b.dataset.provider){
-    CFG.provider=b.dataset.provider;CFG.mode='server';
-    const pr=PROVIDERS[CFG.provider];CFG.label=pr.name;
-    openApiModal();
-    $$('#channelTabs button').forEach(x=>x.classList.toggle('on',x.dataset.mode==='server'));
-    return;
-  }
   if(b.dataset.page){state.page=b.dataset.page;render();return;}
   const act=b.dataset.act;
   switch(act){
@@ -1340,8 +1183,7 @@ document.addEventListener('click',e=>{
       if(state.foods.length<=1){toast('至少保留一个食品');break;}
       state.foods.splice(+b.dataset.i,1);render();break;
     case 'run-compare':{
-      const ready=channelReady(CFG.mode);
-      const p=progress('正在识别全部食品…','VL 模型识别图片 + 白签本地解析 + 21 项字段比对',()=>{});
+      const p=progress('正在识别全部食品…','DeepSeek 云端识别图片 + 白签本地解析 + 21 项字段比对',()=>{});
       runRecognition(state.foods.map((_,i)=>i),true,(cur,total,name)=>$('#progDesc').textContent='正在处理 '+cur+'/'+total+'：'+(name||'')).then(res=>{
         p.done();
         if(res.demo){
@@ -1481,20 +1323,8 @@ $('#apiClose').onclick=closeApiModal;
 $('#apiMask').addEventListener('click',e=>{if(e.target===e.currentTarget)closeApiModal();});
 $('#btnSaveCfg').onclick=saveCfg;
 $('#btnTest').onclick=testCfg;
-// 模型提供方切换（弹窗内）
-document.addEventListener('click',e=>{
-  const el=e.target.closest('#modelList [data-provider]');if(!el)return;
-  const k=el.dataset.provider;const pr=PROVIDERS[k];
-  CFG.provider=k;CFG.id='vl-srv-'+k;CFG.label=pr.name;CFG.model=pr.model;CFG.base='';CFG.mode='server';
-  openApiModal();
-  $$('#channelTabs button').forEach(x=>x.classList.toggle('on',x.dataset.mode==='server'));
-});
-
-/* init：先探测服务端能力，再渲染 */
-(async function(){
-  await detectServerCfg();
-  render();
-})();
+/* init */
+render();
 </script>
 </body>
 </html>
