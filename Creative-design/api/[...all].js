@@ -165,7 +165,12 @@ module.exports = async (req, res) => {
         watermark: false
       };
       try {
-        const o = await callUpstream(ARK_BASE + '/images/generations', payload, keyFor(payload.model));
+        let o = await callUpstream(ARK_BASE + '/images/generations', payload, keyFor(payload.model));
+        /* 上游瞬时 429/5xx 自动补一次，降低批量 8 张偶发失败（400 参数错误不重试） */
+        if ([429, 500, 502, 503, 504].includes(o.status)) {
+          await new Promise(r => setTimeout(r, 900));
+          o = await callUpstream(ARK_BASE + '/images/generations', payload, keyFor(payload.model));
+        }
         let j = null; try { j = JSON.parse(o.text) } catch (e) {}
         let u = '';
         if (j) {
