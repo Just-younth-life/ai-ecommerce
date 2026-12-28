@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>川珍 · 一句话出包装参考</title>
+<style>
+:root{
+  --bg:#f5f5f7; --card:#fff; --tx:#1c1c1e; --tx2:#515154; --tx3:#86868b; --line:rgba(0,0,0,.10); --line2:rgba(0,0,0,.16);
+  --blue:#0071e3; --blue-bg:#eaf3fd; --green:#1f7a4d; --green-bg:#e9f6ee; --amber:#9a6400; --amber-bg:#fff6e0; --red:#c9302c; --red-bg:#fff2f2; --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+a{color:var(--blue);text-decoration:none}
+[hidden]{display:none!important}
+
+/* 登录门禁（与包装审核工作台同一套企业账号） */
+.pwa-login{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#f5f5f7;padding:24px}
+.pwa-card{width:100%;max-width:400px;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:16px;padding:36px 34px;box-shadow:0 12px 40px rgba(0,0,0,.05)}
+.pwa-brand{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.pwa-mark{background:#1c1c1e;color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600;letter-spacing:.5px}
+.pwa-btitle{font-size:13px;color:#636366}
+.pwa-h1{font-size:28px;font-weight:600;color:#1c1c1e;margin:0 0 6px;letter-spacing:-.4px}
+.pwa-h1 em{font-style:normal;color:#0071e3}
+.pwa-sub{font-size:13px;color:#6e6e73;margin:0 0 24px}
+.pwa-inp{margin-bottom:14px}
+.pwa-inp input{width:100%;height:44px;border:1px solid rgba(0,0,0,.16);border-radius:10px;background:#fff;padding:0 14px;font-size:14px;color:#1c1c1e;outline:none;transition:border-color .18s,box-shadow .18s}
+.pwa-inp input:focus{border-color:#0071e3;box-shadow:0 0 0 3px rgba(0,113,227,.15)}
+.pwa-err{font-size:12px;color:#c9302c;background:#fff2f2;border:1px solid rgba(201,48,44,.2);border-radius:8px;padding:9px 12px;margin-bottom:14px}
+.pwa-row{display:flex;align-items:center;justify-content:space-between;margin:6px 0 20px;font-size:12px;color:#515154}
+.pwa-row label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.pwa-row button{border:0;background:none;color:#0071e3;font-size:12px;cursor:pointer}
+.pwa-btn{width:100%;height:44px;border:0;border-radius:10px;background:#0071e3;color:#fff;font-size:15px;font-weight:600;letter-spacing:.3px}
+.pwa-btn:disabled{opacity:.55}
+.pwa-hint{margin-top:16px;font-size:11px;color:#86868b;text-align:center;line-height:1.6}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(245,245,247,.86);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.brand small{display:block;font-size:10px;font-weight:500;color:var(--tx3);letter-spacing:.6px;line-height:1.1}
+.mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:#1c1c1e;color:#fff;font-size:13px}
+.top-right{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx2)}
+.toplink{padding:6px 10px;border-radius:8px;color:var(--tx2)}
+.toplink:hover{background:rgba(0,0,0,.05);color:var(--tx)}
+.user{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+.user .av{width:24px;height:24px;border-radius:50%;background:#e8e8ed;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--tx2)}
+.user button{border:0;background:none;color:var(--tx3);font-size:12px;padding:0 2px}
+
+/* 主区 */
+.main{max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+.hero{text-align:center;margin:8px 0 26px}
+.hero h1{font-size:32px;font-weight:700;letter-spacing:-.6px;margin:0 0 8px}
+.hero p{color:var(--tx2);margin:0;font-size:14px}
+
+/* 单输入框 */
+.searchcard{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.04)}
+.searchbar{display:flex;align-items:center;gap:8px}
+.searchbar input{flex:1;height:52px;border:0;outline:none;background:transparent;font-size:20px;padding:0 16px;color:var(--tx)}
+.searchbar input::placeholder{color:#b0b0b6}
+.genbtn{height:48px;padding:0 26px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.genbtn:disabled{opacity:.6}
+.hintline{max-width:760px;margin:12px auto 0;font-size:12px;color:var(--tx3);line-height:1.6;text-align:center}
+.hintline b{color:var(--tx2);font-weight:600}
+.qtag-row{max-width:760px;margin:14px auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--tx3)}
+.qtag{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:5px 13px;font-size:12px;color:var(--tx2);transition:all .15s}
+.qtag:hover{border-color:var(--blue);color:var(--blue)}
+.qtag.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue);font-weight:600}
+
+/* 高级折叠 */
+.advwrap{max-width:760px;margin:12px auto 0}
+.advtoggle{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:var(--tx3);font-size:12px;padding:6px}
+.advtoggle:hover{color:var(--blue)}
+.advpanel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:8px;display:grid;gap:14px}
+.adv-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.adv-label{font-size:13px;font-weight:600;color:var(--tx);min-width:110px}
+.adv-desc{font-size:11px;color:var(--tx3);margin-top:2px;max-width:420px;line-height:1.55}
+.switch{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);cursor:pointer}
+.switch input{display:none}
+.switch .track{width:40px;height:24px;border-radius:99px;background:#d1d1d6;position:relative;transition:background .18s}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .18s}
+.switch input:checked + .track{background:var(--green)}
+.switch input:checked + .track::after{transform:translateX(16px)}
+.seg{display:inline-flex;background:#f2f2f7;border-radius:10px;padding:2px;gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:12px;color:var(--tx2)}
+.seg button.on{background:#fff;color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* 卡片网格 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:34px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 14px 40px rgba(0,0,0,.08);transform:translateY(-1px)}
+.card-img{position:relative;aspect-ratio:4/3;background:#f2f2f7;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.card-img .ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#86868b;font-size:12px;text-align:center;padding:16px}
+.card-img .ph .sk{width:70%;height:60%;border-radius:12px;background:linear-gradient(110deg,#ececf0 8%,#f7f7fa 18%,#ececf0 33%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position-x:-200%}}
+.card-img .ph .err{color:var(--red);font-size:12px;max-width:88%}
+.card-img .badge-style{position:absolute;top:10px;left:10px;background:rgba(28,28,30,.72);color:#fff;font-size:11px;padding:3px 9px;border-radius:99px;backdrop-filter:blur(6px)}
+.card-img .badge-warn{position:absolute;top:10px;right:10px;background:var(--amber-bg);color:var(--amber);border:1px solid rgba(154,100,0,.25);font-size:11px;padding:3px 9px;border-radius:99px;font-weight:600}
+.card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.card-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:16px;font-weight:700;letter-spacing:-.2px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500;line-height:1.5;white-space:nowrap}
+.pill.cat{background:#f2f2f7;color:var(--tx2)}
+.pill.ch{background:var(--blue-bg);color:var(--blue)}
+.pill.ok{background:var(--green-bg);color:var(--green)}
+.pill.warn{background:var(--amber-bg);color:var(--amber)}
+.pill.info{background:#f0edff;color:#5b47c7}
+.tags{display:flex;flex-direction:column;gap:5px}
+.tagline{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--tx2);line-height:1.5}
+.tagline .ic{flex:0 0 auto;margin-top:1px}
+.tagline.warnline{background:var(--amber-bg);color:var(--amber);border-radius:8px;padding:6px 8px;font-weight:500}
+.tagline.disc{color:var(--tx3);font-size:11px;border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
+.meta{font-size:11px;color:var(--tx3)}
+.card-actions{display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:10px;padding:7px 10px;font-size:12px;color:var(--tx);transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn:hover{border-color:var(--tx3)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;flex:1 1 90px}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.sm{padding:5px 9px;font-size:11px}
+
+/* 空态/加载 */
+.empty{max-width:760px;margin:40px auto 0;text-align:center;color:var(--tx3);font-size:13px;line-height:1.8}
+.empty .demo{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+/* 侧边固定辅助面板（默认收起） */
+.side{position:fixed;right:0;top:56px;bottom:0;z-index:40;width:340px;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(0,0,0,.06);transform:translateX(100%);transition:transform .24s ease;display:flex;flex-direction:column}
+.side.open{transform:translateX(0)}
+.side-tabs{display:flex;border-bottom:1px solid var(--line);padding:10px 10px 0;gap:2px}
+.side-tab{flex:1;border:0;background:none;padding:9px 4px;font-size:12px;color:var(--tx3);border-bottom:2px solid transparent;text-align:center}
+.side-tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.side-close{position:absolute;top:10px;right:10px;border:0;background:#f2f2f7;border-radius:50%;width:26px;height:26px;color:var(--tx2);font-size:14px;line-height:1}
+.side-body{flex:1;overflow:auto;padding:14px 14px 24px}
+.side-fab{position:fixed;right:0;top:46%;z-index:41;background:#1c1c1e;color:#fff;border:0;border-radius:14px 0 0 14px;padding:14px 10px;writing-mode:vertical-rl;letter-spacing:3px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.side-sec-title{font-size:12px;font-weight:700;color:var(--tx);margin:0 0 8px;display:flex;align-items:center;justify-content:space-between}
+.side-sec-desc{font-size:11px;color:var(--tx3);margin:0 0 10px;line-height:1.55}
+.el-cat{font-size:11px;color:var(--tx3);margin:12px 0 6px;font-weight:600}
+.el-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;transition:all .15s}
+.el-item:hover{border-color:var(--blue);background:var(--blue-bg)}
+.el-item .nomark{font-size:16px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:#f2f2f7;color:var(--tx2);font-size:11px;flex:0 0 auto}
+.el-item .nm{font-size:12px;font-weight:600;color:var(--tx);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el-item .src{font-size:10px;color:var(--tx3);white-space:nowrap}
+.site-group{font-size:11px;color:var(--tx3);font-weight:600;margin:12px 0 4px}
+.site-link{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:8px;font-size:12px;color:var(--tx);border:0;background:none;width:100%;text-align:left}
+.site-link:hover{background:#f5f5f7;color:var(--blue)}
+.site-link small{color:var(--tx3);font-size:10px}
+.site-note{font-size:11px;color:var(--tx3);margin:8px 0 0;line-height:1.55;background:#f8f8fa;border-radius:8px;padding:8px 10px}
+.font-item{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:7px}
+.font-item .fh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.font-item .fn{font-size:13px;font-weight:600}
+.font-item .fs{font-size:11px;color:var(--tx3);line-height:1.5}
+.font-item .fprev{margin-top:6px;border-top:1px dashed var(--line);padding-top:6px;font-size:10px;color:var(--tx2);line-height:1.5;word-break:break-all}
+.font-item .fprev b{display:block;font-size:10px;color:var(--tx3);font-weight:500;margin-bottom:2px}
+.fp-ctrl{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--tx3);margin-bottom:10px}
+.fp-ctrl input[type=range]{flex:1}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.36);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:640px;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.25);overflow:hidden}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;font-size:16px;font-weight:700}
+.modal-head button{border:0;background:#f2f2f7;border-radius:50%;width:28px;height:28px;font-size:15px;color:var(--tx2)}
+.modal-body{padding:16px 20px 20px;overflow:auto;font-size:13px;line-height:1.7}
+.modal-body pre{background:#f7f7f9;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.el-line{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.el-line:last-child{border-bottom:0}
+.el-line .k{flex:0 0 78px;color:var(--tx3);font-size:12px}
+.el-line .v{flex:1;font-size:12px;color:var(--tx)}
+.el-line .v small{color:var(--tx3)}
+.warnbox{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;margin-bottom:12px}
+.okbox{background:var(--green-bg);color:var(--green);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:28px;z-index:200;transform:translateX(-50%) translateY(16px);background:#1c1c1e;color:#fff;border-radius:99px;padding:9px 18px;font-size:12px;opacity:0;pointer-events:none;transition:all .22s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 使用流程确认弹窗 */
+.flow-steps{display:grid;gap:8px;margin:12px 0}
+.flow-step{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--tx2)}
+.flow-step .n{flex:0 0 20px;height:20px;border-radius:50%;background:#f2f2f7;color:var(--tx2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.flow-step.cur .n{background:var(--blue);color:#fff}
+.flow-step.cur{color:var(--tx);font-weight:600}
+.flow-note{font-size:11px;color:var(--tx3);line-height:1.6;margin-top:10px}
+.flow-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:720px){
+  .main{padding:22px 14px 80px}
+  .hero h1{font-size:26px}
+  .searchbar input{font-size:17px}
+  .genbtn{padding:0 16px}
+  .side{width:min(340px,90vw)}
+}
+</style>
+</head>
+<body>
+
+<div class="pwa-login" id="loginView">
+  <div class="pwa-card">
+    <div class="pwa-brand"><span class="pwa-mark">川珍</span><span class="pwa-btitle">一句话出包装参考 · 登录</span></div>
+    <h1 class="pwa-h1">欢迎<em>登录</em></h1>
+    <p class="pwa-sub">请使用企业账号登录系统</p>
+    <div class="pwa-inp"><input id="pwaUser" type="text" autocomplete="username" placeholder="用户名 / 账号" aria-label="用户名或账号" /></div>
+    <div class="pwa-inp"><input id="pwaPwd" type="password" autocomplete="current-password" placeholder="密码" aria-label="密码" /></div>
+    <div class="pwa-err" id="pwaErr" hidden></div>
+    <div class="pwa-row">
+      <label><input type="checkbox" id="pwaRemember" checked />记住我</label>
+      <button type="button" id="pwaForgot">忘记密码？</button>
+    </div>
+    <button class="pwa-btn" id="pwaLoginBtn">登录</button>
+    <div class="pwa-hint">账号由管理员在「团队权限」里统一分配 · 登录状态保存在本机浏览器</div>
+  </div>
+</div>
+
+<div id="appRoot" style="display:none">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand"><span class="mark">川</span><span>川珍 · 一句话出包装参考<small>PACKAGE REFERENCE STUDIO</small></span></div>
+      <div class="top-right">
+        <a class="toplink" href="https://www.智脑.tech/pack-audit" target="_blank" rel="noopener">包装审核工作台 ↗</a>
+        <a class="toplink" href="https://www.智脑.tech/" target="_blank" rel="noopener">美工工作台 ↗</a>
+        <div class="user"><span class="av" id="userAv">参</span><span id="userName">未登录</span><button id="btnLogout" title="退出">退出</button></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <h1>一句话，出多风格包装参考</h1>
+      <p>输入品类词（如「青花椒」「川卤」），自动给出 国风 / 即时零售简约 / 食欲写实 多版创意草图</p>
+    </section>
+
+    <section class="searchcard" aria-label="一句话生成">
+      <div class="searchbar">
+        <input id="qInput" type="text" maxlength="30" placeholder="输入品类词：青花椒、川卤…" autocomplete="off" />
+        <button class="genbtn" id="btnGen">生成</button>
+      </div>
+      <div class="hintline" id="pageHint">优先使用平台已核验 <b>【可商用元素 / 免费商用字体】</b>；生成参考仅为创意方向，定稿仍走 <b>包装审核工作台</b></div>
+      <div class="qtag-row" id="qtagRow">
+        <span>快捷标签：</span>
+        <button class="qtag" data-tag="国风">国风</button>
+        <button class="qtag" data-tag="即时零售">即时零售</button>
+        <button class="qtag" data-tag="流通款">流通款</button>
+        <span style="color:#b0b0b6">（可选，点了自动追加到提示词）</span>
+      </div>
+    </section>
+
+    <div class="advwrap">
+      <button class="advtoggle" id="advToggle">⚙️ 高级：字体库锁定 · 素材来源偏好 <span id="advArrow">▾</span></button>
+      <div class="advpanel" id="advPanel" hidden>
+        <div class="adv-row">
+          <div>
+            <div class="adv-label">字体库锁定</div>
+            <div class="adv-desc">开启后提示词强制约束使用平台已核验免费商用字体列表（思源黑、阿里巴巴普惠体、MiSans 等），不随机生成不知名艺术字，降低侵权风险。</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="lockFont" checked /><span class="track"></span><span id="lockFontTxt">已开启</span></label>
+        </div>
+        <div class="adv-row">
+          <div>
+            <div class="adv-label">素材来源偏好</div>
+            <div class="adv-desc">优先「内部自建香料元素库」→ 开源免费图库 → 商用付费图库。外部站点只做参考示意跳转，不爬取、不缓存图片。</div>
+          </div>
+          <div class="seg" id="srcSeg">
+            <button data-src="internal" class="on">内部库优先</button>
+            <button data-src="cc">开源免费优先</button>
+            <button data-src="paid">付费授权优先</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty" id="emptyState">
+      <div>还没有生成参考卡片，输入一个词试试 👇</div>
+      <div class="demo">
+        <button class="qtag" data-demo="青花椒">青花椒</button>
+        <button class="qtag" data-demo="川卤">川卤</button>
+        <button class="qtag" data-demo="大红袍花椒">大红袍花椒</button>
+        <button class="qtag" data-demo="香叶">香叶</button>
+      </div>
+    </div>
+
+    <section class="grid" id="cardGrid" aria-live="polite"></section>
+    <div class="hintline" id="flowHint" style="margin-top:26px">配料表、过敏原、净含量位置只是参考，最终要走【包装审核工作台】批量合规校验；创意参考 ≠ 定稿，印刷前须再确认。</div>
+  </main>
+
+  <button class="side-fab" id="sideFab" aria-label="打开辅助面板">元素 · 素材 · 字体</button>
+  <aside class="side" id="sidePanel" aria-label="辅助面板">
+    <button class="side-close" id="sideClose" title="收起">✕</button>
+    <div class="side-tabs">
+      <button class="side-tab on" data-tab="lib">食品包装元素库</button>
+      <button class="side-tab" data-tab="ext">外部素材站点</button>
+      <button class="side-tab" data-tab="font">字体库预览</button>
+    </div>
+    <div class="side-body" id="sideBody"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ===== src/data.js + src/compliance.js (inline) ===== */
+(function(){
+// 包装参考工作台 · 内置合规数据集（平台默认约束，维护表，非永久不变）
+// 任何页面都从这份数据取值，用户无需自行判断版权。
+
+// ---------------- 字体合规库（强约束，单独维护；定期复核） ----------------
+const FONT_WHITELIST = [
+  { id: 'SourceHanSans', name: '思源黑体', alias: 'Source Han Sans', license: 'SIL OFL 1.1', commercial: true, printSafe: 5, roles: ['title', 'body'], note: '开源，可商用印刷；小字配料表清晰', source: 'https://github.com/adobe-fonts/source-han-sans', css: '"Source Han Sans SC","Noto Sans SC",sans-serif' },
+  { id: 'SourceHanSerif', name: '思源宋体', alias: 'Source Han Serif', license: 'SIL OFL 1.1', commercial: true, printSafe: 4, roles: ['title', 'body'], note: '开源，可商用印刷；适合国风标题，正文 5pt 以上清晰', source: 'https://github.com/adobe-fonts/source-han-serif', css: '"Source Han Serif SC","Noto Serif SC",serif' },
+  { id: 'AlibabaPuHuiTi', name: '阿里巴巴普惠体', alias: 'Alibaba PuHuiTi', license: '阿里巴巴普惠体许可', commercial: true, printSafe: 5, roles: ['title', 'body'], note: '免费商用（永久免费），包装印刷友好', source: 'https://fonts.alibabagroup.com/', css: '"Alibaba PuHuiTi","Source Han Sans SC",sans-serif' },
+  { id: 'MiSans', name: 'MiSans', alias: 'MiSans', license: '小米 MiSans 许可', commercial: true, printSafe: 5, roles: ['title', 'body'], note: '免费商用，字重全，适合正文配料表', source: 'https://hyperos.mi.com/font/zh/', css: '"MiSans","Source Han Sans SC",sans-serif' },
+  { id: 'SmileySans', name: '得意黑', alias: 'Smiley Sans', license: 'SIL OFL 1.1', commercial: true, printSafe: 3, roles: ['title'], note: '仅适合标题装饰；不适合长段正文', source: 'https://github.com/atelier-anchor/smiley-sans', css: '"Smiley Sans","Source Han Sans SC",sans-serif' },
+  { id: 'HarmonyOS', name: 'HarmonyOS Sans', alias: 'HarmonyOS Sans', license: '华为 HarmonyOS Sans 许可', commercial: true, printSafe: 5, roles: ['title', 'body'], note: '免费商用，小字清晰', source: 'https://developer.harmonyos.com/cn/design/resource/fonts/', css: '"HarmonyOS Sans SC","Source Han Sans SC",sans-serif' },
+  { id: 'Noto', name: 'Noto Sans SC', alias: 'Noto Sans SC', license: 'SIL OFL 1.1', commercial: true, printSafe: 5, roles: ['title', 'body'], note: '开源，可商用', source: 'https://fonts.google.com/noto/specimen/Noto+Sans+SC', css: '"Noto Sans SC",sans-serif' },
+  { id: 'LXGW', name: '霞鹜文楷', alias: 'LXGW WenKai', license: 'SIL OFL 1.1', commercial: true, printSafe: 4, roles: ['title', 'body'], note: '开源，可商用；国风手写感，正文建议 ≥6pt', source: 'https://github.com/lxgw/LxgwWenKai', css: '"LXGW WenKai","Source Han Serif SC",serif' },
+];
+
+const bodyFonts = () => FONT_WHITELIST.filter((f) => f.roles.includes('body') && f.printSafe >= 4);
+const isVerifiedFont = (name) => {
+  const n = String(name || '').toLowerCase().trim();
+  if (!n) return false;
+  return FONT_WHITELIST.some((f) => [f.id, f.name, f.alias].some((v) => v.toLowerCase() === n || v.toLowerCase().includes(n)));
+};
+const fontByName = (name) => {
+  const n = String(name || '').toLowerCase().trim();
+  return FONT_WHITELIST.find((f) => [f.id, f.name, f.alias].some((v) => v.toLowerCase() === n || v.toLowerCase().includes(n))) || null;
+};
+
+// ---------------- 素材来源偏好（授权标注清楚） ----------------
+const SOURCE_PREFERENCE = [
+  { id: 'internal', label: '内部自建香料元素库', short: '内部素材库', badge: '内部素材库', desc: '平台自有/内部授权，免费商用', license: '内部自有 · 免费商用' },
+  { id: 'cc', label: '开源免费图库', short: 'CC 开源', badge: 'CC 开源', desc: '开源许可（CC/OFL），按许可署名', license: 'CC 开源 · 免费商用' },
+  { id: 'paid', label: '商用付费图库', short: '付费授权', badge: '付费授权', desc: '需单独购买授权，不承诺免费', license: '付费授权 · 需单独购买' },
+];
+
+// ---------------- 内部自建食品/调味元素库（存入中台；优先 SVG） ----------------
+// 入库规则：授权 / 来源 / 格式（优先 SVG）/ 适用场景；入库后不能删除来源记录
+const ELEMENTS = [
+  { id: 'el_pepper_line', name: '花椒线稿', aliases: ['花椒', '青花椒', '红花椒', '麻椒'], category: '香料插画', source: 'internal', license: '内部自有 · 免费商用', format: 'SVG', scenes: ['标题装饰', '配料图标'], style: '线稿', sourceLink: '', createdAt: '2026-12-28', licenseRecord: '内部授权登记 · 可印刷' },
+  { id: 'el_bajiao_line', name: '八角线稿', aliases: ['八角', '大料', '卤料'], category: '香料插画', source: 'internal', license: '内部自有 · 免费商用', format: 'SVG', scenes: ['配料图标', '底纹'], style: '线稿', sourceLink: '', createdAt: '2026-12-28', licenseRecord: '内部授权登记 · 可印刷' },
+  { id: 'el_chili_line', name: '干辣椒线稿', aliases: ['辣椒', '干辣椒', '红椒'], category: '香料插画', source: 'internal', license: '内部自有 · 免费商用', format: 'SVG', scenes: ['标题装饰', '配料图标'], style: '线稿', sourceLink: '', createdAt: '2026-12-28', licenseRecord: '内部授权登记 · 可印刷' },
+  { id: 'el_cassia_line', name: '桂皮线稿', aliases: ['桂皮', '肉桂', '卤料'], category: '香料插画', source: 'internal', license: '内部自有 · 免费商用', format: 'SVG', scenes: ['配料图标'], style: '线稿', sourceLink: '', createdAt: '2026-12-28', licenseRecord: '内部授权登记 · 可印刷' },
+  { id: 'el_anise_pattern', name: '川味八角回纹底纹', aliases: ['纹样', '底纹', '回纹', '国风'], category: '纹样', source: 'internal', license: '内部自有 · 免费商用', format: 'SVG', scenes: ['底纹'], style: '国风', sourceLink: '', createdAt: '2026-12-28', licenseRecord: '内部授权登记 · 可印刷' },
+  { id: 'el_border_spice', name: '香料花边边框', aliases: ['边框', '花边', '国风'], category: '边框', source: 'internal', license: '内部自有 · 免费商用', format: 'SVG', scenes: ['标题装饰'], style: '国风', sourceLink: '', createdAt: '2026-12-28', licenseRecord: '内部授权登记 · 可印刷' },
+  { id: 'el_dieline_pouch', name: '自立袋刀版模板 120×180mm', aliases: ['刀版', '包装刀版', '自立袋'], category: '包装刀版模板', source: 'internal', license: '内部自有 · 免费商用', format: 'SVG', scenes: ['刀版模板'], style: '结构', sourceLink: '', createdAt: '2026-12-28', licenseRecord: '内部授权登记 · 可印刷' },
+  { id: 'el_dieline_box', name: '礼盒刀版模板 200×120mm', aliases: ['刀版', '礼盒', '包装刀版'], category: '包装刀版模板', source: 'internal', license: '内部自有 · 免费商用', format: 'SVG', scenes: ['刀版模板'], style: '结构', sourceLink: '', createdAt: '2026-12-28', licenseRecord: '内部授权登记 · 可印刷' },
+  { id: 'el_foodicon_pepper', name: 'Food Icons 辣椒图标', aliases: ['辣椒', '图标', 'icon', 'cc'], category: '香料插画', source: 'cc', license: 'CC BY 4.0 · 需署名', format: 'SVG', scenes: ['配料图标'], style: '图标', sourceLink: 'https://github.com/michaelbollin/food-icons', createdAt: '2026-12-28', licenseRecord: '开源许可登记 · michaelbollin/food-icons' },
+];
+
+// ---------------- 外部素材参考站点（只做跳转，不爬取图片） ----------------
+const EXTERNAL_SITES = [
+  { name: 'Unsplash', url: 'https://unsplash.com/', tier: 'free', note: '食材实拍 · Unsplash License' },
+  { name: 'Pexels', url: 'https://www.pexels.com/', tier: 'free', note: '食材实拍 · Pexels License' },
+  { name: 'Openclipart', url: 'https://openclipart.org/', tier: 'free', note: '矢量食材纹样 · CC0' },
+  { name: 'Food Icon Pack', url: 'https://github.com/michaelbollin/food-icons', tier: 'free', note: '食物图标 · CC BY 4.0' },
+  { name: 'Google Fonts', url: 'https://fonts.google.com/', tier: 'free', note: '开源字体 · OFL' },
+  { name: 'Freepik', url: 'https://www.freepik.com/', tier: 'paid', note: '付费版需单独购买授权' },
+  { name: 'Pngtree', url: 'https://pngtree.com/', tier: 'paid', note: '付费版需单独购买授权' },
+  { name: 'iStock', url: 'https://www.istockphoto.com/', tier: 'paid', note: '付费版需单独购买授权' },
+  { name: '猫啃网', url: 'https://www.maoken.com/', tier: 'fontCheck', note: '中文字体商用许可核验站点' },
+  { name: '100font', url: 'https://www.100font.com/', tier: 'fontCheck', note: '中文字体商用许可核验站点' },
+  { name: '字由', url: 'https://www.hellofont.cn/', tier: 'fontCheck', note: '中文字体商用许可核验站点' },
+];
+
+// ---------------- 风格分支（固定三支） ----------------
+const STYLES = [
+  { id: 'guofeng', name: '国风', en: 'Chinese Heritage', color: '#8B3A2E', bg: '#F5EFE2', keywords: '国潮手绘纹样、朱砂红与宣纸白、印章式标题、烫金线条', negative: '不要西式卡通、不要荧光色' },
+  { id: 'retail', name: '即时零售简约', en: 'Retail Minimal', color: '#1F6F54', bg: '#F1F6F1', keywords: '极简留白、高识别单品、清晰字号、白+品牌绿、货架感强', negative: '不要复杂背景、不要小字堆砌' },
+  { id: 'realistic', name: '食欲写实', en: 'Appetite Realism', color: '#B4552B', bg: '#FBF3EC', keywords: '食材微距实拍、暖光、油亮质感、汤色鲜美、自然阴影', negative: '不要塑料感、不要过度 HDR' },
+];
+
+// ---------------- 关键文案 ----------------
+const DISCLAIMERS = {
+  page: '优先使用平台已核验【可商用元素 / 免费商用字体】；生成参考仅为创意方向，定稿仍走包装审核工作台',
+  card: '⚠️ 创意草图，未做食品标签合规预审；创意参考 ≠ 定稿，定稿走包装审核',
+  external: '外部素材站仅做文字跳转参考，不缓存图片入库；授权随时可能变更，创意参考 ≠ 定稿，正式印刷素材走内部库或付费授权，定稿走包装审核',
+  font: '字体白名单为维护表，许可会更新，请定期复核；给审核留痕，创意参考 ≠ 定稿，必须走包装审核 + 印刷前确认',
+  flow: '配料表、过敏原、净含量位置只是参考，最终要走【包装审核工作台】批量合规校验',
+};
+
+const LEGAL_TERMS = [
+  { type: '极限词', words: ['最', '最好', '最佳', '最强', '最优', '最香', '最麻', '第一', '顶级', '极品', '绝对', '国家级', '世界级', '唯一', '首家', '销量第一', '全网第一'] },
+  { type: '虚假宣传', words: ['纯天然', '无添加', '零添加', '100%', '根治', '特效', '保健', '医用', '治疗', '包治'] },
+];
+
+const FIELD_PLACEHOLDER = {
+  ingredients: '配料：青花椒（参考占位，以白签为准）',
+  allergens: '致敏物质提示：配料表占位',
+  netWeight: '净含量：80g（参考占位）',
+};
+
+// 包装参考工作台 · 合规核心（创意阶段轻预审 + 约束 Prompt 构造）
+// 纯逻辑零依赖：浏览器与 Node 测试共用
+
+
+
+
+/* ============ 1. 字体锁定约束 Prompt ============ */
+function buildFontConstraint(lockOn) {
+  if (!lockOn) return '';
+  const names = FONT_WHITELIST.map((f) => f.name).join('、');
+  const body = bodyFonts().map((f) => f.name).join('、');
+  return `【字体锁定】包装文字只允许使用平台已核验免费商用字体：${names}；正文/配料表必须使用小字清晰字体（${body}）；禁止出现任何不知名艺术字、手写体、第三方未授权字体或自行设计的无名字体，文字需规整可辨认。`;
+}
+
+/* ============ 2. 素材来源偏好 Prompt ============ */
+const sourceOrder = (pref) => {
+  const ids = SOURCE_PREFERENCE.map((s) => s.id);
+  const i = Math.max(0, ids.indexOf(pref));
+  return [...ids.slice(i), ...ids.slice(0, i)];
+};
+function buildSourceConstraint(pref = 'internal') {
+  const order = sourceOrder(pref);
+  const label = { internal: '内部自建香料元素库', cc: '开源免费图库（CC/OFL，需署名）', paid: '商用付费图库（需单独购买授权）' };
+  return `【素材来源偏好】元素优先级：${order.map((id, n) => `${n + 1}. ${label[id]}`).join(' → ')}。外部素材站只做构图参考示意，不爬取、不缓存、不直接复制外部图片。`;
+}
+
+/* ============ 3. 极限词识别（轻提示，不阻断） ============ */
+function checkCopy(text) {
+  const s = String(text || '');
+  if (!s.trim()) return { level: 'ok', hits: [] };
+  const hits = [];
+  for (const g of LEGAL_TERMS) {
+    for (const w of g.words) {
+      let idx = s.indexOf(w);
+      while (idx >= 0) {
+        hits.push({ word: w, type: g.type, index: idx });
+        idx = s.indexOf(w, idx + w.length);
+      }
+    }
+  }
+  return { level: hits.length ? 'warn' : 'ok', hits, message: hits.length ? `识别到疑似${hits[0].type}「${hits[0].word}」，广告法风险，建议更换` : '' };
+}
+
+/* ============ 4. 风格分支 Prompt（每支独立） ============ */
+const SOURCE_LABEL = { internal: '内部素材库', cc: 'CC 开源', paid: '付费授权' };
+
+function pickElements(input, pref = 'internal', userElements = []) {
+  const q = String(input || '');
+  const pool = [...ELEMENTS, ...(userElements || [])];
+  const scored = pool.map((e) => {
+    const aliases = e.aliases || [];
+    let score = 0;
+    if (e.name.includes(q)) score += 5;
+    for (const a of aliases) if (q.includes(a) || a.includes(q)) score += 3;
+    const topical = ['香料插画', '纹样', '边框'].includes(e.category);
+    if (topical) score += 1;
+    if (e.category === '包装刀版模板') score -= 2;
+    // 素材来源偏好权重
+    const order = sourceOrder(pref);
+    const r = order.indexOf(e.source);
+    score += (r === 0 ? 1.5 : r === 1 ? 0.5 : 0.1);
+    return { e, score };
+  });
+  return scored.filter((x) => x.score > (q ? 1.5 : 9)).sort((a, b) => b.score - a.score).map((x) => x.e).slice(0, 4);
+}
+
+function buildStylePrompt({ input, style, lockFont, sourcePref = 'internal', tags = [], elements = [], variant = 0 }) {
+  const st = STYLES.find((s) => s.id === style) || STYLES[0];
+  const tagText = tags && tags.length ? `；需求标签：${tags.join(' / ')}` : '';
+  const elemText = elements.length
+    ? `元素：${elements.map((e) => `${e.name}（${SOURCE_LABEL[e.source] || e.source}）`).join('、')}`
+    : '元素：以食材本身为主';
+  const fontText = lockFont ? `字体：平台核验免费商用字体池（正文配料用 ${bodyFonts().map((f) => f.name).join('/')}）` : '字体：可参考国风/简约方向，但不得使用未授权商业字体';
+  return [
+    `【风格】${st.name}（${st.en}）`,
+    `【品类】${input} 食品调味包装（参考构图示意）`,
+    `【画面】${st.keywords}；${elemText}${tagText}`,
+    `【${fontText}】`,
+    `【约束】不要生成极限词/虚假宣传文案（如最、第一、纯天然、无添加、100%）；配料表、过敏原、净含量只做位置占位示意；${st.negative}`,
+    lockFont ? buildFontConstraint(true) : '',
+    buildSourceConstraint(sourcePref),
+  ].filter(Boolean).join('\n');
+}
+
+function buildFieldPlan(input, tags = []) {
+  return {
+    ingredients: { label: `${input}（参考占位）`, text: FIELD_PLACEHOLDER.ingredients.replace('青花椒', input || '食材') },
+    allergens: { label: '致敏物质提示', text: FIELD_PLACEHOLDER.allergens },
+    netWeight: { label: '净含量', text: FIELD_PLACEHOLDER.netWeight },
+  };
+}
+
+/* ============ 5. 一句话闭环：生成计划 ============ */
+function buildGenerationPlan({ input, tags = [], lockFont = true, sourcePref = 'internal', userElements = [], variants = 3 }) {
+  const els = pickElements(input, sourcePref, userElements).map((e) => ({ ...e, sourceLabel: SOURCE_LABEL[e.source] || e.source }));
+  const n = Math.max(1, Math.min(6, variants));
+  const branches = STYLES.map((st, i) => {
+    const picked = i === 0 ? els : els.slice(0, Math.max(2, els.length));
+    return {
+      id: `${st.id}-${Date.now().toString(36)}-${i}`,
+      style: st.id,
+      styleName: st.name,
+      prompt: buildStylePrompt({ input, style: st.id, lockFont, sourcePref, tags, elements: picked, variant: i }),
+      elements: picked,
+      fonts: lockFont ? { title: '思源黑体', body: '思源黑体', pool: FONT_WHITELIST.map((f) => f.name) } : { title: '待定（建议思源黑体）', body: '待定', pool: [] },
+      fieldPlan: buildFieldPlan(input, tags),
+    };
+  });
+  // variants 超过 3 时追加同风格变体
+  const extra = [];
+  for (let i = 3; i < n; i++) {
+    const st = STYLES[i % STYLES.length];
+    extra.push({
+      id: `${st.id}-${Date.now().toString(36)}-v${i}`,
+      style: st.id,
+      styleName: `${st.name}·变体${i - 1}`,
+      prompt: buildStylePrompt({ input, style: st.id, lockFont, sourcePref, tags, elements: els, variant: i }) + `\n【变体】构图方向${i}`,
+      elements: els,
+      fonts: branches[0].fonts,
+      fieldPlan: buildFieldPlan(input, tags),
+    });
+  }
+  return { input, tags, lockFont, sourcePref, branches: [...branches, ...extra].slice(0, n) };
+}
+
+/* ============ 6. 创意阶段轻预审（给卡片打标，不阻断） ============ */
+function assessCard({ fonts = [], elements = [], copy = '', style = '' }) {
+  const fontList = Array.isArray(fonts) ? fonts : [fonts];
+  const fontOk = fontList.length > 0 && fontList.every((f) => isVerifiedFont(f.name || f));
+  const firstFont = fontList[0] || {};
+  const fontLite = { ok: fontOk, level: fontOk ? "ok" : "warn", titleName: firstFont.name || firstFont || "", bodyName: firstFont.bodyName || firstFont.body || "思源黑体" };
+  const fontBadge = fontOk
+    ? { level: 'ok', text: `字体：平台可商用字库（${fontList.map((f) => f.name || f).join(' / ')}）` }
+    : { level: 'warn', text: '字体：存在未核验字体，请确认授权' };
+
+  const elemList = elements || [];
+  const tiers = new Set(elemList.map((e) => e.source));
+  const elemBadge = elemList.length
+    ? {
+        level: tiers.has('paid') ? 'info' : 'ok',
+        text: `元素：${[...tiers].map((t) => SOURCE_LABEL[t] || t).join(' + ')}`,
+        detail: elemList.map((e) => `${e.name} · ${e.license || ''}`),
+      }
+    : { level: 'ok', text: '元素：内部素材库（光影/构图示意）' };
+
+  const copyCheck = checkCopy(copy);
+  const copyWarn = [];
+  if (copyCheck.hits.length) {
+    copyWarn.push('⚠️ 疑似极限词：' + copyCheck.hits.map((h) => h.word).join('、'));
+    copyWarn.push('广告法风险提醒：请到包装审核工作台确认文案');
+  }
+  const warnLevel = (fontBadge.level === 'warn' || copyWarn.length) ? 'yellow' : 'ok';
+  return {
+    fontBadge: Object.assign({ ok: fontOk }, fontBadge), fontLite, elemBadge, copyWarn, warnLevel,
+    copyCheck,
+    disclaimer: DISCLAIMERS.card,
+    fieldTips: [DISCLAIMERS.flow],
+    style,
+  };
+}
+
+/* ============ 7. 内部元素库入库规则 & 检索 ============ */
+function validateElementMeta(m) {
+  const errs = [];
+  if (!m || !String(m.name || '').trim()) errs.push('缺少元素名称');
+  if (!m || !String(m.source || '').trim()) errs.push('缺少素材来源');
+  if (!m || !String(m.license || '').trim()) errs.push('缺少授权说明');
+  if (!m || !String(m.format || '').trim()) errs.push('缺少文件格式（优先 SVG）');
+  if (!m || !Array.isArray(m.scene || m.scenes) || !(m.scene || m.scenes).length) errs.push('缺少适用场景');
+  return { ok: errs.length === 0, errors: errs };
+}
+
+function addElement(meta, now = new Date().toISOString().slice(0, 10)) {
+  const v = validateElementMeta(meta);
+  if (!v.ok) throw new Error('入库校验失败：' + v.errors.join('；'));
+  return {
+    ...meta,
+    id: 'el_' + Math.random().toString(36).slice(2, 8),
+    scenes: meta.scenes || meta.scene,
+    createdAt: now,
+    licenseRecord: meta.licenseRecord || `${meta.source === 'internal' ? '内部授权登记' : '开源许可登记'} · ${meta.license}`,
+  };
+}
+
+const canDeleteElement = () => false; // 入库后不能删除来源记录
+
+// 轻量关键词向量：字符 bigram + 同义词，支持"八角线稿"→八角
+function grams(s) {
+  const t = String(s || '').toLowerCase().replace(/\s+/g, '');
+  const out = new Set();
+  for (let i = 0; i < t.length - 1; i++) out.add(t.slice(i, i + 2));
+  return out;
+}
+function searchElements(query, lib = ELEMENTS, topK = 6) {
+  const qg = grams(query);
+  return lib.map((e) => {
+    const hay = [e.name, ...(e.aliases || []), e.category, e.style, e.format].join(' ');
+    const eg = grams(hay);
+    let inter = 0;
+    for (const g of qg) if (eg.has(g)) inter++;
+    const score = inter / Math.max(1, Math.sqrt(qg.size * eg.size));
+    return { e, score };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, topK).map((x) => ({ ...x.e, _score: +x.score.toFixed(3) }));
+}
+
+/* ============ 8. 字体未核验警告 + 留痕 ============ */
+function fontWarning(name) {
+  if (isVerifiedFont(name)) return '';
+  return `该字体「${name || '未知字体'}」未核验商用许可，建议先确认授权；如需使用请先在字体库登记许可并留痕。`;
+}
+function makeFontAuditLog({ user = '', font = '', product = '', action = 'manual-pick' }) {
+  return {
+    id: 'lg_' + Math.random().toString(36).slice(2, 9),
+    timestamp: new Date().toISOString(),
+    user, font, product, action, review: '待审核人复核',
+  };
+}
+function loadFontAuditLogs() {
+  try { return JSON.parse(localStorage.getItem('cz_ref_font_audit_v1') || '[]'); } catch (e) { return []; }
+}
+function appendFontAuditLog(entry) {
+  const arr = loadFontAuditLogs();
+  arr.unshift(entry);
+  try { localStorage.setItem('cz_ref_font_audit_v1', JSON.stringify(arr.slice(0, 200))); } catch (e) {}
+  return arr;
+}
+
+/* ============ 9. 字体小字印刷可读性（配料表预览用） ============ */
+function checkPrintReadability({ fontName, pt = 10, role = 'body' }) {
+  const f = fontByName(fontName);
+  if (!f) return { ok: false, message: `「${fontName}」未核验商用许可，建议先确认授权` };
+  if (role === 'body') {
+    if (pt < 5) return { ok: false, message: `配料表小字 ${pt}pt 小于 5pt，印刷可能不清晰；建议 ≥ 6pt` };
+    if (!f.roles.includes('body')) return { ok: false, message: `「${f.name}」是标题装饰字，小字清晰度不足，不建议用于配料表正文，请换思源黑体 / 阿里巴巴普惠体 / MiSans` };
+    if (pt < 6) return { ok: false, message: `配料表小字 ${pt}pt 偏小，印刷可能不清晰；建议 ≥ 6pt（净含量等法定标注需 ≥ 对应字符高度）` };
+    if (pt < 6 && f.printSafe < 5) return { ok: false, message: `「${f.name}」在 ${pt}pt 下小字清晰度不足，建议 ≥ 6pt` };
+  }
+  return { ok: true, message: `「${f.name}」${pt}pt：小字清晰，可印刷` };
+}
+
+window.FONT_WHITELIST=FONT_WHITELIST;window.bodyFonts=bodyFonts;window.isVerifiedFont=isVerifiedFont;window.fontByName=fontByName;window.SOURCE_PREFERENCE=SOURCE_PREFERENCE;window.ELEMENTS=ELEMENTS;window.EXTERNAL_SITES=EXTERNAL_SITES;window.STYLES=STYLES;window.DISCLAIMERS=DISCLAIMERS;window.LEGAL_TERMS=LEGAL_TERMS;window.FIELD_PLACEHOLDER=FIELD_PLACEHOLDER;window.buildFontConstraint=buildFontConstraint;window.buildSourceConstraint=buildSourceConstraint;window.checkCopy=checkCopy;window.pickElements=pickElements;window.buildStylePrompt=buildStylePrompt;window.buildFieldPlan=buildFieldPlan;window.buildGenerationPlan=buildGenerationPlan;window.assessCard=assessCard;window.validateElementMeta=validateElementMeta;window.addElement=addElement;window.canDeleteElement=canDeleteElement;window.searchElements=searchElements;window.fontWarning=fontWarning;window.makeFontAuditLog=makeFontAuditLog;window.checkPrintReadability=checkPrintReadability;
+})();
+
+/* ============================================================
+   状态与工具
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600); };
+const copyText = async (t) => { try { await navigator.clipboard.writeText(t); toast('已复制到剪贴板'); return true; } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('已复制到剪贴板'); return true; } };
+
+const ST = {
+  user: null,
+  input: '',
+  tags: [],
+  lockFont: true,
+  sourcePref: 'internal',
+  cards: [],
+  selectedCardId: null,
+  sideTab: 'lib',
+  sideOpen: false,
+  fontPt: 10,
+  genBusy: false,
+  manualElements: [], // 点选追加的元素名称
+};
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem('cz_ref_prefs_v1') || '{}');
+    if (typeof p.lockFont === 'boolean') ST.lockFont = p.lockFont;
+    if (p.sourcePref) ST.sourcePref = p.sourcePref;
+    if (typeof p.fontPt === 'number') ST.fontPt = p.fontPt;
+  } catch (e) {}
+}
+function savePrefs() { try { localStorage.setItem('cz_ref_prefs_v1', JSON.stringify({ lockFont: ST.lockFont, sourcePref: ST.sourcePref, fontPt: ST.fontPt })); } catch (e) {} }
+
+/* ============================================================
+   登录门禁（与企业账号 ck_state.asset_auth 复用）
+   ============================================================ */
+const AUTH_URL = 'https://ybwwdogsduxizahjggtr.supabase.co/rest/v1/ck_state?select=key,value&key=eq.asset_auth';
+const AUTH_KEY = 'sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT';
+const AUTH_LS = 'cz_ref_login_v1';
+let AUTH_USERS = [];
+function loginErr(msg) { const el = $('#pwaErr'); el.textContent = msg; el.hidden = !msg; }
+async function loadAuthUsers() {
+  const r = await fetch(AUTH_URL, { headers: { apikey: AUTH_KEY, Authorization: 'Bearer ' + AUTH_KEY } });
+  if (!r.ok) throw new Error('账号服务连接失败（HTTP ' + r.status + '）');
+  const j = await r.json(); const row = Array.isArray(j) ? j[0] : null;
+  AUTH_USERS = (row && row.value && row.value.users) || [];
+  if (!AUTH_USERS.length) throw new Error('云端账号列表为空');
+}
+function showLogin(msg) {
+  $('#appRoot').style.display = 'none';
+  $('#loginView').hidden = false;
+  $('#pwaPwd').value = '';
+  loginErr(msg || '');
+}
+function enterApp(u) {
+  ST.user = u;
+  $('#loginView').hidden = true;
+  $('#appRoot').style.display = '';
+  $('#userName').textContent = (u.name || '用户') + ' · 川珍';
+  $('#userAv').textContent = (u.name || '参').slice(0, 1);
+  renderSide();
+  renderCards();
+}
+async function doLogin() {
+  const u = String($('#pwaUser').value || '').trim(), p = String($('#pwaPwd').value || '');
+  loginErr('');
+  if (!u) { loginErr('请输入账号'); return; }
+  if (!p) { loginErr('请输入密码'); return; }
+  const btn = $('#pwaLoginBtn'); btn.disabled = true; btn.textContent = '登录中…';
+  try {
+    await loadAuthUsers();
+    const k = u.toLowerCase();
+    const hit = AUTH_USERS.find((x) => [x.username, x.name, x.id].some((v) => String(v || '').toLowerCase() === k));
+    if (!hit) throw new Error('账号不存在：' + u + '（请使用管理员在「团队权限」里分配的账号）');
+    if (!hit.password) throw new Error('「' + hit.name + '」还没有设密码，请管理员在「团队权限」里设置后再登录');
+    if (hit.password !== p) throw new Error('密码错误，请重新输入（如忘记请联系管理员重置）');
+    const store = $('#pwaRemember').checked ? localStorage : sessionStorage;
+    store.setItem(AUTH_LS, hit.id);
+    (store === localStorage ? sessionStorage : localStorage).removeItem(AUTH_LS);
+    enterApp(hit);
+  } catch (e) { loginErr(e.message || '登录失败，请重试'); }
+  finally { btn.disabled = false; btn.textContent = '登录'; }
+}
+function bootAuth() {
+  let id = localStorage.getItem(AUTH_LS) || sessionStorage.getItem(AUTH_LS) || '';
+  if (!id) { showLogin(''); return; }
+  loadAuthUsers().then(() => {
+    const hit = AUTH_USERS.find((x) => String(x.id) === String(id));
+    if (hit) enterApp(hit); else showLogin('登录已失效，请重新登录');
+  }).catch((e) => showLogin(e.message || '账号服务不可用，请稍后重试'));
+}
+$('#pwaLoginBtn').onclick = doLogin;
+$('#pwaPwd').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+$('#pwaUser').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#pwaPwd').focus(); });
+$('#pwaForgot').onclick = () => loginErr('请联系管理员在「团队权限」里重置密码');
+$('#btnLogout').onclick = () => { localStorage.removeItem(AUTH_LS); sessionStorage.removeItem(AUTH_LS); ST.user = null; showLogin(''); };
+
+/* ============================================================
+   模型调用（同源 /api/gen；本地 file:// 打开时走云端代理兜底）
+   ============================================================ */
+const SB_PROXY = 'https://ybwwdogsduxizahjggtr.supabase.co/functions/v1/proxy';
+async function apiGen(action, body, timeoutMs = 120000) {
+  const local = location.protocol === 'file:';
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    if (!local) {
+      const r = await fetch('/api/gen?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}), signal: ctrl.signal });
+      const j = await r.json().catch(() => ({ ok: false, error: '返回非 JSON（HTTP ' + r.status + '）' }));
+      if (!r.ok && j.ok !== false) return { ok: false, error: j.error || ('HTTP ' + r.status) };
+      return j;
+    }
+    // file:// 兜底：经由 Supabase Edge 代理（需 apikey）
+    const hd = { 'Content-Type': 'application/json', apikey: AUTH_KEY, Authorization: 'Bearer ' + AUTH_KEY };
+    if (action === 'plan') {
+      const r = await fetch('https://www.智脑.tech/api/proxy/analysis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal, body: JSON.stringify({ model: 'deepseek-chat', messages: [{ role: 'user', content: body.prompt }], temperature: 0.85 }) });
+      const j = await r.json(); const txt = (((j.choices || [])[0] || {}).message || {}).content || '';
+      const m = txt.match(/\[[\s\S]*\]/); return { ok: true, copy: m ? JSON.parse(m[0]) : null, source: 'deepseek' };
+    }
+    if (action === 'image') {
+      const r = await fetch(SB_PROXY + '/v1/flash/images/generations', { method: 'POST', headers: hd, signal: ctrl.signal, body: JSON.stringify({ prompt: body.prompt, size: body.size || '1024x1024', response_format: 'url', watermark: false }) });
+      const j = await r.json(); const u = (j.data && j.data[0] && j.data[0].url) || '';
+      return u ? { ok: true, url: u } : { ok: false, error: (j.error && (j.error.message || j.error)) || ('HTTP ' + r.status) };
+    }
+    return { ok: false, error: '本地打开不支持该操作' };
+  } catch (e) {
+    return { ok: false, error: String(e && e.name === 'AbortError' ? '请求超时' : (e.message || e)) };
+  } finally { clearTimeout(t); }
+}
+
+/* ============================================================
+   卡片渲染
+   ============================================================ */
+function styleOf(id) { return STYLES.find((s) => s.id === id) || STYLES[0]; }
+function cardCopy(card) {
+  const c = card.copy || {};
+  const base = card.input;
+  return {
+    title: c.title || ({ guofeng: '椒香入墨', retail: '椒粒轻语', realistic: '鲜椒本味' }[card.style] || '包装参考'),
+    subtitle: c.subtitle || ({ guofeng: '国风手绘 · 东方香料', retail: '货架高识别 · 清晰留白', realistic: '微距实拍 · 食欲质感' }[card.style] || ''),
+    en: c.en || styleOf(card.style).en,
+    element: c.element || '',
+  };
+}
+function buildCardHtml(card) {
+  const st = styleOf(card.style);
+  const copy = cardCopy(card);
+  const cp = card.compliance;
+  const imgHtml = card.img
+    ? `<img src="${esc(card.img)}" alt="${esc(card.input)} ${esc(st.name)} 包装参考" loading="lazy" onerror="this.parentNode.querySelector('.imgfail')&&(this.parentNode.querySelector('.imgfail').hidden=false);this.style.display='none'" /><div class="imgfail" hidden><div class="ph"><div class="err">图片加载失败，可点击「查看 Prompt」复制到其他工具使用</div></div></div>`
+    : card.pending
+      ? `<div class="ph"><div class="sk"></div><div>正在生成 ${esc(st.name)} 参考…</div></div>`
+      : `<div class="ph"><div class="err">${esc(card.error || '生成失败')}</div><div style="font-size:11px">可点「重试」或查看 Prompt</div></div>`;
+  const warnTag = cp.warnLevel === 'yellow'
+    ? `<span class="badge-warn">⚠ 文案/字体需注意</span>` : '';
+  const lines = [];
+  lines.push(`<div class="tagline"><span class="ic">${cp.fontBadge.ok ? '✅' : '⚠️'}</span><span class="${cp.fontBadge.ok ? '' : 'warnline'}" style="${cp.fontBadge.ok ? '' : 'background:var(--amber-bg);color:var(--amber);border-radius:8px;padding:5px 8px'}">${esc(cp.fontBadge.text)}</span></div>`);
+  lines.push(`<div class="tagline"><span class="ic">🧩</span><span>${esc(cp.elemBadge.text)}</span></div>`);
+  for (const w of cp.copyWarn) lines.push(`<div class="tagline warnline">${esc(w)}</div>`);
+  lines.push(`<div class="tagline disc">${esc(cp.disclaimer)}</div>`);
+  return `<article class="card" data-card="${esc(card.id)}">
+    <div class="card-img">
+      ${imgHtml}
+      <span class="badge-style">${esc(st.name)}</span>
+      ${warnTag}
+    </div>
+    <div class="card-body">
+      <div class="card-title">${esc(copy.title)}<span class="pill cat">${esc(card.input)}</span><span class="pill ch">${esc(card.channel)}</span></div>
+      <div class="meta">${esc(copy.en)}${ST.tags.length ? ' · 需求标签：' + esc(ST.tags.join(' / ')) : ''}</div>
+      <div class="tags">${lines.join('')}</div>
+      <div class="card-actions">
+        <button class="btn primary" data-act="use" data-id="${esc(card.id)}">使用</button>
+        <button class="btn" data-act="elements" data-id="${esc(card.id)}">查看元素清单</button>
+        <button class="btn" data-act="prompt" data-id="${esc(card.id)}">查看 Prompt</button>
+        ${card.error ? `<button class="btn sm" data-act="retry" data-id="${esc(card.id)}">重试</button>` : ''}
+      </div>
+    </div>
+  </article>`;
+}
+function renderCards() {
+  const grid = $('#cardGrid');
+  const has = ST.cards.length > 0;
+  $('#emptyState').hidden = has;
+  grid.innerHTML = ST.cards.map(buildCardHtml).join('');
+}
+function updateCardDom(card) {
+  const el = $(`.card[data-card="${card.id}"]`);
+  if (el) el.outerHTML = buildCardHtml(card); else renderCards();
+}
+
+/* ============================================================
+   生成主流程：一句话 → 并行（DeepSeek 文案 + 固定风格分支）→ 合规打标 → 卡片
+   ============================================================ */
+const CHANNEL_OF = { guofeng: '礼盒 / 流通款', retail: '即时零售 / 小象', realistic: '电商详情 / 抖音' };
+function localCopy(input, style, idx) {
+  const st = styleOf(style);
+  const map = {
+    guofeng: { title: '椒香入墨', subtitle: '国风手绘 · 东方香料', en: 'Pepper Ink', element: '国风手绘纹样 + 香料线稿' },
+    retail: { title: '椒粒轻语', subtitle: '货架高识别 · 清晰留白', en: 'Pepper Whisper', element: '极简单品构图 + 清晰字号' },
+    realistic: { title: '鲜椒本味', subtitle: '微距实拍 · 食欲质感', en: 'Fresh & Real', element: '食材微距实拍 + 暖光' },
+  };
+  const c = Object.assign({}, map[style] || map.guofeng);
+  if (idx >= 3) c.title = c.title + '·' + (idx - 1);
+  return c;
+}
+
+async function runGenerate(silent) {
+  const input = String($('#qInput').value || '').trim() || '';
+  if (!input) { toast('请先输入一个品类词，如：青花椒'); return; }
+  if (ST.genBusy) { toast('正在生成中，请稍候'); return; }
+  ST.input = input;
+  ST.genBusy = true;
+  $('#btnGen').disabled = true; $('#btnGen').textContent = '生成中…';
+
+  // 1) 合规计划（同步：元素检索 + 固定风格分支 + 字体约束 Prompt + 字段占位）
+  const plan = buildGenerationPlan({ input, tags: ST.tags, lockFont: ST.lockFont, sourcePref: ST.sourcePref, userElements: ST.manualElements.map((n) => ({ name: n, source: 'internal', license: '内部自有 · 免费商用', aliases: [n], scenes: ['标题装饰'] })), variants: 3 });
+
+  // 2) 并行：DeepSeek 文案（可失败降级本地）+ 3 张图
+  const copyPromise = apiGen('plan', {
+    input, tags: ST.tags, styles: plan.branches.map((b) => b.style),
+    prompt: `产品：${input}（食品调味品）\n需求标签：${ST.tags.join(' / ') || '无'}\n请为国风、即时零售简约、食欲写实 3 种风格各写一组包装创意文案，只输出 JSON 数组，含 style/title(≤5字)/subtitle(≤12字)/en/palette(3色)/element。禁止极限词与虚假宣传词（最、第一、纯天然、无添加、100%等）。`,
+  }, 60000).catch(() => ({ ok: false, copy: null }));
+
+  const cards = plan.branches.map((b, i) => {
+    const st = styleOf(b.style);
+    return {
+      id: b.id, input, style: b.style, styleName: st.name, channel: CHANNEL_OF[b.style] || '通用',
+      prompt: b.prompt, elements: b.elements, fonts: b.fonts, fieldPlan: b.fieldPlan,
+      copy: null, img: '', pending: true, error: '',
+      compliance: assessCard({ fonts: [{ name: '思源黑体', bodyName: '思源黑体' }], elements: b.elements, copy: '', style: b.style }),
+    };
+  });
+
+  // 先用本地文案立即渲染卡片骨架，避免空等
+  cards.forEach((c, i) => { c.copy = localCopy(input, c.style, i); c.compliance = assessCard({ fonts: [{ name: '思源黑体' }], elements: c.elements, copy: c.copy.title + c.copy.subtitle, style: c.style }); });
+  ST.cards = cards;
+  renderCards();
+  if (!silent) $('#emptyState').hidden = true;
+
+  const copyRes = await copyPromise;
+  const aiCopy = copyRes && Array.isArray(copyRes.copy) ? copyRes.copy : null;
+  if (aiCopy) {
+    cards.forEach((c) => {
+      const hit = aiCopy.find((x) => x.style === c.style);
+      if (hit && hit.title) {
+        c.copy = Object.assign({}, c.copy, hit);
+        c.compliance = assessCard({ fonts: [{ name: '思源黑体' }], elements: c.elements, copy: c.copy.title + ' ' + (c.copy.subtitle || ''), style: c.style });
+      }
+    });
+    renderCards();
+  }
+
+  // 3) 并发出图（最多 4 并发）
+  const jobs = cards.map((c) => generateImageForCard(c).then(() => updateCardDom(c)));
+  await Promise.all(jobs);
+
+  ST.genBusy = false;
+  $('#btnGen').disabled = false; $('#btnGen').textContent = '生成';
+  const failed = cards.filter((c) => c.error).length;
+  if (!silent) toast(failed ? `已完成 ${cards.length - failed}/${cards.length} 张（${failed} 张失败可重试）` : '参考卡片已生成，请点【查看元素清单】确认来源');
+}
+
+async function generateImageForCard(card) {
+  const st = styleOf(card.style);
+  const copy = cardCopy(card);
+  const fieldNote = `包装正面构图：主视觉食材「${card.input}」${copy.element || ''}；参考文案「${copy.title}」${copy.subtitle ? '·' + copy.subtitle : ''}；配料表/过敏原/净含量为位置占位示意。`;
+  const fullPrompt = `${card.prompt}\n【本次画面】${fieldNote}\n【输出要求】食品包装正面效果图，扁平矢量/国潮插画风格，${st.name}氛围，${st.negative}，画面内文字仅限参考文案，禁止极限词；不要出现品牌 logo 以外的真实商标。`;
+  // 跳过真实出图的条件：无后端
+  const r = await apiGen('image', { prompt: fullPrompt, size: '1024x1024' }, 150000);
+  if (r && r.ok && (r.url || r.image)) { card.img = r.url || r.image; card.error = ''; }
+  else { card.error = (r && r.error) || '生图失败'; }
+  card.pending = false;
+  // 用最新文案重新做合规打标（含 AI 文案极限词检测）
+  card.compliance = assessCard({ fonts: [{ name: '思源黑体' }], elements: card.elements, copy: copy.title + ' ' + (copy.subtitle || ''), style: card.style });
+}
+
+/* ============================================================
+   卡片交互：使用 / 查看元素清单 / 查看 Prompt / 重试
+   ============================================================ */
+const AUDIT_URL = 'https://www.智脑.tech/pack-audit';
+function findCard(id) { return ST.cards.find((c) => c.id === id); }
+
+function openModal(html, onMount) {
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="mask" data-mask><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h3 id="modalTitle"></h3><button data-close>✕</button></div><div class="modal-body" id="modalBody"></div></div></div>`;
+  root.querySelector('[data-close]').onclick = closeModal;
+  root.querySelector('[data-mask]').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+  if (onMount) onMount(root);
+}
+function closeModal() { $('#modalRoot').innerHTML = ''; }
+
+function sourceLabel(src) { return ({ internal: '内部素材库', cc: 'CC 开源', paid: '付费授权' }[src] || src); }
+function sourceDesc(src) { return ({ internal: '平台内部自建，免费商用', cc: '开源许可，按需署名', paid: '需单独购买授权' }[src] || ''); }
+
+function openElementList(card) {
+  const els = card.elements || [];
+  const rows = els.map((e) => `<div class="el-line"><div class="k">${esc(e.category || '元素')}</div><div class="v"><b>${esc(e.name)}</b> <span class="pill ${e.source === 'paid' ? 'info' : (e.source === 'cc' ? 'cat' : 'ok')}">${esc(e.license || sourceLabel(e.source))}</span><br><small>来源：${esc(sourceLabel(e.source))} · ${esc(sourceDesc(e.source))}${e.sourceLink ? ' · <a href="' + esc(e.sourceLink) + '" target="_blank" rel="noopener">来源链接 ↗</a>' : ''}${e.format ? ' · 格式 ' + esc(e.format) : ''}</small></div></div>`).join('');
+  const fontRows = [['标题字体', card.fonts.title || '思源黑体'], ['正文/配料表字体', card.fonts.body || '思源黑体']].map(([k, v]) => `<div class="el-line"><div class="k">${esc(k)}</div><div class="v"><b>${esc(v)}</b> <span class="pill ok">平台可商用字库</span></div></div>`).join('');
+  openModal('', (root) => {
+    root.querySelector('#modalTitle').textContent = '元素清单 · ' + card.input + '（' + card.styleName + '）';
+    root.querySelector('#modalBody').innerHTML = `
+      <div class="okbox">本卡片使用的元素与字体均登记了来源与授权；授权随素材站条款可能更新，正式印刷素材请走内部库或付费授权，并到包装审核工作台确认。</div>
+      <div style="font-size:12px;font-weight:700;margin:10px 0 4px">🧩 香料插画 / 纹样 / 边框</div>${rows || '<div class="el-line"><div class="v">以食材实拍为主，无插画元素</div></div>'}
+      <div style="font-size:12px;font-weight:700;margin:14px 0 4px">🔤 字体名称</div>${fontRows}
+      <div class="el-line"><div class="k">授权说明</div><div class="v">字体白名单来源 SIL OFL / 品牌官方免费商用许可；生成参考图不等于整张包装自动合规，需走包装审核 + 印刷前确认。</div></div>
+      <div class="el-line"><div class="k">配料/过敏原</div><div class="v">${esc(card.fieldPlan.ingredients.text)}；${esc(card.fieldPlan.allergens.text)}；${esc(card.fieldPlan.netWeight.text)}<br><small>以上仅为位置占位，最终以白签与实际包装审核为准</small></div></div>`;
+  });
+}
+
+function openPrompt(card) {
+  openModal('', (root) => {
+    root.querySelector('#modalTitle').textContent = 'Prompt · ' + card.input + '（' + card.styleName + '）';
+    root.querySelector('#modalBody').innerHTML = `<div class="warnbox">${esc(DISCLAIMERS.font)}</div><pre id="promptText">${esc(card.prompt)}</pre><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="copyPromptBtn">复制 Prompt</button><button class="btn" data-close2>关闭</button></div>`;
+    root.querySelector('#copyPromptBtn').onclick = () => copyText(card.prompt);
+    root.querySelector('[data-close2]').onclick = closeModal;
+  });
+}
+
+function openUseFlow(card) {
+  ST.selectedCardId = card.id;
+  const copy = cardCopy(card);
+  const payload = {
+    _type: 'package-ref-card', version: 1, id: card.id, input: card.input, style: card.style, styleName: card.styleName, channel: card.channel,
+    title: copy.title, subtitle: copy.subtitle, en: copy.en, elementText: copy.element,
+    prompt: card.prompt, image: card.img || '',
+    recommendedFonts: card.fonts, elements: card.elements, fieldPlan: card.fieldPlan,
+    compliance: { fontBadge: card.compliance.fontBadge, elemBadge: card.compliance.elemBadge, disclaimer: card.compliance.disclaimer },
+    selection: { from: '一句话出包装参考', step: 1, user: ST.user ? ST.user.name : '' },
+  };
+  try { localStorage.setItem('cz_ref_selection_v1', JSON.stringify(payload)); } catch (e) {}
+  // 同源（线上 /pack-ref/ 可跳 /pack-audit；本地打开包成 blob）
+  let auditHref = AUDIT_URL;
+  try { auditHref = (location.protocol !== 'file:' && /智脑|xn--/.test(location.hostname)) ? new URL('/pack-audit', location.origin).href : URL.createObjectURL(new Blob([`<!doctype html><meta charset="utf-8"><title>包装参考已选择</title><p>已选择参考：${esc(card.input)} ${card.styleName}，请回到线上工作台继续：https://www.智脑.tech/pack-ref/</p>`], { type: 'text/html' })); } catch (e) {}
+  openModal('', (root) => {
+    root.querySelector('#modalTitle').textContent = '送入美工工作台';
+    root.querySelector('#modalBody').innerHTML = `
+      <div class="okbox">已选中「${esc(card.styleName)} · ${esc(copy.title)}」，已自带：推荐字体、推荐元素清单、Prompt、合规标识。</div>
+      <div class="flow-steps">
+        <div class="flow-step cur"><span class="n">1</span><span>已选中参考卡片（${esc(card.input)} · ${esc(card.styleName)}）</span></div>
+        <div class="flow-step"><span class="n">2</span><span>美工在画布上拖拽调整、批量换图改字；字体下拉优先展示合规列表（未核验字体会警告并留痕）</span></div>
+        <div class="flow-step"><span class="n">3</span><span>定稿提交 → 包装审核工作台批量并行合规校验（GB7718 / GB28050 / 过敏原 / 渠道规范 / 净含量字体大小）</span></div>
+        <div class="flow-step"><span class="n">4</span><span>审核通过后归档；素材可选回流进内部参考库</span></div>
+      </div>
+      <div class="flow-note">所选内容已保存在本机（localStorage: cz_ref_selection_v1），可在美工工作台 / 包装审核工作台读取；未读取到也没关系，可手动复制 Prompt 与元素清单。</div>
+      <div class="flow-actions">
+        <button class="btn" id="flowCopyPrompt">复制 Prompt</button>
+        <button class="btn" id="flowCopyJson">复制参考包 JSON</button>
+        <a class="btn" href="${esc(auditHref)}" target="_blank" rel="noopener">打开包装审核工作台 →</a>
+        <a class="btn" href="https://www.智脑.tech/" target="_blank" rel="noopener">打开美工工作台 →</a>
+        <button class="btn primary" id="flowDone">完成</button>
+      </div>`;
+    root.querySelector('#flowCopyPrompt').onclick = () => copyText(card.prompt);
+    root.querySelector('#flowCopyJson').onclick = () => copyText(JSON.stringify(payload, null, 2));
+    root.querySelector('#flowDone').onclick = closeModal;
+  });
+}
+
+function openRetry(card) {
+  card.pending = true; card.error = ''; updateCardDom(card);
+  generateImageForCard(card).then(() => { updateCardDom(card); toast(card.error ? '重试失败：' + card.error : '已重新生成'); });
+}
+
+$('#cardGrid').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const card = findCard(btn.dataset.id); if (!card) return;
+  if (btn.dataset.act === 'use') openUseFlow(card);
+  else if (btn.dataset.act === 'elements') openElementList(card);
+  else if (btn.dataset.act === 'prompt') openPrompt(card);
+  else if (btn.dataset.act === 'retry') openRetry(card);
+});
+
+/* ============================================================
+   侧边辅助面板（默认收起）：元素库 / 外部素材站 / 字体库预览
+   ============================================================ */
+function openSide(tab) { if (tab) ST.sideTab = tab; ST.sideOpen = true; $('#sidePanel').classList.add('open'); renderSide(); }
+function closeSide() { ST.sideOpen = false; $('#sidePanel').classList.remove('open'); }
+
+function renderSide() {
+  const body = $('#sideBody'); if (!body) return;
+  $$('.side-tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === ST.sideTab));
+  if (ST.sideTab === 'lib') body.innerHTML = renderSideLib();
+  else if (ST.sideTab === 'ext') body.innerHTML = renderSideExt();
+  else body.innerHTML = renderSideFont();
+  bindSideEvents();
+}
+
+function renderSideLib() {
+  const groups = {};
+  for (const e of ELEMENTS) { (groups[e.category] ||= []).push(e); }
+  let html = `<div class="side-sec-title">食品包装元素库 <span class="pill ok">优先 SVG</span></div>
+    <p class="side-sec-desc">点选元素直接追加到当前提示词；入库登记授权 / 来源 / 格式 / 场景，来源记录不可删除。</p>`;
+  html += `<div style="display:flex;gap:6px;margin-bottom:10px"><input id="elSearch" placeholder="搜索：八角线稿 / 底纹…" style="flex:1;height:34px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;font-size:12px;outline:none" /><button class="btn sm" id="elSearchBtn">搜索</button></div>`;
+  html += `<div id="elSearchRes"></div>`;
+  for (const cat of Object.keys(groups)) {
+    html += `<div class="el-cat">${esc(cat)}</div>` + groups[cat].map((e) => `<div class="el-item" data-el="${esc(e.name)}" title="点击追加到提示词"><span class="nomark">${esc(e.name.slice(0, 1))}</span><span class="nm">${esc(e.name)}</span><span class="src">${esc(sourceLabel(e.source))}</span></div>`).join('');
+  }
+  if (ST.manualElements.length) html += `<div class="side-sec-title" style="margin-top:14px">已追加到当前提示词</div><div style="display:flex;flex-wrap:wrap;gap:6px">${ST.manualElements.map((n) => `<span class="pill cat">${esc(n)} <b data-rm-el="${esc(n)}" style="cursor:pointer;color:#c9302c;margin-left:2px">×</b></span>`).join('')}</div>`;
+  html += `<div class="side-note" style="margin-top:12px">元素库当前为内置示例集（${ELEMENTS.length} 个），后续接入中台向量库（clip-retrieval）语义检索。</div>`;
+  return html;
+}
+function renderSideExt() {
+  const tiers = { free: '✅ 免费可商用（仍须按许可署名）', paid: '💰 付费商用（需要单独购买授权，不承诺免费）', fontCheck: '🔍 国内字体核验站点（中文商用许可核验参考源）' };
+  let html = `<div class="side-sec-title">外部素材站点快捷入口</div><p class="side-sec-desc">文字链接跳转至合规素材站，不爬取、不缓存外部图片，避免盗图风险。</p>`;
+  for (const t of ['free', 'paid', 'fontCheck']) {
+    html += `<div class="site-group">${tiers[t]}</div>` + EXTERNAL_SITES.filter((s) => s.tier === t).map((s) => `<a class="site-link" href="${esc(s.url)}" target="_blank" rel="noopener"><span>${esc(s.name)} <small>${esc(s.note)}</small></span><span>↗</span></a>`).join('');
+  }
+  html += `<div class="site-note">⚠️ 外部素材网站随时可能变更授权；不要把外部图片缓存入库，只做跳转参考；正式印刷素材走内部库或付费授权。</div>`;
+  return html;
+}
+function renderSideFont() {
+  let html = `<div class="side-sec-title">字体库预览 <span class="pill ok">平台认证免费商用</span></div><p class="side-sec-desc">预览包装小字印刷效果：配料表小字能不能印清楚。字体白名单为维护表，许可会更新，需定期复核。</p>`;
+  html += `<div class="fp-ctrl"><span>小字字号</span><input type="range" id="fontPt" min="4" max="14" step="1" value="${ST.fontPt}" /><b id="fontPtVal" style="color:var(--tx2)">${ST.fontPt}pt</b></div>`;
+  html += FONT_WHITELIST.map((f) => {
+    const chk = checkPrintReadability({ fontName: f.name, pt: ST.fontPt, role: 'body' });
+    const sample = ST.input || '青花椒';
+    const small = `配料：${sample}（参考占位） 致敏物质提示：见配料表 净含量：80g`;
+    return `<div class="font-item" data-font="${esc(f.name)}">
+      <div class="fh"><span class="fn" style="font-family:${f.css.replace(/"/g, "'")}">${esc(f.name)}</span><span class="pill ok">${esc(f.license)}</span></div>
+      <div class="fs">${esc(f.note)} · 角色：${f.roles.map((r) => r === 'title' ? '标题字' : '正文配料表').join('/')}</div>
+      <div class="fprev"><b>配料表小字预览（${ST.fontPt}pt · ${chk.ok ? '清晰可印' : '注意'}）</b><span style="font-family:${f.css.replace(/"/g, "'")}">${esc(small)}</span></div>
+      <div style="margin-top:6px;font-size:11px;color:${chk.ok ? 'var(--green)' : 'var(--amber)'}">${chk.ok ? '✅' : '⚠️'} ${esc(chk.message)}</div>
+    </div>`;
+  }).join('');
+  html += `<div class="side-note">${esc(DISCLAIMERS.font)}</div>`;
+  return html;
+}
+function bindSideEvents() {
+  const body = $('#sideBody');
+  $$('.el-item', body).forEach((it) => { it.onclick = () => { const n = it.dataset.el; if (!ST.manualElements.includes(n)) ST.manualElements.push(n); $('#qInput').value = ((($('#qInput').value || '').trim() + ' ' + n).trim()); if (ST.user) toast('已追加「' + n + '」到提示词'); renderSide(); }; });
+  $$('[data-rm-el]', body).forEach((b) => { b.onclick = () => { ST.manualElements = ST.manualElements.filter((x) => x !== b.dataset.rmEl); renderSide(); }; });
+  const sb = $('#elSearchBtn', body);
+  if (sb) {
+    const run = () => { const q = ($('#elSearch', body) || {}).value || ''; const res = searchElements(q, ELEMENTS, 6); $('#elSearchRes', body).innerHTML = q ? res.map((e) => `<div class="el-item" data-el="${esc(e.name)}"><span class="nomark">${esc(e.name.slice(0, 1))}</span><span class="nm">${esc(e.name)}</span><span class="src">相关性 ${e._score}</span></div>`).join('') || '<div class="side-sec-desc">未找到匹配元素</div>' : ''; bindSideEvents(); };
+    sb.onclick = run; const inp = $('#elSearch', body); if (inp) inp.onkeydown = (e) => { if (e.key === 'Enter') run(); };
+  }
+  const pt = $('#fontPt', body);
+  if (pt) pt.oninput = () => { ST.fontPt = +pt.value; $('#fontPtVal').textContent = ST.fontPt + 'pt'; savePrefs(); renderSide(); };
+}
+$('#sideFab').onclick = () => (ST.sideOpen ? closeSide() : openSide());
+$('#sideClose').onclick = closeSide;
+$$('.side-tab').forEach((b) => { b.onclick = () => { ST.sideTab = b.dataset.tab; renderSide(); }; });
+
+/* ============================================================
+   输入区事件
+   ============================================================ */
+$('#btnGen').onclick = () => runGenerate(false);
+$('#qInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') runGenerate(false); });
+$$('#qtagRow .qtag').forEach((b) => { b.onclick = () => { const t = b.dataset.tag; const i = ST.tags.indexOf(t); if (i >= 0) { ST.tags.splice(i, 1); b.classList.remove('on'); } else { ST.tags.push(t); b.classList.add('on'); } toast(ST.tags.length ? '需求标签：' + ST.tags.join(' / ') + '（会追加到 Prompt）' : '已清除需求标签'); }; });
+$$('[data-demo]').forEach((b) => { b.onclick = () => { $('#qInput').value = b.dataset.demo; runGenerate(false); }; });
+$('#advToggle').onclick = () => { const p = $('#advPanel'); p.hidden = !p.hidden; $('#advArrow').textContent = p.hidden ? '▾' : '▴'; };
+$('#lockFont').checked = ST.lockFont;
+$('#lockFont').onchange = () => { ST.lockFont = $('#lockFont').checked; $('#lockFontTxt').textContent = ST.lockFont ? '已开启' : '已关闭'; savePrefs(); toast(ST.lockFont ? '字体锁定已开启：Prompt 将约束到平台核验字库' : '字体锁定已关闭（仍不允许未授权商业字体）'); };
+$$('#srcSeg button').forEach((b) => { b.onclick = () => { ST.sourcePref = b.dataset.src; $$('#srcSeg button').forEach((x) => x.classList.toggle('on', x === b)); savePrefs(); toast('素材来源偏好：' + ({ internal: '内部自建香料元素库优先', cc: '开源免费图库优先', paid: '商用付费图库优先（需单独购买授权）' }[ST.sourcePref])); }; });
+$('#lockFontTxt').textContent = ST.lockFont ? '已开启' : '已关闭';
+$$('#srcSeg button').forEach((b) => b.classList.toggle('on', b.dataset.src === ST.sourcePref));
+
+/* ============================================================
+   启动
+   ============================================================ */
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); if (ST.sideOpen) closeSide(); } });
+loadPrefs();
+bootAuth();
+</script>
+</body>
+</html>
