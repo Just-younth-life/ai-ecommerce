@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
       return sendJson(res, 200, {
         ok: true, ai: !!ARK_KEY, apis: ['ark-gen', 'ark-edits', 'minimax'],
         model: DEFAULT_MODEL, minimax: !!MM_KEY,
-        endpoints: ['GET /health', 'GET /models', 'POST /v1/images/generations', 'POST /v1/flash/images/generations', 'POST /v1/pro/images/generations', 'POST /v1/mm/images/generations', 'POST /ai_edit', 'POST /v1/analysis', 'POST /v1/test'],
+        endpoints: ['GET /health', 'GET /models', 'POST /v1/images/generations', 'POST /v1/flash/images/generations', 'POST /v1/pro/images/generations', 'POST /v1/mm/images/generations', 'POST /ai_edit', 'POST /analysis', 'POST /v1/analysis', 'POST /v1/test'],
         analysis: !!(process.env.DEEPSEEK_API_KEY || process.env.ANALYSIS_API_KEY)
       });
     }
@@ -139,7 +139,7 @@ module.exports = async (req, res) => {
 
     /* 局部改字 / 图像编辑（Seedream Flash） */
     /* 分析模型（DeepSeek 等 OpenAI 兼容 /chat/completions）透传：Key 只在环境变量 DEEPSEEK_API_KEY，前端不保存明文 */
-    if (path === '/v1/analysis' || path === '/v1/analysis/chat/completions') {
+    if (path === '/v1/analysis' || path === '/v1/analysis/chat/completions' || path === '/analysis' || path === '/analysis/chat/completions') {
       const dsKey = (process.env.DEEPSEEK_API_KEY || process.env.ANALYSIS_API_KEY || '').trim();
       if (!dsKey) return sendJson(res, 400, { error: '未配置 DEEPSEEK_API_KEY（Vercel 环境变量）' });
       const body = await readBody(req);
