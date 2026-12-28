@@ -2329,7 +2329,7 @@ function parseImgUrl(j){const g=(...a)=>{for(const x of a){if(x)return x}return 
    j&&j.data&&j.data.image_urls&&j.data.image_urls[0],j&&j.data&&j.data.url,
    j&&j.result&&j.result.images&&j.result.images[0]&&(j.result.images[0].url||j.result.images[0].image_url))}
 /* 远端图片先经本机代理中转（带 ACAO 头），否则 canvas 会被跨域图片污染，toBlob 直接报 Tainted canvases */
-function imgProxy(u){if(!(/^https?:\/\//i.test(u)&&!/\/api\/proxy/i.test(u)))return u;/* 方舟图片 URL 走 Vercel 备份代理中转（Supabase Edge 出站到 volces 会超时） */if(location.protocol!=='file:')return 'https://xn--5kvv50d.tech/api/proxy/img?url='+encodeURIComponent(u);return (PROXY_BASE||'')+'/img?url='+encodeURIComponent(u)}
+function imgProxy(u){if(!(/^https?:\/\//i.test(u)&&!/\/api\/proxy/i.test(u)))return u;/* 方舟图片 URL 走 Vercel 备份代理中转（Supabase Edge 出站到 volces 会超时） */if(location.protocol!=='file:')return '/api/proxy/img?url='+encodeURIComponent(u);return (PROXY_BASE||'')+'/img?url='+encodeURIComponent(u)}
 async function loadImg(src){return await new Promise((res,rej)=>{
  const abs=src.indexOf('data:')===0?src:(src.indexOf('base64')>=0?'data:image/png;base64,'+src:src);
  const via=/^https?:/i.test(abs)?imgProxy(abs):abs;
