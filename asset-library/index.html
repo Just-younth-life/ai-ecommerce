@@ -4123,7 +4123,7 @@ async function zxingReadUpc(src){
       return '';
     } catch (e) { return ''; }
   };
-  const scales = [1, 1.2, 0.85, 1.5, 0.7, 1.8, 2.2];
+  const scales = [1, 0.85, 1.2, 1.5, 1.8];   /* R32：去掉 2.2（误读+慢）；命中即停 */
   for (const sc of scales){
     const cw = Math.round(w * sc), ch = Math.round(h * sc);
     if (cw < 40 || ch < 40 || cw > 6000 || ch > 6000) continue;
@@ -4149,7 +4149,7 @@ async function zxingUploadsForUpc(list){
   const arr = list || state.assetUploads || [];
   const cands = ocrPickLabelCandidates();
   if (!cands.length) return null;
-  const MAX = 8;
+  const MAX = 12;
   for (const c of cands.slice(0, MAX)){
     const u = c.u;
     u.ocrBusy = true;
@@ -4244,16 +4244,24 @@ function ocrPickLabelCandidates(){
     if (it && it.data) return;                     /* 已能归属产品 */
     out.push({u, i});
   });
-  /* 优先级：文件名含标签/包装 > 竖图 / 长图（标签一般是 800×800 方图，排最后） > 其它 */
-  out.sort((a, b) => {
-    const fa = /标签|包装|label/i.test((a.u.rel || '') + a.u.name) ? 3 : 0;
-    const fb = /标签|包装|label/i.test((b.u.rel || '') + b.u.name) ? 3 : 0;
-    if (fa !== fb) return fb - fa;
-    const va = a.u.size ? (a.u.size.h >= a.u.size.w ? 2 : 0) : 1;
-    const vb = b.u.size ? (b.u.size.h >= b.u.size.w ? 2 : 0) : 1;
-    if (va !== vb) return vb - va;
-    return 0;
-  });
+  /* 优先级（R32 重排）：
+     ① 文件名含「标签 / 包装 / 条码 / label」 → 最可能是标签图，先扫
+     ② 文件名含品牌/品名(川珍|聚山味|梅花椒|花椒|辣椒|孜然…) 且有规格(数字+g) → 多为产品标签/主图
+     ③ 竖图 / 长图（标签常是竖版）
+     ④ 方形 800×800 的主图 / 详情切片 → 最不可能含条码，排最后（避免把时间浪费在前面）
+     ★ 用户场景（21 张图里第 11 张才是标签）必须让标签图进前几位，否则 8 张上限永远轮不到它 */
+  const score = (u) => {
+    const nm = ((u.rel || '') + ' ' + (u.name || ''));
+    let sc = 0;
+    if (/标签|包装|条码|label/i.test(nm)) sc += 100;
+    if (/川珍|聚山味|梅花椒|花椒|辣椒|孜然|白芷|赤小豆|草果|香叶|八角|桂皮|枸杞|红枣/.test(nm)) sc += 20;
+    if (/\d+\s*(g|kg|ml|克|千克)/i.test(nm)) sc += 6;
+    if (u.size && u.size.h > u.size.w) sc += 12;          /* 竖图 */
+    else if (u.size && u.size.h >= 1000) sc += 10;
+    if (u.size && u.size.w === u.size.h) sc -= 8;         /* 方形 → 主图，低权重 */
+    return sc;
+  };
+  out.sort((a, b) => score(b.u) - score(a.u) || (a.i - b.i));
   return out;
 }
 /* 找“标签页”：如果本批里有一张 OCR 出了 UPC（u.ocrUpc）并命中库里的产品，返回那个产品 */
@@ -4272,7 +4280,7 @@ async function ocrUploadsForUpc(list){
   const arr = list || state.assetUploads || [];
   const cands = ocrPickLabelCandidates();
   if (!cands.length) return findProductByOcrUpc();
-  const MAX = 8;
+  const MAX = 12;
   for (const c of cands.slice(0, MAX)){
     const u = c.u;
     u.ocrBusy = true;
