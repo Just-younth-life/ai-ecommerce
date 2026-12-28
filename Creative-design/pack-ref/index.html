@@ -896,7 +896,7 @@ async function generateImageForCard(card) {
   const st = styleOf(card.style);
   const copy = cardCopy(card);
   const fieldNote = `包装正面构图：主视觉食材「${card.input}」${copy.element || ''}；参考文案「${copy.title}」${copy.subtitle ? '·' + copy.subtitle : ''}；配料表/过敏原/净含量为位置占位示意。`;
-  const fullPrompt = `${card.prompt}\n【本次画面】${fieldNote}\n【输出要求】食品包装正面效果图，扁平矢量/国潮插画风格，${st.name}氛围，${st.negative}，画面内文字仅限参考文案，禁止极限词；不要出现品牌 logo 以外的真实商标。`;
+  const fullPrompt = `${card.prompt}\n【本次画面】${fieldNote}\n【输出要求】食品包装正面效果图，${st.name}氛围，${st.negative}，画面内文字仅限参考文案，禁止极限词；不要出现真实商标。`;
   // 跳过真实出图的条件：无后端
   const r = await apiGen('image', { prompt: fullPrompt, size: '1024x1024' }, 150000);
   if (r && r.ok && (r.url || r.image)) { card.img = r.url || r.image; card.error = ''; }
