@@ -968,7 +968,7 @@ function mergeAgentBrief(base, ai) {
   const out = { ...base };
   const pick = (v, fallback) => (v && String(v).trim() ? String(v).trim() : fallback);
   // 品类核心词（卤料/花椒/辣椒/香辛料）必须与原始需求一致，避免 AI 写成泛化“香辛料”
-  const normCat = (v) => { const t = String(v || '').trim(); if (!t) return ''; if (/卤/.test(base.category) && /卤/.test(t)) return base.category; if (/花椒/.test(base.category) && /花椒|青椒|红椒/.test(t)) return base.category; if (/辣椒/.test(base.category) && /辣椒|香辣/.test(t)) return base.category; if (/香辛料/.test(base.category) && /香辛料|香叶|桂皮|八角/.test(t) && !/卤|花椒|辣椒/.test(t)) return base.category; return t; };
+  const normCat = (v) => { const t = String(v || '').trim(); if (!t) return ''; if (/卤/.test(base.category) && !/卤/.test(t) && /香辛料|复合调料|调味料|调味/.test(t)) return base.category; if (/卤/.test(base.category) && /卤/.test(t)) return base.category; if (/花椒/.test(base.category) && /花椒|青椒|红椒/.test(t)) return base.category; if (/辣椒/.test(base.category) && /辣椒|香辣/.test(t)) return base.category; if (/香辛料/.test(base.category) && /香辛料|香叶|桂皮|八角/.test(t) && !/卤|花椒|辣椒/.test(t)) return base.category; return t; };
   out.category = normCat(ai.category) || base.category;
   const tone = pick(ai.tone, '');
   if (tone) out.style = { ...base.style, tone };
