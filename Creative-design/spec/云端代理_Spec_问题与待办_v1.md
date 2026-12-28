@@ -109,3 +109,11 @@
 - 提交 `065f4cf48c`；Vercel 自动部署 `ai-ecommerce-fov1g0onf` READY。
 - CDP 复测：t+15s `out=1`（第 1 轮成品出现，按钮「补漏第 2 轮」）；t+65s `busy=false, out=1, load=no` 全部结束，0 异常。
 - 教训：**不要再对 root=Creative-design 的项目发 sourceless 部署**（文件里没带 root 结构就会 ERROR 并把生产带乱）；一律以 GitHub 提交为准。
+
+
+## 2026-12-28：分析模型 401 与 /v1/analysis 透传
+
+- 现象：模型配置→分析模型→测试连接 返回 HTTP 401。原因：前端**不保存 Key**（`p.apiKey` 恒空，`authOf` 无 Authorization 头），直连 `api.deepseek.com` 必然 401。
+- 已改：`api/proxy.js` 新增 `POST /v1/analysis`（透传 `/chat/completions`，Key 从 Vercel 环境变量 `DEEPSEEK_API_KEY` / `ANALYSIS_API_KEY` 读），前端「测试连接」在缺 Key / 401 / 402 时给出明确提示。
+- 还需：在 Vercel 项目（prj_mofGjFdkGLY67J59puimXNtPG14Q）→ Settings → Environment Variables 加 `DEEPSEEK_API_KEY`；前端把分析模型 endpoint 改成 `/api/proxy/v1/analysis`（模型名 deepseek-chat）。
+- 注意：Vercel 项目 rootDirectory = `Creative-design`，`/api/proxy/*` 由 `Creative-design/api/proxy/[[...path]].js` 处理；`/v1/*` 路径实测在线上返回 404（待排查：可能被 Function 的 catch-all 规则挡住）。
