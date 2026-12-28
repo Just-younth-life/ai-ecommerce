@@ -2025,6 +2025,53 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;scroll-behavior:auto !important}
   }
+
+/* ============================================================
+   R32 界面微调（用户 12-28 16:02）：
+   ① 登录 UI 不变
+   ② 首页黑色大板块 → 白底（不要黑，看不清）
+   ③ 提醒栏 .alert-tile hover 不再变黑底（改为浅蓝底 + 深色字）
+   ============================================================ */
+/* ② 首页 Hero 黑底 → 白底 + 细描边，文字改深色 */
+.hero{background:#ffffff !important;color:var(--text-1) !important;border:1px solid var(--line) !important;border-radius:20px !important;padding:48px 40px !important;gap:20px !important;box-shadow:none !important}
+.hero .kicker{color:var(--text-2) !important}
+.hero .kicker::before{background:var(--text-2) !important}
+.hero-title{color:var(--text-1) !important}
+.hero-title mark{background:rgba(0,113,227,.10) !important;color:var(--system-blue) !important;padding:0 6px !important}
+.hero-sub{color:var(--text-2) !important}
+.hero-keys{color:var(--text-2) !important;opacity:1 !important}
+.hero-keys kbd{background:rgba(0,0,0,.06) !important;color:var(--text-2) !important;border:none !important}
+.hero-chip{border:1px solid var(--line) !important;background:#ffffff !important;color:var(--text-1) !important}
+.hero-chip:hover{background:rgba(0,0,0,.05) !important;border-color:var(--line-hover) !important;color:var(--text-1) !important}
+.hero-chip:active{background:rgba(0,0,0,.10) !important}
+.hero-newupc{background:rgba(0,0,0,.05) !important;border:1px solid var(--line) !important;color:var(--text-1) !important}
+.hero-newupc:hover{background:rgba(0,0,0,.09) !important;color:var(--text-1) !important;border-color:var(--line-hover) !important}
+.hero-newupc:active{background:rgba(0,0,0,.14) !important}
+.hero-input{background:var(--surface-inset) !important;border:1px solid var(--line) !important;border-radius:12px !important}
+.hero-input:focus-within{background:#fff !important;border-color:var(--system-blue) !important;outline:none !important}
+.hero-clear{background:rgba(0,0,0,.08) !important;color:var(--text-1) !important;border:none !important}
+.hero-clear:hover{background:rgba(0,0,0,.18) !important;color:#fff !important}
+.hero-btn{background:var(--system-blue) !important;color:#fff !important;border:none !important}
+.hero-btn:hover{background:#0077ed !important;color:#fff !important}
+.hero-btn:active{background:#006edb !important}
+
+/* ③ 提醒栏卡片：hover 不变黑（用浅蓝底 + 深色字） */
+.alert-tile{background:#ffffff !important;color:var(--text-1) !important}
+.alert-tile.warn{background:#ffffff !important}
+.alert-tile:hover,.alert-tile.warn:hover{background:rgba(0,113,227,.06) !important;color:var(--text-1) !important}
+.alert-tile .at-k,.alert-tile .at-d{color:var(--text-2) !important;font-weight:500}
+.alert-tile .at-v{color:var(--text-1) !important}
+
+/* 详情页右侧 UPC 卡：保持白底（避免深色块看不清） */
+#channelCard{background:#ffffff !important;color:var(--text-1) !important;border:1px solid var(--line) !important}
+#channelCard .section-title{color:var(--text-1) !important}
+#channelCard .note{color:var(--text-2) !important}
+#channelCard .upc-num{color:var(--text-1) !important}
+#channelCard .ch-toggle{border-bottom:1px solid var(--line) !important}
+#channelCard .ch-toggle .ct-n{color:var(--text-1) !important}
+#channelCard .ch-toggle .ct-s{color:var(--text-2) !important}
+#channelCard .ch-toggle .ct-s.ok{color:#248a3d !important}
+#channelCard .ch-toggle .ck-box{background:#ffffff !important;border:1.5px solid var(--line-hover) !important}
 </style>
 </head>
 <body>
@@ -4024,7 +4071,21 @@ function isMainHeroName(name){
    ============================================================ */
 function zxingReady(){ return !!(window.ZXing && window.ZXing.MultiFormatReader && window.ZXing.BarcodeFormat); }
 /* 对一张图做多尺度条码识别；返回 {upc, votes} 或 null */
+/* R32：确保 ZXing 已加载。页面脚本解析慢（大文件）时，上传可能早于内联库执行完毕 →
+   这里做「等一等 + 必要时重跑内联脚本」。这样上传后自动识别不会因为时序而失败。 */
+let __zxRetryAt = 0;
+async function ensureZXing(timeoutMs){
+  if (zxingReady()) return true;
+  const t0 = Date.now();
+  const limit = timeoutMs || 8000;
+  while (Date.now() - t0 < limit){
+    await new Promise(r => setTimeout(r, 150));
+    if (zxingReady()) return true;
+  }
+  return zxingReady();
+}
 async function zxingReadUpc(src){
+  if (!zxingReady()) { if (!(await ensureZXing(6000))) return null; }
   if (!zxingReady()) return null;
   const Z = window.ZXing;
   let img = null;
@@ -4216,12 +4277,14 @@ async function ocrUploadsForUpc(list){
     const u = c.u;
     u.ocrBusy = true;
     try {
-      /* R31：先本地 ZXing 直接读条码（离线、不受 OCR 服务限流影响） */
+      /* R31/R32：先本地 ZXing 直接读条码（离线、不受 OCR 服务限流影响）；库没就绪就等它 */
       let upc = '';
-      if (!u.ocrUpc && zxingReady()){
+      if (!u.ocrUpc){
         try {
-          const zr = await zxingReadUpc(u.url);
-          if (zr && zr.upc){ upc = zr.upc; u.ocrSource = 'zxing'; }
+          if (await ensureZXing(6000)){
+            const zr = await zxingReadUpc(u.url);
+            if (zr && zr.upc){ upc = zr.upc; u.ocrSource = 'zxing'; }
+          }
         } catch (e0) {}
       }
       /* ZXing 读不到 → 再走 OCR 服务识别文字，从文本里取 UPC（保留原兜底） */
@@ -5205,19 +5268,33 @@ function addAssetFiles(files, opts){
   renderScan();
   /* 上线后文件多时列表很长：直接弹窗网格展示，不占页面 */
   try { openAssetPreviewModal('asset'); } catch (e) {}
-  /* R26/R27：上传后自动跑：探测尺寸 → 找标签页 OCR 取 UPC → 按 UPC 归位所有图片 */
+  /* R26/R27/R32：上传后自动跑：探测尺寸 → （等条码库就绪）→ 找标签页读 UPC → 按 UPC 归位所有图片 */
   Promise.resolve()
     .then(() => probeUploadSizes(state.assetUploads))
+    .then(() => ensureZXing(8000))
     .then(() => {
       try { if (state.view === 'scan' && state.scanMode === 'asset') renderScan(); } catch (e) {}
       try { if (!byId('assetPreviewModal').hidden) renderAssetPreviewModal(); } catch (e) {}
       return ocrUploadsForUpc(state.assetUploads);
     })
     .then(hit => {
-      if (!hit || !hit.p) return;
-      try { if (state.view === 'scan' && state.scanMode === 'asset') renderScan(); } catch (e) {}
-      try { if (!byId('assetPreviewModal').hidden) renderAssetPreviewModal(); } catch (e) {}
-      toast('已通过标签页 OCR 识别 UPC ' + hit.upc + ' → ' + (hit.created ? '已按该 UPC 新建档案「' : '匹配到「') + hit.p.name + '」，本批图片已按它归类');
+      if (hit && hit.p){
+        try { if (state.view === 'scan' && state.scanMode === 'asset') renderScan(); } catch (e) {}
+        try { if (!byId('assetPreviewModal').hidden) renderAssetPreviewModal(); } catch (e) {}
+        toast('已通过标签页 UPC 识别 ' + hit.upc + ' → ' + (hit.created ? '已按该 UPC 新建档案「' : '匹配到「') + hit.p.name + '」，本批图片已按它归类');
+        return;
+      }
+      /* R32：页面/脚本尚未就绪时（例如刚打开就上传），延迟再试一次，避免「偶发识别失败」 */
+      const retry = (delay, n) => setTimeout(() => {
+        if (!zxingReady() && n > 0){ retry(delay, n - 1); return; }
+        Promise.resolve().then(() => ocrUploadsForUpc(state.assetUploads)).then(hit2 => {
+          if (!hit2 || !hit2.p) return;
+          try { if (state.view === 'scan' && state.scanMode === 'asset') renderScan(); } catch (e) {}
+          try { if (!byId('assetPreviewModal').hidden) renderAssetPreviewModal(); } catch (e) {}
+          toast('已通过标签页 UPC 识别 ' + hit2.upc + ' → ' + (hit2.created ? '已按该 UPC 新建档案「' : '匹配到「') + hit2.p.name + '」，本批图片已按它归类');
+        }).catch(() => {});
+      }, delay);
+      retry(2500, 6);
     })
     .catch(() => {});
   toast(((opts && opts.fromZip) ? 'ZIP 已解压并带入 ' : ((opts && opts.folder) ? '文件夹已带入 ' : '已添加 ')) + imgs.length + ' 张素材，正在按尺寸/文件名识别主图与详情…');
