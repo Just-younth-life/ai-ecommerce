@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>川珍包装审核工作台</title>
+<meta name="description" content="川珍包装审核工作台：包装标签智能识别、字段核对、合规审核评分、标签生成与记录归档。" />
+<style>
+  :root{
+    --navy:#0f1a33;--navy-2:#162344;--navy-3:#1d2d55;
+    --primary:#2f6bff;--primary-d:#1e56e8;--primary-l:#eaf1ff;
+    --bg:#f3f5fa;--card:#ffffff;--line:#e5e9f2;--line-2:#eef1f7;
+    --t1:#1b2440;--t2:#5a6580;--t3:#9aa4bd;
+    --green:#12a06a;--green-l:#e6f7f0;--amber:#e09015;--amber-l:#fff5e3;
+    --red:#e0404f;--red-l:#fdecef;--cyan:#0aa5b8;--cyan-l:#e6f7fa;
+    --shadow:0 1px 3px rgba(20,35,70,.05),0 8px 24px rgba(20,35,70,.05);
+    --shadow-lg:0 12px 40px rgba(20,35,70,.14);
+    --r:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    background:var(--bg);color:var(--t1);font-size:14px;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none} button,input,select,textarea{font-family:inherit}
+  ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#c9d1e3;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+
+  /* icon sprite */
+  .ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ============ layout ============ */
+  .app{display:grid;grid-template-columns:232px 1fr;grid-template-rows:60px 1fr;height:100vh;overflow:hidden}
+  .topbar{grid-column:1/3;background:#fff;display:flex;align-items:center;
+    justify-content:space-between;padding:0 22px;color:var(--t1);z-index:10;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:15.5px;letter-spacing:.3px;color:var(--t1)}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#4d8dff,#7b6bff);
+    display:grid;place-items:center;box-shadow:0 4px 14px #4d8dff44}
+  .brand .mark svg{width:19px;height:19px;color:#fff}
+  .brand small{display:block;font-size:9px;color:var(--t3);font-weight:500;letter-spacing:1.6px;margin-top:1px}
+  .top-right{display:flex;align-items:center;gap:14px;font-size:12.5px}
+  .demo-tag{display:flex;align-items:center;gap:7px;background:var(--primary-l);border:1px solid #d7e4ff;
+    padding:6px 12px;border-radius:100px;color:var(--primary);font-size:11.5px;cursor:pointer;transition:.18s}
+  .demo-tag:hover{border-color:#b9c9ff}
+  .demo-tag .d{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 6px #16a34a88}
+  .demo-tag .d.off{background:#c3cbe0;box-shadow:none}
+  .demo-tag .d.warn{background:#e09015;box-shadow:0 0 6px #e0901588}
+  .icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--t2);
+    display:grid;place-items:center;cursor:pointer;transition:.18s;position:relative}
+  .icon-btn:hover{border-color:#b9c6e6;color:var(--primary)}
+  .icon-btn .ico{width:16px;height:16px}
+  .icon-btn .dot-red{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid #fff}
+  .user{display:flex;align-items:center;gap:9px;color:var(--t2)}
+  .user .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#6d7bff,#a06bff);display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+
+  /* sidebar */
+  .sidebar{background:#fff;color:var(--t2);display:flex;flex-direction:column;padding:18px 12px;overflow-y:auto;border-right:1px solid var(--line)}
+  .side-label{font-size:10px;letter-spacing:1.5px;color:var(--t3);padding:8px 12px 10px;font-weight:600}
+  .nav{display:flex;flex-direction:column;gap:4px}
+  .nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--t2);
+    padding:11px 12px;border-radius:9px;cursor:pointer;font-size:13px;transition:.2s;position:relative}
+  .nav button:hover{background:var(--primary-l);color:var(--primary)}
+  .nav button.on{background:var(--primary-l);color:var(--primary);font-weight:600}
+  .nav button.on::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;background:linear-gradient(#4d8dff,#7b6bff);border-radius:0 3px 3px 0}
+  .nav button .ico{width:17px;height:17px}
+  .nav button .badge{margin-left:auto;font-size:10px;background:#fdecef;color:var(--red);padding:1px 7px;border-radius:100px}
+  .side-foot{margin-top:auto;padding:14px 12px;border-top:1px solid var(--line-2);font-size:10.5px;color:var(--t3);line-height:1.7}
+  .side-foot b{color:var(--t2)}
+
+  /* main */
+  .main{overflow-y:auto;position:relative;background:var(--bg)}
+  .demo-banner{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#eef4ff,#f7faff);
+    border-bottom:1px solid #dbe7ff;color:var(--t2);padding:9px 26px;font-size:12px}
+  .demo-banner .ico{width:16px;height:16px;color:var(--primary)}
+  .demo-banner b{color:var(--primary)}
+  .demo-banner .x{margin-left:auto;background:none;border:0;color:var(--t3);cursor:pointer;font-size:18px;line-height:1}
+  .page{padding:26px 30px 50px;max-width:1400px;margin:0 auto}
+
+  /* page head */
+  .pg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+  .crumb{font-size:11.5px;color:var(--t3);margin-bottom:8px}
+  .crumb b{color:var(--t2);font-weight:600}
+  .pg-head h1{font-size:22px;font-weight:750;letter-spacing:-.3px;margin-bottom:6px}
+  .pg-head p{font-size:12.5px;color:var(--t2);max-width:720px;line-height:1.65}
+  .head-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--t1);
+    padding:9px 15px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.18s;white-space:nowrap}
+  .btn .ico{width:15px;height:15px}
+  .btn:hover{border-color:#b9c6e6;box-shadow:0 2px 8px #1b244012;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--primary),#4d7dff);border-color:transparent;color:#fff;box-shadow:0 4px 14px #2f6bff38}
+  .btn.primary:hover{box-shadow:0 6px 18px #2f6bff55}
+  .btn.ghost-danger{color:var(--red);border-color:#f3c9cf;background:#fff}
+  .btn.sm{padding:7px 11px;font-size:11.5px}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  /* card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .card-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line-2)}
+  .card-h h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px}
+  .card-b{padding:18px}
+
+  /* badges */
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:100px;white-space:nowrap}
+  .pill.green{background:var(--green-l);color:var(--green)}
+  .pill.amber{background:var(--amber-l);color:var(--amber)}
+  .pill.red{background:var(--red-l);color:var(--red)}
+  .pill.blue{background:var(--primary-l);color:var(--primary)}
+  .pill.gray{background:#eef1f7;color:var(--t2)}
+  .pill.cyan{background:var(--cyan-l);color:var(--cyan)}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+  /* ===== food card ===== */
+  .food-card{margin-bottom:18px;overflow:hidden}
+  .food-top{display:flex;align-items:center;gap:12px;padding:15px 18px;background:linear-gradient(90deg,#f8faff,#fff)}
+  .food-idx{width:30px;height:30px;border-radius:8px;background:var(--primary-l);color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+  .food-name{font-weight:700;font-size:14.5px}
+  .food-name small{display:block;font-weight:400;color:var(--t3);font-size:11px;margin-top:2px}
+  .food-top .spacer{flex:1}
+  .uploads{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 18px}
+  .up{border:1.5px dashed #cdd6e8;border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;transition:.2s;
+    background:#fbfcff;position:relative;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+  .up:hover{border-color:var(--primary);background:var(--primary-l)}
+  .up input{display:none}
+  .up .ico{width:22px;height:22px;color:#8fa4d4}
+  .up .t{font-size:11.5px;font-weight:600;color:var(--t2)}
+  .up .s{font-size:10px;color:var(--t3)}
+  .up.done{border-style:solid;border-color:#9fe0c5;background:var(--green-l)}
+  .up.done .ico{color:var(--green)}
+  .up .thumb{width:100%;height:46px;object-fit:cover;border-radius:6px;margin-bottom:2px}
+  .up .fname{font-size:10px;color:var(--green);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .up .chk{position:absolute;top:7px;right:7px;width:17px;height:17px;background:var(--green);border-radius:50%;display:grid;place-items:center;color:#fff}
+  .up .chk .ico{width:11px;height:11px;color:#fff}
+
+  /* compare result */
+  .cmp{margin:0 18px 18px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .cmp-h{display:flex;align-items:center;gap:16px;padding:11px 14px;background:#f7f9fd;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .cmp-h b{font-size:12.5px}
+  .stat{font-size:11px;color:var(--t2)}
+  .stat b{color:var(--t1)}
+  .cmp-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+  .cmp-tbl th{background:#fafbfe;text-align:left;padding:9px 12px;color:var(--t3);font-weight:600;border-bottom:1px solid var(--line-2);font-size:10.5px;white-space:nowrap}
+  .cmp-tbl td{padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+  .cmp-tbl tr:last-child td{border-bottom:0}
+  .cmp-tbl tr.diff-row{background:#fffbf3}
+  .cmp-tbl .fk{font-weight:600;color:var(--t1);min-width:96px}
+  .val{color:var(--t2);max-width:230px;line-height:1.5}
+  .final-in{width:100%;min-width:150px;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11.5px;color:var(--t1);background:#fff}
+  .final-in:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px #2f6bff18}
+  .src-sel{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--t2);white-space:nowrap}
+  .src-sel label{display:flex;align-items:center;gap:5px;cursor:pointer}
+  .src-sel input{accent-color:var(--primary)}
+  .mfr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 18px}
+  .mfr{border:1px solid var(--line);border-radius:9px;padding:12px}
+  .mfr .h{font-size:11.5px;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+  .mfr .h i{width:8px;height:8px;border-radius:50%}
+  .mfr .row{display:flex;gap:8px;margin-bottom:6px;font-size:10.5px}
+  .mfr .row span{color:var(--t3);width:42px;flex:none}
+  .mfr .row b{color:var(--t2);font-weight:500;line-height:1.4}
+
+  /* progress overlay */
+  .overlay{position:fixed;inset:0;background:#dde5f2aa;backdrop-filter:blur(3px);display:none;place-items:center;z-index:100}
+  .overlay.show{display:grid}
+  .prog-box{background:#fff;border-radius:16px;padding:30px 34px;width:380px;box-shadow:var(--shadow-lg);text-align:center}
+  .prog-box .spin{width:52px;height:52px;margin:0 auto 16px;border-radius:50%;border:4px solid var(--primary-l);border-top-color:var(--primary);animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .prog-box h3{font-size:15px;margin-bottom:6px}
+  .prog-box p{font-size:11.5px;color:var(--t2);margin-bottom:18px}
+  .bar{height:8px;background:#eef1f7;border-radius:10px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),#7b6bff);border-radius:10px;transition:width .25s}
+  .prog-box .pt{font-size:11px;color:var(--t3);margin-top:9px}
+
+  /* ===== tabs ===== */
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding:0 18px;overflow-x:auto}
+  .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:12px 14px;color:var(--t2);font-size:12.5px;cursor:pointer;white-space:nowrap;transition:.2s}
+  .tabs button:hover{color:var(--primary)}
+  .tabs button.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:700}
+
+  /* two column */
+  .two-col{display:grid;grid-template-columns:1.25fr .9fr;gap:18px;align-items:start}
+  .field-row{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;margin-bottom:10px}
+  .field-row label{font-size:11.5px;color:var(--t2);text-align:right}
+  .ipt{width:100%;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12px;color:var(--t1)}
+  .ipt:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px #2f6bff15}
+  .sec-title{font-size:12px;font-weight:700;color:var(--t1);margin:18px 0 10px;padding-left:9px;border-left:3px solid var(--primary)}
+  .nutri-tbl{width:100%;border-collapse:collapse;font-size:11.5px;border:1px solid var(--line)}
+  .nutri-tbl th,.nutri-tbl td{border:1px solid var(--line-2);padding:7px 10px;text-align:left}
+  .nutri-tbl th{background:#fafbfe;color:var(--t2);font-weight:600;font-size:10.5px}
+  .nutri-tbl td:last-child{text-align:right;color:var(--t2)}
+  .label-preview{background:#fff;border:1px solid #d5dcec;border-radius:10px;padding:18px;box-shadow:var(--shadow);font-size:11.5px}
+  .label-preview .lp-h{font-size:16px;font-weight:800;text-align:center;letter-spacing:1px;margin-bottom:4px}
+  .label-preview .lp-sub{text-align:center;color:var(--t3);font-size:10px;margin-bottom:14px}
+  .label-preview .lp-line{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e6eaf2;gap:12px}
+  .label-preview .lp-line span{color:var(--t3)}
+  .label-preview .lp-line b{font-weight:600;text-align:right;max-width:62%}
+  .warn-box{background:#fff4f4;border:1px solid #f6d3d8;color:#c03946;border-radius:8px;padding:9px 11px;font-size:11px;margin-top:12px}
+
+  /* verify */
+  .vrow{display:grid;grid-template-columns:120px 1fr 1fr 150px;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line-2);font-size:11.5px}
+  .vrow.head{background:#fafbfe;color:var(--t3);font-weight:600;font-size:10.5px}
+  .vrow .k{font-weight:600}
+  .vrow .old{color:var(--t2)}
+  .vrow .new{color:var(--primary)}
+  .choice{display:flex;gap:10px;font-size:10.5px;color:var(--t2)}
+
+  /* audit */
+  .score-wrap{display:grid;grid-template-columns:240px 1fr;gap:26px;align-items:start}
+  .score-card{text-align:center;padding:24px 18px}
+  .ring{width:170px;height:170px;margin:0 auto 14px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .v{position:absolute;inset:0;display:grid;place-content:center}
+  .ring .v b{font-size:46px;font-weight:800;line-height:1;color:var(--primary)}
+  .ring .v span{font-size:11px;color:var(--t3)}
+  .verdict{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 14px;border-radius:100px}
+  .verdict.fail{background:var(--red-l);color:var(--red)}
+  .verdict.pass{background:var(--green-l);color:var(--green)}
+  .audit-sec{margin-bottom:16px}
+  .audit-sec .h{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;margin-bottom:10px}
+  .issue{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:11px 13px;margin-bottom:8px;background:#fff}
+  .issue.ok{border-left-color:var(--green);background:#fbfffd}
+  .issue .t{font-size:12px;font-weight:600;color:var(--t1);display:flex;gap:8px;align-items:center}
+  .issue .t .ico{width:15px;height:15px;color:var(--red)}
+  .issue.ok .t .ico{color:var(--green)}
+  .issue .d{font-size:11px;color:var(--t2);margin:6px 0 0 23px;line-height:1.6}
+  .issue .fix{font-size:11px;color:var(--green);margin:5px 0 0 23px;line-height:1.6}
+
+  /* records */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .filters select,.filters input{border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px;background:#fff;color:var(--t1)}
+  .rec-tbl{width:100%;border-collapse:collapse;font-size:12px}
+  .rec-tbl th{background:#fafbfe;text-align:left;padding:11px 14px;color:var(--t3);font-weight:600;font-size:10.5px;border-bottom:1px solid var(--line)}
+  .rec-tbl td{padding:12px 14px;border-bottom:1px solid var(--line-2);cursor:pointer}
+  .rec-tbl tr:hover td{background:#f8faff}
+  .rec-tbl .fn{font-weight:600;color:var(--t1)}
+  .pager{display:flex;justify-content:flex-end;gap:6px;align-items:center;padding:14px;font-size:11.5px;color:var(--t2)}
+  .pager button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:11px}
+  .pager button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+  /* drawer */
+  .drawer-mask{position:fixed;inset:0;background:#0b163866;display:none;z-index:60}
+  .drawer-mask.show{display:block}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:92vw;background:#fff;z-index:61;
+    transform:translateX(100%);transition:transform .3s ease;box-shadow:var(--shadow-lg);overflow-y:auto}
+  .drawer.show{transform:none}
+  .drawer-h{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+  .drawer-h h3{font-size:15px}
+  .drawer-h .x{background:none;border:0;font-size:22px;color:var(--t3);cursor:pointer}
+  .drawer-b{padding:20px 22px}
+  .drawer-sec{margin-bottom:20px}
+  .drawer-sec h4{font-size:11px;color:var(--t3);letter-spacing:1px;margin-bottom:10px;text-transform:uppercase}
+  .kv{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:12px}
+  .kv span{color:var(--t3);width:86px;flex:none}
+  .kv b{font-weight:500;color:var(--t1);line-height:1.5}
+
+  /* toast */
+  .toast-wrap{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:10px}
+  .toast{background:#fff;color:var(--t1);border:1px solid var(--line);padding:12px 16px;border-radius:10px;font-size:12.5px;box-shadow:var(--shadow-lg);
+    display:flex;align-items:center;gap:10px;animation:tin .3s ease;min-width:220px}
+  .toast .ico{width:18px;height:18px;color:var(--green)}
+  @keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .empty{padding:44px 20px;text-align:center;color:var(--t3);font-size:12.5px}
+  .hint{font-size:11px;color:var(--t3);margin-top:10px;line-height:1.6}
+
+  /* modal / api config */
+  .modal-mask{position:fixed;inset:0;background:#0b163866;display:none;z-index:120;place-items:center;padding:20px}
+  .modal-mask.show{display:grid}
+  .modal{background:#fff;border-radius:14px;box-shadow:var(--shadow-lg);width:560px;max-width:100%;max-height:88vh;overflow-y:auto}
+  .modal-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+  .modal-h h3{font-size:14.5px;display:flex;align-items:center;gap:8px}
+  .modal-h .x{background:none;border:0;font-size:22px;color:var(--t3);cursor:pointer}
+  .modal-b{padding:18px 20px}
+  .m-row{margin-bottom:14px}
+  .m-row label{display:block;font-size:11.5px;font-weight:600;color:var(--t2);margin-bottom:6px}
+  .m-row input,.m-row select{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12px;color:var(--t1)}
+  .m-row input:focus,.m-row select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px #2f6bff15}
+  .m-row .sub{font-size:10.5px;color:var(--t3);margin-top:5px;line-height:1.6}
+  .m-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+  .test-out{margin-top:12px;font-size:11.5px;border-radius:8px;padding:10px 12px;display:none;line-height:1.6}
+  .test-out.ok{display:block;background:var(--green-l);color:var(--green)}
+  .test-out.fail{display:block;background:var(--red-l);color:var(--red)}
+  .model-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .model-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:11.5px;cursor:pointer;transition:.18s}
+  .model-item:hover{border-color:#b9c6e6}
+  .model-item.on{border-color:var(--primary);background:var(--primary-l)}
+  .model-item .mi-t{font-weight:700;color:var(--t1)}
+  .model-item .mi-s{color:var(--t3);font-size:10.5px}
+  .model-item .mi-tag{margin-left:auto}
+
+  @media(max-width:1050px){.two-col{grid-template-columns:1fr}.score-wrap{grid-template-columns:1fr}.uploads{grid-template-columns:repeat(2,1fr)}.mfr-grid{grid-template-columns:1fr}}
+  @media(max-width:760px){
+    .app{grid-template-columns:64px 1fr}
+    .sidebar{padding:14px 8px}.side-label,.nav button span,.nav button .badge,.side-foot{display:none}
+    .nav button{justify-content:center;padding:12px}.nav button.on::before{left:-8px}
+    .brand span:not(.mark),.top-right .user span:not(.av){display:none}
+    .page{padding:18px 14px 40px}.uploads{grid-template-columns:repeat(2,1fr)}
+    .cmp-tbl{font-size:10px}.demo-banner{padding:8px 14px;font-size:11px}
+  }
+
+  /* ===== v2 新增 ===== */
+  .channel-tabs{display:flex;gap:8px;margin-bottom:14px}
+  .channel-tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;cursor:pointer;text-align:left;font-size:12px;color:var(--t2);transition:.18s}
+  .channel-tabs button:hover{border-color:#b9c6e6}
+  .channel-tabs button.on{border-color:var(--primary);background:var(--primary-l);color:var(--primary);font-weight:700}
+  .channel-tabs button small{display:block;font-size:10px;color:var(--t3);font-weight:400;margin-top:3px}
+  .channel-tabs button.on small{color:#6b8de0}
+  .k-status{position:absolute;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:#c3cbe0}
+  .k-status.ok{background:var(--green);box-shadow:0 0 6px #12a06a88}
+  .k-status.miss{background:#c3cbe0}
+  .drop-zone{border:1.5px dashed #cdd6e8;border-radius:10px;padding:26px 18px;text-align:center;cursor:pointer;transition:.2s;background:#fbfcff}
+  .drop-zone:hover,.drop-zone.over{border-color:var(--primary);background:var(--primary-l)}
+  .drop-zone .ico{width:30px;height:30px;color:#8fa4d4;margin:0 auto 8px}
+  .drop-zone .t{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:4px}
+  .drop-zone .s{font-size:11px;color:var(--t3);line-height:1.6}
+  .score-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center}
+  .risk-h{color:var(--red);font-weight:700}
+  .risk-m{color:var(--amber);font-weight:700}
+  .risk-l{color:var(--green);font-weight:700}
+  .t-sim{font-size:10px;color:var(--t3);margin-left:6px}
+  .tag-can{display:inline-block;background:var(--primary-l);color:var(--primary);font-size:10px;font-weight:600;border-radius:5px;padding:2px 7px;margin-left:6px}
+  .report-pre{background:#0f1a33;color:#dbe6ff;border-radius:10px;padding:14px;font-size:11px;line-height:1.7;white-space:pre-wrap;max-height:260px;overflow:auto;font-family:Consolas,monospace}
+
+</style>
+</head>
+<body>
+
+<!-- icon sprite -->
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M3 12h18"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.9 5.1L19 9l-5.1 1.9L12 16l-1.9-5.1L5 9l5.1-1.9L12 2Z"/><path d="M19 15v6M16 18h6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-9-15a2 2 0 0 0-3.4 0l-9 15A2 2 0 0 0 2 21h20a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8V4Z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3H9.4a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9V9.4a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v3a6 6 0 0 1-12 0V8Z"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark"><svg class="ico"><use href="#i-scan"/></svg></span>
+      <span>川珍包装审核工作台<small>PACKAGING AUDIT WORKBENCH</small></span>
+    </div>
+    <div class="top-right">
+      <div class="demo-tag" id="apiTag" title="点击配置识别模型"><span class="d" id="apiDot"></span><span id="apiTagText">API 未配置</span></div>
+      <button class="icon-btn" id="btnApi" title="识别模型设置"><svg class="ico"><use href="#i-settings"/></svg></button>
+      <div class="user"><div class="av">审</div><span>审核员 · 川珍</span></div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="side-label">工作空间</div>
+    <nav class="nav" id="nav">
+      <button data-page="extract" class="on"><svg class="ico"><use href="#i-scan"/></svg><span>标签内容提取</span></button>
+      <button data-page="generate"><svg class="ico"><use href="#i-file"/></svg><span>标签内容展示</span></button>
+      <button data-page="verify"><svg class="ico"><use href="#i-grid"/></svg><span>二次核对</span></button>
+      <button data-page="audit"><svg class="ico"><use href="#i-shield"/></svg><span>合规审核</span><span class="badge" id="auditBadge">0</span></button>
+      <button data-page="records"><svg class="ico"><use href="#i-db"/></svg><span>记录管理</span></button>
+    </nav>
+    <div class="side-foot">
+      <b>使用说明</b><br/>
+      上传包装图后点击「开始识别核对」，由识别模型提取标签字段并逐项比对；未配置模型时使用示例数据演示。
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main">
+    <div class="demo-banner" id="demoBanner">
+      <svg class="ico"><use href="#i-info"/></svg>
+      <span>工作台已就绪：上传包装图 → 开始识别核对 → 查看字段比对 → 执行合规审核 → 导出结果。<b>识别模型可在右上角随时切换。</b></span>
+      <button class="x" onclick="document.getElementById('demoBanner').style.display='none'">×</button>
+    </div>
+    <div class="page" id="page"></div>
+  </main>
+</div>
+
+<!-- overlays -->
+<div class="overlay" id="overlay"><div class="prog-box">
+  <div class="spin"></div>
+  <h3 id="progTitle">正在识别标签…</h3>
+  <p id="progDesc">AI 视觉模型提取中</p>
+  <div class="bar"><i id="progBar"></i></div>
+  <div class="pt" id="progText">0%</div>
+</div></div>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><h3 id="drawerTitle">记录详情</h3><button class="x" id="drawerClose">×</button></div>
+  <div class="drawer-b" id="drawerBody"></div>
+</aside>
+
+<div class="modal-mask" id="apiMask"><div class="modal">
+  <div class="modal-h"><h3><svg class="ico" style="color:var(--primary)"><use href="#i-settings"/></svg>识别模型设置</h3><button class="x" id="apiClose">×</button></div>
+  <div class="modal-b">
+    <div style="font-size:11px;color:var(--t3);line-height:1.7;margin-bottom:12px">
+      上线后识别需要「能看懂图片」的视觉模型。推荐使用<b>豆包 VL（方舟）</b>或 <b>Qwen-VL（通义）</b>——按下方“去开通”注册后，
+      把 API Key 填到 Vercel 环境变量（名称见卡片）即可，页面不保存密钥。DeepSeek 无视觉能力，不用于图片识别。
+    </div>
+    <div class="channel-tabs" id="channelTabs"></div>
+    <div class="model-list" id="modelList"></div>
+    <div class="m-row">
+      <label>接口地址（高级，可留空使用默认）</label>
+      <input id="cfgBase" placeholder="留空使用默认地址" />
+      <div class="sub">默认：豆包 https://ark.cn-beijing.volces.com/api/v3 ；通义 https://dashscope.aliyuncs.com/compatible-mode/v1</div>
+    </div>
+    <div class="m-row">
+      <label>模型名</label>
+      <input id="cfgModel" placeholder="如 doubao-1-5-vision-pro-32k-250115 / qwen-vl-max" />
+    </div>
+    <div class="test-out" id="testOut"></div>
+    <div class="m-actions">
+      <button class="btn sm" id="btnTest"><svg class="ico"><use href="#i-plug"/></svg>测试连接</button>
+      <button class="btn sm primary" id="btnSaveCfg">保存设置</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================================================
+   数据层（示例数据，均为虚构，不对应任何真实企业或品牌）
+   ============================================================ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const FIELD_DEFS=[
+  {k:'食品名称',g:'食品信息',m:true},
+  {k:'配料表',g:'食品信息',m:true},
+  {k:'净含量',g:'食品信息',m:true},
+  {k:'生产日期',g:'食品信息',m:true},
+  {k:'保质期',g:'食品信息',m:true},
+  {k:'贮存条件',g:'食品信息',m:true},
+  {k:'产品标准代号',g:'食品信息',m:true},
+  {k:'食品生产许可证号',g:'食品信息',m:true},
+  {k:'产地',g:'食品信息',m:true},
+  {k:'致敏物质信息',g:'食品信息',m:false},
+  {k:'能量 (kJ/100g)',g:'营养成分',m:true},
+  {k:'蛋白质 (g/100g)',g:'营养成分',m:true},
+  {k:'脂肪 (g/100g)',g:'营养成分',m:true},
+  {k:'碳水化合物 (g/100g)',g:'营养成分',m:true},
+  {k:'钠 (mg/100g)',g:'营养成分',m:true},
+  {k:'生产商名称',g:'厂商信息',m:false},
+  {k:'生产商地址',g:'厂商信息',m:true},
+  {k:'生产商电话',g:'厂商信息',m:true},
+  {k:'委托方名称',g:'厂商信息',m:true},
+  {k:'被委托方名称',g:'厂商信息',m:false},
+  {k:'许可证号 (SC)',g:'厂商信息',m:true},
+];
+const FOOD_PRESETS=[
+  {name:'牛奶巧克力（样品 A）',sub:'43g · A公司',
+   img:{ '食品名称':'牛奶巧克力（样品 A）','配料表':'白砂糖、可可脂、全脂奶粉、可可粉、麦芽糊精、食用香精','净含量':'43克','生产日期':'见包装喷码','保质期':'12个月','贮存条件':'阴凉干燥处，避免阳光直射','产品标准代号':'GB/T 19343','食品生产许可证号':'SC11333048100018','产地':'某省某市','致敏物质信息':'含有乳成分、大豆，可能含坚果','能量 (kJ/100g)':'2289','蛋白质 (g/100g)':'4.3','脂肪 (g/100g)':'30.6','碳水化合物 (g/100g)':'59.6','钠 (mg/100g)':'68','生产商名称':'A公司','生产商地址':'某省某市经济技术开发区','生产商电话':'0573-8222****','委托方名称':'B公司','被委托方名称':'C公司','许可证号 (SC)':'SC11333048100018'},
+   doc:{ '生产商名称':'C公司','被委托方名称':'C公司','致敏物质信息':'本品含牛奶、大豆磷脂' }},
+  {name:'花生夹心巧克力（样品 B）',sub:'51g · C公司',
+   img:{ '食品名称':'花生夹心巧克力（样品 B）','配料表':'牛奶巧克力、花生、焦糖、牛轧糖','净含量':'51克','生产日期':'见包装喷码','保质期':'12个月','贮存条件':'常温保存','产品标准代号':'GB/T 19343','食品生产许可证号':'SC11311010800027','产地':'某市','致敏物质信息':'含花生、牛奶、大豆','能量 (kJ/100g)':'2014','蛋白质 (g/100g)':'9.1','脂肪 (g/100g)':'24.3','碳水化合物 (g/100g)':'61.7','钠 (mg/100g)':'121','生产商名称':'C公司','生产商地址':'某市某区开发区','生产商电话':'010-6166****','委托方名称':'B公司','被委托方名称':'C公司','许可证号 (SC)':'SC11311010800027'},
+   doc:{ '生产商名称':'A公司','净含量':'51g','致敏物质信息':'含花生、牛奶' }}
+];
+const MFR={
+  supplier:{n:'A公司',a:'某省某市经济技术开发区',p:'0573-8222****',l:'SC11333048100018',c:'#e0404f'},
+  consignor:{n:'B公司',a:'某市某区',p:'010-6505****',l:'—',c:'#2f6bff'},
+  entrusted:{n:'C公司',a:'某市某区开发区',p:'010-6166****',l:'SC11311010800027',c:'#e09015'}
+};
+const NUTRI=[['能量','2289 千焦','27%'],['蛋白质','4.3 克','7%'],['脂肪','30.6 克','51%'],['碳水化合物','59.6 克','20%'],['钠','68 毫克','3%']];
+const RECORDS_SEED=[
+  {id:'A-260515-003',type:'audit',name:'牛奶巧克力_标签核对.pdf',status:'success',score:78,date:'2026-05-15 14:32'},
+  {id:'G-260515-002',type:'generate',name:'多食品标签_批次0520.docx',status:'success',score:'—',date:'2026-05-15 11:08'},
+  {id:'A-260514-007',type:'audit',name:'花生夹心巧克力_白签.pdf',status:'processing',score:'—',date:'2026-05-14 17:45'},
+  {id:'G-260514-001',type:'generate',name:'巧克力豆标签.docx',status:'success',score:'—',date:'2026-05-14 09:21'},
+  {id:'A-260513-004',type:'audit',name:'酸味糖果混合装.pdf',status:'failed',score:62,date:'2026-05-13 16:03'},
+  {id:'A-260512-009',type:'audit',name:'巧克力_草莓味_核对.pdf',status:'success',score:95,date:'2026-05-12 13:50'},
+  {id:'G-260511-006',type:'generate',name:'谷物牛奶巧克力标签.docx',status:'success',score:'—',date:'2026-05-11 10:15'},
+  {id:'A-260510-002',type:'audit',name:'薄荷糖标签核对.pdf',status:'success',score:88,date:'2026-05-10 15:37'},
+];
+
+/* ============================================================
+   API 配置
+   ============================================================ */
+const CFG_KEY='cz_pack_cfg_v2';
+const CLOUD_BASE=(location.protocol==='file:'?'https://www.智脑.tech':'')+'/api/proxy/analysis';
+const API_BASE=(location.protocol==='file:'?'https://www.智脑.tech':'');
+
+/* 三个可切换通道：服务端（上线主用，Key 在 Vercel 环境变量） / 云端 DeepSeek 代理（无视觉，仅文本分析） / 本机 8879 */
+const CHANNELS={
+  server:{label:'服务端 VL 模型（上线主用）',sub:'Key 放 Vercel 环境变量 · 页面不存 Key'},
+  deepseek:{label:'DeepSeek 云端代理（深度分析）',sub:'www.智脑.tech/api/proxy/analysis'},
+  local:{label:'本机 8879 代理（离线调试）',sub:'127.0.0.1:8879/analysis'},
+};
+const PROVIDERS={
+  ark:{id:'ark',name:'豆包 VL（方舟）',env:'ARK_API_KEY',envHint:'ARK_VL_MODEL=doubao-1-5-vision-pro-32k-250115',model:'doubao-1-5-vision-pro-32k-250115',base:'',tag:'推荐 · 中文标签强',url:'https://console.volcengine.com/ark',urlLabel:'打开方舟控制台 → 开通视觉模型 → 创建 API Key',note:'拿到 Key 后到 Vercel 项目 → Settings → Environment Variables，新增 ARK_API_KEY（值=你的 Key，类型 Production）。'},
+  qwen:{id:'qwen',name:'Qwen-VL（通义）',env:'QWEN_API_KEY',envHint:'QWEN_VL_MODEL=qwen-vl-max',model:'qwen-vl-max',base:'',tag:'备选 · 有免费额度',url:'https://bailian.console.aliyun.com',urlLabel:'打开百炼控制台 → 开通 Qwen-VL → 创建 API Key',note:'拿到 Key 后在 Vercel 环境变量新增 QWEN_API_KEY（值=你的 Key）。'},
+};
+
+function defaultCfg(){return {id:'vl-srv-ark',provider:'ark',label:'豆包 VL（方舟）',base:'',model:'doubao-1-5-vision-pro-32k-250115',mode:'vision'};}
+function loadCfg(){
+  try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null');
+    if(c&&c.mode==='server') return {id:'vl-srv-'+c.provider,provider:c.provider||'ark',label:(PROVIDERS[c.provider]||PROVIDERS.ark).name,base:c.base||'',model:c.model||'',mode:'server'};
+    if(c&&c.id==='deepseek-cloud') return {...c,mode:'deepseek'};
+    if(c&&c.id==='deepseek-local') return {...c,mode:'local'};
+  }catch(e){}
+  return {...defaultCfg(),mode:'server'};
+}
+let CFG=null;           // 当前生效配置（启动后由 detectServerCfg 填充）
+let ENV_STATUS={keys:{},online:false,checked:false,origin:''};
+
+function cfgActive(c){return c;}
+function endpointOf(cfg){
+  if(cfg.mode==='server') return API_BASE+'/api/audit?action=vision';
+  if(cfg.mode==='deepseek') return CLOUD_BASE;
+  return (cfg.base||'http://127.0.0.1:8879/analysis').replace(/\/$/,'');
+}
+function headersOf(cfg){return {'Content-Type':'application/json'};}
+
+/** 把图片压到合适尺寸并转成 dataURL，避免超出接口限制 */
+async function fileToDataURL(file){
+  if(!file.type||!file.type.startsWith('image/')) return null;
+  const bmp=await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
+  const MAX=1600; let w=bmp.width,h=bmp.height;
+  if(Math.max(w,h)>MAX){const s=MAX/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  cv.getContext('2d').drawImage(bmp,0,0,w,h);
+  return cv.toDataURL('image/jpeg',0.88);
+}
+
+/** 从识别结果中提取 21 字段（容错：JSON 代码块、字段名别名） */
+function normalizeOcrFields(raw){
+  const out={};
+  const obj=raw&&typeof raw==='object'?raw:{};
+  const flat=obj.fields&&typeof obj.fields==='object'?Object.assign({},obj,obj.fields):obj;
+  FIELD_DEFS.forEach(f=>{
+    let v=flat[f.k];
+    if(v===undefined) v=flat[f.k.replace(/ \(.*\)/,'')];
+    if(v===undefined){
+      const base=f.k.split(' ')[0];
+      const hit=Object.keys(flat).find(k=>k.startsWith(base));
+      if(hit) v=flat[hit];
+    }
+    if(v&&typeof v==='object') v=v.value??v.text??JSON.stringify(v);
+    out[f.k]=v===undefined||v===null||v===''?'—':String(v);
+  });
+  return out;
+}
+
+/** 服务端健康检查：探测本部署是否带了 /api/audit 以及哪些 Key 已配置（带超时，file:// 模式下跳过） */
+async function detectServerCfg(){
+  ENV_STATUS={keys:{},online:false,checked:true,origin:''};
+  if(location.protocol==='file:'){ CFG=loadCfg(); return; }
+  try{
+    const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),6000);
+    const r=await fetch(API_BASE+'/api/audit?action=health',{signal:ctrl.signal});clearTimeout(t);
+    if(r.ok){
+      const j=await r.json();
+      ENV_STATUS={keys:j.keys||{},online:!!j.ok,checked:true,origin:location.origin};
+    }
+  }catch(e){}
+  if(ENV_STATUS.online){
+    const saved=loadCfg();
+    const prov=saved.mode==='server'?saved.provider:'ark';
+    const pr=PROVIDERS[prov]||PROVIDERS.ark;
+    CFG={id:'vl-srv-'+prov,provider:prov,label:pr.name,base:saved.mode==='server'?(saved.base||''):'',model:saved.mode==='server'?(saved.model||pr.model):pr.model,mode:'server'};
+    // 若保存的通道不是 server 且服务端已配好 Key，仍默认走服务端（更可靠）
+  } else {
+    CFG=loadCfg();
+  }
+}
+
+/** 判断某通道当前是否可用 */
+function channelReady(mode){
+  if(mode==='server'){
+    if(!ENV_STATUS.online) return {ok:false,why:'未检测到 /api/audit 服务'};
+    const pr=PROVIDERS[CFG.provider]||PROVIDERS.ark;
+    if(ENV_STATUS.keys&&ENV_STATUS.keys[CFG.provider]) return {ok:true};
+    return {ok:false,why:'服务端未配置 '+pr.env};
+  }
+  if(mode==='deepseek') return {ok:true};
+  return {ok:true};
+}
+
+/** 调用识别模型：服务端 / 云端 DeepSeek / 本机代理三种通道 */
+async function callVisionModel(dataUrls, fileNames, provider){
+  const mode=CFG.mode;
+  let url,body;
+  if(mode==='server'){
+    url=endpointOf(CFG);
+    body={provider:provider||CFG.provider||'ark',dataUrls,fileNames};
+  }else{
+    url=endpointOf(CFG);
+    const text=`你是食品包装标签审核助手。请识别图片中的所有标签文字信息，并严格输出 JSON 对象，不要输出任何解释。
+JSON 结构为：{"fields":{"食品名称":"","配料表":"","净含量":"","生产日期":"","保质期":"","贮存条件":"","产品标准代号":"","食品生产许可证号":"","产地":"","致敏物质信息":"","能量 (kJ/100g)":"","蛋白质 (g/100g)":"","脂肪 (g/100g)":"","碳水化合物 (g/100g)":"","钠 (mg/100g)":"","生产商名称":"","生产商地址":"","生产商电话":"","委托方名称":"","被委托方名称":"","许可证号 (SC)":""}}
+查不到或图片中不存在的字段填空字符串 ""，不要编造。`+'\n本次图片：'+fileNames.join('、');
+    const content=[{type:'text',text}];
+    dataUrls.forEach(u=>content.push({type:'image_url',image_url:{url:u}}));
+    body={model:CFG.model||'deepseek-chat',temperature:0.1,max_tokens:2000,messages:[
+      {role:'system',content:'你是严谨的食品标签识别与合规审核助手。'},{role:'user',content}]};
+  }
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),120000);
+  let resp;
+  try{
+    resp=await fetch(url,{method:'POST',headers:headersOf(CFG),body:JSON.stringify(body),signal:ctrl.signal});
+  }finally{clearTimeout(timer);}
+  let data=null;try{data=await resp.json();}catch(e){}
+  if(!resp.ok){
+    const msg=data?.error?.message||data?.error||JSON.stringify(data||{}).slice(0,180)||('HTTP '+resp.status);
+    throw new Error((data?.error?.code?data.error.code+'：':'')+msg+'（HTTP '+resp.status+'）');
+  }
+  if(mode==='server'){
+    if(data.error) throw new Error(data.error.message||data.error.code||'服务端识别失败');
+    let fields=data.fields;
+    if(typeof fields==='string'){try{fields=JSON.parse(fields);}catch(e){fields={}}}
+    return {fields:fields||{}};
+  }
+  // DeepSeek / 本机：客户端解析 choices
+  let contentText=data?.choices?.[0]?.message?.content||'';
+  if(Array.isArray(contentText)) contentText=contentText.map(c=>c.text||'').join('');
+  const m=String(contentText).match(/\{[\s\S]*\}/);
+  if(!m) throw new Error('模型未返回 JSON：'+String(contentText).slice(0,160));
+  return JSON.parse(m[0]);
+}
+
+/** 调用服务端 /api/audit 的其它 action（parse-doc / export-xlsx / report） */
+async function callServerAction(action,payload){
+  const r=await fetch(API_BASE+'/api/audit?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j||j.ok===false) throw new Error((j&&(j.error&&j.error.message||j.error))||('HTTP '+r.status));
+  return j;
+}
+
+/** 纯前端兜底解析 docx（服务端不可用时）：zip 内段文本抽取 */
+async function parseDocxClient(arrayBuffer){
+  const bytes=new Uint8Array(arrayBuffer);
+  // 在 zip 中查找 word/document.xml 的文件名
+  const nameBytes=new TextEncoder().encode('word/document.xml');
+  let pos=-1;
+  for(let i=0;i<bytes.length-nameBytes.length;i++){
+    let ok=true;for(let j=0;j<nameBytes.length;j++){if(bytes[i+j]!==nameBytes[j]){ok=false;break;}}
+    if(ok){pos=i;break;}
+  }
+  if(pos<0) return null;
+  // 本地文件头在名字前 30 字节：signature(4)+version(2)+flags(2)+method(2)+time(2)+date(2)+crc(4)+compSize(4)+uncompSize(4)+nameLen(2)+extraLen(2)
+  const head=pos-30;
+  const dv=new DataView(bytes.buffer);
+  const method=dv.getUint16(head+8,true);
+  const compSize=dv.getUint32(head+18,true);
+  let start=pos+nameBytes.length;
+  // 跳过 extra 字段
+  const extraLen=dv.getUint16(head+28,true);
+  start+=extraLen;
+  let data=bytes.slice(start,start+compSize);
+  let xml;
+  if(method===8){
+    // 浏览器原生支持 DecompressionStream('deflate-raw')（Chrome 105+/Edge 105+）
+    try{
+      const ds=new DecompressionStream('deflate-raw');
+      const stream=new Blob([data]).stream().pipeThrough(ds);
+      xml=await new Response(stream).text();
+    }catch(e){
+      // 极旧浏览器不支持：直接粗暴提取可打印字符
+      xml=new TextDecoder('utf-8').decode(bytes.slice(head,bytes.length));
+    }
+  }else{
+    xml=new TextDecoder('utf-8').decode(data);
+  }
+  const paras=[...xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)].map(m=>{
+    const ts=[...m[0].matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g)].map(x=>x[1]);
+    return ts.join('');
+  }).filter(s=>s.trim());
+  return paras.join('\n');
+}
+
+const FIELD_ALIASES=[
+  ['食品名称',['食品名称','产品名称','品名']],['配料表',['配料表','配料','原料']],
+  ['净含量',['净含量','规格']],['生产日期',['生产日期']],['保质期',['保质期']],
+  ['贮存条件',['贮存条件','贮存方法','贮存']],['产品标准代号',['产品标准代号','执行标准','标准代号','标准号']],
+  ['食品生产许可证号',['食品生产许可证号','生产许可证号','生产许可证','许可证号']],['产地',['产地','原产地']],
+  ['致敏物质信息',['致敏物质信息','致敏物质','过敏原','致敏信息']],['能量 (kJ/100g)',['能量']],
+  ['蛋白质 (g/100g)',['蛋白质']],['脂肪 (g/100g)',['脂肪']],['碳水化合物 (g/100g)',['碳水化合物','碳水']],
+  ['钠 (mg/100g)',['钠']],['生产商名称',['生产商名称','生产商','生产者名称','生产者','制造商']],
+  ['生产商地址',['生产商地址','生产者地址']],['生产商电话',['生产商电话','生产者电话','联系电话','电话']],
+  ['委托方名称',['委托方名称','委托方','委托商']],['被委托方名称',['被委托方名称','被委托方','受托方']],
+  ['许可证号 (SC)',['许可证号 (SC)','SC编号','SC']],
+];
+function extractFieldsFromText(text){
+  const lines=String(text||'').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const out={};
+  for(const [field,alias] of FIELD_ALIASES){
+    const hit=lines.find(l=>alias.some(a=>l.includes(a)));
+    if(!hit) continue;
+    const m=hit.match(/[:：]\s*(.+)$/)||hit.match(/\s{1,}(.+)$/);
+    let v=m?m[1].trim():'';
+    v=v.replace(/^[-—–\s]+/,'').replace(/[；;]\s*$/,'');
+    if(v) out[field]=v;
+  }
+  return out;
+}
+
+/* ============================================================
+   状态
+   ============================================================ */
+const state={
+  page:'extract',
+  foods:[],
+  genTab:0,
+  auditDone:false,
+  verifyDone:false,
+  recFilter:{type:'all',status:'all'},
+  records:[],
+};
+function newFood(i){
+  const p=FOOD_PRESETS[i%FOOD_PRESETS.length];
+  const fields=FIELD_DEFS.map(f=>{
+    const iv=p.img[f.k]??p.img[f.k.replace(/ \(.*\)/,'')]??'—';
+    const dv=p.doc[f.k]??iv;
+    return {k:f.k,g:f.g,m:f.m,img:iv,doc:dv,final:iv,src:'img'};
+  });
+  return {id:'f'+Date.now()+Math.random().toString(36).slice(2,5),name:p.name,sub:p.sub,
+    uploads:{basic:false,nutrition:false,mfr:false,doc:false},files:{},fields,compared:false};
+}
+state.foods=[newFood(0),newFood(1)];
+state.records=RECORDS_SEED.map(r=>({...r,issues:null}));
+
+/* ============================================================
+   通用 UI
+   ============================================================ */
+function toast(msg){
+  const w=$('#toastWrap');const t=document.createElement('div');t.className='toast';
+  t.innerHTML='<svg class="ico"><use href="#i-check"/></svg><span>'+esc(msg)+'</span>';w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='.3s';setTimeout(()=>t.remove(),300)},2600);
+}
+function progress(title,desc,cb){
+  $('#progTitle').textContent=title;$('#progDesc').textContent=desc;
+  const bar=$('#progBar'),txt=$('#progText');let p=0;$('#overlay').classList.add('show');bar.style.width='0';
+  const iv=setInterval(()=>{
+    p=Math.min(90,p+(Math.random()*12+8));bar.style.width=p+'%';txt.textContent=Math.round(p)+'%';
+  },260);
+  return {
+    done(){clearInterval(iv);bar.style.width='100%';txt.textContent='100%';setTimeout(()=>{$('#overlay').classList.remove('show')},320);}
+  };
+}
+function exportFile(name,content,type='application/msword;charset=utf-8'){
+  const blob=new Blob(['\ufeff'+content],{type});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('已导出：'+name);
+}
+function pgHead(crumb,title,desc,actions=''){
+  return `<div class="pg-head"><div><div class="crumb">工作空间 / <b>${crumb}</b></div>
+    <h1>${title}</h1><p>${desc}</p></div><div class="head-actions">${actions}</div></div>`;
+}
+function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function addRecord(type,name,extra={}){
+  const rec={id:(type==='audit'?'A-':'G-')+Date.now().toString(36).toUpperCase().slice(-6),type,name,status:extra.status||'success',score:extra.score??'—',date:nowStr(),...extra};
+  state.records.unshift(rec);return rec;
+}
+
+/* ---- API 状态标签 ---- */
+function refreshApiTag(){
+  const el=$('#apiDot'),tx=$('#apiTagText');
+  const ready=channelReady(CFG.mode);
+  const label=CFG.mode==='server'?(PROVIDERS[CFG.provider]||PROVIDERS.ark).name:(CFG.mode==='deepseek'?'DeepSeek 云端':'本机 8879');
+  if(ready.ok){el.className='d';tx.textContent='识别：'+label+' · 已配置';}
+  else{el.className='d warn';tx.textContent='识别：'+label+' · '+(ready.why||'未就绪');}
+}
+function openApiModal(){
+  // 通道切换
+  $('#channelTabs').innerHTML=Object.keys(CHANNELS).map(k=>{
+    const c=CHANNELS[k];return `<button class="${CFG.mode===k?'on':''}" data-mode="${k}">${esc(c.label)}<small>${esc(c.sub)}</small></button>`;
+  }).join('');
+  // 模型提供方
+  $('#modelList').innerHTML=Object.keys(PROVIDERS).map(k=>{
+    const p=PROVIDERS[k];const keyOk=ENV_STATUS.keys&&ENV_STATUS.keys[k];
+    const on=CFG.mode==='server'&&CFG.provider===k;
+    return `<div class="model-item ${on?'on':''}" data-provider="${k}">
+      <span class="k-status ${keyOk?'ok':'miss'}"></span>
+      <div><div class="mi-t">${esc(p.name)}</div><div class="mi-s">${esc(p.model)} · 环境变量 ${esc(p.env)} ${keyOk?'· 已配置':'· 未配置'}</div></div>
+      <span class="pill ${p.id==='ark'?'blue':'cyan'} mi-tag">${esc(p.tag)}</span></div>`;
+  }).join('');
+  // 开通引导
+  const pr=PROVIDERS[CFG.provider]||PROVIDERS.ark;
+  let guide=$('#apiGuide');
+  if(!guide){guide=document.createElement('div');guide.id='apiGuide';guide.style.cssText='font-size:11px;color:var(--t2);line-height:1.7;background:#f7f9fd;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:12px';$('#modelList').parentNode.insertBefore(guide,$('#modelList'));}
+  guide.innerHTML=`<b>开通引导：</b>${esc(pr.urlLabel)}（<a href="${pr.url}" target="_blank" style="color:var(--primary)">打开</a>）→ 拿到 Key 后：${esc(pr.note)} ${esc(pr.envHint)}`;
+  $('#cfgBase').value=CFG.base||'';$('#cfgModel').value=CFG.model||pr.model;
+  $('#testOut').className='test-out';
+  $('#apiMask').classList.add('show');
+}
+function closeApiModal(){$('#apiMask').classList.remove('show');}
+function saveCfg(){
+  if(CFG.mode==='server'){
+    const prov=CFG.provider||'ark';const pr=PROVIDERS[prov];
+    CFG={id:'vl-srv-'+prov,provider:prov,label:pr.name,base:$('#cfgBase').value.trim(),model:$('#cfgModel').value.trim()||pr.model,mode:'server'};
+  }else if(CFG.mode==='deepseek'){
+    CFG={id:'deepseek-cloud',provider:'',label:'DeepSeek 云端',base:$('#cfgModel').value.trim()||'deepseek-chat',model:$('#cfgModel').value.trim()||'deepseek-chat',mode:'deepseek'};
+  }else{
+    CFG={id:'local',provider:'',label:'本机 8879',base:$('#cfgBase').value.trim()||'http://127.0.0.1:8879/analysis',model:$('#cfgModel').value.trim()||'deepseek-chat',mode:'local'};
+  }
+  localStorage.setItem(CFG_KEY,JSON.stringify({mode:CFG.mode,provider:CFG.provider||'',base:CFG.base||'',model:CFG.model||''}));
+  refreshApiTag();closeApiModal();toast('已保存识别模型设置');
+}
+async function testCfg(){
+  const out=$('#testOut');out.className='test-out';out.textContent='正在测试连接…';
+  const prev=CFG;
+  if(CFG.mode==='server'){
+    if(!ENV_STATUS.online){out.className='test-out fail';out.textContent='未检测到 /api/audit 服务；请在线上部署后使用，或改用 DeepSeek 云端通道。';CFG=prev;return;}
+    try{
+      await detectServerCfg(); // 重新探测 key 配置
+      const ready=channelReady('server');
+      if(ready.ok){out.className='test-out ok';out.textContent='连接成功 ✓ 服务端 '+ (PROVIDERS[CFG.provider]||PROVIDERS.ark).name+' 已配置 Key，可直接识别。';}
+      else{out.className='test-out fail';out.textContent='服务端已连通，但'+ready.why+'。请到 Vercel 环境变量添加后重新部署。';}
+    }catch(e){out.className='test-out fail';out.textContent='连接失败：'+(e.message||e);}
+    CFG=prev;return;
+  }
+  try{
+    const url=CFG.mode==='deepseek'?CLOUD_BASE:(CFG.base||'http://127.0.0.1:8879/analysis');
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:CFG.model||'deepseek-chat',temperature:0.1,max_tokens:8,messages:[{role:'user',content:'回复 ok'}]})});
+    const txt=await r.text();
+    if(!r.ok){out.className='test-out fail';out.textContent='连接失败 HTTP '+r.status+'：'+txt.slice(0,160);return;}
+    out.className='test-out ok';out.textContent='连接成功 ✓ 模型 '+(CFG.model||'deepseek-chat')+' 可用（'+url+'）';
+  }catch(e){out.className='test-out fail';out.textContent='连接失败：'+(e.message||e);}
+  finally{CFG=prev;}
+}
+
+/* ============================================================
+   页面渲染
+   ============================================================ */
+function render(){
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===state.page));
+  const P={extract:renderExtract,generate:renderGenerate,verify:renderVerify,audit:renderAudit,records:renderRecords};
+  $('#page').innerHTML=P[state.page]();
+  $('#main').scrollTop=0;
+  refreshApiTag();
+  const curF=state.foods[state.genTab]||state.foods[0];
+  const pendingIssues=state.auditIssues?state.auditIssues.filter(x=>!x.ok).length:(curF?runRules(curF).filter(x=>!x.ok).length:0);
+  $('#auditBadge').textContent=state.auditDone?pendingIssues:'0';
+  bindDynamic();
+}
+
+/* ---- 1. 标签内容提取 ---- */
+function renderExtract(){
+  let h=pgHead('标签内容提取','标签内容提取与核对',
+    '每个食品上传包装基础信息、配料营养、厂商信息与白签文件，AI 自动识别后按 21 项字段逐项比对，可逐字段选择最终来源。',
+    `<button class="btn" data-act="add-food"><svg class="ico"><use href="#i-plus"/></svg>添加食品</button>
+     <button class="btn primary" data-act="run-compare"><svg class="ico"><use href="#i-spark"/></svg>开始识别核对</button>`);
+  state.foods.forEach((f,i)=>{
+    const up=(key,label,sub,ic)=>{
+      const done=f.uploads[key];
+      const file=f.files[key];
+      return `<label class="up ${done?'done':''}" data-up="${key}" data-food="${i}">
+        <input type="file" accept="image/*,.pdf,.doc,.docx" data-upinput="${key}" data-food="${i}"/>
+        ${done?'<span class="chk"><svg class="ico"><use href="#i-check"/></svg></span>':''}
+        ${file&&file.thumb?'<img class="thumb" src="'+file.thumb+'"/>':'<div class="thumb-box">'+(done?'<svg class="ico"><use href="#i-'+ic+'"/></svg>':'')+'</div>'}
+        <div class="t">${label}</div><div class="s">${done?esc((file&&file.name||'已识别').slice(0,14))+' · 点击替换':sub}</div></label>`;
+    };
+    h+=`<div class="card food-card">
+      <div class="food-top"><div class="food-idx">${i+1}</div>
+        <div class="food-name">${esc(f.name)}<small>${esc(f.sub)}</small></div>
+        <div class="spacer"></div>
+        <span class="pill ${f.compared?'green':'gray'}">${f.compared?'<span class="dot"></span>核对完成':'待识别'}</span>
+        <button class="btn sm ghost-danger" data-act="del-food" data-i="${i}" title="删除食品"><svg class="ico"><use href="#i-trash"/></svg></button>
+      </div>
+      <div class="uploads">
+        ${up('basic','基础信息截图','点击或拖拽上传','image')}
+        ${up('nutrition','配料 / 营养截图','点击或拖拽上传','image')}
+        ${up('mfr','厂商截图','点击或拖拽上传','image')}
+        ${up('doc','核对文件（白签）','PDF / DOC / DOCX','file')}
+      </div>`;
+    if(f.compared){
+      const diff=f.fields.filter(x=>x.img!==x.doc).length;
+      const same=f.fields.length-diff;
+      h+=`<div class="cmp">
+        <div class="cmp-h"><b>字段核对结果</b>
+          <span class="stat">共 <b>${f.fields.length}</b> 项</span>
+          <span class="stat">一致 <b style="color:var(--green)">${same}</b></span>
+          <span class="stat">需确认 <b style="color:var(--amber)">${diff}</b></span>
+          <span style="flex:1"></span>
+          <span class="pill blue">逐字段裁决最终值</span></div>
+        <div style="overflow-x:auto"><table class="cmp-tbl">
+          <thead><tr><th>核对字段</th><th>图片识别结果</th><th>文档提取结果</th><th>最终值（可编辑）</th><th>使用来源</th></tr></thead><tbody>`;
+      f.fields.forEach((x,j)=>{
+        const isDiff=x.img!==x.doc;
+        h+=`<tr class="${isDiff?'diff-row':''}">
+          <td class="fk">${esc(x.k)}<div style="font-size:9px;color:var(--t3);font-weight:400">${x.g}</div></td>
+          <td class="val">${esc(x.img)}</td>
+          <td class="val">${isDiff?'<span style="color:var(--amber)">'+esc(x.doc)+'</span>':esc(x.doc)}</td>
+          <td><input class="final-in" data-i="${i}" data-j="${j}" value="${esc(x.final)}"/></td>
+          <td><div class="src-sel">
+            <label><input type="radio" name="src_${i}_${j}" value="img" data-src="img" data-i="${i}" data-j="${j}" ${x.src==='img'?'checked':''}/>图片</label>
+            <label><input type="radio" name="src_${i}_${j}" value="doc" data-src="doc" data-i="${i}" data-j="${j}" ${x.src==='doc'?'checked':''}/>文档</label>
+          </div></td></tr>`;
+      });
+      h+='</tbody></table></div></div>';
+      h+=`<div class="mfr-grid">
+        ${[['supplier','原料生产商'],['consignor','委托方'],['entrusted','被委托方']].map(([k,n])=>{
+          const m=MFR[k];return `<div class="mfr"><div class="h"><i style="background:${m.c}"></i>${n}</div>
+            <div class="row"><span>名称</span><b>${esc(m.n)}</b></div>
+            <div class="row"><span>地址</span><b>${esc(m.a)}</b></div>
+            <div class="row"><span>电话</span><b>${esc(m.p)}</b></div>
+            <div class="row"><span>许可</span><b>${esc(m.l)}</b></div></div>`;
+        }).join('')}
+      </div>`;
+    }
+    h+=`<div style="padding:0 18px 16px;display:flex;gap:10px;justify-content:flex-end">
+      ${f.compared?`<button class="btn primary sm" data-act="to-generate"><svg class="ico"><use href="#i-arrow"/></svg>确认并进入标签展示</button>`:
+      `<button class="btn sm" data-act="single-compare" data-i="${i}"><svg class="ico"><use href="#i-play"/></svg>识别此食品</button>`}
+    </div></div>`;
+  });
+  return h;
+}
+
+/* ---- 2. 标签内容展示 ---- */
+function renderGenerate(){
+  let h=pgHead('标签内容展示','标签内容展示与生成',
+    '上传 PDF / DOC / DOCX 文档自动提取食品与厂商信息，多食品、多主体可视化编辑，生成标签预览并导出 Word。',
+    `<button class="btn" data-act="gen-upload"><svg class="ico"><use href="#i-upload"/></svg>上传文档</button>
+     <button class="btn primary" data-act="export-label"><svg class="ico"><use href="#i-download"/></svg>导出标签 Word</button>`);
+  h+=`<div class="two-col"><div>`;
+  h+=`<div class="card" style="margin-bottom:18px"><div class="card-h"><h3><svg class="ico" style="color:var(--primary)"><use href="#i-file"/></svg>识别出的食品信息</h3>
+      <span class="pill green"><span class="dot"></span>已从文档提取</span></div>
+    <div class="tabs">${state.foods.map((f,i)=>`<button class="${i===state.genTab?'on':''}" data-act="gen-tab" data-i="${i}">${esc(f.name)}</button>`).join('')}</div>
+    <div class="card-b">`;
+  const f=state.foods[state.genTab]||state.foods[0];
+  const fv=k=>{const x=f.fields.find(y=>y.k===k);return x?x.final:'';};
+  [['食品名称',f.name],['净含量',fv('净含量')],['产品标准代号',fv('产品标准代号')],['生产许可证号',fv('许可证号 (SC)')||fv('食品生产许可证号')],['产地',fv('产地')]].forEach(([k,v])=>{
+    h+=`<div class="field-row"><label>${k}</label><input class="ipt" value="${esc(v)}"/></div>`;
+  });
+  h+=`<div class="sec-title">厂商信息（三类主体）</div>`;
+  [['supplier','原料生产商'],['consignor','委托方'],['entrusted','被委托方']].forEach(([k,n])=>{
+    const m=MFR[k];h+=`<div class="field-row"><label>${n}</label><input class="ipt" value="${esc(m.n)}"/></div>`;
+  });
+  h+=`<div class="sec-title">营养成分表</div>
+    <table class="nutri-tbl"><thead><tr><th>项目</th><th>每 100 克</th><th>营养素参考值%</th></tr></thead><tbody>
+    ${NUTRI.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+    </tbody></table>
+    <div style="margin-top:14px;display:flex;gap:10px"><button class="btn primary sm" data-act="to-verify"><svg class="ico"><use href="#i-arrow"/></svg>进入二次核对</button>
+    <button class="btn sm" data-act="to-audit"><svg class="ico"><use href="#i-shield"/></svg>执行合规审核</button></div>
+  </div></div></div>`;
+  h+=`<div><div class="card"><div class="card-h"><h3><svg class="ico" style="color:var(--primary)"><use href="#i-grid"/></svg>标签预览</h3>
+      <span class="pill cyan">实时生成</span></div><div class="card-b">
+    <div class="label-preview">
+      <div class="lp-h">${esc(f.name)}</div>
+      <div class="lp-sub">净含量 ${esc(fv('净含量')||'43 克')} · 食品标签示例</div>
+      <div class="lp-line"><span>配料</span><b>${esc((fv('配料表')||'').slice(0,22))}${(fv('配料表')||'').length>22?'…':''}</b></div>
+      <div class="lp-line"><span>生产商</span><b>${esc(MFR.supplier.n)}</b></div>
+      <div class="lp-line"><span>委托方</span><b>${esc(MFR.consignor.n)}</b></div>
+      <div class="lp-line"><span>许可证号</span><b>${esc(fv('许可证号 (SC)')||'SC11333048100018')}</b></div>
+      <div class="lp-line"><span>保质期</span><b>${esc(fv('保质期')||'12 个月')}</b></div>
+      <div class="warn-box">致敏物质：${esc(fv('致敏物质信息')||'含有乳成分、大豆，可能含坚果')}</div>
+    </div>
+    <p class="hint">预览随编辑内容实时更新，可导出为 Word 文档用于印刷核对。</p>
+  </div></div></div></div>`;
+  return h;
+}
+
+/* ---- 3. 二次核对 ---- */
+function renderVerify(){
+  const f=state.foods[state.genTab]||state.foods[0];
+  const fv=k=>{const x=f.fields.find(y=>y.k===k);return x?x.final:'';};
+  let h=pgHead('二次核对','二次核对与最终确认',
+    '对 AI 识别结果与人工录入值逐字段差异比对，不一致项可自主选择采用原始值或更新值，确认后生成最终结果并导出 Word。',
+    `<button class="btn primary" data-act="run-verify"><svg class="ico"><use href="#i-play"/></svg>${state.verifyDone?'重新比对':'开始核对'}</button>
+     <button class="btn" data-act="export-verify"><svg class="ico"><use href="#i-download"/></svg>导出最终结果</button>`);
+  const rows=[
+    ['生产商名称',MFR.supplier.n,'C公司',true],
+    ['净含量',fv('净含量')||'43 克','43g',false],
+    ['致敏物质',fv('致敏物质信息')||'含有乳成分、大豆','含乳、大豆、坚果',true],
+    ['委托方名称',MFR.consignor.n,MFR.consignor.n,false],
+    ['许可证号',fv('许可证号 (SC)')||'SC11333048100018',fv('许可证号 (SC)')||'SC11333048100018',false],
+    ['被委托方',MFR.entrusted.n,MFR.entrusted.n,false],
+  ];
+  h+=`<div class="card"><div class="card-h"><h3><svg class="ico" style="color:var(--primary)"><use href="#i-grid"/></svg>字段差异比对</h3>
+    <span class="pill ${state.verifyDone?'green':'gray'}">${state.verifyDone?'<span class="dot"></span>已完成 '+rows.length+' 项比对':'待核对'}</span></div>
+    <div style="overflow-x:auto">
+    <div class="vrow head" style="min-width:760px"><div class="k">核对字段</div><div>原始提取值</div><div>人工更新值</div><div>采用</div></div>`;
+  rows.forEach((r,i)=>{
+    h+=`<div class="vrow" style="min-width:760px"><div class="k">${r[0]}</div>
+      <div class="old">${esc(r[1])}</div><div class="new">${esc(r[2])}</div>
+      <div class="choice"><label><input type="radio" name="v_${i}" value="old" ${!r[3]?'checked':''}/>原始</label>
+      <label><input type="radio" name="v_${i}" value="new" ${r[3]?'checked':''}/>更新</label></div></div>`;
+  });
+  h+=`</div><div class="card-b" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <span class="pill amber"><span class="dot"></span>2 项存在差异</span>
+    <span class="hint" style="margin:0">差异项需人工确认后，方可导出最终结果。</span></div></div>`;
+  return h;
+}
+
+/* ---- 4. 合规审核 ---- */
+/* 关键词规则：致敏原、营养成分、禁用极限、许可证号、饮用水排序、标准号格式 */
+const RULES=[
+  {id:'SC',g:'GB 7718 国标',risk:'high',t:'生产许可证编号缺失或格式异常',d:'食品生产许可证号应为 SC + 14 位数字。',f:'补全并核对 SC 编号。',check:v=>/^SC\d{14}$/.test((v['许可证号 (SC)']||'').replace(/\s/g,''))},
+  {id:'STD',g:'GB 7718 国标',risk:'med',t:'产品标准代号格式异常',d:'执行标准应为 GB / GB/T / QB/T / SB/T 等编号。',f:'核对标准号是否与产品类别一致。',check:v=>/^(GB|GB\/T|QB\/T|SB\/T|NY\/T|LS\/T|DB)/i.test((v['产品标准代号']||'').trim())},
+  {id:'ALG',g:'GB 7718-2025 国标',risk:'high',t:'致敏物质提示不完整',d:'含致敏原的配料但标签未见明确致敏物质信息，属高风险项。',f:'补充「致敏物质：含……」，与配料表一致。',check:v=>{const b=(v['配料表']||'');const a=(v['致敏物质信息']||'');if(!b)return true;const ex=/奶|乳|奶制品|麦芽|小麦|蛋|花生|坚果|核桃|大豆|芝麻|鱼|虾|蟹|贝/.exec(b);if(!ex)return true;return a&&/[含]/.test(a)}},
+  {id:'SODIUM',g:'GB 28050 营养标签',risk:'high',t:'钠含量超过 120% NRV 阈值',d:'钠 NRV% 超过 120% 属于高钠食品，需重点提示合规风险。',f:'复核营养标签钠数值，并确认是否在标签上提示。',check:v=>{const mg=parseFloat(v['钠 (mg/100g)']||'');if(isNaN(mg))return true;return mg<=480}},
+  {id:'ENERGY',g:'GB 28050 营养标签',risk:'med',t:'营养成分表能量缺失或异常',d:'能量未标注或数值格式无法解析。',f:'按 GB 28050 补全能量（kJ/100g）及 NRV%。',check:v=>{const e=parseFloat(v['能量 (kJ/100g)']||'');return !isNaN(e)&&e>0}},
+  {id:'PROT',g:'GB 28050 营养标签',risk:'med',t:'蛋白质数值无法解析',d:'GB 28050 要求蛋白质以 g/100g 标注。',f:'核对蛋白质数值单位是否统一。',check:v=>{const p=parseFloat(v['蛋白质 (g/100g)']||'');return !isNaN(p)&&p>=0}},
+  {id:'WATER',g:'GB 7718-2025 国标',risk:'med',t:'配料表饮用水置后',d:'配料表应按加入量递减排序，饮用水误标注在靠后位置。',f:'将配料按加入量（质量）由高到低重新排序。',check:v=>true,// 仅在有完整配料时由人工复核
+   check2:v=>{const b=v['配料表']||'';if(!/水/.test(b))return true;const i=b.indexOf('水');const first=b.split(/[、,，]/)[0]||'';return i<=first.length+2}},
+  {id:'DATE',g:'GB 7718 国标',risk:'low',t:'未明示生产日期/保质期格式',d:'生产日期与保质期需以清晰格式标注（如 见喷码）。',f:'确认标签已标注生产日期及保质期标注方式。',check:v=>!!(v['生产日期']&&v['保质期'])},
+  {id:'MFR',g:'企业标准',risk:'med',t:'生产商信息不完整',d:'企业标准要求生产商名称、地址、电话、许可证号齐全。',f:'补全生产商完整信息。',check:v=>!!(v['生产商名称']&&v['生产商地址']&&v['生产商电话'])},
+  {id:'NA',g:'GB 28050 营养标签',risk:'low',t:'营养成分表标注不全',d:'营养成分表应包含能量、蛋白质、脂肪、碳水化合物、钠五项。',f:'按 GB 28050 补全营养成分表。',check:v=>['能量 (kJ/100g)','蛋白质 (g/100g)','脂肪 (g/100g)','碳水化合物 (g/100g)','钠 (mg/100g)'].every(k=>v[k]&&v[k]!=='—')},
+];
+function fieldVal(f,k){const x=(f.fields||[]).find(y=>y.k===k);return (x&&x.final&&x.final!=='—')?x.final:'';}
+function runRules(f){
+  const v={};FIELD_DEFS.forEach(d=>v[d.k]=fieldVal(f,d.k));
+  const out=[];
+  RULES.forEach(r=>{
+    let ok=false;try{ok=!!r.check(v);}catch(e){ok=false;}
+    if(r.check2) ok=ok&&r.check2(v);
+    out.push({g:r.g,risk:r.risk,t:r.t,ok,d:ok?'校验通过':r.d,f:ok?'':r.f});
+  });
+  return out;
+}
+function scoreFromIssues(issues){
+  let s=100;issues.forEach(it=>{if(!it.ok)s-=it.risk==='high'?15:(it.risk==='med'?8:4);});
+  return Math.max(0,Math.min(100,s));
+}
+
+function renderAudit(){
+  let h=pgHead('合规审核','合规审核与智能评分',
+    '按 GB 7718-2025 国标与 GB 28050 营养标签规则逐项校验，扣分制自动评分，输出不合规项与整改建议。',
+    `<button class="btn primary" data-act="run-audit"><svg class="ico"><use href="#i-shield"/></svg>${state.auditDone?'重新审核':'开始审核'}</button>
+     <button class="btn" data-act="export-audit"><svg class="ico"><use href="#i-download"/></svg>导出审核报告</button>`);
+  if(!state.auditDone){
+    return h+`<div class="card"><div class="empty" style="padding:80px 20px">
+      <svg class="ico" style="width:46px;height:46px;color:#c3cee6;margin:0 auto 16px"><use href="#i-shield"/></svg>
+      <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:6px">尚未执行合规审核</div>
+      <div>点击右上角「开始审核」，系统将按国标与企业标准自动评分</div>
+      <button class="btn primary" style="margin-top:18px" data-act="run-audit"><svg class="ico"><use href="#i-play"/></svg>开始审核</button>
+    </div></div>`;
+  }
+  const f=state.foods[state.genTab]||state.foods[0];
+  const issues=runRules(f);
+  const score=scoreFromIssues(issues);
+  const bad=issues.filter(x=>!x.ok);
+  const high=bad.filter(x=>x.risk==='high').length, med=bad.filter(x=>x.risk==='med').length, low=bad.filter(x=>x.risk==='low').length;
+  const dash=452.4, offset=dash-(score/100)*dash;
+  h+=`<div class="score-wrap"><div class="card score-card">
+    <div class="ring"><svg width="170" height="170" viewBox="0 0 170 170">
+      <circle cx="85" cy="85" r="72" fill="none" stroke="#eef1f7" stroke-width="12"/>
+      <circle cx="85" cy="85" r="72" fill="none" stroke="url(#ag)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/>
+      <defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2f6bff"/><stop offset="1" stop-color="#7b6bff"/></linearGradient></defs>
+    </svg><div class="v"><b>${score}</b><span>综合得分 / 100</span></div></div>
+    <div class="verdict ${bad.length?'fail':'pass'}"><svg class="ico" style="width:14px;height:14px"><use href="#i-${bad.length?'alert':'check'}"/></svg>${bad.length?('存在 '+bad.length+' 项待整改'):'全部通过'}</div>
+    <div class="score-legend">
+      <span class="pill red">高风险 ${high}</span><span class="pill amber">中风险 ${med}</span><span class="pill gray">低风险 ${low}</span>
+    </div>
+    <p class="hint">扣分：高风险 −15 · 中风险 −8 · 低风险 −4，最低 0 分。审核对象：${esc(f.name)}</p>
+  </div><div>`;
+  const groups=[...new Set(issues.map(x=>x.g))];
+  groups.forEach(g=>{
+    h+=`<div class="audit-sec"><div class="h"><span class="pill ${issues.filter(x=>x.g===g&&!x.ok).length?'amber':'green'}">${esc(g)}</span></div>`;
+    issues.filter(x=>x.g===g).forEach(it=>{
+      const rb=it.ok?'':`<span class="pill ${it.risk==='high'?'red':it.risk==='med'?'amber':'gray'}">${it.risk==='high'?'高风险':it.risk==='med'?'中风险':'低风险'}</span>`;
+      h+=`<div class="issue ${it.ok?'ok':''}">
+        <div class="t"><svg class="ico"><use href="#i-${it.ok?'check':'alert'}"/></svg>${esc(it.t)} ${rb}</div>
+        <div class="d">${esc(it.d)}</div>
+        ${it.f?`<div class="fix">${esc(it.f)}</div>`:''}
+      </div>`;
+    });
+    h+='</div>';
+  });
+  h+='</div></div>';
+  return h;
+}
+
+/* ---- 5. 记录管理 ---- */
+function renderRecords(){
+  let h=pgHead('记录管理','记录管理与统一归档',
+    '审核与生成记录统一入库，支持按类型、状态筛选，查看记录详情、审核结果与导出文件。');
+  h+=`<div class="filters">
+    <select data-filter="type"><option value="all">全部类型</option><option value="audit" ${state.recFilter.type==='audit'?'selected':''}>审核记录</option><option value="generate" ${state.recFilter.type==='generate'?'selected':''}>生成记录</option></select>
+    <select data-filter="status"><option value="all">全部状态</option><option value="success" ${state.recFilter.status==='success'?'selected':''}>成功</option><option value="processing" ${state.recFilter.status==='processing'?'selected':''}>处理中</option><option value="failed" ${state.recFilter.status==='failed'?'selected':''}>失败</option></select>
+    <span class="hint" style="margin-left:auto">共 ${state.records.length} 条记录</span></div>`;
+  const list=state.records.filter(r=>(state.recFilter.type==='all'||r.type===state.recFilter.type)&&(state.recFilter.status==='all'||r.status===state.recFilter.status));
+  h+=`<div class="card"><div style="overflow-x:auto"><table class="rec-tbl">
+    <thead><tr><th>记录 ID</th><th>类型</th><th>文件名</th><th>状态</th><th>评分</th><th>创建时间</th><th></th></tr></thead><tbody>`;
+  const st={success:['green','成功'],processing:['blue','处理中'],failed:['red','失败']};
+  list.forEach(r=>{const s=st[r.status];
+    h+=`<tr data-act="open-record" data-id="${r.id}"><td style="color:var(--t2);font-family:monospace">${r.id}</td>
+      <td><span class="pill ${r.type==='audit'?'blue':'cyan'}">${r.type==='audit'?'审核':'生成'}</span></td>
+      <td class="fn">${esc(r.name)}</td><td><span class="pill ${s[0]}"><span class="dot"></span>${s[1]}</span></td>
+      <td>${r.score==='—'?'<span style="color:var(--t3)">—</span>':'<b style="color:'+(r.score>=80?'var(--green)':'var(--amber)')+'">'+r.score+'</b>'}</td>
+      <td style="color:var(--t2)">${r.date}</td><td style="color:var(--t3)">查看详情 ›</td></tr>`;
+  });
+  h+='</tbody></table></div>';
+  if(!list.length)h+='<div class="empty">没有符合筛选条件的记录</div>';
+  h+=`<div class="pager"><span>第 1 页 / 共 1 页</span><button disabled>‹</button><button class="on">1</button><button disabled>›</button></div></div>`;
+  return h;
+}
+
+/* ============================================================
+   识别逻辑
+   ============================================================ */
+
+/** 解析上传的白签文档，返回 {fields:{...}}；docx/txt/doc 走服务端或客户端，pdf 走 pdfjs，图片走 VL */
+async function parseDocFile(file){
+  const lower=(file.name||'').toLowerCase();
+  const type=file.type||'';
+  if(type.startsWith('image/')){
+    const du=await fileToDataURL(file);
+    const raw=await callVisionModel([du],[file.name],CFG.provider);
+    return {fields:raw.fields||raw||{}};
+  }
+  if(lower.endsWith('.pdf')){
+    const buf=await file.arrayBuffer();
+    const text=await pdfTextClient(new Uint8Array(buf));
+    return {fields:extractFieldsFromText(text),text};
+  }
+  if(lower.endsWith('.docx')){
+    // 优先服务端解析（零依赖 zip inflate），不可用时客户端兜底
+    try{
+      const b64=await arrayBufferToBase64(await file.arrayBuffer());
+      const j=await callServerAction('parse-doc',{name:file.name,base64:b64});
+      return {fields:j.fields||{},text:j.text||''};
+    }catch(e){
+      try{
+        const text=await parseDocxClient(await file.arrayBuffer());
+        return {fields:extractFieldsFromText(text),text};
+      }catch(e2){throw new Error('docx 解析失败：'+(e2.message||e2));}
+    }
+  }
+  if(lower.endsWith('.txt')||lower.endsWith('.csv')){
+    const text=await file.text();
+    return {fields:extractFieldsFromText(text),text};
+  }
+  if(lower.endsWith('.doc')){
+    // 老 .doc 二进制：尽力提取可读文本
+    const buf=await file.arrayBuffer();
+    const u8=new Uint8Array(buf);
+    let txt='';for(let i=0;i<u8.length;i++){const c=u8[i];if((c>=0x20&&c<0x7f)||c===0x0a||c===0x0d)txt+=String.fromCharCode(c);}
+    return {fields:extractFieldsFromText(txt),text:txt};
+  }
+  throw new Error('不支持的文档类型：'+file.name);
+}
+async function arrayBufferToBase64(ab){
+  const bytes=new Uint8Array(ab);let bin='';const chunk=0x8000;
+  for(let i=0;i<bytes.length;i+=chunk) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  return btoa(bin);
+}
+/** PDF 文本抽取：动态加载 pdfjs（CDN），失败返回空（提示用白签解析即可） */
+let _pdfjs=null;
+async function loadPdfJs(){
+  if(_pdfjs) return _pdfjs;
+  const sources=[
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
+  ];
+  for(const src of sources){
+    try{await loadScript(src);_pdfjs=window.pdfjsLib||null;if(_pdfjs)break;}catch(e){}
+  }
+  return _pdfjs;
+}
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('加载失败 '+src));document.head.appendChild(sc);});}
+async function pdfTextClient(u8){
+  const lib=await loadPdfJs();
+  if(!lib) return '';
+  if(lib.GlobalWorkerOptions) lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await lib.getDocument({data:u8}).promise;
+  let out=[];
+  for(let p=1;p<=Math.min(doc.numPages,10);p++){
+    const page=await doc.getPage(p);
+    const tc=await page.getTextContent();
+    out.push(tc.items.map(it=>it.str).join(' '));
+  }
+  return out.join('\n');
+}
+
+async function runRecognition(indices, all, onProgress){
+  const targets=indices.map(i=>state.foods[i]).filter(Boolean);
+  const tasks=[];const docTasks=[];
+  targets.forEach(f=>{
+    const imgs=Object.keys(f.files).filter(k=>k!=='doc'&&f.files[k]&&f.files[k].dataUrl);
+    if(imgs.length) tasks.push({food:f,urls:imgs.map(k=>f.files[k].dataUrl),names:imgs.map(k=>f.files[k].name)});
+    if(f.files.doc&&f.files.doc.file) docTasks.push({food:f,file:f.files.doc.file});
+  });
+  if(!tasks.length&&!docTasks.length) return {demo:true};
+  // 逐食品处理（并发上限 2，避免 API 爆量）
+  const results=[];const concurrency=2;let cursor=0;
+  const studentTasks=tasks.map((t,i)=>({food:t.food,urls:t.urls,names:t.names}));
+  const queue=studentTasks.map(t=>({kind:'img',...t}));
+  docTasks.forEach((d,i)=>{
+    const fs=queue.find(q=>q.food===d.food);
+    if(fs) fs.doc=d; else queue.push({kind:'doc',food:d.food,doc:d});
+  });
+  async function worker(){
+    while(cursor<queue.length){
+      const item=queue[cursor++];
+      if(onProgress) onProgress(cursor,queue.length,item.food.name);
+      let imgRaw=null,docRes=null;
+      if(item.urls&&item.urls.length){
+        if(item.kind==='doc'){
+          const r=await parseDocFile(item.doc.file);docRes=r;
+        }else{
+          imgRaw=await callVisionModel(item.urls,item.names,CFG.provider);
+        }
+      }
+      if(item.kind!=='doc'&&item.doc&&item.doc.file){
+        try{docRes=await parseDocFile(item.doc.file);}catch(e){docRes={fields:{},error:e.message};}
+      }
+      results.push({food:item.food,imgRaw,docRes});
+    }
+  }
+  const workers=[];for(let w=0;w<Math.min(concurrency,queue.length);w++)workers.push(worker());
+  await Promise.all(workers);
+  return {demo:false,results};
+}
+
+function applyRecognition(food,imgRaw,docRes){
+  const imgFields=imgRaw?normalizeOcrFields(imgRaw.fields||imgRaw):{};
+  const docFields=docRes&&docRes.fields?normalizeOcrFields(docRes.fields):null;
+  food.fields=FIELD_DEFS.map(f=>{
+    const iv=imgFields[f.k]||'—';
+    const dv=(docFields&&docFields[f.k]&&docFields[f.k]!=='—')?docFields[f.k]:iv;
+    return {k:f.k,g:f.g,m:f.m,img:iv,doc:dv,final:iv,src:'img'};
+  });
+  food.compared=true;
+  if(imgRaw){food.ocrRaw=imgRaw;}
+  if(docRes){food.docRaw=docRes;}
+  const nameV=(imgFields['食品名称']&&imgFields['食品名称']!=='—')?imgFields['食品名称']:(docFields&&docFields['食品名称']&&docFields['食品名称']!=='—'?docFields['食品名称']:food.name);
+  food.name=nameV;
+  const subBits=[];
+  const net=(imgFields['净含量']&&imgFields['净含量']!=='—')?imgFields['净含量']:(docFields&&docFields['净含量']&&docFields['净含量']!=='—'?docFields['净含量']:'');
+  if(net) subBits.push(net);
+  const mfr=(imgFields['生产商名称']&&imgFields['生产商名称']!=='—')?imgFields['生产商名称']:(docFields&&docFields['生产商名称']&&docFields['生产商名称']!=='—'?docFields['生产商名称']:'');
+  subBits.push(mfr||'AI 识别');
+  food.sub=subBits.join(' · ');
+}
+
+/* ============================================================
+   事件处理
+   ============================================================ */
+function bindDynamic(){
+  // 文件上传（非白签 → 压图取 dataUrl；白签 → 保留 File 供解析）
+  $$('input[data-upinput]').forEach(inp=>{
+    if(inp._bound)return; inp._bound=true;
+    inp.addEventListener('change',async e=>{
+      const file=e.target.files[0];if(!file)return;
+      const fi=+inp.dataset.food,key=inp.dataset.upinput,f=state.foods[fi];
+      if(!f)return;
+      let thumb=null,dataUrl=null;
+      if(file.type.startsWith('image/')){
+        try{dataUrl=await fileToDataURL(file);thumb=dataUrl;}catch(err){}
+      }
+      if(key==='doc'){
+        // 白签：先解析试一下文档字段（不阻塞上传）
+        f.files[key]={name:file.name,thumb:null,dataUrl:null,file};
+        f.uploads[key]=true;f.compared=false;render();
+        toast('已上传白签：'+file.name);
+        // 后台异步解析白签，完成后提示
+        parseDocFile(file).then(r=>{
+          const got=Object.keys(r.fields||{}).length;
+          if(got) toast('白签已解析：识别到 '+got+' 个字段（点“开始识别核对”合并比对）');
+        }).catch(err=>toast('白签解析提示：'+(err.message||err)));
+        return;
+      }
+      f.files[key]={name:file.name,dataUrl,thumb,file};
+      f.uploads[key]=true;
+      f.compared=false;
+      render();
+      toast('上传成功：'+file.name);
+    });
+  });
+}
+// 全局点击委托
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-page],[data-act],[data-mode],[data-provider]');
+  if(!b)return;
+  // 设置弹窗里的通道/模型切换
+  if(b.dataset.mode){
+    CFG.mode=b.dataset.mode;
+    if(CFG.mode==='server'){const pr=PROVIDERS[CFG.provider]||PROVIDERS.ark;CFG.label=pr.name;CFG.model=CFG.model||pr.model;}
+    if(CFG.mode==='deepseek'){CFG.label='DeepSeek 云端';}
+    if(CFG.mode==='local'){CFG.label='本机 8879';}
+    openApiModal();
+    // 保持选中项
+    $$('#channelTabs button').forEach(x=>x.classList.toggle('on',x.dataset.mode===CFG.mode));
+    return;
+  }
+  if(b.dataset.provider){
+    CFG.provider=b.dataset.provider;CFG.mode='server';
+    const pr=PROVIDERS[CFG.provider];CFG.label=pr.name;
+    openApiModal();
+    $$('#channelTabs button').forEach(x=>x.classList.toggle('on',x.dataset.mode==='server'));
+    return;
+  }
+  if(b.dataset.page){state.page=b.dataset.page;render();return;}
+  const act=b.dataset.act;
+  switch(act){
+    case 'add-food':
+      if(state.foods.length>=4){toast('最多添加 4 个食品');break;}
+      state.foods.push(newFood(state.foods.length));render();toast('已添加食品组');break;
+    case 'del-food':
+      if(state.foods.length<=1){toast('至少保留一个食品');break;}
+      state.foods.splice(+b.dataset.i,1);render();break;
+    case 'run-compare':{
+      const ready=channelReady(CFG.mode);
+      const p=progress('正在识别全部食品…','VL 模型识别图片 + 白签本地解析 + 21 项字段比对',()=>{});
+      runRecognition(state.foods.map((_,i)=>i),true,(cur,total,name)=>$('#progDesc').textContent='正在处理 '+cur+'/'+total+'：'+(name||'')).then(res=>{
+        p.done();
+        if(res.demo){
+          state.foods.forEach(f=>f.compared=true);render();toast('示例识别完成（未上传真实图片/文档）');}
+        else{
+          res.results.forEach(r=>applyRecognition(r.food,r.imgRaw,r.docRes));
+          render();toast('识别完成，共核对 '+res.results.length+' 个食品');
+        }
+      }).catch(err=>{p.done();toast('识别失败：'+(err.message||err));});
+      break;
+    }
+    case 'single-compare':{
+      const i=+b.dataset.i;
+      const p=progress('正在识别标签…','VL 模型识别 + 白签解析 + 字段结构化提取',()=>{});
+      runRecognition([i],false).then(res=>{
+        p.done();
+        if(res.demo){state.foods[i].compared=true;render();toast('示例识别完成（未上传真实图片/文档）');}
+        else{res.results.forEach(r=>applyRecognition(r.food,r.imgRaw,r.docRes));render();toast('识别完成');}
+      }).catch(err=>{p.done();toast('识别失败：'+(err.message||err));});
+      break;
+    }
+    case 'to-generate':state.page='generate';render();break;
+    case 'gen-tab':state.genTab=+b.dataset.i;render();break;
+    case 'gen-upload':{const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.doc,.docx,.txt,.csv,.jpg,.jpeg,.png';inp.onchange=async()=>{const file=inp.files[0];if(!file)return;try{const r=await parseDocFile(file);const got=Object.keys(r.fields||{}).length;if(got){const f=state.foods[state.genTab]||state.foods[0];FIELD_DEFS.forEach(d=>{const val=r.fields[d.k];if(val){const x=f.fields.find(y=>y.k===d.k);if(x){x.doc=val;x.final=val;x.src='doc';}}});f.compared=true;render();toast('文档已解析并写入 '+got+' 个字段');}else toast('文档已解析，但未匹配到标准字段');}catch(e){toast('文档解析失败：'+(e.message||e));}};inp.click();break;}
+    case 'export-label':exportFile('食品标签_'+Date.now()+'.doc','食品标签内容\n\n'+state.foods.map(f=>f.name).join('\n')+'\n\n生产商：'+MFR.supplier.n+'\n委托方：'+MFR.consignor.n);addRecord('generate','食品标签_'+state.foods.length+'项.docx');break;
+    case 'to-verify':state.page='verify';render();break;
+    case 'run-verify':{const p=progress('正在逐字段比对…','原始值 vs 人工录入值差异检测',()=>{});setTimeout(()=>{p.done();state.verifyDone=true;render();toast('比对完成');},600);break;}
+    case 'export-verify':exportXlsx('核对最终结果');break;
+    case 'to-audit':state.page='audit';render();break;
+    case 'run-audit':{
+      const p=progress('正在执行合规审核…','GB 7718-2025 + GB 28050 规则逐项校验',()=>{});
+      setTimeout(()=>{
+        const f=state.foods[state.genTab]||state.foods[0];
+        const issues=runRules(f);
+        const sc=scoreFromIssues(issues);
+        state.auditIssues=issues;state.auditScore=sc;state.auditDone=true;
+        addRecord('audit','合规审核报告_'+nowStr().slice(5,16).replace(/[ :]/g,'')+'.doc',{score:sc,issues});
+        p.done();render();toast('审核完成，综合得分 '+sc+' 分（'+issues.filter(x=>!x.ok).length+' 项待整改）');
+      },700);break;
+    }
+    case 'export-audit':exportAuditReport();break;
+    case 'open-record':openRecord(b.dataset.id);break;
+  }
+});
+// 来源选择 / 最终值编辑 / 记录筛选
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.src){const i=+t.dataset.i,j=+t.dataset.j;state.foods[i].fields[j].src=t.value;
+    state.foods[i].fields[j].final=t.value==='img'?state.foods[i].fields[j].img:state.foods[i].fields[j].doc;
+    const row=t.closest('tr');$('.final-in',row).value=state.foods[i].fields[j].final;}
+  if(t.dataset.filter){state.recFilter[t.dataset.filter]=t.value;render();}
+});
+document.addEventListener('input',e=>{
+  if(e.target.classList.contains('final-in')){
+    const i=+e.target.dataset.i,j=+e.target.dataset.j;state.foods[i].fields[j].final=e.target.value;
+  }
+});
+// 记录筛选 select 不在点击委托里，单独绑定（用 change 事件已处理）
+
+/** 导出识别比对 Excel：所有食品 21 字段逐行（字段 | 图片识别 | 白签 | 最终值 | 来源） */
+async function exportXlsx(prefix){
+  const rows=[['食品名称','字段','分组','图片识别结果','白签文档结果','最终值','来源']];
+  state.foods.forEach(f=>{
+    (f.fields||[]).forEach(x=>rows.push([f.name,x.k,x.g,x.img,x.doc,x.final,x.src==='doc'?'文档':'图片']));
+  });
+  try{
+    const j=await callServerAction('export-xlsx',{rows,sheet:'字段比对表'});
+    const blob=await (await fetch('data:'+j.mime+';base64,'+j.file)).blob();
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(prefix||'字段比对表')+'_'+nowStr().slice(0,16).replace(/[ :]/g,'')+'.xlsx';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    toast('已导出 Excel：'+(prefix||'字段比对表')+'.xlsx');
+    addRecord('generate',(prefix||'字段比对表')+'.xlsx');
+  }catch(e){
+    // 兜底：导出 CSV
+    const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(prefix||'字段比对表')+'.csv';a.click();
+    toast('服务端不可用，已导出 CSV：'+prefix);
+  }
+}
+/** 导出合规审核报告（.doc 文本，可打印） */
+async function exportAuditReport(){
+  const f=state.foods[state.genTab]||state.foods[0];
+  const issues=runRules(f);
+  const score=scoreFromIssues(issues);
+  const lines=['合规审核报告','审核对象：'+f.name,'综合得分：'+score+' / 100','结论：'+(issues.filter(x=>!x.ok).length?('存在 '+issues.filter(x=>!x.ok).length+' 项待整改'):'全部通过'),'生成时间：'+nowStr(),'','—— 逐项结果 ——'];
+  issues.forEach(it=>{const rt={high:'高风险',med:'中风险',low:'低风险'}[it.risk];lines.push('【'+(it.ok?'通过':'待整改')+'｜'+rt+'】'+it.g+'：'+it.t);if(!it.ok){lines.push('  说明：'+it.d);if(it.f)lines.push('  建议：'+it.f);}});
+  const txt=lines.join('\n');
+  exportFile('合规审核报告_'+Date.now()+'.doc',txt);
+  addRecord('audit','合规审核报告_'+nowStr().slice(5,16).replace(/[ :]/g,'')+'.doc',{score,issues});
+}
+
+// drawer
+function openRecord(id){
+  const r=state.records.find(x=>x.id===id);if(!r)return;
+  $('#drawerTitle').textContent='记录详情 · '+r.id;
+  const st={success:['green','成功'],processing:['blue','处理中'],failed:['red','失败']}[r.status];
+  $('#drawerBody').innerHTML=`
+    <div class="drawer-sec"><h4>基本信息</h4>
+      <div class="kv"><span>记录 ID</span><b>${r.id}</b></div>
+      <div class="kv"><span>记录类型</span><b>${r.type==='audit'?'审核记录':'生成记录'}</b></div>
+      <div class="kv"><span>文件名</span><b>${esc(r.name)}</b></div>
+      <div class="kv"><span>状态</span><b><span class="pill ${st[0]}">${st[1]}</span></b></div>
+      <div class="kv"><span>创建时间</span><b>${r.date}</b></div>
+      <div class="kv"><span>综合评分</span><b>${r.score==='—'?'—':r.score+' 分'}</b></div>
+    </div>
+    <div class="drawer-sec"><h4>厂商信息</h4>
+      <div class="kv"><span>原料生产商</span><b>${esc(MFR.supplier.n)}</b></div>
+      <div class="kv"><span>委托方</span><b>${esc(MFR.consignor.n)}</b></div>
+      <div class="kv"><span>被委托方</span><b>${esc(MFR.entrusted.n)}</b></div>
+    </div>
+    <div class="drawer-sec"><h4>操作</h4>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn sm" data-act="export-verify"><svg class="ico"><use href="#i-download"/></svg>导出</button>
+        <button class="btn sm" data-act="to-audit"><svg class="ico"><use href="#i-shield"/></svg>查看审核</button>
+      </div></div>`;
+  $('#drawer').classList.add('show');$('#drawerMask').classList.add('show');
+}
+$('#drawerClose').onclick=()=>{$('#drawer').classList.remove('show');$('#drawerMask').classList.remove('show')};
+$('#drawerMask').onclick=()=>{$('#drawer').classList.remove('show');$('#drawerMask').classList.remove('show')};
+
+/* API 设置事件 */
+$('#btnApi').onclick=openApiModal;
+$('#apiTag').onclick=openApiModal;
+$('#apiClose').onclick=closeApiModal;
+$('#apiMask').addEventListener('click',e=>{if(e.target===e.currentTarget)closeApiModal();});
+$('#btnSaveCfg').onclick=saveCfg;
+$('#btnTest').onclick=testCfg;
+// 模型提供方切换（弹窗内）
+document.addEventListener('click',e=>{
+  const el=e.target.closest('#modelList [data-provider]');if(!el)return;
+  const k=el.dataset.provider;const pr=PROVIDERS[k];
+  CFG.provider=k;CFG.id='vl-srv-'+k;CFG.label=pr.name;CFG.model=pr.model;CFG.base='';CFG.mode='server';
+  openApiModal();
+  $$('#channelTabs button').forEach(x=>x.classList.toggle('on',x.dataset.mode==='server'));
+});
+
+/* init：先探测服务端能力，再渲染 */
+(async function(){
+  await detectServerCfg();
+  render();
+})();
+</script>
+</body>
+</html>
