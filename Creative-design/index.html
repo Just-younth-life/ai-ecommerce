@@ -2329,14 +2329,14 @@ function parseImgUrl(j){const g=(...a)=>{for(const x of a){if(x)return x}return 
    j&&j.data&&j.data.image_urls&&j.data.image_urls[0],j&&j.data&&j.data.url,
    j&&j.result&&j.result.images&&j.result.images[0]&&(j.result.images[0].url||j.result.images[0].image_url))}
 /* 远端图片先经本机代理中转（带 ACAO 头），否则 canvas 会被跨域图片污染，toBlob 直接报 Tainted canvases */
-function imgProxy(u){return /^https?:\/\//i.test(u)&&!/\/api\/proxy/i.test(u)?(PROXY_BASE+'/img?url='+encodeURIComponent(u)):u}
+function imgProxy(u){if(!(/^https?:\/\//i.test(u)&&!/\/api\/proxy/i.test(u)))return u;/* 方舟图片 URL 走 Vercel 备份代理中转（Supabase Edge 出站到 volces 会超时） */if(location.protocol!=='file:')return 'https://xn--5kvv50d.tech/api/proxy/img?url='+encodeURIComponent(u);return (PROXY_BASE||'')+'/img?url='+encodeURIComponent(u)}
 async function loadImg(src){return await new Promise((res,rej)=>{
  const abs=src.indexOf('data:')===0?src:(src.indexOf('base64')>=0?'data:image/png;base64,'+src:src);
  const via=/^https?:/i.test(abs)?imgProxy(abs):abs;
  const im=new Image();im.crossOrigin='anonymous';
  im.onload=()=>res(im);
- im.onerror=()=>{const im2=new Image();im2.crossOrigin='anonymous';
-  im2.onload=()=>res(im2);im2.onerror=()=>rej(new Error('图片加载失败'));im2.src=via===abs?imgProxy(abs):abs};
+ im.onerror=()=>{const _c=[];const _sb=(typeof PROXY_BASE==='string'&&PROXY_BASE&&/^https?:/i.test(abs)&&!/\/api\/proxy/i.test(abs))?(PROXY_BASE.replace(/\/$/,'')+'/img?url='+encodeURIComponent(abs)):'';if(_sb&&_sb!==via)_c.push(_sb);if(abs!==via)_c.push(abs);
+  const _nx=()=>{const u=_c.shift();if(!u){rej(new Error('图片加载失败'));return}const im2=new Image();im2.crossOrigin='anonymous';im2.onload=()=>res(im2);im2.onerror=_nx;im2.src=u};_nx()};
  im.src=via})}
 function imgData(im){try{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;
  c.getContext('2d').drawImage(im,0,0);return c.toDataURL('image/png')}catch(e){return im.src}}
