@@ -3225,10 +3225,17 @@ function renderPForm(){const p=currentP(),f=$('#pform');if(!p){f.innerHTML='<div
   $('#f_test').onclick=async()=>{collectForm();saveCfg();const r=$('#f_tr');if(!p.endpoint){r.textContent='请先填接口地址';return}r.textContent='测试中…';
    try{
     const _raw=String(p.endpoint||'').replace(/\/$/,'');
-    const _isProxy=/\.tech|\/api\/proxy|127\.0\.0\.1:8879|localhost:8879/i.test(_raw);
+    const _isProxy=/\.tech|\/api\/proxy|127\.0\.0\.1:8879|localhost:8879|\/analysis/i.test(_raw);
+    if(_isProxy){
+      const _u=_raw.indexOf('/chat/completions')>=0?_raw:(/\/analysis(\?|$)/i.test(_raw)?_raw:_raw+'/chat/completions');
+      const _x=await withTimeout(_u,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authOf(p)),
+       body:JSON.stringify({model:p.model,messages:[{role:'user',content:'只回复 OK'}],max_tokens:5})},CFG.queue.timeout*1000);
+      let _j={};try{_j=await _x.json()}catch(e){}
+      r.textContent=_x.ok?('连通（HTTP '+_x.status+' · 代理 Key）'):('HTTP '+_x.status+(_j&&_j.error?'：'+String(_j.error).slice(0,80):''));
+      r.style.color=_x.ok?'var(--green-d)':'var(--red)';return;
+    }
     const base='https://api.deepseek.com';
     const url=base+'/chat/completions';
-    if(_isProxy){r.textContent='接口已有代理保管 Key，直接点「验证并保存」即可（测试连接只验直连 Key）';r.style.color='var(--tx3)';return}
     const hasKey=!!(p.apiKey&&String(p.apiKey).trim());
     if(!hasKey){r.textContent='缺少 API Key：前端不保存密钥，请把 DeepSeek Key 配到云端代理（Vercel 环境变量 DEEPSEEK_API_KEY）或本机代理 ark_proxy.ps1 / ds_key.txt 后重试';r.style.color='var(--red)';return}
     const x=await withTimeout(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authOf(p)),
