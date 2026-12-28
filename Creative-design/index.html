@@ -1918,41 +1918,37 @@ aside.tasks,#tkTab{display:none!important}
 
     <!-- ============ 批量处理 · 换产品图 + 改产品名 ============ -->
     <div id="pane-bulk" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
-      <div class="bk-shell">
-        <!-- ========== 左侧三步进度（点①展开上传区；点其它自动收起） ========== -->
-        <aside class="bk-rail">
-          <div class="bk-rail-logo">批量换产品图<span>三步完成 · 一次校准</span></div>
-          <ol class="bk-rail-steps" id="bulkSteps" aria-label="批量换产品图流程">
-            <li data-bs="imgs" data-bk-jump="bkStep1" title="粘贴产品图 + 上传表格"><b>1</b><span>粘贴上传<small>产品图 + 表格</small></span></li>
-            <li data-bs="box" data-bk-jump="bkStep2" title="只校准第一张"><b>2</b><span>首图校准<small>调一次，套全部</small></span></li>
-            <li data-bs="gen" data-bk-jump="bkStep3" title="批量自动生成与导出"><b>3</b><span>批量完成<small>自动生成 · 导出</small></span></li>
-          </ol>
-          <div class="bk-rail-foot" id="bulkRailStat">0 条数据 · 0 张产品图</div>
-        </aside>
-
-        <div class="bk-main">
+      <div class="bk-main">
+        <style>
+          #pane-bulk .bk-top{display:flex;align-items:center;gap:14px;margin:0 0 12px;flex-wrap:wrap}
+          #pane-bulk .bk-top .bk-head{margin:0;flex:1;min-width:260px}
+          #pane-bulk .bk-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;list-style:none;padding:0}
+          #pane-bulk .bk-steps li{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 7px;border-radius:999px;font-size:12px;font-weight:700;color:#6b7280;cursor:pointer;border:1px solid #e6eaf3;background:#fff;line-height:1.2;user-select:none}
+          #pane-bulk .bk-steps li b{width:19px;height:19px;border-radius:50%;background:#eef1f8;color:#8a94a6;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+          #pane-bulk .bk-steps li:hover{border-color:#c9d8ff}
+          #pane-bulk .bk-steps li.done b{background:#e6f4ea;color:#1f7a4d}
+          #pane-bulk .bk-steps li.on{background:#eef3ff;border-color:#c9d8ff;color:#2456d6}
+          #pane-bulk .bk-steps li.on b{background:#2f6bea;color:#fff}
+          #pane-bulk .bk-steps li small{font-weight:400;font-size:10.5px;color:#9aa3b2}
+          #pane-bulk .bk-steps li.on small{color:#6f8ee6}
+          #pane-bulk .bk-stat{margin-left:auto;font-size:11px;color:#8a94a6;padding-right:2px}
+        </style>
+        <div class="bk-top">
           <div class="bk-head">
-            <div><h1>批量换产品图 · 一键改文字</h1><p id="bulkTitleSub">0 条数据 · 0 张产品图</p></div>
+          <div><h1>批量换产品图 · 一键改文字</h1><p id="bulkTitleSub">0 条数据 · 0 张产品图</p></div>
             <span class="bk-head-tag">一次上传 + 一次首图校准 + 批量自动生成</span>
           </div>
+          <ol class="bk-steps" id="bulkSteps" aria-label="批量换产品图流程">
+          <li data-bs="imgs" data-bk-jump="bkStep1" title="点此展开/收起上传区"><b>1</b><span>粘贴上传</span><small>产品图 + 表格</small></li>
+          <li data-bs="box" data-bk-jump="bkStep2" title="只校准第一张"><b>2</b><span>首图校准</span><small>调一次，套全部</small></li>
+          <li data-bs="gen" data-bk-jump="bkStep3" title="批量自动生成与导出"><b>3</b><span>批量完成</span><small>自动生成 · 导出</small></li>
+                  </ol>
+          <span class="bk-stat" id="bulkRailStat">0 张产品图 · 0 条数据</span>
+        </div>
 
           <style>
             #pane-bulk{background:#f7f8fc;color:#1f2937;font-family:var(--font)}
-            #pane-bulk .bk-shell{display:grid;grid-template-columns:168px minmax(0,1fr);height:100%;min-height:0}
-            #pane-bulk .bk-rail{background:#fff;border-right:1px solid #e8eaf2;padding:16px 12px;display:flex;flex-direction:column;gap:14px;overflow:auto}
-            #pane-bulk .bk-rail-logo{font-weight:800;font-size:14px;padding:2px 6px 10px;border-bottom:1px solid #eef0f6;line-height:1.5}
-            #pane-bulk .bk-rail-logo span{display:block;font-weight:400;font-size:11px;color:#8a94a6;margin-top:2px}
-            #pane-bulk .bk-rail-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-            #pane-bulk .bk-rail-steps li{display:flex;align-items:center;gap:9px;padding:9px 9px;border-radius:10px;font-size:12.5px;font-weight:600;color:#6b7280;cursor:pointer;border:1px solid transparent;line-height:1.35}
-            #pane-bulk .bk-rail-steps li b{width:21px;height:21px;border-radius:50%;background:#eef1f8;color:#8a94a6;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
-            #pane-bulk .bk-rail-steps li small{display:block;font-weight:400;font-size:10.5px;color:#9aa3b2;margin-top:2px}
-            #pane-bulk .bk-rail-steps li:hover{background:#f5f7fd}
-            #pane-bulk .bk-rail-steps li.done b{background:#e6f4ea;color:#1f7a4d}
-            #pane-bulk .bk-rail-steps li.on{background:#eef3ff;border-color:#c9d8ff;color:#2456d6;box-shadow:0 1px 3px rgba(47,106,235,.10)}
-            #pane-bulk .bk-rail-steps li.on b{background:#2f6bea;color:#fff}
-            #pane-bulk .bk-rail-steps li.on small{color:#6f8ee6}
-            #pane-bulk .bk-rail-foot{margin-top:auto;font-size:11px;color:#8a94a6;padding:8px 6px;border-top:1px dashed #e8eaf2;line-height:1.6}
-            #pane-bulk .bk-main{overflow:auto;padding:16px 20px 28px;min-width:0}
+            #pane-bulk .bk-main{overflow:auto;padding:16px 20px 28px;min-width:0;height:100%}
             #pane-bulk .bk-head{display:flex;align-items:flex-end;gap:12px;margin:0 0 14px;flex-wrap:wrap}
             #pane-bulk .bk-head h1{font-size:19px;font-weight:800;margin:0;color:#1b2434;letter-spacing:.2px}
             #pane-bulk .bk-head p{font-size:11.5px;color:#8a94a6;margin:3px 0 0}
@@ -6457,7 +6453,7 @@ function bulkRenderBinding(){
  const bound=bulkBoundFields();
  const set=(id,txt)=>{const e=$(id);if(e)e.textContent=txt};
  const stat=rows+' 条数据 · '+imgs+' 张产品图';
- set('#bulkTitleSub',stat);set('#bulkRailStat',stat);
+ set('#bulkTitleSub',stat);set('#bulkRailStat',imgs+' 张产品图 · '+rows+' 条数据');
  set('#bulkParsedStat',rows+' 行数据 · '+imgs+' 张产品图');
  set('#bulkOutStat',out+' 张卡片 · '+imgs+' 张产品图');
  const fh=$('#bulkFieldHead');
