@@ -2363,7 +2363,7 @@ function toBlob(dataUrl){return new Promise(res=>{const t=dataUrl.split(',')[0],
 async function callAnalysis(row,log,styleHint){
  const a=AN();if(!a||!a.endpoint)throw new Error('分析模型未配置接口地址');
  const base=String(a.endpoint||'').replace(/\/$/,'');
- const url=base.indexOf('/chat/completions')>=0?base:base+'/chat/completions';
+ const url=base.indexOf('/chat/completions')>=0?base:(/\/analysis(\?|$)/i.test(base)?base:base+'/chat/completions');
  const sys='你是川珍香辛料电商生图提示词助手。只输出 JSON：background_prompt（英文画面提示词，实拍质感、无文字）、style_words（数组）、negative_words（数组）、selling_points（数组）。禁止编造功效与极限词。';
  const usr='产品：'+(row.sku_name||row.name||'香辛料')+'\n卖点：'+(row.selling_points||row.selling_text||'')+'\n补充：'+(styleHint||'');
  log('调用分析模型 '+a.name+' / '+a.model);
