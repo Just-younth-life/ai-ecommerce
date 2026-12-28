@@ -604,3 +604,24 @@
   - 入库结果 msg 标「已按 UPC 新建档」；预览弹窗提示由「库内没有这个 UPC，请先建档」改为「已按 UPC 新建档，可直接入库」；按钮 toast 区分「新建档案 / 匹配到」。
 - **验证（线上真实链路）**：`live_r30_real.py` —— 用用户截图（转 jpg 作为 File）走完整 `addAssetFiles` 链路：OCR 读出 `6922547693887` → 自动建档「陕西梅花椒」(ocrNew) → 文件归到该 UPC；`live_r30_flow.py` —— 标签 + 详情一批：入库后 `assets.detail 1 / label 2`，按 UPC 可检索 `searchable:true`，**无跳过**；`verify_r30.py` 10/10（含 800×800 主图 / 750×1200 详情分类、不重复建档）；回归 R19–R27 全过；云端未污染。
 - **线上**：index.html 627,504 字节 · md5 a6cab1c162。
+
+## R31（2026-12-28 14:20）条码识别改为本地 ZXing（不再依赖 OCR 服务，UPC 读不出问题根治）
+用户反馈：上传 21 张「陕西梅花椒 25g」图，标签图条码 `6922547693887` 读不出，全部显示「未匹配到产品」，无法批量上传。
+- **定位（逐层排查）**：
+  1. 截图里那张标签图本身是清晰的（条码区可读，`6 922547 693887`）；
+  2. 线上实测 `ocr.space` 直接返回 **HTTP 429**：`E581: Rate limit reached for the shared 'helloworld' demo key`（共享演示 key 被限流）→ OCR 无文字 → 无 UPC → 整批失败；
+  3. 线上 `/api/ocr` 仍是 404（自建 OCR 未部署），所以只有失败的那条路可走。
+- **实现（asset-library/index.html，离线可跑）**：
+  - 内联 **ZXing**（`@zxing/library@0.21.3` UMD 源码直接嵌入，~336KB，不依赖任何外部域名/网络）；
+  - 新增 `zxingReadUpc(src)`：多尺度（1 / 1.2 / 0.85 / 1.5 / 0.7 / 1.8 / 2.2）+ 反色 + `TRY_HARDER`，用 `MultiFormatReader` 读 **EAN-13 / EAN-8 / UPC-A / CODE_128**，13 位校验位必须通过，**多尺度投票**（≥2 票提前结束）避免个别缩放的误读（实测 1.6 倍会误读成 9922717693287，投票后被正确值覆盖）；
+  - 新增 `zxingUploadsForUpc(list)`：对候选图上跑 ZXing，命中即写 `ocrUpc / ocrSource='zxing' / ocrLabelSelf=true`，并复用 `ocrFindOrCreateProduct` 自动建档；
+  - `ocrUploadsForUpc` 改为**先 ZXing、后 OCR**：ZXing 读不到才走 OCR 服务（保留 R27/R30 的 OCR 兜底与自动建档逻辑）；
+  - 「扫出条码的那张图」标记 `ocrLabelSelf`，归类时归为**标签 JPG**（此前会被 800×800 尺寸误判成主图）；
+  - 预览标签与 toast 显示来源（·条码 / ·文字），未识别提示区分「条码/文字识别失败」。
+- **验收**：
+  - `verify_r31.py` 9/9（真实用户截图 → ZXing 读出 6922547693887、投票 2 票、OCR 429 时仍成功、自动建档、归位）；
+  - `verify_r31_flow.py` 7/7（标签+主图+详情 3 张：ZXing 读码 → 建档 → 入库 `main 1 / detail 1 / label 2`）；
+  - 线上 `live_r31.py` 连续 4 次 9/9（首版 base64 内联偶发解码失败导致 ZXing 为空 → 改为源码直接内联后稳定）；`live_r31_flow.py` 7/7；
+  - 回归：R30 10/10、R27 9/9、R26 16/16、R26 真实素材 10/10、R25 20/20、R25_flow 17/17、R19–R24 全过；云端 10 个产品未被污染。
+- **线上**：index.html 969,784 字节 · md5 18001e6101。
+- **说明**：OCR.space 演示 key 仍会被限流；若要 OCR 文字兜底可用，需换成个人正式 key（`OCR_SPACE_KEY`）。ZXing 条码识别是离线本地跑，不受该限流影响。
