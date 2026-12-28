@@ -1918,240 +1918,341 @@ aside.tasks,#tkTab{display:none!important}
 
     <!-- ============ 批量处理 · 换产品图 + 改产品名 ============ -->
     <div id="pane-bulk" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
-      <div style="flex:1;overflow:auto;padding:0 18px 24px">
-        <!-- 轻量进度指示器（点击可滚到对应区域；点①展开上传区） -->
-        <ol class="bsteps" id="bulkSteps" aria-label="批量换产品图流程" style="gap:10px;margin-bottom:10px">
-          <li data-bs="imgs" data-bk-jump="bkStep1" title="上传/增删模板、产品图与产品表"><b>1</b>上传素材</li>
-          <li data-bs="box" data-bk-jump="bkStep2" title="拖动产品图调位置、滚轮调大小"><b>2</b>调整产品图位置</li>
-          <li data-bs="gen" data-bk-jump="bkStep3" title="一键生成并下载"><b>3</b>批量生成 &amp; 下载</li>
-        </ol>
+      <div class="bk-shell">
+        <!-- ========== 左侧三步进度（点①展开上传区；点其它自动收起） ========== -->
+        <aside class="bk-rail">
+          <div class="bk-rail-logo">批量换产品图<span>三步完成 · 一次校准</span></div>
+          <ol class="bk-rail-steps" id="bulkSteps" aria-label="批量换产品图流程">
+            <li data-bs="imgs" data-bk-jump="bkStep1" title="粘贴产品图 + 上传表格"><b>1</b><span>粘贴上传<small>产品图 + 表格</small></span></li>
+            <li data-bs="box" data-bk-jump="bkStep2" title="只校准第一张"><b>2</b><span>首图校准<small>调一次，套全部</small></span></li>
+            <li data-bs="gen" data-bk-jump="bkStep3" title="批量自动生成与导出"><b>3</b><span>批量完成<small>自动生成 · 导出</small></span></li>
+          </ol>
+          <div class="bk-rail-foot" id="bulkRailStat">0 条数据 · 0 张产品图</div>
+        </aside>
 
-        <style>
-          .bk-stack{display:flex;flex-direction:column;gap:8px}
-          .bk-stack .st-item{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card)}
-          .bk-stack .st-item.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green-x)}
-          .bk-stack .st-hd{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--tx);margin-bottom:6px}
-          .bk-stack .st-hd .st-no{font-size:10px;font-weight:800;background:var(--green-x);color:var(--green-d);border-radius:6px;padding:1px 5px}
-          .bk-stack .thumbs{max-height:90px;overflow:auto}
-          .bk-stack .drop{padding:6px;font-size:11px}
-          .bk-stack .drop .big{font-size:11.5px;margin-bottom:4px}
-          .bk-stack .empty{font-size:11px;padding:4px 0}
-          .bk-stack .btn{font-size:11px;padding:4px 8px}
-          #pane-bulk .bk-card{margin-bottom:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-          #pane-bulk .bk-hd{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-          #pane-bulk .bk-hd h3{font-size:13px;font-weight:800;margin:0;color:var(--tx)}
-          #pane-bulk .bk-hd .bk-n{width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
-          #pane-bulk .bk-tip{font-size:11px;color:var(--tx3);font-weight:400}
-          #pane-bulk .bk-upgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start}
-          @media(max-width:980px){#pane-bulk .bk-upgrid{grid-template-columns:1fr}}
-          #pane-bulk #bkStep1.collapsed #bulkUploadBody{display:none}
-          #pane-bulk .bk-tabledrop{border:1px dashed var(--line);border-radius:10px;padding:8px;background:var(--card)}
-          #pane-bulk .bk-tabledrop.dragover{border-color:var(--green);background:var(--green-x)}
-          #pane-bulk .slot-pick{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:5px 7px;background:var(--card);cursor:pointer}
-          #pane-bulk .slot-pick:hover{border-color:var(--green)}
-          #pane-bulk .slot-pick.active{border-color:#1F6FEB;box-shadow:0 0 0 2px rgba(31,111,235,.2)}
-          #pane-bulk .slot-pick .th{width:44px;height:44px;border-radius:6px;background:#f3f5f8;display:grid;place-items:center;overflow:hidden;flex:none;font-size:10.5px;color:var(--tx3);text-align:center;line-height:1.2}
-          #pane-bulk .slot-pick .th img{max-width:100%;max-height:100%;display:block}
-          #pane-bulk .slot-pick .meta{flex:1;min-width:0;font-size:12px;line-height:1.35}
-          #pane-bulk .slot-pick .meta b{font-weight:700}
-          #pane-bulk .slot-pick .meta .nm{font-size:11px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-          #pane-bulk .slot-pick .stx{font-size:10.5px;color:var(--tx3);flex:none}
-          #pane-bulk .slot-pick.miss{border-color:#e5a000;background:#fffdf5}
-          #pane-bulk .slot-pick.miss .stx{color:#b26a00}
-          .bk-canvas-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-          .bk-status{font-size:12px;color:#b26a00;min-height:18px;margin-bottom:6px}
-          .sku-thumb{flex:0 0 auto;width:104px;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--card);cursor:pointer;text-align:center;position:relative}
-          .sku-thumb .cv{width:94px;height:94px;display:grid;place-items:center;background:#fff;border-radius:5px;overflow:hidden}
-          .sku-thumb .cv canvas{width:94px;height:94px;display:block}
-          .sku-thumb .nm{font-size:10.5px;color:var(--tx3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-          .sku-thumb .zoom{position:absolute;right:3px;top:3px;border:0;border-radius:4px;background:rgba(15,23,42,.55);color:#fff;font-size:10.5px;padding:1px 5px;cursor:pointer;display:none}
-          .sku-thumb:hover .zoom{display:block}
-          .sku-thumb.active{border-color:#1F6FEB;box-shadow:0 0 0 2px rgba(31,111,235,.22)}
-          .sku-thumb.warn{border-color:#e5a000}.sku-thumb.err{border-color:#d92d20}
-          .sku-thumb.warn .nm{color:#b26a00}.sku-thumb.err .nm{color:#b42318}
-          #bulkCtxMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;font-size:12px;color:var(--tx);border-radius:5px;cursor:pointer}
-          #bulkCtxMenu button:hover{background:var(--green-x)}
-          #bulkPropPanel input[type=range]{accent-color:var(--green)}
-        </style>
-
-        <!-- ========== ① 上传素材（底版 + 产品图 + 产品表），就绪后自动折叠 ========== -->
-        <div class="bk-card" id="bkStep1">
-          <div class="bk-hd" id="bulkUploadHd" style="cursor:pointer" title="点击展开/收起上传区，增删模板、产品图与产品表">
-            <span class="bk-n">1</span><h3>上传素材</h3>
-            <span class="bk-tip" id="bulkUpSummary" style="margin-left:4px"></span>
-            <button class="btn sm" id="bulkUploadToggle" style="margin-left:auto" title="展开/收起上传区">收起 ▴</button>
+        <div class="bk-main">
+          <div class="bk-head">
+            <div><h1>批量换产品图 · 一键改文字</h1><p id="bulkTitleSub">0 条数据 · 0 张产品图</p></div>
+            <span class="bk-head-tag">一次上传 + 一次首图校准 + 批量自动生成</span>
           </div>
-          <div id="bulkUploadBody">
-            <div class="bk-upgrid">
-              <div class="bk-stack">
-                <div class="st-item" data-st="bg">
-                  <div class="st-hd"><span class="st-no">底版</span>包装底版（模板）</div>
-                  <div class="drop" id="bulkDrop">
-                    <div class="big">上传包装底版（整框模板）</div>
-                    <button class="btn primary" id="bulkPick">选择底版</button>
-                    <input type="file" id="bulkFile" accept="image/*" hidden>
+
+          <style>
+            #pane-bulk{background:#f7f8fc;color:#1f2937;font-family:var(--font)}
+            #pane-bulk .bk-shell{display:grid;grid-template-columns:168px minmax(0,1fr);height:100%;min-height:0}
+            #pane-bulk .bk-rail{background:#fff;border-right:1px solid #e8eaf2;padding:16px 12px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+            #pane-bulk .bk-rail-logo{font-weight:800;font-size:14px;padding:2px 6px 10px;border-bottom:1px solid #eef0f6;line-height:1.5}
+            #pane-bulk .bk-rail-logo span{display:block;font-weight:400;font-size:11px;color:#8a94a6;margin-top:2px}
+            #pane-bulk .bk-rail-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+            #pane-bulk .bk-rail-steps li{display:flex;align-items:center;gap:9px;padding:9px 9px;border-radius:10px;font-size:12.5px;font-weight:600;color:#6b7280;cursor:pointer;border:1px solid transparent;line-height:1.35}
+            #pane-bulk .bk-rail-steps li b{width:21px;height:21px;border-radius:50%;background:#eef1f8;color:#8a94a6;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+            #pane-bulk .bk-rail-steps li small{display:block;font-weight:400;font-size:10.5px;color:#9aa3b2;margin-top:2px}
+            #pane-bulk .bk-rail-steps li:hover{background:#f5f7fd}
+            #pane-bulk .bk-rail-steps li.done b{background:#e6f4ea;color:#1f7a4d}
+            #pane-bulk .bk-rail-steps li.on{background:#eef3ff;border-color:#c9d8ff;color:#2456d6;box-shadow:0 1px 3px rgba(47,106,235,.10)}
+            #pane-bulk .bk-rail-steps li.on b{background:#2f6bea;color:#fff}
+            #pane-bulk .bk-rail-steps li.on small{color:#6f8ee6}
+            #pane-bulk .bk-rail-foot{margin-top:auto;font-size:11px;color:#8a94a6;padding:8px 6px;border-top:1px dashed #e8eaf2;line-height:1.6}
+            #pane-bulk .bk-main{overflow:auto;padding:16px 20px 28px;min-width:0}
+            #pane-bulk .bk-head{display:flex;align-items:flex-end;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+            #pane-bulk .bk-head h1{font-size:19px;font-weight:800;margin:0;color:#1b2434;letter-spacing:.2px}
+            #pane-bulk .bk-head p{font-size:11.5px;color:#8a94a6;margin:3px 0 0}
+            #pane-bulk .bk-head-tag{margin-left:auto;font-size:11px;color:#5b6bd8;background:#eef1ff;border:1px solid #dfe6ff;border-radius:999px;padding:4px 11px}
+            #pane-bulk .bk-sec{background:#fff;border:1px solid #e9ecf4;border-radius:14px;padding:13px 15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(31,45,80,.035)}
+            #pane-bulk .bk-sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+            #pane-bulk .bk-sec-hd h2{font-size:13.5px;font-weight:800;margin:0;color:#1b2434}
+            #pane-bulk .bk-sec-hd>span{font-size:11px;color:#8a94a6}
+            #pane-bulk .bk-sec-hd .bk-spacer{flex:1}
+            #pane-bulk .bk-btn{border:1px solid #dde3ef;background:#fff;color:#3d4759;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.16s}
+            #pane-bulk .bk-btn:hover{border-color:#2f6bea;color:#2456d6}
+            #pane-bulk .bk-btn.pri{background:#2f6bea;border-color:#2f6bea;color:#fff;box-shadow:0 3px 10px rgba(47,106,235,.22)}
+            #pane-bulk .bk-btn.pri:hover{background:#2456d6;color:#fff}
+            #pane-bulk .bk-btn.soft{background:#eef3ff;border-color:#dbe5ff;color:#2456d6}
+            #pane-bulk .bk-btn.ghost{background:#fff}
+            #pane-bulk .bk-btn.big{padding:9px 18px;font-size:12.5px}
+            #pane-bulk .bk-btn.sm{padding:4px 9px;font-size:11px;font-weight:500}
+            #pane-bulk .bk-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+            /* ① 入口卡：粘贴产品图 + 上传表格 → 开始批量生成 */
+            #pane-bulk #bkStep1{padding:0;overflow:hidden}
+            #pane-bulk .bk-entry{display:flex;align-items:center;gap:10px;padding:11px 13px;background:linear-gradient(100deg,#f4f7ff,#fbfcff);border-bottom:1px solid #e9ecf4;cursor:pointer;flex-wrap:wrap}
+            #pane-bulk .bk-entry-ic{width:34px;height:34px;border-radius:9px;background:#fff;border:1px solid #dfe6ff;display:grid;place-items:center;font-size:17px;flex:none}
+            #pane-bulk .bk-entry-tx h2{font-size:13.5px;font-weight:800;margin:0;color:#1b2434}
+            #pane-bulk .bk-entry-tx p{font-size:11px;color:#8a94a6;margin:3px 0 0}
+            #pane-bulk .bk-entry-sum{font-size:11px;color:#5a6478;background:#fff;border:1px solid #e5eaf5;border-radius:999px;padding:4px 10px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            #pane-bulk .bk-entry .bk-spacer{flex:1}
+            #pane-bulk .bk-toggle{border:0;background:transparent;color:#6f7c98;font-size:11px;cursor:pointer;padding:4px 2px}
+            #pane-bulk #bkStep1.collapsed #bulkUploadBody{display:none}
+            #pane-bulk .bk-entry-body{padding:12px 13px 13px}
+            #pane-bulk .bk-files{border:1px solid #edf0f7;border-radius:11px;padding:10px 11px;background:#fcfdff}
+            #pane-bulk .bk-files-hd{display:flex;align-items:baseline;gap:9px;margin-bottom:8px}
+            #pane-bulk .bk-files-hd b{font-size:12px;color:#1b2434}
+            #pane-bulk .bk-files-hd span{font-size:11px;color:#8a94a6;margin-left:auto}
+            #pane-bulk .bk-files-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:11px}
+            @media(max-width:1080px){#pane-bulk .bk-files-grid{grid-template-columns:1fr}}
+            #pane-bulk .bk-files-imgs,#pane-bulk .bk-files-tbl{border:1px solid #eceff7;border-radius:9px;padding:8px 9px;background:#fff;min-width:0}
+            #pane-bulk .bk-files-tbl.dragover{border-color:#2f6bea;background:#f5f8ff}
+            #pane-bulk .bk-colhd{font-size:11.5px;font-weight:700;color:#3d4759;margin-bottom:7px;display:flex;gap:8px;align-items:baseline}
+            #pane-bulk .bk-colhd span{font-weight:400;font-size:10.5px;color:#9aa3b2}
+            #pane-bulk .bk-files .thumbs{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow:auto;margin-bottom:6px}
+            #pane-bulk .bk-files .thumbs .thumb{width:60px;border:1px solid #e6eaf3;border-radius:7px;padding:3px;background:#fff;text-align:center;position:relative}
+            #pane-bulk .bk-files .thumbs .thumb img{width:100%;height:46px;object-fit:cover;border-radius:4px;display:block}
+            #pane-bulk .bk-files .thumbs .thumb .nm{font-size:9.5px;color:#8a94a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+            #pane-bulk .bk-files .thumbs .thumb .del{position:absolute;right:-4px;top:-5px;background:#fff;border:1px solid #e6eaf3;border-radius:50%;width:15px;height:15px;line-height:13px;font-size:11px;color:#8a94a6;cursor:pointer}
+            #pane-bulk .bk-dropmini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px dashed #d9e0f0;border-radius:8px;padding:6px 8px;background:#fbfcff}
+            #pane-bulk .bk-dropmini>span{font-size:10.5px;color:#9aa3b2}
+            #pane-bulk .bk-dropmini.dragover{border-color:#2f6bea;background:#f0f5ff}
+            #pane-bulk .empty{font-size:10.5px;color:#9aa3b2;margin-top:4px}
+            #pane-bulk .bk-fieldhead{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+            #pane-bulk .bk-fieldhead span{font-size:10.5px;color:#8a94a6;background:#f4f6fb;border:1px solid #e9edf6;border-radius:5px;padding:2px 7px}
+            #pane-bulk .bk-fieldhead span.on{background:#e9f6ee;border-color:#c9e8d4;color:#1f7a4d;font-weight:600}
+            #pane-bulk #bulkPrev{max-height:154px;overflow:auto;margin-bottom:6px}
+            #pane-bulk #bulkPrev table{font-size:11px!important}
+            #pane-bulk #bulkPrev th,#pane-bulk #bulkPrev td{padding:4px 7px!important}
+            #pane-bulk .bk-bindbar{margin-top:8px;border-radius:8px;background:#f2f6ff;border:1px solid #e3ebff;padding:6px 10px;font-size:10.8px;color:#5a6a94;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+            #pane-bulk .bk-bindbar b{color:#1f7a4d;font-weight:700}
+            #pane-bulk .bk-tplrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+            #pane-bulk .bk-tplrow>div:first-child{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#3d4759}
+            #pane-bulk .bk-tplrow .thumbs{display:flex;gap:6px}
+            #pane-bulk .bk-tplrow .thumbs .thumb{width:52px}
+            #pane-bulk .bk-tplrow .drop{display:flex;align-items:center;gap:8px;font-size:11px;color:#8a94a6;padding:0}
+            #pane-bulk .bk-tplrow .drop .big{font-size:11px}
+            #pane-bulk .bk-tplrow .empty{margin:0}
+            /* ② 首图校准 */
+            #pane-bulk .bk-cal{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(190px,.72fr) minmax(165px,.62fr);gap:12px;align-items:start}
+            @media(max-width:1180px){#pane-bulk .bk-cal{grid-template-columns:minmax(0,1fr) minmax(180px,.7fr)}#pane-bulk .bk-cal-ops{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center}}
+            #pane-bulk .bk-cal-cv{background:#f7f8fc;border:1px solid #eceff7;border-radius:11px;padding:8px;text-align:center;min-width:0}
+            #pane-bulk .bk-cvwrap{position:relative;display:inline-block;max-width:100%}
+            #pane-bulk #bulkLCv{max-width:100%;max-height:48vh;cursor:move;border-radius:8px;background:#fff;display:inline-block;box-shadow:0 2px 10px rgba(31,45,80,.08)}
+            #pane-bulk .bk-cal-prop{min-width:0}
+            #pane-bulk .bk-cal-prop .inp{width:100%;font-size:12px;padding:5px 8px}
+            #pane-bulk .slot-pick{display:flex;align-items:center;gap:8px;border:1px solid #e6eaf3;border-radius:9px;padding:5px 7px;background:#fff;cursor:pointer;margin-bottom:6px}
+            #pane-bulk .slot-pick:hover{border-color:#2f6bea}
+            #pane-bulk .slot-pick.active{border-color:#2f6bea;box-shadow:0 0 0 2px rgba(47,106,235,.16)}
+            #pane-bulk .slot-pick .th{width:38px;height:38px;border-radius:6px;background:#f3f5f8;display:grid;place-items:center;overflow:hidden;flex:none;font-size:10px;color:#9aa3b2;text-align:center}
+            #pane-bulk .slot-pick .th img{max-width:100%;max-height:100%;display:block}
+            #pane-bulk .slot-pick .meta{flex:1;min-width:0;font-size:11.5px;line-height:1.35}
+            #pane-bulk .slot-pick .meta .nm{font-size:10px;color:#9aa3b2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            #pane-bulk .slot-pick .stx{font-size:10px;color:#9aa3b2;flex:none}
+            #pane-bulk .slot-pick.miss{border-color:#f0d089;background:#fffdf6}
+            #pane-bulk .slot-pick.miss .stx{color:#b26a00}
+            #pane-bulk #bulkPropPanel{border:1px solid #eceff7;border-radius:10px;padding:9px;background:#fbfcff;margin-bottom:8px}
+            #pane-bulk #bulkPropPanel input[type=range]{accent-color:#2f6bea}
+            #pane-bulk #bulkPropPanel .btn{font-size:11px;padding:3px 7px}
+            #pane-bulk #bulkCtxMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;font-size:12px;color:var(--tx);border-radius:5px;cursor:pointer}
+            #pane-bulk #bulkCtxMenu button:hover{background:#eef3ff}
+            #pane-bulk .bk-cal-ops{border-left:1px solid #eceff7;padding-left:12px;display:flex;flex-direction:column;gap:9px}
+            #pane-bulk .bk-cal-ops h3{font-size:12px;font-weight:800;margin:0 0 2px;color:#1b2434}
+            #pane-bulk .bk-cal-ops .bk-btn{width:100%;text-align:center}
+            #pane-bulk .bk-sync{font-size:10.8px;color:#1f7a4d;margin-top:2px}
+            #pane-bulk .bk-applybar{display:flex;align-items:center;gap:12px;margin-top:11px;flex-wrap:wrap}
+            #pane-bulk .bk-applynote{font-size:11px;color:#8a94a6;line-height:1.6}
+            #pane-bulk .bk-applynote b{color:#1f7a4d;font-weight:700}
+            #pane-bulk .bk-tools-mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+            #pane-bulk .bk-tools-mini .btn{font-size:11px;padding:3px 8px}
+            #pane-bulk #bulkHoverTip{padding:4px 9px;border-radius:6px;background:rgba(47,106,235,.10);color:#2456d6;font-size:11px;margin-top:6px}
+            #pane-bulk #bulkSkuStrip{border:1px solid #eceff7;border-radius:10px;padding:8px 10px;background:#fcfdff;margin-top:10px}
+            #pane-bulk .sku-thumb{flex:0 0 auto;width:104px;border:1px solid #e6eaf3;border-radius:8px;padding:4px;background:#fff;cursor:pointer;text-align:center;position:relative}
+            #pane-bulk .sku-thumb .cv{width:94px;height:94px;display:grid;place-items:center;background:#fff;border-radius:5px;overflow:hidden}
+            #pane-bulk .sku-thumb .cv canvas{width:94px;height:94px;display:block}
+            #pane-bulk .sku-thumb .nm{font-size:10.5px;color:#8a94a6;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            #pane-bulk .sku-thumb .zoom{position:absolute;right:3px;top:3px;border:0;border-radius:4px;background:rgba(15,23,42,.55);color:#fff;font-size:10.5px;padding:1px 5px;cursor:pointer;display:none}
+            #pane-bulk .sku-thumb:hover .zoom{display:block}
+            #pane-bulk .sku-thumb.active{border-color:#2f6bea;box-shadow:0 0 0 2px rgba(47,106,235,.20)}
+            #pane-bulk .sku-thumb.warn{border-color:#e5a000}.sku-thumb.err{border-color:#d92d20}
+            /* ③ 批量结果预览 */
+            #pane-bulk .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:4px}
+            #pane-bulk .res-grid .res{border:1px solid #e9ecf4;border-radius:9px;overflow:hidden;background:#fff}
+            #pane-bulk .res-grid .res img{width:100%;display:block;cursor:zoom-in;background:#f7f8fc}
+            #pane-bulk #bulkJobs{font-size:11px;margin-top:8px}
+            #pane-bulk #bulkSt{font-size:11px;color:#8a94a6}
+            /* 高级：默认收起，不占主流程 */
+            #pane-bulk .bk-adv{border:1px dashed #dde3ef;border-radius:11px;padding:8px 11px;background:#fbfcff}
+            #pane-bulk .bk-adv-hd{display:flex;align-items:center;gap:8px}
+            #pane-bulk .bk-adv-hd h3{font-size:11.5px;font-weight:600;color:#8a94a6;margin:0}
+            #pane-bulk #bulkAdvBody{font-size:12px}
+            #pane-bulk #bulkAdvBody .inp{font-size:12px;padding:4px 7px}
+            #pane-bulk #bulkAdvBody textarea{width:100%;font-size:12px}
+            #pane-bulk #bulkAdvBody #bulkWrap,#pane-bulk #bulkAdvBody #bulkWrapT{background:#f2f7ee;border-radius:10px;padding:6px;text-align:center}
+            #pane-bulk #bulkAdvBody canvas{max-width:100%;max-height:30vh}
+            #pane-bulk .bk-status{font-size:12px;color:#b26a00;min-height:18px;margin-bottom:6px}
+          </style>
+
+          <!-- ========== ① 粘贴上传：粘贴产品图 + 上传表格 → 开始批量生成 ========== -->
+          <section class="bk-sec" id="bkStep1">
+            <div class="bk-entry" id="bulkUploadHd" title="点击展开/收起上传区，增删模板、产品图与产品表">
+              <div class="bk-entry-ic">&#128444;</div>
+              <div class="bk-entry-tx"><h2>粘贴产品图 + 上传表格</h2><p>支持 Excel / CSV，图片可直接粘贴或拖拽上传</p></div>
+              <span class="bk-entry-sum" id="bulkUpSummary"></span>
+              <span class="bk-spacer"></span>
+              <button class="bk-btn ghost" id="bulkTableBtn" type="button">上传表格</button>
+              <button class="bk-btn pri" id="bulkGo" type="button">开始批量生成</button>
+              <button class="bk-toggle" id="bulkUploadToggle" type="button" title="展开/收起上传区">展开修改 ▾</button>
+            </div>
+            <div class="bk-entry-body" id="bulkUploadBody">
+              <div class="bk-files">
+                <div class="bk-files-hd"><b>已解析的文件</b><span id="bulkParsedStat">0 行数据 · 0 张产品图</span></div>
+                <div class="bk-files-grid">
+                  <div class="bk-files-imgs">
+                    <div class="bk-colhd">产品图 <span>图片编号 → 产品位 1 / 2 / 3</span></div>
+                    <div class="thumbs" id="bulkImgThumbs"></div>
+                    <div class="bk-dropmini drop" id="bulkImgDrop" title="可拖入整个产品图文件夹">
+                      <button class="bk-btn sm" id="bulkImgPick" type="button">＋ 选择产品图</button>
+                      <span>或直接 Ctrl+V 粘贴 / 拖入图片包</span>
+                      <input type="file" id="bulkImgFile" accept="image/*" multiple hidden>
+                    </div>
+                    <div class="empty" id="bulkImgEmpty">还没有上传产品图</div>
                   </div>
-                  <div class="thumbs" id="bulkThumbs"></div>
-                  <div class="empty" id="bulkEmpty">还没有上传底版</div>
-                </div>
-                <div class="st-item" data-st="prod">
-                  <div class="st-hd"><span class="st-no">产品</span>产品图（编号-1 / 编号-2 …）</div>
-                  <div class="drop" id="bulkImgDrop">
-                    <div class="big">上传产品图（可拖整个文件夹）</div>
-                    <div class="small" style="font-size:10.5px">文件名 = 编号-1 / 编号-2 / 编号-3，图片1 只放产品图1</div>
-                    <button class="btn primary" id="bulkImgPick">选择产品图</button>
-                    <button class="btn sm" id="bulkBatchPair" style="margin-top:6px" title="一次给全部行指定产品图1/2/3，支持按编号自动配对或按上传顺序批量填充">批量换图1 / 图2 / 图3</button>
-                    <input type="file" id="bulkImgFile" accept="image/*" multiple hidden>
+                  <div class="bk-files-tbl" id="bulkTableDrop" title="Excel / CSV 拖到这里；表格文字可直接 Ctrl+V 粘贴">
+                    <div class="bk-colhd">产品表 <span>列名自动绑定文字字段</span></div>
+                    <div class="bk-fieldhead" id="bulkFieldHead"></div>
+                    <div id="bulkPrev" style="display:none"></div>
+                    <div class="bk-dropmini"><button class="bk-btn sm" id="bulkTableBtn2" type="button">＋ 上传表格</button><span>Excel / CSV，可拖拽或粘贴</span></div>
+                    <span class="st" id="bulkTableSt"></span>
                   </div>
-                  <div class="thumbs" id="bulkImgThumbs"></div>
-                  <div class="empty" id="bulkImgEmpty">还没有上传产品图</div>
                 </div>
-                <div class="st-item" data-st="shadow">
-                  <div class="st-hd"><span class="st-no">阴影</span>阴影层（可选）</div>
-                  <div class="drop" id="bulkShadowDrop">
-                    <div class="big">上传阴影/底图</div>
-                    <button class="btn primary" id="bulkShadowPick">选择阴影图</button>
-                    <input type="file" id="bulkShadowFile" accept="image/*" hidden>
-                  </div>
-                  <div class="thumbs" id="bulkShadowThumbs"></div>
-                  <div class="empty" id="bulkShadowEmpty">还没有上传阴影</div>
-                </div>
-                <div class="st-item" data-st="badge">
-                  <div class="st-hd"><span class="st-no">贴纸</span>规格贴纸 / 克重（可选）</div>
-                  <div class="drop" id="bulkBadgeDrop">
-                    <div class="big">上传规格贴纸 / 克重圆标</div>
-                    <button class="btn primary" id="bulkBadgePick">选择规格贴纸</button>
-                    <input type="file" id="bulkBadgeFile" accept="image/*" hidden>
-                  </div>
-                  <div class="thumbs" id="bulkBadgeThumbs"></div>
-                  <div class="empty" id="bulkBadgeEmpty">还没有上传贴纸</div>
-                </div>
+                <div class="bk-bindbar" id="bulkBindBar"></div>
               </div>
-              <div class="bk-tblbox">
-                <div class="bk-hd" style="margin-bottom:6px"><span class="bk-n" style="background:var(--corp-blue)">表</span><h3>产品表</h3><span class="bk-tip">拖拽文件 · Ctrl+V 粘贴 · 选文件</span></div>
-                <div class="bk-tabledrop" id="bulkTableDrop">
-                  <div class="mini" style="color:var(--tx3);line-height:1.6">把 Excel / CSV 文件拖到这里；或复制表格后在页面任意处 Ctrl+V 粘贴。列名自动识别（编号、产品名称、产品图1/2/3…）</div>
-                  <div class="row" style="margin:6px 0;gap:6px;flex-wrap:wrap"><input class="inp" type="file" id="bulkTable" accept=".csv,.txt,.xlsx,.xls" style="flex:1;min-width:140px"><button class="btn sm" id="bulkSample">下载样例</button></div>
-                  <textarea id="bulkText" rows="4" placeholder="编号,产品名称,产品图1,产品图2,产品图3&#10;01,川珍红花椒 500g,01-1.jpg,01-2.jpg,&#10;02,川珍青花椒 250g,02-1.jpg,02-2.jpg,02-3.jpg"></textarea>
-                  <div class="bar" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" id="bulkParse">解析粘贴内容</button><span class="st" id="bulkTableSt">未导入表格</span></div>
-                </div>
-                <div id="bulkPrev" style="display:none;margin-top:8px;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px"></div>
+              <div class="bk-tplrow">
+                <div><span>包装底版（模板）</span><div class="thumbs" id="bulkThumbs"></div><div class="empty" id="bulkEmpty">还没有上传底版</div></div>
+                <div class="drop" id="bulkDrop"><div class="big">上传包装底版（整框模板）</div><button class="bk-btn sm" id="bulkPick" type="button">选择底版</button><input type="file" id="bulkFile" accept="image/*" hidden></div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- ========== ② 调整产品图位置：按编号1/2自动放置，拖位置 + 滚轮缩放，调好一键批量 ========== -->
-        <div class="bk-card" id="bkStep2" style="margin-top:10px">
-          <div class="bk-hd"><span class="bk-n">2</span><h3>调整产品图位置</h3><span class="bk-tip" title="产品图1/2/3 各占一个位置；在画布上直接拖动位置、滚轮缩放大小；点「批量放置」把当前位置套用到全部行">点右侧图片 → 画布拖动位置 · 滚轮缩放 ⓘ</span><span style="margin-left:auto;font-size:11px;color:var(--tx3)" id="bkLayerCnt"></span></div>
-          <div class="info-bar" id="bulkLayHint" style="display:none;margin-bottom:6px"></div>
-          <div class="bk-canvas-tools">
-            <button class="btn primary" id="bulkApplyLayout" title="把画布上 产品图1/2/3 的位置和大小批量套用到全部行">批量放置（应用到全部行）</button>
-            <button class="btn sm" id="bulkPreviewBig" title="放大预览当前行成品效果">预览当前图</button>
-            <button class="btn sm" id="bulkResetLayout" title="当前选中的产品图回到默认位置">重置当前位置</button>
-            <button class="btn sm" id="bulkBatchPair2" title="一次给全部行批量换产品图1/2/3">批量换图</button>
-            <span style="flex:1"></span>
-            <button class="btn sm" id="bulkLExport" title="导出当前行定稿 PNG">导出当前定稿</button>
-          </div>
-          <div id="bulkHoverTip" style="display:none;margin-bottom:5px;padding:4px 9px;border-radius:6px;background:rgba(31,111,235,.10);color:#1F6FEB;font-size:11.5px">拖动调位置 · 滚轮缩放大小 · 右键换图/锁定/重置</div>
-          <div id="bulkPreviewCard" style="display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;align-items:start;margin-top:4px">
-            <div style="position:relative;background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;max-height:58vh;overflow:auto">
-              <canvas id="bulkLCv" style="max-width:100%;max-height:54vh;cursor:move;border-radius:8px;background:var(--card);display:inline-block"></canvas>
-              <div id="bulkCtxMenu" style="display:none;position:absolute;z-index:30;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;text-align:left"></div>
+            <!-- 兼容区：复杂参数/工程/中台/批量换图弹窗入口全部收起，主流程不再出现 -->
+            <div id="bulkCompat" style="display:none">
+              <input class="inp" type="file" id="bulkTable" accept=".csv,.txt,.xlsx,.xls">
+              <textarea id="bulkText" rows="4"></textarea>
+              <button class="btn sm" id="bulkParse">解析粘贴内容</button>
+              <button class="btn sm" id="bulkSample">下载样例</button>
+              <button class="btn sm" id="bulkBatchPair">批量换图1 / 图2 / 图3</button>
+              <button class="btn sm" id="bulkBatchPair2">批量换图</button>
+              <button class="btn" id="bulkGoImgOnly">只换产品图（更快）</button>
+              <button class="btn sm" id="bulkSelAll">全选/取消</button>
+              <button class="btn" id="bulkZip">存到文件夹</button>
+              <button class="btn sm" id="bulkLExport">导出当前定稿</button>
+              <button class="btn sm" id="bulkPreviewBig">预览当前图</button>
+              <button class="btn sm" id="bulkResetLayout">重置当前位置</button>
+              <div class="drop" id="bulkShadowDrop"><button class="btn sm" id="bulkShadowPick">选择阴影图</button><input type="file" id="bulkShadowFile" accept="image/*" hidden></div>
+              <div class="thumbs" id="bulkShadowThumbs"></div><div class="empty" id="bulkShadowEmpty"></div>
+              <div class="drop" id="bulkBadgeDrop"><button class="btn sm" id="bulkBadgePick">选择规格贴纸</button><input type="file" id="bulkBadgeFile" accept="image/*" hidden></div>
+              <div class="thumbs" id="bulkBadgeThumbs"></div><div class="empty" id="bulkBadgeEmpty"></div>
             </div>
-            <div>
-              <div class="row" style="margin-bottom:6px;gap:6px"><span class="mini" style="flex:none">当前行</span><select class="inp" id="bulkLayerRow" style="width:auto;flex:1;min-width:0" aria-label="选择要调整的编号"></select></div>
-              <div id="bulkSlotPick" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
-              <div class="mini" id="bulkLInfo" style="margin-bottom:6px">未选中图层</div>
-              <div id="bulkPropPanel" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin-bottom:8px;background:var(--green-x)"><div class="mini" style="color:var(--tx3);line-height:1.6">点右侧图片或画布上的图层，这里会显示它的属性（缩放 / 对齐 / 锁定 / 重置）。</div></div>
-              <details style="border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--card)">
-                <summary class="mini" style="cursor:pointer;font-weight:600">图层顺序（高级）</summary>
-                <div style="border-top:1px solid var(--line);margin-top:6px;max-height:24vh;overflow:auto" id="bulkLLs"></div>
-              </details>
-            </div>
-          </div>
-          <div id="bulkSkuStrip" style="display:none;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--card)">
-            <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="mini" style="font-weight:600">逐条预览 · 点缩略图切换 / 单独调整</span><span class="mini" id="bulkSkuNote"></span></div>
-            <div id="bulkSkuList" style="display:flex;gap:7px;overflow-x:auto;padding-bottom:3px"></div>
-          </div>
-        </div>
+          </section>
 
-        <!-- ========== ③ 批量生成 & 下载 ========== -->
-        <div class="precheck" id="bulkPrecheck" style="display:none;margin-top:10px" role="status" aria-live="polite"></div>
-        <div class="bk-card" id="bkStep3" style="margin-top:10px">
-          <div class="bk-hd"><span class="bk-n">3</span><h3>批量生成 &amp; 下载</h3><span class="bk-tip">默认全部下载，不要的取消勾选；失败的图可单独重新生成</span></div>
-          <div class="bar" style="flex-wrap:wrap">
-            <button class="btn primary" id="bulkGo">一键批量生成</button>
-            <button class="btn" id="bulkGoImgOnly" title="只把产品图按位置批量换进模板，不做文字 AI 改写">只换产品图（更快）</button>
-            <button class="btn" id="bulkRetryFail" style="display:none" title="只重新生成失败/有提示的那几张">重新生成失败的</button>
-            <span style="flex:1"></span>
-            <button class="btn" id="bulkDlSel">下载全部</button>
-            <button class="btn sm" id="bulkSelAll">全选/取消</button>
-            <button class="btn" id="bulkZip" title="调用系统文件夹选择器直接保存图片（不打包 zip）">存到文件夹</button>
+          <!-- ========== ② 首图校准：只调第一张，按参考图记忆应用到全部 ========== -->
+          <section class="bk-sec" id="bkStep2">
+            <div class="bk-sec-hd"><h2>首图校准</h2><span>只调第一张：画布拖动调位置 · 滚轮缩放，后面的图自动沿用</span></div>
+            <div class="info-bar" id="bulkLayHint" style="display:none;margin-bottom:6px"></div>
+            <div class="bk-cal" id="bulkPreviewCard">
+              <div class="bk-cal-cv">
+                <div class="bk-cvwrap">
+                  <canvas id="bulkLCv"></canvas>
+                  <div id="bulkCtxMenu" style="display:none;position:absolute;z-index:30;min-width:150px;background:#fff;border:1px solid #e6eaf3;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;text-align:left"></div>
+                </div>
+                <div id="bulkHoverTip" style="display:none">拖动调位置 · 滚轮缩放大小 · 右键换图/锁定/重置</div>
+              </div>
+              <div class="bk-cal-prop">
+                <div class="row" style="margin-bottom:7px;gap:6px"><span class="mini" style="flex:none">当前行</span><select class="inp" id="bulkLayerRow" style="width:auto;flex:1;min-width:0" aria-label="选择要校准的编号"></select></div>
+                <div id="bulkSlotPick" style="display:flex;flex-direction:column;gap:0;margin-bottom:7px"></div>
+                <div class="mini" id="bulkLInfo" style="margin-bottom:6px">未选中图层</div>
+                <div id="bulkPropPanel"><div class="mini" style="color:var(--tx3);line-height:1.6">点右侧产品图或画布上的图层，这里显示缩放 / 对齐 / 锁定 / 重置。</div></div>
+                <details style="border:1px solid #eceff7;border-radius:9px;padding:6px 8px;background:#fff">
+                  <summary class="mini" style="cursor:pointer;font-weight:600">图层顺序（高级）</summary>
+                  <div style="border-top:1px solid #eceff7;margin-top:6px;max-height:22vh;overflow:auto" id="bulkLLs"></div>
+                </details>
+              </div>
+              <div class="bk-cal-ops">
+                <h3>批量操作</h3>
+                <button class="bk-btn soft" id="bulkApplyLayout2" type="button" title="把首图的产品位置套用到全部行">全部应用首图位置</button>
+                <button class="bk-btn ghost" id="bulkAutoText" type="button" title="按表格的标题/时间/克重/卖点1-3/价格自动改字并批量生成">按表格自动替换文字</button>
+                <button class="bk-btn pri" id="bulkDlSel" type="button">导出结果</button>
+                <div class="bk-sync" id="bulkSyncNote">✓ 已同步 0 张卡片</div>
+              </div>
+            </div>
+            <div class="bk-applybar">
+              <button class="bk-btn pri big" id="bulkApplyLayout" type="button">按参考图记忆，应用到全部</button>
+              <div class="bk-applynote" id="bulkApplyNote">后续卡片将沿用首图产品位置、缩放比例、文字占位和版式</div>
+            </div>
+            <div class="bk-canvas-tools bk-tools-mini">
+              <button class="btn sm" id="bulkPreviewBig2" type="button" title="放大预览当前行成品">预览当前图</button>
+              <button class="btn sm" id="bulkResetLayout2" type="button" title="当前选中的产品图回到默认位置">重置当前位置</button>
+              <span class="mini" style="color:#9aa3b2;flex:1" id="bkLayerCnt"></span>
+            </div>
+            <div id="bulkSkuStrip" style="display:none">
+              <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="mini" style="font-weight:600">逐条预览 · 点缩略图切换 / 单独调整</span><span class="mini" id="bulkSkuNote"></span></div>
+              <div id="bulkSkuList" style="display:flex;gap:7px;overflow-x:auto;padding-bottom:3px"></div>
+            </div>
+          </section>
+
+          <!-- ========== ③ 批量完成：结果预览与导出 ========== -->
+          <section class="bk-sec" id="bkStep3">
+            <div class="bk-sec-hd"><h2>批量结果预览</h2><span id="bulkOutStat">0 张卡片 · 0 张产品图</span><span class="bk-spacer"></span>
+              <button class="bk-btn ghost sm" id="bulkRetryFail" style="display:none" type="button" title="只重新生成失败/有提示的那几张">重新生成失败的</button>
+            </div>
+            <div class="precheck" id="bulkPrecheck" style="display:none" role="status" aria-live="polite"></div>
+            <div class="res-grid" id="bulkGrid"></div>
+            <div class="empty" id="bulkOutEmpty">暂无结果 · 点第①步的「开始批量生成」</div>
+            <div id="bulkJobs" style="display:none;border:1px solid #eceff7;border-radius:10px;overflow:auto;max-height:170px"></div>
             <span class="st" id="bulkSt">等待任务</span>
-          </div>
-          <div id="bulkJobs" style="display:none;margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:180px"></div>
-          <div class="res-grid" id="bulkGrid" style="margin-top:8px"></div>
-          <div class="empty" id="bulkOutEmpty">暂无结果</div>
-        </div>
+          </section>
 
-        <div class="bk-card" id="bulkAdv" style="margin-top:10px;border-style:dashed">
-          <div class="bk-hd" style="margin:0"><h3 style="font-size:12px">高级：文字位框选（可选）· 重新解析图层（排错用）· 工程导入导出 · 中台回传 · 拆层</h3>
-            <button class="btn sm" id="bulkAdvToggle" aria-expanded="false" style="margin-left:auto;font-size:11px;padding:3px 8px">展开 ▾</button>
-          </div>
-          <div id="bulkAdvBody" style="display:none;margin-top:8px">
-            <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-              <span class="mini">排错</span>
-              <button class="btn sm" id="bulkLBuild" title="仅图层识别异常或错位时使用；平时会自动静默解析">重新解析图层（排错用）</button>
-              <button class="btn sm" id="bulkTRefBase" title="把分层微调后的结果作为文字框选底图">刷新为分层结果</button>
-              <span class="mini" style="color:var(--tx3)">平时无需点击，上传后自动完成</span>
-            </div>
-            <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-              <span class="mini">产品图位数</span>
-              <select class="inp" id="bulkSlotN" style="width:auto"><option value="1">1 张/款</option><option value="2">2 张/款</option><option value="3" selected>3 张/款</option></select>
-              <select class="inp" id="bulkFit" style="width:auto"><option value="contain" selected>完整显示（contain · 不变形）</option><option value="cover">铺满裁切（cover · 更饱满）</option></select>
-              <span class="mini">导出尺寸</span>
-              <select class="inp" id="bulkOutSize" style="width:auto"><option value="origin" selected>原尺寸（与主图一致）</option><option value="800">统一 800×800</option><option value="1000">统一 1000×1000</option><option value="1200">统一 1200×1200</option></select>
-            </div>
-            <details style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px;margin-bottom:8px">
-              <summary class="mini" style="cursor:pointer;font-weight:600">文字位框选（进阶改字用，可选；不框则不做文字改写）</summary>
-              <div class="bk-status" id="bulkBoxSt" style="margin-top:6px">未框选</div>
-              <div class="bk-canvas-tools">
-                <select class="inp" id="bulkRoleViewP" style="width:auto"><option value="p1">产品位 1</option><option value="p2">产品位 2</option><option value="p3">产品位 3</option></select>
-                <button class="btn sm" id="bulkBoxClear">清空框</button>
-                <span class="mini" id="bulkBoxHint">框完自动切下一个</span>
-                <select class="inp" id="bulkRoleSel" style="display:none" aria-hidden="true"></select>
-                <button class="btn sm" id="bulkTResetBoxes" title="清掉所有文字位框">清空文字位框</button>
-                <select class="inp" id="bulkRoleViewT" style="width:auto;margin-left:auto">
-                  <option value="time">活动时间</option><option value="name">产品名称</option><option value="sell">卖点 1</option><option value="sell2">卖点 2</option><option value="sell3">卖点 3</option><option value="spec">规格/克数</option><option value="price">价格</option>
-                </select>
+          <!-- ========== 高级（排错用 / 工程 / 中台回传 / 拆层），默认收起 ========== -->
+          <section class="bk-adv" id="bulkAdv">
+            <div class="bk-adv-hd"><h3>高级 · 文字位框选 / 重新解析图层（排错用） / 工程导入导出 / 中台回传 / 拆层</h3>
+              <button class="bk-btn ghost sm" id="bulkAdvToggle" type="button" aria-expanded="false" style="margin-left:auto">展开 ▾</button></div>
+            <div id="bulkAdvBody" style="display:none;margin-top:8px">
+              <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                <span class="mini">排错</span>
+                <button class="btn sm" id="bulkLBuild" title="仅图层识别异常或错位时使用；平时会自动静默解析">重新解析图层（排错用）</button>
+                <button class="btn sm" id="bulkTRefBase" title="把分层微调后的结果作为文字框选底图">刷新为分层结果</button>
+                <span class="mini" style="color:var(--tx3)">平时无需点击，上传后自动完成</span>
               </div>
-              <div id="bulkWrap" style="display:none;margin-top:4px;text-align:center;background:var(--green-x);border-radius:10px;padding:6px">
-                <canvas id="bulkCv" style="max-width:100%;max-height:30vh;cursor:crosshair;border-radius:8px"></canvas>
+              <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                <span class="mini">产品图位数</span>
+                <select class="inp" id="bulkSlotN" style="width:auto"><option value="1">1 张/款</option><option value="2">2 张/款</option><option value="3" selected>3 张/款</option></select>
+                <select class="inp" id="bulkFit" style="width:auto"><option value="contain" selected>完整显示（contain · 不变形）</option><option value="cover">铺满裁切（cover · 更饱满）</option></select>
+                <span class="mini">导出尺寸</span>
+                <select class="inp" id="bulkOutSize" style="width:auto"><option value="origin" selected>原尺寸（与主图一致）</option><option value="800">统一 800×800</option><option value="1000">统一 1000×1000</option><option value="1200">统一 1200×1200</option></select>
+                <select class="inp" id="bulkConc" style="width:auto"><option value="1">并发 1</option><option value="2" selected>并发 2</option><option value="4">并发 4</option></select>
               </div>
-              <div class="mini" id="bulkTBaseNote">底图：原始模板</div>
-              <div id="bulkWrapT" style="display:none;margin-top:4px;text-align:center;background:var(--green-x);border-radius:10px;padding:6px">
-                <canvas id="bulkCvT" style="max-width:100%;max-height:30vh;cursor:crosshair;border-radius:8px"></canvas>
+              <details style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px;margin-bottom:8px">
+                <summary class="mini" style="cursor:pointer;font-weight:600">文字位框选（进阶改字用，可选；表格已能自动绑定文字）</summary>
+                <div class="bk-status" id="bulkBoxSt" style="margin-top:6px">未框选</div>
+                <div class="bk-canvas-tools">
+                  <select class="inp" id="bulkRoleViewP" style="width:auto"><option value="p1">产品位 1</option><option value="p2">产品位 2</option><option value="p3">产品位 3</option></select>
+                  <button class="btn sm" id="bulkBoxClear">清空框</button>
+                  <span class="mini" id="bulkBoxHint">框完自动切下一个</span>
+                  <select class="inp" id="bulkRoleSel" style="display:none" aria-hidden="true"></select>
+                  <button class="btn sm" id="bulkTResetBoxes" title="清掉所有文字位框">清空文字位框</button>
+                  <select class="inp" id="bulkRoleViewT" style="width:auto;margin-left:auto">
+                    <option value="time">活动时间</option><option value="name">产品名称</option><option value="sell">卖点 1</option><option value="sell2">卖点 2</option><option value="sell3">卖点 3</option><option value="spec">规格/克数</option><option value="price">价格</option>
+                  </select>
+                </div>
+                <div id="bulkWrap" style="display:none;margin-top:4px;text-align:center;background:var(--green-x);border-radius:10px;padding:6px">
+                  <canvas id="bulkCv" style="max-width:100%;max-height:30vh;cursor:crosshair;border-radius:8px"></canvas>
+                </div>
+                <div class="mini" id="bulkTBaseNote">底图：原始模板</div>
+                <div id="bulkWrapT" style="display:none;margin-top:4px;text-align:center;background:var(--green-x);border-radius:10px;padding:6px">
+                  <canvas id="bulkCvT" style="max-width:100%;max-height:30vh;cursor:crosshair;border-radius:8px"></canvas>
+                </div>
+              </details>
+              <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                <button class="btn sm" id="bulkLImportBtn">导入拆层 PNG</button>
+                <input type="file" id="bulkLImport" accept="image/*" multiple hidden>
               </div>
-            </details>
-            <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-              <button class="btn sm" id="bulkLImportBtn">导入拆层 PNG</button>
-              <input type="file" id="bulkLImport" accept="image/*" multiple hidden>
+              <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                <span class="mini">中台回传</span>
+                <input class="inp" id="bulkHookUrl" placeholder="http://中台/webhook/工单状态" style="flex:1;min-width:150px" aria-label="中台回传地址">
+                <input class="inp" id="bulkTicket" placeholder="工单号" style="width:110px" aria-label="工单号">
+              </div>
+              <div class="row" style="margin-bottom:0;flex-wrap:wrap;gap:6px">
+                <button class="btn sm" id="bulkProjOut">导出工程</button>
+                <button class="btn sm" id="bulkProjInBtn">导入工程</button>
+                <input type="file" id="bulkProjIn" accept=".json,application/json" hidden>
+                <span class="mini">拆层</span>
+                <input class="inp" id="bulkChaiUrl" placeholder="http://127.0.0.1:8000" style="width:150px">
+                <button class="btn sm" id="bulkChaiRun">调用拆层</button>
+              </div>
             </div>
-            <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-              <span class="mini">中台回传</span>
-              <input class="inp" id="bulkHookUrl" placeholder="http://中台/webhook/工单状态" style="flex:1;min-width:150px" aria-label="中台回传地址">
-              <input class="inp" id="bulkTicket" placeholder="工单号" style="width:110px" aria-label="工单号">
-            </div>
-            <div class="row" style="margin-bottom:0;flex-wrap:wrap;gap:6px">
-              <button class="btn sm" id="bulkProjOut">导出工程</button>
-              <button class="btn sm" id="bulkProjInBtn">导入工程</button>
-              <input type="file" id="bulkProjIn" accept=".json,application/json" hidden>
-              <span class="mini">拆层</span>
-              <input class="inp" id="bulkChaiUrl" placeholder="http://127.0.0.1:8000" style="width:150px">
-              <button class="btn sm" id="bulkChaiRun">调用拆层</button>
-            </div>
-          </div>
+          </section>
         </div>
       </div>
     </div>
@@ -5939,7 +6040,7 @@ function bulkAoa(aoa){
   const mod=mi>=0?norm(c[mi]):'';
   rows.push({code:code,mod:mod,fields:bulkParseMod(mod),name:ni>=0?norm(c[ni]):'',sell:si>=0?norm(c[si]):'',sell2:s2>=0?norm(c[s2]):'',sell3:s3>=0?norm(c[s3]):'',price:pi>=0?norm(c[pi]):'',spec:gi>=0?norm(c[gi]):'',time:ti>=0?norm(c[ti]):'',i1:i1>=0?norm(c[i1]):'',i2:i2>=0?norm(c[i2]):'',i3:i3>=0?norm(c[i3]):''});
  }
- BULK.rows=rows;renderBulk();
+ BULK.rows=rows;try{bulkAutoTextBind()}catch(e){}renderBulk();
  if(!rows.length)toast('没有识别到「编号」列，请检查表头');
  return rows.length;
 }
@@ -6093,7 +6194,7 @@ function applyBulkRole(){
  const _u=wbCurrentUser();const _rn=_u?(_u.role==='admin'?'总管理员':(_u.role==='ops'?'运营':'美工')):'未登录';
  const tag=$('#bulkRoleTag');if(tag)tag.textContent='角色：'+_rn+(ro?'（只读查看）':'（可操作）');
  const btn=$('#bulkRoleBtn');if(btn)btn.style.display='none';
- ['#bulkGo','#bulkGoImgOnly','#bulkPick','#bulkBoxClear','#bulkParse','#bulkSample','#bulkImgPick','#bulkBatchPair','#bulkBatchPair2','#bulkFile','#bulkImgFile','#bulkTable','#bulkText','#bulkFit','#bulkTextMode','#bulkLBuild','#bulkLExport','#bulkLImportBtn','#bulkConc','#bulkChaiRun','#bulkChaiUrl','#bulkRoleViewP','#bulkRoleViewT','#bulkRoleSel','#bulkApplyLayout','#bulkResetLayout','#bulkRetryFail','#bulkModeEdit','#bulkModePreview','#bulkLockBtn'].forEach(s=>{const e=$(s);if(e)e.disabled=ro});
+ ['#bulkGo','#bulkGoImgOnly','#bulkPick','#bulkBoxClear','#bulkParse','#bulkSample','#bulkImgPick','#bulkBatchPair','#bulkBatchPair2','#bulkFile','#bulkImgFile','#bulkTable','#bulkText','#bulkFit','#bulkTextMode','#bulkLBuild','#bulkLExport','#bulkLImportBtn','#bulkConc','#bulkChaiRun','#bulkChaiUrl','#bulkRoleViewP','#bulkRoleViewT','#bulkRoleSel','#bulkApplyLayout','#bulkApplyLayout2','#bulkAutoText','#bulkResetLayout','#bulkResetLayout2','#bulkRetryFail','#bulkTableBtn','#bulkTableBtn2','#bulkPreviewBig2','#bulkConc','#bulkModeEdit','#bulkModePreview','#bulkLockBtn'].forEach(s=>{const e=$(s);if(e)e.disabled=ro});
  const wrap=$('#bulkWrap');if(wrap)wrap.style.pointerEvents=ro?'none':'auto';
  const btns=document.querySelectorAll('#pane-bulk .drop');btns.forEach(d=>d.style.pointerEvents=ro?'none':'auto');
 }
@@ -6281,7 +6382,7 @@ function bulkApplyLayout(){
  BULK._rev=(BULK._rev||0)+1;
  const sb=$('#bulkSkuList');if(sb)sb.dataset.sig='';
  renderBulk();
- toast('已把 '+moved+' 个产品图位批量放置到全部 '+BULK.rows.length+' 行；有问题的可在下方预览条单独点选调整');
+ toast('已按参考图记忆，把 '+moved+' 个产品图位应用到全部 '+BULK.rows.length+' 张卡片');
 }
 function bulkResetLayout(){
  const l=BULK.layers[BULK.lsel];
@@ -6300,6 +6401,100 @@ async function bulkPreviewRow(i){
   const cv=bulkRenderLayers(ls),u=cv.toDataURL('image/png');
   openModal('<h2>预览 · '+esc(row.code)+' '+esc(row.name||'')+'</h2><div style="background:var(--green-x);border-radius:10px;padding:10px;text-align:center"><img src="'+u+'" style="max-width:100%;max-height:62vh"></div><div class="mini" style="margin-top:8px">不满意可关闭后选中这一行直接拖动产品图，单独调整只影响 '+esc(row.code)+'</div><div style="text-align:right;margin-top:10px"><button class="rbtn" onclick="closeModal()">关闭</button></div>');
  }catch(e){toast('预览失败：'+String(e&&e.message||e).slice(0,60))}
+}
+/* ===== R6：一次上传 + 一次首图校准 + 批量自动生成 ===== */
+/* 表格列名 → 引擎文字字段（标题/时间/克重/卖点1-3/价格），与 bulkAoa 的解析保持一致 */
+const BULK_TEXT_DEFS=[['name','标题'],['time','时间'],['spec','克重'],['sell','卖点1'],['sell2','卖点2'],['sell3','卖点3'],['price','价格']];
+/* 默认「文字占位」：表格有该列时自动给一个可拖动的文字位，设计师只需在首图校准里确认一次 */
+const BULK_TEXT_BOX={name:{x:0.24,y:0.115,w:0.52,h:0.085},time:{x:0.26,y:0.045,w:0.48,h:0.05},
+ spec:{x:0.03,y:0.30,w:0.18,h:0.05},sell:{x:0.03,y:0.38,w:0.22,h:0.05},sell2:{x:0.03,y:0.45,w:0.22,h:0.05},
+ sell3:{x:0.03,y:0.52,w:0.22,h:0.05},price:{x:0.03,y:0.74,w:0.22,h:0.10}};
+function bulkTextFieldVal(row,k){const f=row&&row.fields||{};return String((row&&row[k])||f[k]||'').trim()}
+function bulkBoundFields(){
+ const out=[];
+ BULK_TEXT_DEFS.forEach(d=>{if((BULK.rows||[]).some(r=>bulkTextFieldVal(r,d[0])))out.push(d[0])});
+ return out;
+}
+/* 文字按表格自动绑定：有值的列 → 自动占位框 + origBoxes（可直接进 AI 原位改字），
+   用户自己在高级区框过的位不动；列消失时把自动建的那部分清掉，避免残留叠字。 */
+function bulkAutoTextBind(){
+ if(!BULK.main)return;
+ BULK.origBoxes=BULK.origBoxes||{};
+ BULK.autoBoxKeys=BULK.autoBoxKeys||new Set();
+ const bound=bulkBoundFields();
+ bound.forEach(k=>{
+  if(!BULK.boxes[k]){
+   const d=BULK_TEXT_BOX[k]||BULK_TEXT_BOX.name;
+   BULK.boxes[k]={x:d.x,y:d.y,w:d.w,h:d.h};
+   BULK.autoBoxKeys.add(k);
+  }
+  if(!BULK.origBoxes[k])BULK.origBoxes[k]=Object.assign({},BULK.boxes[k]);
+ });
+ BULK.autoBoxKeys.forEach(k=>{
+  if(bound.indexOf(k)>=0)return;
+  delete BULK.boxes[k];delete BULK.origBoxes[k];BULK.autoBoxKeys.delete(k);
+ });
+}
+/* 首图校准里若拖动过「文字占位」层，把它的位置同步回全局占位框，保证后续图沿用同一版式 */
+function bulkSyncTextPlaceholders(){
+ if(!BULK.main||!BULK.layers||!BULK.layers.length||!BULK.origBoxes)return;
+ const W=bulkLW(),H=bulkLH();
+ Object.keys(BULK.origBoxes).forEach(k=>{
+  const l=BULK.layers.find(q=>q.id==='text_'+k);if(!l||!l.w||!l.h)return;
+  const b={x:Math.max(0,Math.min(1,l.x/W)),y:Math.max(0,Math.min(1,l.y/H)),
+           w:Math.max(.01,Math.min(1,l.w/W)),h:Math.max(.01,Math.min(1,l.h/H))};
+  BULK.origBoxes[k]=b;BULK.boxes[k]=Object.assign({},b);
+ });
+}
+/* 三步状态 + 各处状态文案（左侧进度 / 标题 / 已解析文件 / 绑定条 / 同步说明） */
+function bulkSetStep(n){
+ const rail=$('#bulkSteps');if(!rail)return;
+ if(!n)n=BULK.out.length?3:((BULK.main&&BULK.imgs.length)?2:1);
+ rail.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('on',(i+1)===n));
+}
+function bulkRenderBinding(){
+ const rows=(BULK.rows||[]).length,imgs=(BULK.imgs||[]).length,out=(BULK.out||[]).length;
+ const bound=bulkBoundFields();
+ const set=(id,txt)=>{const e=$(id);if(e)e.textContent=txt};
+ const stat=rows+' 条数据 · '+imgs+' 张产品图';
+ set('#bulkTitleSub',stat);set('#bulkRailStat',stat);
+ set('#bulkParsedStat',rows+' 行数据 · '+imgs+' 张产品图');
+ set('#bulkOutStat',out+' 张卡片 · '+imgs+' 张产品图');
+ const fh=$('#bulkFieldHead');
+ if(fh)fh.innerHTML='<span class="'+(imgs?'on':'')+'">产品图</span>'+BULK_TEXT_DEFS.map(d=>'<span class="'+(bound.indexOf(d[0])>=0?'on':'')+'">'+d[1]+'</span>').join('');
+ const bb=$('#bulkBindBar');
+ if(bb)bb.innerHTML='图片编号 → 产品图 &nbsp;·&nbsp; 标题、时间、克重 → 文字占位 &nbsp;·&nbsp; 卖点 1-3、价格 → 替换区 &nbsp;·&nbsp; '+
+  (rows&&imgs?('<b>✓ 自动对应完成（已绑定 '+bound.length+' 个文字字段）</b>'):'等待上传产品图与产品表');
+ set('#bulkSyncNote','✓ 已同步 '+(BULK._applied?rows:0)+' 张卡片');
+ const an=$('#bulkApplyNote');
+ if(an)an.innerHTML=(BULK._applied?('<b>✓ 已应用到 '+rows+' 张卡片</b> · '):'')+'后续卡片将沿用首图产品位置、缩放比例、文字占位和版式';
+ bulkSetStep();
+}
+/* 入口：粘贴产品图 + 上传表格 → 开始批量生成（自动绑定文字 → 自动出层 → 批量生成） */
+async function bulkStart(){
+ if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再生成');return}
+ if(!BULK.main){toast('请先上传包装底版（模板）');return}
+ if(!BULK.imgs.length){toast('请先粘贴或上传产品图');return}
+ bulkEnsureBoxes();try{bulkAutoTextBind()}catch(e){}
+ try{await bulkLBuild()}catch(e){}
+ bulkSetStep(3);
+ await bulkRun(false);
+}
+/* 批量操作：按表格自动替换文字（标题/时间/克重/卖点1-3/价格），无需逐个调位置 */
+async function bulkAutoReplaceText(){
+ if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再生成');return}
+ if(!BULK.main||!BULK.rows.length){toast('请先上传底版并导入产品表');return}
+ try{bulkAutoTextBind()}catch(e){}
+ try{await bulkLBuild()}catch(e){}
+ bulkSetStep(3);await bulkRun(false);
+}
+/* 「按参考图记忆，应用到全部」：写回全局产品位 + 清掉单行覆盖，已有结果则自动重出全部 */
+async function bulkApplyAll(){
+ try{bulkSyncTextPlaceholders()}catch(e){}
+ bulkApplyLayout();
+ BULK._applied=true;
+ try{bulkRenderBinding()}catch(e){}
+ if(BULK.out.length&&!BULK.busy){bulkSetStep(3);await bulkRun(false)}
 }
 function renderBulk(){
  try{bulkEnsureBoxes()}catch(e){}
@@ -6363,6 +6558,7 @@ function renderBulk(){
  bulkRenderLayHint();
  bulkMaybeCollapseUpload();
  try{bulkSkuPreview()}catch(e){console.warn('[SKU预览] 生成失败',e)}
+ try{bulkRenderBinding()}catch(e){}
 }
 /* 批量页常驻提示：产品图已上传却没进预览（没框 / 没匹配）时直接写在 ③ 卡片下方，
    不用去翻 toast 或右侧图层列表，解决「传了产品图但分层预览没东西」的困惑 */
@@ -6385,7 +6581,7 @@ function bulkSyncGo(){
  const b=$('#bulkGo');if(!b)return;
  const ok=!!BULK.main&&BULK.imgs.length>0;
  b.disabled=!(ok&&!BULK.busy);
- b.title=!BULK.main?'请先在①上传素材里上传包装底版':(!BULK.imgs.length?'请在①上传素材里上传产品图（编号-1 / 编号-2）':(BULK.rows.length?'':'未导入产品表：将按只换产品图处理'));
+ b.title=!BULK.main?'请先在①粘贴上传里上传包装底版':(!BULK.imgs.length?'请先在①粘贴上传里粘贴/上传产品图（编号-1 / 编号-2）':(BULK.rows.length?'':'未导入产品表：将按只换产品图处理'));
 }
 function bulkIssues(){
  const W=[['time','活动时间'],['name','产品名称'],['sell','卖点1'],['sell2','卖点2'],['sell3','卖点3'],['spec','规格'],['price','价格']];
@@ -6427,7 +6623,7 @@ function bulkMaybeAutoBuild(){
 }
 function bulkClearOut(){BULK.out.forEach(o=>{try{if(o.url&&o.url.indexOf('blob:')===0)URL.revokeObjectURL(o.url)}catch(e){}});BULK.out=[];DL_DESEL.bulk.clear()}
 function renderBulkOut(){
- updateBulkSteps();
+ updateBulkSteps();try{bulkRenderBinding()}catch(e){}
  const g=$('#bulkGrid'),em=$('#bulkOutEmpty');if(!g)return;
  if(!BULK.out.length){g.innerHTML='';if(em)em.style.display='block';return}
  if(em)em.style.display='none';
@@ -7081,7 +7277,7 @@ async function bulkLBuild(){
    });
    BULK.layers.sort((a,b)=>a.z-b.z);
   }catch(e){}
-  bulkDrawEditor();bulkRenderLayerList();try{bulkSlotPickRender()}catch(e){}
+  bulkDrawEditor();bulkRenderLayerList();try{bulkSlotPickRender()}catch(e){}try{bulkRenderLayHint()}catch(e){}
   const prodN=BULK.layers.filter(l=>String(l.id).indexOf('p')===0).length;
   if(BULK.imgs.length>0&&prodN===0){
    const hasBox=!!(BULK.boxes.p1||BULK.boxes.p2||BULK.boxes.p3);
@@ -7191,6 +7387,8 @@ async function bulkRun(imageOnly){
  if(BULK.busy){toast('正在生成，请稍候…');return}
  if(!BULK.main){toast('请先在①上传素材里上传包装底版');return}
  try{bulkEnsureBoxes()}catch(e){}
+ try{bulkAutoTextBind();bulkSyncTextPlaceholders()}catch(e){}
+ bulkSetStep(3);
  if(!BULK.boxes.p1&&!BULK.boxes.p2&&!BULK.boxes.p3){toast('产品图位未就绪：请重新上传底版或产品图');return}
  if(!imageOnly&&!BULK.rows.length){toast('请先导入文案表');return}
  if(!BULK.imgs.length){toast('请先上传产品图（编号-1 / 编号-2 / 编号-3）');return}
@@ -7201,12 +7399,8 @@ async function bulkRun(imageOnly){
  if(st)st.textContent='预检：'+(_iss.rows.length?('⚠ '+_iss.rows.length+' 行有问题（见上方清单）'):'数据齐全，开始生成');
  const tmode=imageOnly?'local':'ai'; /* 桌面端默认 AI，无下拉可选 */
  const _tb=['time','name','sell','sell2','sell3','spec','price'].filter(k=>BULK.boxes[k]||BULK.boxes.txt);
- if(tmode==='ai'&&_tb.length){
-  const per=Math.max(1,_tb.length);
-  const calls=BULK.rows.length*per;
-  const _strict='（一律严格 AI：失败处留原样，不回退本地字体）';
-  if(!confirm('检测到已框选文字位：每处文字调一次模型，在框内原位重绘、沿用原字样式。\n预计 '+calls+' 次调用（'+BULK.rows.length+' 行 × '+per+' 处），耗时较长。'+_strict+'\n\n仍要开始吗？'))return;
- }
+ /* 收敛流程：不再弹多层确认框，文字字段由表格自动绑定后直接批量生成 */
+ if(tmode==='ai'&&_tb.length&&st)st.textContent='已按表格自动绑定 '+_tb.length+' 个文字位，正在批量生成…';
  const conc=Math.max(1,Math.min(30,parseInt(($('#bulkConc')||{}).value,10)||2));
  BULK.jobs=BULK.rows.map(r=>({code:r.code,state:'wait',msg:'',imageOnly:!!imageOnly}));
  BULK.busy=true;bulkClearOut();renderBulkOut();bulkRenderJobs();
@@ -7234,7 +7428,7 @@ async function bulkRun(imageOnly){
   }
  };
  await Promise.all(Array.from({length:Math.min(conc,BULK.rows.length)},()=>worker()));
- eta.stop();BULK.busy=false;try{cubeLoopHide()}catch(e){};if(btn){btn.disabled=false;btn.textContent='批量生成并导出';try{bulkSyncGo()}catch(e){}}
+ eta.stop();BULK.busy=false;try{cubeLoopHide()}catch(e){};if(btn){btn.disabled=false;btn.textContent='开始批量生成';try{bulkSyncGo()}catch(e){}}
  const ok=BULK.jobs.filter(j=>j.state==='ok').length,warn=BULK.jobs.filter(j=>j.state==='warn').length,fail=BULK.jobs.filter(j=>j.state==='fail').length;
  if(st)st.textContent='完成 '+ok+' 张'+(warn?' · 提示 '+warn+' 张':'')+(fail?' · 失败 '+fail+' 张':'');
  bulkHook('gen_done',{concurrency:conc});
@@ -7565,13 +7759,18 @@ async function bulkZip(){
  /* 上传区折叠 / 展开（① 上传素材） */
  BULK.upOpen=true;bulkUploadOpen(true);BULK._upAutoDone=false;
  const ut=$('#bulkUploadToggle');if(ut)ut.onclick=e=>{e.stopPropagation();bulkToggleUpload()};
- const uh=$('#bulkUploadHd');if(uh)uh.onclick=e=>{if(e.target.closest('#bulkUploadToggle'))return;bulkToggleUpload()};
+ const uh=$('#bulkUploadHd');if(uh)uh.onclick=e=>{if(e.target.closest('button'))return;bulkToggleUpload()};
  /* ② 调整产品图：批量放置 / 重置 / 放大预览 */
- const al=$('#bulkApplyLayout');if(al)al.onclick=bulkApplyLayout;
+ const al=$('#bulkApplyLayout');if(al)al.onclick=()=>bulkApplyAll();
+ const al2=$('#bulkApplyLayout2');if(al2)al2.onclick=()=>bulkApplyAll();
+ const at=$('#bulkAutoText');if(at)at.onclick=()=>bulkAutoReplaceText();
+ ['#bulkTableBtn','#bulkTableBtn2'].forEach(k=>{const b=$(k);if(b)b.onclick=e=>{e.stopPropagation();const t=$('#bulkTable');if(t)t.click()}});
+ const pb2=$('#bulkPreviewBig2');if(pb2)pb2.onclick=()=>bulkPreviewRow(BULK.lrow);
+ const rl2=$('#bulkResetLayout2');if(rl2)rl2.onclick=bulkResetLayout;
  const rl=$('#bulkResetLayout');if(rl)rl.onclick=bulkResetLayout;
  const pb=$('#bulkPreviewBig');if(pb)pb.onclick=()=>bulkPreviewRow(BULK.lrow);
  const rf=$('#bulkRetryFail');if(rf)rf.onclick=bulkRetryFailed;
- const go=$('#bulkGo');if(go)go.onclick=()=>bulkRun(false);
+ const go=$('#bulkGo');if(go)go.onclick=()=>bulkStart();
  const goio=$('#bulkGoImgOnly');if(goio)goio.onclick=()=>bulkRun(true);
  const z=$('#bulkZip');if(z)z.onclick=bulkZip;
  ['#bulkBatchPair','#bulkBatchPair2'].forEach(s=>{const b=$(s);if(b)b.onclick=()=>bulkPairModal()});
