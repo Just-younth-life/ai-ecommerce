@@ -1577,6 +1577,7 @@ aside.tasks,#tkTab{display:none!important}
         </div>
         <div class="bar"><button class="btn primary" id="txmGo">批量执行改字</button><button class="btn" id="txmZip">下载到文件夹</button><button class="btn" id="txmClear">清空结果</button><span class="st" id="txmSt">等待任务</span></div>
         <div class="mini" style="margin-top:6px;color:var(--tx3)">AI 只改表格里写明的字/数字，保持原字体/字号/颜色/排版与位置 <span style="cursor:help;opacity:.6" title="不新增文字、不改商品与背景；文案需符合电商主图规范（不使用极限词）">ⓘ</span></div>
+        <div id="txmFails" style="display:none;margin-top:8px"></div>
       </div>
 
       <div class="card" style="margin-top:14px">
@@ -4784,12 +4785,12 @@ function txmPrompt(changes,note){
   note?'5. 补充要求：'+note:'',
   '只输出修改后的图片。'].filter(Boolean).join('\n');
 }
-function clearTxmOut(){TXM.out.forEach(o=>{try{if(o.url&&o.url.indexOf('blob:')===0)URL.revokeObjectURL(o.url)}catch(e){}});TXM.out=[]}
+function clearTxmOut(){TXM.out.forEach(o=>{try{if(o.url&&o.url.indexOf('blob:')===0)URL.revokeObjectURL(o.url)}catch(e){}});TXM.out=[];try{const fe=document.getElementById('txmFails');if(fe){fe.style.display='none';fe.innerHTML=''}}catch(e){}}
 function renderTxmOut(){
  const g=$('#txmGrid'),em=$('#txmOutEmpty');if(!g)return;
  if(!TXM.out.length){g.innerHTML='';if(em)em.style.display='block';return}
  if(em)em.style.display='none';
- g.innerHTML=TXM.out.map((o,i)=>'<div class="res"><img src="'+o.url+'" data-txmview="'+i+'" data-txmsrc="after"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line)"><span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button class="btn sm" data-txmcmp="'+i+'">看改前</button><button class="btn sm" data-txmdl="'+i+'">下载</button></div>'+((o.dr!=null&&o.dr<0.0015)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--red)">未检测到改动，建议重新生成</div>':'')+((o.bad)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--amber)">⚠ 非文字区被改动，需人工复核（不进打包）</div>':'')+'</div>').join('');
+ g.innerHTML=TXM.out.map((o,i)=>'<div class="res"><img src="'+o.url+'" data-txmview="'+i+'" data-txmsrc="after"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line)"><span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span>'+(o.noop?'<span style="font-size:11px;color:#b42318;border:1px solid #b42318;border-radius:4px;padding:1px 5px" title="'+esc(o.note||'')+'">未生效</span>':'')+(o.partial?'<span style="font-size:11px;color:#b26a00;border:1px solid #b26a00;border-radius:4px;padding:1px 5px" title="'+esc(o.partial.join('；'))+'">部分未生效</span>':'')+'<button class="btn sm" data-txmcmp="'+i+'">看改前</button><button class="btn sm" data-txmdl="'+i+'">下载</button></div>'+((o.dr!=null&&o.dr<0.0015)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--red)">未检测到改动，建议重新生成</div>':'')+((o.bad)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--amber)">⚠ 非文字区被改动，需人工复核（不进打包）</div>':'')+'</div>').join('');
  g.querySelectorAll('[data-txmcmp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.txmcmp,o=TXM.out[i];const im=g.querySelector('[data-txmview="'+i+'"]');if(!im||!o.before)return;const after=im.dataset.txmsrc!=='before';im.src=after?o.before:o.url;im.dataset.txmsrc=after?'before':'after';b.textContent=after?'看改后':'看改前'});
  g.querySelectorAll('[data-txmdl]').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=TXM.out[+b.dataset.txmdl];if(o)downloadUrl(o.url,o.name)});
  g.querySelectorAll('[data-txmview]').forEach(im=>im.onclick=()=>{const o=TXM.out[+im.dataset.txmview];if(o)openModal('<h2>改字预览 · '+esc(o.name)+'</h2><div style="background:var(--green-x);border-radius:10px;padding:10px;text-align:center"><img src="'+o.url+'" style="max-width:100%;max-height:62vh"></div><div style="text-align:right;margin-top:12px"><button class="rbtn" onclick="closeModal()">关闭</button></div>')});
@@ -4961,6 +4962,23 @@ async function txmBoxAI(img,box,text,note,model){
  }
  return {cv:pc,x:sx,y:sy,w:sw,h:sh};
 }
+/* 裁剪图与原图同框对比（24×24 采样）：判定 AI 是否真把字改了（差异 <0.4% 视为原样返回） */
+function txmCropDiff(origImg, cropCv, lx, ly, lw, lh, bx, by, bw, bh){
+ try{
+  const ox=bx-lx, oy=by-ly; const n=24;
+  const A=document.createElement('canvas'), B=document.createElement('canvas'); A.width=A.height=B.width=B.height=n;
+  const ac=A.getContext('2d'), bc=B.getContext('2d');
+  ac.drawImage(origImg, bx, by, bw, bh, 0, 0, n, n);
+  bc.drawImage(cropCv, ox, oy, bw, bh, 0, 0, n, n);
+  const da=ac.getImageData(0,0,n,n).data, db=bc.getImageData(0,0,n,n).data;
+  let diff=0, tot=n*n;
+  for(let i=0;i<da.length;i+=4){
+   const dv=Math.abs(da[i]-db[i])+Math.abs(da[i+1]-db[i+1])+Math.abs(da[i+2]-db[i+2]);
+   if(dv>60) diff++;
+  }
+  return diff/Math.max(1,tot);
+ }catch(e){ return 1; }
+}
 /* 框选模式出图：原图铺底 → 逐个改字区 AI 局部改字贴回 → 保护区原像素还原（全程原图尺寸，不缩放不降质） */
 async function txmBoxCompose(job){
  const img=job.img.img;
@@ -4971,13 +4989,25 @@ async function txmBoxCompose(job){
  const _bxs=(TXM.boxesByImg&&job.img&&TXM.boxesByImg[job.img.id])||(TXM.tplBoxes||TXM.boxes||[]);
  const boxes=_bxs.filter(b=>b.role!=='protect');
  const lines=String((job.changes||[]).join('；')).split(/[；;\n]+/).map(s=>s.trim()).filter(Boolean);
+ const failed=[];
  for(let i=0;i<boxes.length;i++){
   const text=lines.length?lines[Math.min(i,lines.length-1)]:'';
   if(!text)continue;
-  const r=await txmBoxAI(img,boxes[i],text,note);
-  c.drawImage(r.cv,r.x,r.y,r.w,r.h);
+  try{
+   const r=await txmBoxAI(img,boxes[i],text,note);
+   /* 像素差异校验：AI 原样返回/只改颜色 → 当作没改成，保留原像素并记失败（不整张报错） */
+   const bx=Math.round(boxes[i].x*W),by=Math.round(boxes[i].y*H),bw=Math.max(8,Math.round(boxes[i].w*W)),bh=Math.max(8,Math.round(boxes[i].h*H));
+   const dv=txmCropDiff(img,r.cv,r.x,r.y,r.w,r.h,bx,by,bw,bh);
+   if(dv<0.004){ failed.push('框'+(i+1)+' 文字未变化（差异 '+(dv*100).toFixed(2)+'%）'); console.warn('[表格改字] '+job.img.name+' 框'+(i+1)+' 未生效：'+text); continue; }
+   c.drawImage(r.cv,r.x,r.y,r.w,r.h);
+  }catch(e){
+   failed.push('框'+(i+1)+'：'+String(e&&e.message||e).slice(0,40));
+   console.warn('[表格改字] '+job.img.name+' 框'+(i+1)+' 失败（保留原像素）：'+text,e);
+  }
  }
- return txmProtectRestore(cv,img);
+ const outCv=txmProtectRestore(cv,img);
+ outCv._txmFailed=failed;
+ return outCv;
 }
 
 async function txmTwoStep(job,d){
@@ -5033,6 +5063,7 @@ async function txmTwoStep(job,d){
  /* 用户画的保护区（如左侧时间下方的产品信息）最后整块还原原像素 */
  return txmProtectRestore(txmDrawText(cv,d),img,(TXM.boxesByImg&&job&&job.img&&TXM.boxesByImg[job.img.id])||TXM.tplBoxes||TXM.boxes);
 }
+function _bxCount(job){try{const _b=(TXM.boxesByImg&&job.img&&TXM.boxesByImg[job.img.id])||(TXM.tplBoxes||TXM.boxes||[]);const lines=String((job.changes||[]).join('；')).split(/[；;\n]+/).map(s=>s.trim()).filter(Boolean);return Math.min(_b.filter(x=>x.role!=='protect').length, lines.length||0)}catch(e){return 0}}
 async function txmRun(){
  if(!TXM.imgs.length){toast('请先上传主图（文件名=编号）');return}
  if(!TXM.rows.length){toast('请先导入表格（编号 + 修改点）');return}
@@ -5047,6 +5078,8 @@ async function txmRun(){
  const eta=etaStart(st,'AI 改字中',TXM.retouch?15:8,TXM.retouch?45:25);
  if(btn){btn.disabled=true;btn.textContent='改字中…'}
  let ok=0,fail=0,lastErr='';
+ const failList=[];
+ TXM.lastFails=[];
  try{
   for(let i=0;i<jobs.length;i++){
    const job=jobs[i],code=txmCode(job.img.name)||('img'+(i+1));
@@ -5059,7 +5092,11 @@ async function txmRun(){
      /* 框选模式：只改框内文字，其他区域保持原图像素（换模板用） */
      cv=await txmBoxCompose(job);
      dr=txmDiff(job.img.img,cv);
-     console.log('[表格改字] 框选模式 '+job.img.name+' 差异率 '+dr.toFixed(4));
+     const _txFail=Array.isArray(cv&&cv._txmFailed)?cv._txmFailed:[];
+     console.log('[表格改字] 框选模式 '+job.img.name+' 差异率 '+dr.toFixed(4)+(_txFail.length?' · 未生效 '+_txFail.length+' 处：'+_txFail.join('；'):''));
+     /* 严格 AI：一个字都没改成 → 保留原图并标「未生效」进结果区（不再是整批失败无图） */
+     if(dr<0.0015||_txFail.length>=_bxCount(job)){const _why=_txFail.length?_txFail.join('；'):'AI 原样返回';TXM.out.push({name:code+'.jpg',url:job.img.src,before:job.img.src,blob:null,dr:0,bad:false,noop:true,note:_why});failList.push(code+'：未生效（'+_why+'）');console.warn('[表格改字] '+job.img.name+' 未生效：'+_why);renderTxmOut();continue}
+     if(_txFail.length)job._partial=_txFail.slice();
     }else if(TXM.twoStep&&job.data){
      cv=await txmTwoStep(job,job.data);
      dr=txmDiff(job.img.img,cv);
@@ -5095,18 +5132,21 @@ async function txmRun(){
     const jc=document.createElement('canvas');jc.width=cv.width;jc.height=cv.height;
     const jx=jc.getContext('2d');jx.fillStyle='#fff';jx.fillRect(0,0,jc.width,jc.height);jx.drawImage(cv,0,0);
     const blob=await new Promise(res=>jc.toBlob(res,'image/jpeg',0.95));
-    TXM.out.push({name:code+'.jpg',url:URL.createObjectURL(blob),before:job.img.src,blob:blob,dr:dr,bad:bad,pixGuard:guard});
+    TXM.out.push({name:code+'.jpg',url:URL.createObjectURL(blob),before:job.img.src,blob:blob,dr:dr,bad:bad,pixGuard:guard,partial:job._partial||null});
     ok++;console.log('[表格改字] '+job.img.name+' 完成');
-   }catch(e){fail++;lastErr=String(e&&e.message||e).slice(0,90);console.error('[表格改字] 失败：'+job.img.name,e)}
+   }catch(e){fail++;lastErr=String(e&&e.message||e).slice(0,90);failList.push(code+'：'+lastErr);console.error('[表格改字] 失败：'+job.img.name,e)}
    renderTxmOut();
   }
-  if(st)st.textContent='完成 '+ok+' 张'+(fail?' · 失败 '+fail+' 张':'');
-  toast(fail?('改字完成 '+ok+' 张，失败 '+fail+' 张：'+lastErr):('改字完成 '+ok+' 张，请人工复核价格与规格'));
+  TXM.lastFails=failList.slice();
+  const _noopCnt=(TXM.out||[]).filter(o=>o&&o.noop).length;
+  try{const fe=$('#txmFails');if(fe){if(failList.length){fe.style.display='block';fe.innerHTML='<div class="mini" style="color:#b42318">有 '+failList.length+' 张/处未生效（可重试或检查框选）：</div><div class="mini" style="color:var(--tx3);white-space:pre-wrap">'+esc(failList.slice(0,12).join('\n'))+'</div>'}else{fe.style.display='none';fe.innerHTML=''}}}catch(e){}
+  if(st)st.textContent='完成 '+ok+' 张'+(fail?' · 失败 '+fail+' 张':'')+(_noopCnt?' · 未生效 '+_noopCnt+' 张':'');
+  toast(fail?('改字完成 '+ok+' 张，失败 '+fail+' 张：'+lastErr):(_noopCnt?('改字完成 '+ok+' 张；'+_noopCnt+' 张 AI 未生效（已保留原图在结果区，可重试）'):('改字完成 '+ok+' 张，请人工复核价格与规格')));
  }finally{eta.stop();TXM.busy=false;if(btn){btn.disabled=false;btn.textContent='开始改字并生成'}}
 }
 async function txmZip(){
  if(!TXM.out.length){toast('没有可打包的结果');return}
- const files=[];let skipped=0;for(const o of TXM.out){if(o.bad){skipped++;continue}try{const b=o.blob||await(await fetch(o.url)).blob();files.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
+ const files=[];let skipped=0;for(const o of TXM.out){if(o.bad||o.noop){skipped++;continue}try{const b=o.blob||await(await fetch(o.url)).blob();files.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
  if(!files.length){toast(skipped?('没有合格图片：'+skipped+' 张被标记为需人工复核'):'保存失败');return}
  await wbSaveFilesToFolder(files,'主图改字');
 }
@@ -6180,6 +6220,8 @@ async function bulkBuildLayers(row, opts){
   ls.push({id:'text_'+key,name:label+' · 本地（'+text+'）',kind:'cv',src:t.cv,vis:true,z:z,x:t.x,y:t.y,w:t.w,h:t.h,ox:t.x,oy:t.y,ow:t.w,oh:t.h,ai:0});
   return true;
  };
+ /* 字段并行改写（P0-1）：各字段互不依赖，串行时 7 框 × 2 次调用排队；这里并行 + 4 路限流 */
+ const _tasks=[];
  if(BULK.boxes.txt){
   /* 合并文字区：优先按真实文字行自动分带；有单独框的字段（如规格）就从合并区里排除 */
   const vals=FIELDS.filter(f=>row[f[0]]&&String(row[f[0]]).trim()&&!BULK.boxes[f[0]]);
@@ -6189,13 +6231,28 @@ async function bulkBuildLayers(row, opts){
    const f=vals[i];
    const box=cuts?{x:b.x,y:b.y+cuts[i]*b.h,w:b.w,h:(cuts[i+1]-cuts[i])*b.h}
                   :{x:b.x,y:b.y+(b.h/vals.length)*i,w:b.w,h:b.h/vals.length};
-   await addText(box,row[f[0]],f[1],f[0],f[2]);
+   _tasks.push({box:box,text:row[f[0]],label:f[1],key:f[0],z:f[2]});
   }
  }else{
-  for(const f of FIELDS){
-   if(!BULK.boxes[f[0]])continue;
-   await addText(BULK.boxes[f[0]],row[f[0]],f[1],f[0],f[2]);
+  FIELDS.forEach(f=>{
+   if(!BULK.boxes[f[0]])return;
+   _tasks.push({box:BULK.boxes[f[0]],text:row[f[0]],label:f[1],key:f[0],z:f[2]});
+  });
+ }
+ const _par={ls:[]};
+ const _origPush=ls.push;
+ ls.push=function(l){_par.ls.push(l)};
+ let _ti=0;
+ const _run=async()=>{
+  while(_ti<_tasks.length){
+   const t=_tasks[_ti++];
+   try{ await addText(t.box,t.text,t.label,t.key,t.z); }catch(e){ console.warn('[并行改写] 字段失败 '+t.label,e); }
   }
+ };
+ try{ await Promise.all(Array.from({length:Math.min(4,_tasks.length||1)},_run)); }
+ finally{
+  ls.push=_origPush;
+  _par.ls.forEach(l=>ls.push(l));
  }
  }
  try{ls.warns=warns}catch(e){}
