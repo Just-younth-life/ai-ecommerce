@@ -321,6 +321,53 @@
   .tag-can{display:inline-block;background:var(--primary-l);color:var(--primary);font-size:10px;font-weight:600;border-radius:5px;padding:2px 7px;margin-left:6px}
   .report-pre{background:#0f1a33;color:#dbe6ff;border-radius:10px;padding:14px;font-size:11px;line-height:1.7;white-space:pre-wrap;max-height:260px;overflow:auto;font-family:Consolas,monospace}
 
+/* ===== v3 批量投放 / 一键审核 / 渠道风险 ===== */
+  .bulk-drop{border:1.5px dashed #b9c9f0;border-radius:12px;background:linear-gradient(135deg,#f7faff,#fbfcff);
+    padding:22px 24px;margin-bottom:18px;display:flex;align-items:center;gap:20px;transition:.18s;cursor:pointer;position:relative}
+  .bulk-drop:hover,.bulk-drop.over{border-color:var(--primary);background:var(--primary-l);box-shadow:0 0 0 4px #2f6bff12}
+  .bulk-drop .bi{width:46px;height:46px;border-radius:12px;background:var(--primary-l);color:var(--primary);display:grid;place-items:center;flex:none}
+  .bulk-drop .bi .ico{width:24px;height:24px}
+  .bulk-drop .bt{flex:1;min-width:0}
+  .bulk-drop .bt b{font-size:14px;color:var(--t1);display:block;margin-bottom:4px}
+  .bulk-drop .bt span{font-size:11.5px;color:var(--t2);line-height:1.6}
+  .bulk-drop .bt kbd{background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:10px;color:var(--t2);font-family:inherit}
+  .bulk-drop .bops{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex:none}
+  .bulk-drop .bops label{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--t2);cursor:pointer;white-space:nowrap}
+  .bulk-drop .bops input[type=checkbox]{accent-color:var(--primary)}
+  .batch-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding:10px 14px;background:#fff;
+    border:1px solid var(--line);border-radius:10px;font-size:11.5px;color:var(--t2)}
+  .batch-bar .spacer{flex:1}
+  .batch-bar select,.batch-bar input[type=text]{border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:11.5px;color:var(--t1);background:#fff}
+  .batch-bar .stat{display:inline-flex;align-items:center;gap:5px}
+  .batch-bar .stat b{color:var(--t1)}
+  .src-tag{font-size:10px;background:var(--cyan-l);color:var(--cyan);border-radius:5px;padding:2px 7px;margin-left:8px;font-weight:600}
+  .img-strip{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px}
+  .img-strip .mini{width:62px;height:62px;border:1px solid var(--line);border-radius:8px;object-fit:cover;background:#f7f9fd}
+  .ch-sel{border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:11px;color:var(--t2);background:#fff;cursor:pointer}
+  .sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .sum-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 16px;box-shadow:var(--shadow)}
+  .sum-card .l{font-size:11px;color:var(--t3);margin-bottom:6px}
+  .sum-card .v{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .sum-card .s{font-size:10.5px;color:var(--t3);margin-top:4px}
+  .sum-card.pass .v{color:var(--green)}.sum-card.warn .v{color:var(--amber)}.sum-card.block .v{color:var(--red)}
+  .audit-food{margin-bottom:14px}
+  .audit-food .af-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 16px;background:linear-gradient(90deg,#f8faff,#fff);border-bottom:1px solid var(--line-2)}
+  .audit-food .af-h .nm{font-weight:700;font-size:13.5px}
+  .audit-food .af-h .spacer{flex:1}
+  .af-tags{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
+  .af-tag{border:1px solid var(--line);background:#fff;color:var(--t2);border-radius:100px;padding:3px 9px;font-size:10.5px;cursor:pointer;transition:.15s}
+  .af-tag:hover{border-color:var(--primary);color:var(--primary)}
+  .af-tag.on{background:var(--primary-l);border-color:var(--primary);color:var(--primary);font-weight:600}
+  .af-tag.exempt.on{background:var(--amber-l);border-color:var(--amber);color:var(--amber)}
+  .confirm-mask{position:fixed;inset:0;background:#0b163866;display:none;z-index:130;place-items:center;padding:20px}
+  .confirm-mask.show{display:grid}
+  .confirm-box{background:#fff;border-radius:14px;box-shadow:var(--shadow-lg);width:480px;max-width:100%;padding:24px}
+  .confirm-box h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .confirm-box .cb-body{font-size:12.5px;color:var(--t2);line-height:1.75;margin-bottom:18px}
+  .confirm-box .cb-body .mini-sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .confirm-box .cb-actions{display:flex;gap:10px;justify-content:flex-end}
+  @media(max-width:760px){.bulk-drop{flex-wrap:wrap}.bulk-drop .bops{align-items:flex-start;width:100%}}
+
 /* 登录门禁（与运营上架资料库同一套企业账号） */
 .pwa-login{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#f5f5f7;padding:24px}
 .pwa-login[hidden]{display:none}
@@ -455,6 +502,15 @@
   </div>
 </div></div>
 
+<div class="confirm-mask" id="confirmMask"><div class="confirm-box">
+  <h3><svg class="ico" style="color:var(--primary)"><use href="#i-shield"/></svg>执行合规审核</h3>
+  <div class="cb-body" id="confirmBody"></div>
+  <div class="cb-actions">
+    <button class="btn sm" id="btnCancelAudit">返回核对</button>
+    <button class="btn sm primary" id="btnConfirmAudit"><svg class="ico"><use href="#i-check"/></svg>执行合规审核</button>
+  </div>
+</div></div>
+
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script>
@@ -527,11 +583,11 @@ function headersOf(){return {'Content-Type':'application/json'};}
 async function fileToDataURL(file){
   if(!file.type||!file.type.startsWith('image/')) return null;
   const bmp=await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
-  const MAX=1600; let w=bmp.width,h=bmp.height;
+  const MAX=2048; let w=bmp.width,h=bmp.height;
   if(Math.max(w,h)>MAX){const s=MAX/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
   cv.getContext('2d').drawImage(bmp,0,0,w,h);
-  return cv.toDataURL('image/jpeg',0.88);
+  return cv.toDataURL('image/jpeg',0.9);
 }
 
 /** 从识别结果中提取 21 字段（容错：JSON 代码块、字段名别名） */
@@ -552,15 +608,26 @@ function normalizeOcrFields(raw){
   });
   return out;
 }
+/** 一图多标签：把模型输出拆为 [{labelName,fields}]；单标签返回单元素数组 */
+function extractLabelGroups(raw){
+  const obj=raw&&typeof raw==='object'?raw:{};
+  if(Array.isArray(obj.labels)&&obj.labels.length){
+    return obj.labels.map((x,i)=>({labelName:x&&(x['标签名']||x.name||x.label)||('标签 '+(i+1)),fields:(x&&x.fields)||x||{}}));
+  }
+  return [{labelName:'',fields:obj.fields||obj||{}}];
+}
 
-/** 调用 DeepSeek 云端代理识别标签 21 字段 */
-async function callVisionModel(dataUrls, fileNames){
-  const text=`你是食品包装标签审核助手。请识别图片中的所有标签文字信息，并严格输出 JSON 对象，不要输出任何解释。
-JSON 结构为：{"fields":{"食品名称":"","配料表":"","净含量":"","生产日期":"","保质期":"","贮存条件":"","产品标准代号":"","食品生产许可证号":"","产地":"","致敏物质信息":"","能量 (kJ/100g)":"","蛋白质 (g/100g)":"","脂肪 (g/100g)":"","碳水化合物 (g/100g)":"","钠 (mg/100g)":"","生产商名称":"","生产商地址":"","生产商电话":"","委托方名称":"","被委托方名称":"","许可证号 (SC)":""}}
+/** 调用 DeepSeek 云端代理识别标签 21 字段（支持一张图内多张标签） */
+const VISION_FIELDS_HINT='"食品名称":"","配料表":"","净含量":"","生产日期":"","保质期":"","贮存条件":"","产品标准代号":"","食品生产许可证号":"","产地":"","致敏物质信息":"","能量 (kJ/100g)":"","蛋白质 (g/100g)":"","脂肪 (g/100g)":"","碳水化合物 (g/100g)":"","钠 (mg/100g)":"","生产商名称":"","生产商地址":"","生产商电话":"","委托方名称":"","被委托方名称":"","许可证号 (SC)":""';
+async function callVisionModel(dataUrls, fileNames, multiLabel){
+  const multiHint=multiLabel===false?'':'若同一张图内包含多张独立的食品标签（多 SKU 拼图、整版标签、正反面并列等），请逐张识别并输出 {"labels":[{"标签名":"标签1","fields":{'+VISION_FIELDS_HINT+'}},{"标签名":"标签2","fields":{'+VISION_FIELDS_HINT+'}}]}；';
+  const text=`你是食品包装标签审核助手。请识别图片中的所有标签文字信息，严格输出 JSON 对象，不要输出任何解释。
+${multiHint}若只有一张标签，输出 {"fields":{${VISION_FIELDS_HINT}}}。
+字段固定为：${VISION_FIELDS_HINT}
 查不到或图片中不存在的字段填空字符串 ""，不要编造。`+'\n本次图片：'+fileNames.join('、');
   const content=[{type:'text',text}];
   dataUrls.forEach(u=>content.push({type:'image_url',image_url:{url:u}}));
-  const body={model:CFG.model,temperature:0.1,max_tokens:2000,messages:[
+  const body={model:CFG.model,temperature:0.1,max_tokens:4000,messages:[
     {role:'system',content:'你是严谨的食品标签识别与合规审核助手。'},{role:'user',content}]};
   const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),120000);
   let resp;
@@ -666,11 +733,17 @@ const state={
   verifyDone:false,
   recFilter:{type:'all',status:'all'},
   records:[],
+  multiLabel:true,      // 一图多标签自动拆分为多个审核对象
+  batchChannel:'通用',   // 本批次默认渠道
+  auditFilter:'all',    // 合规审核页筛选
+  auditAt:'',
+  operator:'',
 };
-function newFood(i){
+function newFood(i,opts={}){
   // 新卡片不预置任何示例字段：识别前所有字段为「—」，名称显示「食品 N（待识别）」
   const fields=FIELD_DEFS.map(f=>({k:f.k,g:f.g,m:f.m,img:'—',doc:'—',final:'—',src:'img'}));
-  return {id:'f'+Date.now()+Math.random().toString(36).slice(2,5),name:'食品 '+(i+1)+'（待识别）',sub:'上传标签图后点「识别此食品」',
+  return {id:'f'+Date.now()+Math.random().toString(36).slice(2,6),name:opts.name||('食品 '+(i+1)+'（待识别）'),sub:opts.sub||'拖拽 / 粘贴图片，或点击上传',
+    channel:opts.channel||state.batchChannel||'通用',sourceTag:opts.sourceTag||'',exempt:false,blockTag:'',
     uploads:{basic:false,nutrition:false,mfr:false,doc:false},files:{},fields,compared:false,preset:FOOD_PRESETS[i%FOOD_PRESETS.length]};
 }
 state.foods=[newFood(0)];
@@ -746,12 +819,35 @@ function render(){
   bindDynamic();
 }
 
+const CHANNEL_LIST=['通用','小象超市','京东','天猫超市','抖音','拼多多','线下流通','832 平台'];
+
 /* ---- 1. 标签内容提取 ---- */
 function renderExtract(){
   let h=pgHead('标签内容提取','标签内容提取与核对',
-    '每个食品上传包装基础信息、配料营养、厂商信息与白签文件，AI 自动识别后按 21 项字段逐项比对，可逐字段选择最终来源。',
+    '支持直接拖拽、Ctrl+V 粘贴与多图同时投放；一张图含多张标签时自动拆分识别，21 项字段逐项比对。',
     `<button class="btn" data-act="add-food"><svg class="ico"><use href="#i-plus"/></svg>添加食品</button>
-     <button class="btn primary" data-act="run-compare"><svg class="ico"><use href="#i-spark"/></svg>开始识别核对</button>`);
+     <button class="btn" data-act="run-compare"><svg class="ico"><use href="#i-spark"/></svg>开始识别核对</button>
+     <button class="btn primary" data-act="one-click"><svg class="ico"><use href="#i-play"/></svg>一键审核</button>`);
+  h+=`<div class="bulk-drop" id="bulkDrop">
+      <div class="bi"><svg class="ico"><use href="#i-upload"/></svg></div>
+      <div class="bt"><b>拖拽 / 粘贴 / 点击选择包装图</b>
+        <span>一次可投放多张图同时审核；直接按 <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴截图；一张图内多张标签自动拆分识别</span></div>
+      <div class="bops">
+        <label title="同一张图含多个独立标签时，自动拆成多个审核对象"><input type="checkbox" id="multiLabelChk" ${state.multiLabel?'checked':''}/>一图多标签自动拆分</label>
+        <button class="btn sm" data-act="bulk-pick">选择图片 / 白签</button>
+      </div>
+    </div>`;
+  const done=state.foods.filter(f=>f.compared).length;
+  h+=`<div class="batch-bar">
+      <span class="stat">已投放 <b>${state.foods.length}</b> 个对象 · 已识别 <b>${done}</b> 个</span>
+      <span class="spacer"></span>
+      <label for="batchChannel">批次渠道</label>
+      <select id="batchChannel">${CHANNEL_LIST.map(c=>`<option value="${c}" ${state.batchChannel===c?'selected':''}>${c}</option>`).join('')}</select>
+      <label for="specExpected">渠道备案规格</label>
+      <input id="specExpected" type="text" placeholder="如 100g（留空不校验）" value="${esc(state.specExpected||'')}" style="width:150px"/>
+      <button class="btn sm" data-act="clear-all">清空</button>
+      <button class="btn primary sm" data-act="one-click"><svg class="ico"><use href="#i-play"/></svg>一键审核</button>
+    </div>`;
   state.foods.forEach((f,i)=>{
     const up=(key,label,sub,ic)=>{
       const done=f.uploads[key];
@@ -765,7 +861,9 @@ function renderExtract(){
     h+=`<div class="card food-card">
       <div class="food-top"><div class="food-idx">${i+1}</div>
         <div class="food-name">${esc(f.name)}<small>${esc(f.sub)}</small></div>
+        ${f.sourceTag?`<span class="src-tag">${esc(f.sourceTag)}</span>`:''}
         <div class="spacer"></div>
+        <select class="ch-sel" data-channel="${i}" title="绑定审核渠道">${CHANNEL_LIST.map(c=>`<option value="${c}" ${(f.channel||'通用')===c?'selected':''}>${c}</option>`).join('')}</select>
         <span class="pill ${f.compared?'green':'gray'}">${f.compared?'<span class="dot"></span>核对完成':'待识别'}</span>
         <button class="btn sm ghost-danger" data-act="del-food" data-i="${i}" title="删除食品"><svg class="ico"><use href="#i-trash"/></svg></button>
       </div>
@@ -924,6 +1022,20 @@ const RULES=[
   {id:'MFR',g:'企业标准',risk:'med',t:'生产商信息不完整',d:'企业标准要求生产商名称、地址、电话、许可证号齐全。',f:'补全生产商完整信息。',check:v=>!!(v['生产商名称']&&v['生产商地址']&&v['生产商电话'])},
   {id:'NA',g:'GB 28050 营养标签',risk:'low',t:'营养成分表标注不全',d:'营养成分表应包含能量、蛋白质、脂肪、碳水化合物、钠五项。',f:'按 GB 28050 补全营养成分表。',check:v=>['能量 (kJ/100g)','蛋白质 (g/100g)','脂肪 (g/100g)','碳水化合物 (g/100g)','钠 (mg/100g)'].every(k=>v[k]&&v[k]!=='—')},
 ];
+/* 渠道规则独立配置表：与国标 RULES 分开维护，渠道更新只改这里 */
+const CHANNEL_RULES={
+  '通用':{require:[],ban:false,note:'按国标与企业标准审核'},
+  '小象超市':{require:['净含量','产地','贮存条件'],ban:true,note:'即时零售需露出净重、产地与贮存/食用提示'},
+  '京东':{require:['净含量','产品标准代号','许可证号 (SC)'],ban:true,note:'大包装需与备案 SKU 规格一致'},
+  '天猫超市':{require:['净含量','生产日期','保质期'],ban:true,note:'需与天猫备案 SKU 规格一致'},
+  '抖音':{require:['净含量','食品名称'],ban:true,note:'主图与文案禁极限词、食疗功效宣称'},
+  '拼多多':{require:['净含量','产地'],ban:true,note:'需核对规格标识与价格划线规范'},
+  '线下流通':{require:['净含量','生产日期','保质期','生产商地址'],ban:false,note:'流通渠道需完整标注生产者与净含量'},
+  '832 平台':{require:['净含量','产地','生产商名称','许可证号 (SC)'],ban:false,note:'需完整标注生产者与产地信息'},
+};
+const ALLERGEN_DB=['芝麻','大豆','花生','小麦','乳','奶','蛋','坚果','核桃','鱼','虾','蟹','贝','芥末'];
+const BAN_WORDS=['最好','最佳','最强','第一','纯天然','国家级','顶级','治病','疗效','食疗','防癌','降血压','无添加'];
+const BLOCK_TAGS=['配料标注问题','营养表','渠道主图规范','极限词','克重不一致','美工排版错误','过敏原漏标'];
 function fieldVal(f,k){const x=(f.fields||[]).find(y=>y.k===k);return (x&&x.final&&x.final!=='—')?x.final:'';}
 function runRules(f){
   const v={};FIELD_DEFS.forEach(d=>v[d.k]=fieldVal(f,d.k));
@@ -934,60 +1046,134 @@ function runRules(f){
     // 通过时标题改为“通过描述”，避免把风险标题按通过项展示
     const OK_TEXT={SC:'生产许可证编号格式合规',STD:'产品标准代号格式合规',ALG:'致敏物质提示完整',SODIUM:'钠含量符合 GB 28050 要求',ENERGY:'营养成分表能量标注正常',PROT:'蛋白质数值标注合规',WATER:'配料表排序合理',DATE:'生产日期与保质期标注完整',MFR:'生产商信息完整',NA:'营养成分表标注齐全'};
     const passDesc=r.pass||('校验通过 · '+(OK_TEXT[r.id]||'符合要求'));
-    out.push({g:r.g,risk:r.risk,t:ok?passDesc:r.t,ok,d:ok?'校验通过':r.d,f:ok?'':r.f});
+    out.push({id:r.id,g:r.g,risk:r.risk,level:r.risk==='high'?'block':'tip',t:ok?passDesc:r.t,ok,
+      d:ok?'校验通过':r.d,f:ok?'':r.f,pass:ok});
   });
   return out;
 }
 function scoreFromIssues(issues){
-  let s=100;issues.forEach(it=>{if(!it.ok)s-=it.risk==='high'?15:(it.risk==='med'?8:4);});
+  let s=100;issues.forEach(it=>{if(!it.ok&&!it.exempt)s-=it.risk==='high'?15:(it.risk==='med'?8:4);});
   return Math.max(0,Math.min(100,s));
 }
+/** 渠道与调味品专项校验（与国标 RULES 独立配置） */
+function runChannelRules(f){
+  const v={};FIELD_DEFS.forEach(d=>v[d.k]=fieldVal(f,d.k));
+  const ch=f.channel||'通用',cfg=CHANNEL_RULES[ch]||CHANNEL_RULES['通用'];
+  const out=[];
+  const push=(level,risk,g,t,d,fix)=>out.push({level,risk,g,t,ok:false,d,f});
+  const ings=v['配料表']||'',alg=v['致敏物质信息']||'';
+  // 1. 过敏原专项：配料表含致敏原但致敏物质信息未覆盖
+  const hits=ALLERGEN_DB.filter(a=>ings.includes(a)&&!alg.includes(a));
+  if(hits.length) push('block','high','过敏原专项','配料含致敏原但致敏物质信息漏标',
+    '配料表出现 '+hits.join('、')+'，致敏物质信息未覆盖这些过敏原。','补充「致敏物质：含'+hits.join('、')+'」，标注位置需与配料表相邻清晰可见。');
+  // 2. 香辛料 / 复合调味料配料规范
+  if(/香辛料|复合调味/.test(ings)&&!/香辛料[（(]|香辛料：/.test(ings))
+    push('tip','med','香辛料配料校验','复合香辛料未展开标注','复合香辛料或复合调味料建议按加入量展开原始配料名称。','按 GB 7718 展开复合配料原始名称，避免泛称。');
+  // 3. 极限词与广告法
+  const textAll=[v['食品名称'],ings,alg,v['生产商名称']].join(' ');
+  const banned=BAN_WORDS.filter(w=>textAll.includes(w));
+  if(banned.length) push(cfg.ban?'block':'tip',cfg.ban?'high':'med','极限词 / 广告法','检出疑似极限词或功效宣称',
+    '命中：'+banned.join('、')+'。','删除或改为客观描述，避免治疗、食疗功效暗示。');
+  // 4. 营养表数值逻辑与 0 值合规
+  const num=k=>parseFloat(v[k]||'');
+  const en=num('能量 (kJ/100g)'),pr=num('蛋白质 (g/100g)'),fa=num('脂肪 (g/100g)'),ca=num('碳水化合物 (g/100g)');
+  if(!isNaN(en)&&!isNaN(pr)&&!isNaN(fa)&&!isNaN(ca)){
+    const calc=pr*17+fa*37+ca*17;
+    if(calc>0&&Math.abs(en-calc)>Math.max(120,calc*0.35))
+      push('tip','med','营养表格式校验','能量与三大营养素数值逻辑偏差较大','按 17/37/17 kJ/g 折算约 '+Math.round(calc)+' kJ/100g，实测标注 '+en+'。','复核营养成分表数值与单位。');
+  }
+  if(['能量 (kJ/100g)','蛋白质 (g/100g)','脂肪 (g/100g)','碳水化合物 (g/100g)','钠 (mg/100g)'].some(k=>v[k]==='0'))
+    push('tip','low','营养表格式校验','营养成分表存在 0 值标注','0 值需符合 GB 28050 的「0 界限值」与允许误差要求。','复核 0 值是否合规，必要时改为「≤0.5」等规范表述。');
+  // 5. 渠道必露字段
+  const miss=cfg.require.filter(k=>!v[k]);
+  if(miss.length) push('block','high','渠道规则 · '+ch,'渠道必露字段缺失','缺：'+miss.join('、')+'。'+cfg.note,'按 '+ch+' 准入要求补齐并露出。');
+  // 6. 渠道专属规格比对（仅在填写备案规格时启用）
+  if(state.specExpected&&v['净含量']){
+    const want=state.specExpected.trim();
+    if(want&&!v['净含量'].includes(want))
+      push('block','high','渠道规则 · '+ch,'净含量与渠道备案规格不一致','备案规格 '+want+'，图片识别 '+v['净含量']+'。','核对是否为渠道专属规格，必要时重新备案。');
+  }
+  return out;
+}
+/** 单个审核对象结论：国标 + 专项 + 渠道，风险分级【阻断/提示】与放行状态 */
+function auditFood(f){
+  const gb=runRules(f).filter(x=>x.id!=='ALG'); // 过敏原由专项统一接管，避免重复扣分
+  const issues=[...gb,...runChannelRules(f)].map(x=>({...x,exempt:!!f.exempt}));
+  const score=scoreFromIssues(issues);
+  const bad=issues.filter(x=>!x.ok);
+  const blocking=bad.filter(x=>x.level==='block'&&!f.exempt);
+  const status=blocking.length?'block':(bad.filter(x=>!f.exempt).length?'warn':'pass');
+  const verdict=status==='block'?'❌ 渠道拦截':(status==='warn'?'⚠️ 需要采销确认':'✅ 渠道可上架');
+  return {food:f,issues,score,status,verdict,blockingCount:blocking.length,badCount:bad.length};
+}
+function auditAll(){return state.foods.map(auditFood);}
 
 function renderAudit(){
-  let h=pgHead('合规审核','合规审核与智能评分',
-    '按 GB 7718-2025 国标与 GB 28050 营养标签规则逐项校验，扣分制自动评分，输出不合规项与整改建议。',
-    `<button class="btn primary" data-act="run-audit"><svg class="ico"><use href="#i-shield"/></svg>${state.auditDone?'重新审核':'开始审核'}</button>
-     <button class="btn" data-act="export-audit"><svg class="ico"><use href="#i-download"/></svg>导出审核报告</button>`);
+  const filters=[['all','全部'],['block','只看渠道拦截'],['warn','看需采销确认'],['pass','只看通过']];
+  let h=pgHead('合规审核','合规审核与渠道放行',
+    'GB 7718 / GB 28050 国标 + 过敏原 / 香辛料配料 / 营养表专项 + 渠道准入规则；AI 仅做批量预审，最终合规判定由质检人员确认。',
+    `<select class="ch-sel" data-audit-filter="1" style="padding:9px 11px;font-size:12.5px">${filters.map(([v,l])=>`<option value="${v}" ${state.auditFilter===v?'selected':''}>${l}</option>`).join('')}</select>
+     <button class="btn" data-act="export-audit"><svg class="ico"><use href="#i-download"/></svg>导出 Word</button>
+     <button class="btn" data-act="export-verify"><svg class="ico"><use href="#i-download"/></svg>导出 Excel</button>
+     <button class="btn primary" data-act="export-html"><svg class="ico"><use href="#i-download"/></svg>导出 HTML 报告</button>`);
   if(!state.auditDone){
     return h+`<div class="card"><div class="empty" style="padding:80px 20px">
       <svg class="ico" style="width:46px;height:46px;color:#c3cee6;margin:0 auto 16px"><use href="#i-shield"/></svg>
       <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:6px">尚未执行合规审核</div>
-      <div>点击右上角「开始审核」，系统将按国标与企业标准自动评分</div>
-      <button class="btn primary" style="margin-top:18px" data-act="run-audit"><svg class="ico"><use href="#i-play"/></svg>开始审核</button>
+      <div>上传包装图后点「一键审核」，识别与核对完成后确认一次即可执行审核</div>
+      <button class="btn primary" style="margin-top:18px" data-act="one-click"><svg class="ico"><use href="#i-play"/></svg>一键审核</button>
     </div></div>`;
   }
-  const f=state.foods[state.genTab]||state.foods[0];
-  const issues=runRules(f);
-  const score=scoreFromIssues(issues);
-  const bad=issues.filter(x=>!x.ok);
-  const high=bad.filter(x=>x.risk==='high').length, med=bad.filter(x=>x.risk==='med').length, low=bad.filter(x=>x.risk==='low').length;
-  const dash=452.4, offset=dash-(score/100)*dash;
-  h+=`<div class="score-wrap"><div class="card score-card">
-    <div class="ring"><svg width="170" height="170" viewBox="0 0 170 170">
-      <circle cx="85" cy="85" r="72" fill="none" stroke="#eef1f7" stroke-width="12"/>
-      <circle cx="85" cy="85" r="72" fill="none" stroke="url(#ag)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/>
-      <defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2f6bff"/><stop offset="1" stop-color="#7b6bff"/></linearGradient></defs>
-    </svg><div class="v"><b>${score}</b><span>综合得分 / 100</span></div></div>
-    <div class="verdict ${bad.length?'fail':'pass'}"><svg class="ico" style="width:14px;height:14px"><use href="#i-${bad.length?'alert':'check'}"/></svg>${bad.length?('存在 '+bad.length+' 项待整改'):'全部通过'}</div>
-    <div class="score-legend">
-      <span class="pill red">高风险 ${high}</span><span class="pill amber">中风险 ${med}</span><span class="pill gray">低风险 ${low}</span>
-    </div>
-    <p class="hint">扣分：高风险 −15 · 中风险 −8 · 低风险 −4，最低 0 分。审核对象：${esc(f.name)}</p>
-  </div><div>`;
-  const groups=[...new Set(issues.map(x=>x.g))];
-  groups.forEach(g=>{
-    h+=`<div class="audit-sec"><div class="h"><span class="pill ${issues.filter(x=>x.g===g&&!x.ok).length?'amber':'green'}">${esc(g)}</span></div>`;
-    issues.filter(x=>x.g===g).forEach(it=>{
-      const rb=it.ok?'':`<span class="pill ${it.risk==='high'?'red':it.risk==='med'?'amber':'gray'}">${it.risk==='high'?'高风险':it.risk==='med'?'中风险':'低风险'}</span>`;
-      h+=`<div class="issue ${it.ok?'ok':''}">
-        <div class="t"><svg class="ico"><use href="#i-${it.ok?'check':'alert'}"/></svg>${esc(it.t)} ${rb}</div>
-        <div class="d">${esc(it.d)}</div>
-        ${it.f?`<div class="fix">${esc(it.f)}</div>`:''}
-      </div>`;
+  const rows=auditAll();
+  const pass=rows.filter(r=>r.status==='pass').length, warn=rows.filter(r=>r.status==='warn').length, block=rows.filter(r=>r.status==='block').length;
+  const avg=rows.length?Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length):0;
+  h+=`<div class="sum-grid">
+    <div class="sum-card"><div class="l">审核对象</div><div class="v">${rows.length}</div><div class="s">共 ${rows.reduce((s,r)=>s+r.issues.length,0)} 项规则校验</div></div>
+    <div class="sum-card pass"><div class="l">渠道可上架</div><div class="v">${pass}</div><div class="s">无阻断与待复核项</div></div>
+    <div class="sum-card warn"><div class="l">需要采销确认</div><div class="v">${warn}</div><div class="s">存在提示级风险</div></div>
+    <div class="sum-card block"><div class="l">渠道拦截</div><div class="v">${block}</div><div class="s">阻断项必须人工确认</div></div>
+    <div class="sum-card"><div class="l">平均得分</div><div class="v">${avg}</div><div class="s">高风险 −15 · 中 −8 · 低 −4</div></div>
+  </div>`;
+  // 风险分布
+  const dist={};rows.forEach(r=>r.issues.filter(x=>!x.ok).forEach(x=>{dist[x.g]=(dist[x.g]||0)+1;}));
+  const dk=Object.keys(dist).sort((a,b)=>dist[b]-dist[a]);
+  if(dk.length){
+    h+=`<div class="card" style="margin-bottom:18px"><div class="card-h"><h3><svg class="ico" style="color:var(--primary)"><use href="#i-alert"/></svg>风险分布</h3>
+      <span class="pill amber">按问题类别统计</span></div><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap">`+
+      dk.map(k=>`<span class="pill ${/过敏原|渠道规则|极限词/.test(k)?'red':'amber'}">${esc(k)} · ${dist[k]} 项</span>`).join('')+
+      `</div></div>`;
+  }
+  const list=rows.filter(r=>state.auditFilter==='all'||r.status===state.auditFilter);
+  list.forEach((r,idx)=>{
+    const f=r.food,fi=state.foods.indexOf(f);
+    const bad=r.issues.filter(x=>!x.ok),okList=r.issues.filter(x=>x.ok);
+    h+=`<div class="card audit-food"><div class="af-h">
+      <div class="food-idx">${fi+1}</div>
+      <div class="nm">${esc(f.name)}<small style="display:block;font-weight:400;font-size:11px;color:var(--t3);margin-top:2px">${esc(f.channel||'通用')} · ${esc(f.sub||'')}</small></div>
+      <span class="spacer"></span>
+      <span class="pill ${r.status==='block'?'red':r.status==='warn'?'amber':'green'}"><span class="dot"></span>${r.verdict}</span>
+      <span class="pill blue">${r.score} 分</span>
+      <button class="btn sm ${f.exempt?'':'ghost-danger'}" data-act="toggle-exempt" data-i="${fi}" title="标记后该对象不再重复拦截，并留痕">${f.exempt?'✓ 已豁免':'标记豁免'}</button>
+    </div>`;
+    h+=`<div class="af-tags"><span style="font-size:10.5px;color:var(--t3);align-self:center">阻塞原因：</span>`+
+      BLOCK_TAGS.map(t=>`<button class="af-tag ${f.blockTag===t?'on':''}" data-act="block-tag" data-i="${fi}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')+`</div>`;
+    h+=`<div class="card-b" style="padding-top:12px">`;
+    bad.forEach(it=>{
+      const lv=it.level==='block'?'阻断':'提示';
+      h+=`<div class="issue ${it.ok?'ok':''}" style="${f.exempt?'opacity:.6':''}">
+        <div class="t"><svg class="ico"><use href="#i-${it.level==='block'?'alert':'info'}"/></svg>${esc(it.t)}
+          <span class="pill ${it.level==='block'?'red':'amber'}">${lv}${f.exempt?' · 已豁免':''}</span>
+          <span class="pill gray">${esc(it.g)}</span></div>
+        <div class="d">${esc(it.d)}</div>${it.f?`<div class="fix">${esc(it.f)}</div>`:''}</div>`;
     });
-    h+='</div>';
+    h+=`<details style="margin-top:6px"><summary style="font-size:11px;color:var(--t3);cursor:pointer">查看 ${okList.length} 项通过规则 ▾</summary>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin-top:8px">`+
+      okList.map(x=>`<div class="issue ok" style="padding:7px 10px"><div class="t" style="font-size:11px"><svg class="ico"><use href="#i-check"/></svg>${esc(x.t)}</div></div>`).join('')+
+      `</div></details>`;
+    h+=`<div class="hint" style="margin-top:10px">留痕：${esc(state.operator||'审核员')} · ${esc(state.auditAt||nowStr())} · 渠道 ${esc(f.channel||'通用')}${f.exempt?' · 已豁免高风险拦截':''}${f.blockTag?' · 阻塞原因：'+esc(f.blockTag):''}</div>`;
+    h+=`</div></div>`;
   });
-  h+='</div></div>';
+  if(!list.length)h+='<div class="card"><div class="empty">当前筛选下没有审核对象</div></div>';
   return h;
 }
 
@@ -1130,7 +1316,7 @@ async function runRecognition(indices, all, onProgress){
         if(item.kind==='doc'){
           const r=await parseDocFile(item.doc.file);docRes=r;
         }else{
-          imgRaw=await callVisionModel(item.urls,item.names);
+          imgRaw=await callVisionModel(item.urls,item.names,state.multiLabel);
         }
       }
       if(item.kind!=='doc'&&item.doc&&item.doc.file){
@@ -1169,6 +1355,91 @@ function applyRecognition(food,imgRaw,docRes){
   const mfr=(imgFields['生产商名称']&&imgFields['生产商名称']!=='—')?imgFields['生产商名称']:(docFields&&docFields['生产商名称']&&docFields['生产商名称']!=='—'?docFields['生产商名称']:'');
   subBits.push(mfr||'AI 识别');
   food.sub=subBits.join(' · ');
+  return food;
+}
+/** 一图多标签：把一张图识别出的多组标签拆成多个食品卡片，全部参与后续审核 */
+function expandMultiLabels(food,imgRaw,docRes){
+  const groups=extractLabelGroups(imgRaw);
+  if(!state.multiLabel||groups.length<=1){
+    applyRecognition(food,imgRaw,docRes);
+    return [food];
+  }
+  const affected=[],baseTag=food.sourceTag||'';
+  groups.forEach((g,idx)=>{
+    let target=food;
+    if(idx>0){
+      target=newFood(state.foods.length,{
+        name:g.labelName||('标签 '+(idx+1)),
+        sub:'同图拆分 · 标签 '+(idx+1)+'/'+groups.length,
+        channel:food.channel
+      });
+      target.files=Object.assign({},food.files);
+      target.uploads=Object.assign({},food.uploads);
+      state.foods.push(target);
+    }
+    target.sourceTag=(baseTag?baseTag+' · ':'')+'标签 '+(idx+1)+'/'+groups.length;
+    // 白签只对应第一个标签，避免多 SKU 错配
+    applyRecognition(target,{fields:g.fields},idx===0?docRes:null);
+    affected.push(target);
+  });
+  return affected;
+}
+/** 统一接收拖拽 / 粘贴 / 多选文件：每张图建一个审核对象，文档作为白签挂到当前对象 */
+async function ingestFiles(fileList,source='上传'){
+  const files=[...(fileList||[])].filter(f=>f&&(f.type.startsWith('image/')||/\.(pdf|docx?|txt|csv)$/i.test(f.name||'')));
+  if(!files.length){toast('未检测到图片或白签文档');return;}
+  if(state.foods.length===1&&!state.foods[0].compared&&!Object.keys(state.foods[0].files).length) state.foods=[];
+  let nImg=0,nDoc=0;
+  for(const file of files){
+    if(file.type.startsWith('image/')){
+      let du;try{du=await fileToDataURL(file);}catch(e){continue;}
+      if(!du)continue;
+      const f=newFood(state.foods.length,{sub:'已投放 · 待识别',channel:state.batchChannel,sourceTag:source});
+      f.files.basic={name:file.name,dataUrl:du,thumb:du,file};
+      f.uploads.basic=true;
+      state.foods.push(f);nImg++;
+    }else{
+      const f=state.foods[state.foods.length-1]||state.foods[0];
+      if(!f)continue;
+      f.files.doc={name:file.name,thumb:null,dataUrl:null,file};
+      f.uploads.doc=true;f.compared=false;nDoc++;
+    }
+  }
+  state.auditDone=false;
+  render();
+  if(nImg||nDoc)toast('已投放 '+nImg+' 张包装图'+(nDoc?('、'+nDoc+' 份白签'):'')+'，可点「一键审核」');
+}
+/** 一键化主链路：识别核对 → 字段比对 → 人工确认一次 → 执行合规审核 */
+function startOneClick(){
+  if(!state.foods.length){toast('请先投放包装图');return;}
+  const p=progress('正在识别核对…');
+  runRecognition(state.foods.map((_,i)=>i),true).then(res=>{
+    p.done();
+    if(res.demo){state.foods.forEach(f=>applyPreset(f));}
+    else{res.results.forEach(r=>expandMultiLabels(r.food,r.imgRaw,r.docRes));}
+    state.verifyDone=true;state.auditDone=false;
+    const compared=state.foods.filter(f=>f.compared);
+    if(!compared.length){toast('未识别到标签，请检查图片');return;}
+    const diffs=compared.reduce((s,f)=>s+f.fields.filter(x=>x.img!==x.doc).length,0);
+    const risk=compared.reduce((s,f)=>s+auditFood(f).blockingCount,0);
+    $('#confirmBody').innerHTML=`已完成 <b>${compared.length}</b> 个标签的识别与字段比对，其中 <b>${diffs}</b> 项字段差异、<b>${risk}</b> 项阻断级风险。确认后执行合规审核并生成渠道放行结论。`+
+      `<div class="mini-sum"><span class="pill blue">识别 ${compared.length} 个</span><span class="pill amber">字段差异 ${diffs} 项</span><span class="pill red">阻断风险 ${risk} 项</span></div>`;
+    $('#confirmMask').classList.add('show');
+  }).catch(err=>{p.done();toast('识别失败：'+(err.message||err));});
+}
+function executeAudit(){
+  $('#confirmMask').classList.remove('show');
+  const p=progress('正在执行合规审核…');
+  setTimeout(()=>{
+    state.auditDone=true;state.auditAt=nowStr();
+    state.operator=($('#userName').textContent||'审核员').replace(' · 川珍','');
+    state.page='audit';
+    const rows=auditAll();
+    const block=rows.filter(r=>r.status==='block').length;
+    addRecord('audit','一键审核报告_'+nowStr().slice(5,16).replace(/[ :]/g,'')+'.html',
+      {score:rows.length?Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length):0,issues:rows.flatMap(r=>r.issues),block});
+    p.done();render();toast('审核完成：'+rows.length+' 个对象，'+block+' 个渠道拦截，可导出 HTML 报告');
+  },600);
 }
 
 /* ============================================================
@@ -1205,7 +1476,37 @@ function bindDynamic(){
       toast('上传成功：'+file.name+'（点「识别此食品」开始识别）');
     });
   });
+  // 批量投放区点击（避开复选框与按钮）
+  const bd=$('#bulkDrop');
+  if(bd&&!bd._bound){bd._bound=true;bd.addEventListener('click',e=>{if(e.target.closest('input,label,button'))return;pickFiles();});}
 }
+function pickFiles(){
+  const inp=document.createElement('input');inp.type='file';inp.multiple=true;
+  inp.accept='image/*,.pdf,.doc,.docx,.txt,.csv';
+  inp.onchange=async()=>{await ingestFiles(inp.files,'选择');inp.value='';};
+  inp.click();
+}
+// 全局拖拽与复制粘贴投放
+document.addEventListener('dragover',e=>{
+  if($('#appRoot').style.display==='none')return;
+  e.preventDefault();
+  const bd=$('#bulkDrop');if(bd)bd.classList.add('over');
+});
+document.addEventListener('dragleave',e=>{
+  if(e.relatedTarget===null){const bd=$('#bulkDrop');if(bd)bd.classList.remove('over');}
+});
+document.addEventListener('drop',e=>{
+  if($('#appRoot').style.display==='none')return;
+  e.preventDefault();const bd=$('#bulkDrop');if(bd)bd.classList.remove('over');
+  if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)ingestFiles(e.dataTransfer.files,'拖拽');
+});
+document.addEventListener('paste',e=>{
+  if($('#appRoot').style.display==='none')return;
+  const items=e.clipboardData&&e.clipboardData.items;if(!items)return;
+  const files=[];
+  for(const it of items){if(it.kind==='file'){const f=it.getAsFile();if(f)files.push(f);}}
+  if(files.length){e.preventDefault();ingestFiles(files,'粘贴');}
+});
 // 全局点击委托
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-page],[data-act]');
@@ -1214,11 +1515,14 @@ document.addEventListener('click',e=>{
   const act=b.dataset.act;
   switch(act){
     case 'add-food':
-      if(state.foods.length>=4){toast('最多添加 4 个食品');break;}
+      if(state.foods.length>=50){toast('单批最多 50 个审核对象');break;}
       state.foods.push(newFood(state.foods.length));render();toast('已添加食品组');break;
     case 'del-food':
       if(state.foods.length<=1){toast('至少保留一个食品');break;}
       state.foods.splice(+b.dataset.i,1);render();break;
+    case 'bulk-pick':pickFiles();break;
+    case 'clear-all':
+      state.foods=[newFood(0)];state.auditDone=false;state.auditIssues=null;state.verifyDone=false;render();toast('已清空本批');break;
     case 'run-compare':{
       const p=progress('正在识别全部食品…');
       runRecognition(state.foods.map((_,i)=>i),true).then(res=>{
@@ -1226,9 +1530,9 @@ document.addEventListener('click',e=>{
         if(res.demo){
           state.foods.forEach(f=>applyPreset(f));render();toast('示例识别完成（未上传真实图片/文档）');}
         else{
-          res.results.forEach(r=>{applyRecognition(r.food,r.imgRaw,r.docRes);});
+          res.results.forEach(r=>{expandMultiLabels(r.food,r.imgRaw,r.docRes);});
           addRecord('audit',state.foods.filter(f=>f.compared).map(f=>f.name).join('、').slice(0,30)+'_识别核对',{score:'—'});
-          render();toast('识别完成，共核对 '+res.results.length+' 个食品');
+          render();toast('识别完成，共核对 '+state.foods.filter(f=>f.compared).length+' 个标签');
         }
       }).catch(err=>{p.done();toast('识别失败：'+(err.message||err));});
       break;
@@ -1239,10 +1543,11 @@ document.addEventListener('click',e=>{
       runRecognition([i],false).then(res=>{
         p.done();
         if(res.demo){applyPreset(state.foods[i]);render();toast('示例识别完成（未上传真实图片/文档）');}
-        else{res.results.forEach(r=>applyRecognition(r.food,r.imgRaw,r.docRes));render();toast('识别完成');}
+        else{res.results.forEach(r=>expandMultiLabels(r.food,r.imgRaw,r.docRes));render();toast('识别完成');}
       }).catch(err=>{p.done();toast('识别失败：'+(err.message||err));});
       break;
     }
+    case 'one-click':startOneClick();break;
     case 'to-generate':state.page='generate';render();break;
     case 'gen-tab':state.genTab=+b.dataset.i;render();break;
     case 'gen-upload':{const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.doc,.docx,.txt,.csv,.jpg,.jpeg,.png';inp.onchange=async()=>{const file=inp.files[0];if(!file)return;try{const r=await parseDocFile(file);const got=Object.keys(r.fields||{}).length;if(got){const f=state.foods[state.genTab]||state.foods[0];FIELD_DEFS.forEach(d=>{const val=r.fields[d.k];if(val){const x=f.fields.find(y=>y.k===d.k);if(x){x.doc=val;x.final=val;x.src='doc';}}});f.compared=true;render();toast('文档已解析并写入 '+got+' 个字段');}else toast('文档已解析，但未匹配到标准字段');}catch(e){toast('文档解析失败：'+(e.message||e));}};inp.click();break;}
@@ -1256,18 +1561,17 @@ document.addEventListener('click',e=>{
         render();toast('比对完成：'+(d?('发现 '+d+' 项差异'):'全部字段一致'));},600);break;}
     case 'export-verify':exportXlsx('核对最终结果');break;
     case 'to-audit':state.page='audit';render();break;
-    case 'run-audit':{
-      const p=progress('正在执行合规审核…');
-      setTimeout(()=>{
-        const f=state.foods[state.genTab]||state.foods[0];
-        const issues=runRules(f);
-        const sc=scoreFromIssues(issues);
-        state.auditIssues=issues;state.auditScore=sc;state.auditDone=true;
-        addRecord('audit','合规审核报告_'+nowStr().slice(5,16).replace(/[ :]/g,'')+'.doc',{score:sc,issues});
-        p.done();render();toast('审核完成，综合得分 '+sc+' 分（'+issues.filter(x=>!x.ok).length+' 项待整改）');
-      },700);break;
-    }
+    case 'run-audit':executeAudit();break;
     case 'export-audit':exportAuditReport();break;
+    case 'export-html':exportAuditHtml();break;
+    case 'toggle-exempt':{
+      const f=state.foods[+b.dataset.i];if(f){f.exempt=!f.exempt;render();toast(f.exempt?'已标记豁免，不再重复拦截':'已取消豁免');}
+      break;
+    }
+    case 'block-tag':{
+      const f=state.foods[+b.dataset.i];if(f){f.blockTag=f.blockTag===b.dataset.tag?'':b.dataset.tag;render();}
+      break;
+    }
     case 'open-record':openRecord(b.dataset.id);break;
   }
 });
@@ -1283,11 +1587,16 @@ document.addEventListener('change',e=>{
     if(x){x.src=t.dataset.vsrc;x.final=t.dataset.vsrc==='img'?x.img:x.doc;toast('已采用'+(t.dataset.vsrc==='img'?'图片':'文档')+'值：'+x.k);}
   }
   if(t.dataset.filter){state.recFilter[t.dataset.filter]=t.value;render();}
+  if(t.dataset.channel!==undefined){const f=state.foods[+t.dataset.channel];if(f){f.channel=t.value;state.auditDone=false;toast('已绑定渠道：'+t.value);}}
+  if(t.id==='multiLabelChk'){state.multiLabel=t.checked;toast(state.multiLabel?'已开启：一图多标签自动拆分':'已关闭：整图按单个标签识别');}
+  if(t.id==='batchChannel'){state.batchChannel=t.value;state.foods.forEach(f=>{if(!f.compared)f.channel=t.value;});render();}
+  if(t.dataset.auditFilter){state.auditFilter=t.value;render();}
 });
 document.addEventListener('input',e=>{
   if(e.target.classList.contains('final-in')){
     const i=+e.target.dataset.i,j=+e.target.dataset.j;state.foods[i].fields[j].final=e.target.value;
   }
+  if(e.target.id==='specExpected')state.specExpected=e.target.value.trim();
 });
 // 记录筛选 select 不在点击委托里，单独绑定（用 change 事件已处理）
 
@@ -1322,6 +1631,74 @@ async function exportAuditReport(){
   const txt=lines.join('\n');
   exportFile('合规审核报告_'+Date.now()+'.doc',txt);
   addRecord('audit','合规审核报告_'+nowStr().slice(5,16).replace(/[ :]/g,'')+'.doc',{score,issues});
+}
+/** 导出独立单文件 HTML 审核报告（零依赖，可直接打开或打印） */
+function exportAuditHtml(){
+  const rows=auditAll();
+  const pass=rows.filter(r=>r.status==='pass').length, warn=rows.filter(r=>r.status==='warn').length, block=rows.filter(r=>r.status==='block').length;
+  const avg=rows.length?Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length):0;
+  const dist={};rows.forEach(r=>r.issues.filter(x=>!x.ok).forEach(x=>{dist[x.g]=(dist[x.g]||0)+1;}));
+  const channels=[...new Set(rows.map(r=>r.food.channel||'通用'))].join('、')||'通用';
+  const css=`body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f3f5fa;color:#1b2440;margin:0;padding:28px;font-size:13px;line-height:1.6}
+    .wrap{max-width:1080px;margin:0 auto}.hd{background:#fff;border:1px solid #e5e9f2;border-radius:12px;padding:22px 26px;margin-bottom:16px}
+    .hd h1{font-size:21px;margin:0 0 6px}.hd .meta{color:#5a6580;font-size:12px;display:flex;gap:18px;flex-wrap:wrap}
+    .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+    .sc{background:#fff;border:1px solid #e5e9f2;border-radius:10px;padding:13px 15px}.sc .l{font-size:11px;color:#9aa4bd}.sc .v{font-size:22px;font-weight:800;margin-top:3px}
+    .v.pass{color:#12a06a}.v.warn{color:#e09015}.v.block{color:#e0404f}
+    .card{background:#fff;border:1px solid #e5e9f2;border-radius:12px;padding:18px 20px;margin-bottom:14px;page-break-inside:avoid}
+    .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .pill{display:inline-block;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:100px}
+    .pill.green{background:#e6f7f0;color:#12a06a}.pill.amber{background:#fff5e3;color:#e09015}.pill.red{background:#fdecef;color:#e0404f}
+    .pill.blue{background:#eaf1ff;color:#2f6bff}.pill.gray{background:#eef1f7;color:#5a6580}
+    table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}
+    th,td{border:1px solid #e5e9f2;padding:7px 9px;text-align:left;vertical-align:top}
+    th{background:#f7f9fd;color:#5a6580;font-weight:600}
+    .issue{border-left:3px solid #e0404f;background:#fff8f9;border-radius:6px;padding:8px 12px;margin:8px 0}
+    .issue.tip{border-color:#e09015;background:#fffbf3}.issue.ok{border-color:#12a06a;background:#f4fbf8}
+    .issue .t{font-weight:700}.issue .d{color:#5a6580;font-size:11.5px;margin-top:3px}.issue .fix{color:#2f6bff;font-size:11.5px;margin-top:3px}
+    .meta-line{font-size:11px;color:#9aa4bd;margin-top:10px}
+    .foot{font-size:11px;color:#5a6580;background:#fff;border:1px solid #e5e9f2;border-radius:10px;padding:12px 16px}
+    @media print{body{background:#fff;padding:0}.card,.hd{box-shadow:none;page-break-inside:avoid}}`;
+  let html=`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>包装审核报告_${esc(nowStr().slice(0,10))}</title><style>${css}</style></head><body><div class="wrap">
+    <div class="hd"><h1>川珍包装审核工作台 · 合规审核报告</h1>
+      <div class="meta"><span>生成时间：${esc(nowStr())}</span><span>审核人：${esc(state.operator||'审核员')}</span><span>渠道：${esc(channels)}</span><span>对象数：${rows.length}</span></div></div>
+    <div class="sum">
+      <div class="sc"><div class="l">审核对象</div><div class="v">${rows.length}</div></div>
+      <div class="sc"><div class="l">渠道可上架</div><div class="v pass">${pass}</div></div>
+      <div class="sc"><div class="l">需要采销确认</div><div class="v warn">${warn}</div></div>
+      <div class="sc"><div class="l">渠道拦截</div><div class="v block">${block}</div></div>
+      <div class="sc"><div class="l">平均得分</div><div class="v">${avg}</div></div>
+    </div>`;
+  if(Object.keys(dist).length){
+    html+=`<div class="card"><h2>风险分布</h2><table><thead><tr><th>问题类别</th><th>数量</th></tr></thead><tbody>`+
+      Object.keys(dist).sort((a,b)=>dist[b]-dist[a]).map(k=>`<tr><td>${esc(k)}</td><td>${dist[k]}</td></tr>`).join('')+`</tbody></table></div>`;
+  }
+  rows.forEach((r,idx)=>{
+    const f=r.food,bad=r.issues.filter(x=>!x.ok),okList=r.issues.filter(x=>x.ok);
+    const pc=r.status==='block'?'red':r.status==='warn'?'amber':'green';
+    html+=`<div class="card"><h2>${idx+1}. ${esc(f.name)}
+      <span class="pill ${pc}">${esc(r.verdict)}</span><span class="pill blue">${r.score} 分</span>
+      <span class="pill gray">${esc(f.channel||'通用')}</span>${f.exempt?'<span class="pill amber">已豁免拦截</span>':''}</h2>
+      <div class="meta-line">审核人：${esc(state.operator||'审核员')} · 时间：${esc(state.auditAt||nowStr())} · 阻塞原因：${esc(f.blockTag||'未标记')}${f.sourceTag?' · 来源：'+esc(f.sourceTag):''}</div>`;
+    const chCfg=CHANNEL_RULES[f.channel||'通用']||CHANNEL_RULES['通用'];
+    html+=`<div class="meta-line">渠道规则（${esc(f.channel||'通用')}）：${esc(r.verdict)} · 必露字段：${chCfg.require.length?esc(chCfg.require.join('、')):'按国标与企业标准'} · ${esc(chCfg.note)}${state.specExpected?' · 备案规格：'+esc(state.specExpected):''}</div>
+      <h2 style="font-size:13px;margin-top:14px">逐项审核结果</h2>`;
+    bad.forEach(it=>{
+      html+=`<div class="issue ${it.level==='block'?'':'tip'}"><div class="t">【${it.level==='block'?'阻断':'提示'}】${esc(it.t)} <span class="pill gray">${esc(it.g)}</span></div>
+        <div class="d">${esc(it.d)}</div>${it.f?`<div class="fix">整改建议：${esc(it.f)}</div>`:''}</div>`;
+    });
+    html+=`<details><summary style="cursor:pointer;color:#5a6580;font-size:11.5px">查看 ${okList.length} 项通过规则</summary>`+
+      okList.map(x=>`<div class="issue ok"><div class="t">${esc(x.t)} <span class="pill gray">${esc(x.g)}</span></div></div>`).join('')+`</details>`;
+    html+=`<h2 style="font-size:13px;margin-top:16px">21 项字段比对</h2>
+      <table><thead><tr><th>字段</th><th>图片识别</th><th>白签文档</th><th>最终值</th><th>来源</th></tr></thead><tbody>`+
+      (f.fields||[]).map(x=>`<tr${x.img!==x.doc?' style="background:#fffbf3"':''}><td>${esc(x.k)}</td><td>${esc(x.img)}</td><td>${esc(x.doc)}</td><td><b>${esc(x.final)}</b></td><td>${x.src==='doc'?'文档':'图片'}</td></tr>`).join('')+
+      `</tbody></table></div>`;
+  });
+  html+=`<div class="foot"><b>边界说明：</b>本工具仅用于批量预审、快速拦截高风险与自动标记可疑点，所有【阻断】项均需质检人员人工确认；最终合规判定与监管责任仍由质检人员承担。导出时间：${esc(nowStr())}</div>
+    </div></body></html>`;
+  const name='包装合规审核报告_'+nowStr().slice(0,16).replace(/[ :]/g,'')+'.html';
+  exportFile(name,html,'text/html;charset=utf-8');
+  addRecord('audit',name,{score:avg,block,issues:rows.flatMap(r=>r.issues)});
 }
 
 // drawer
@@ -1360,6 +1737,9 @@ $('#apiClose').onclick=closeApiModal;
 $('#apiMask').addEventListener('click',e=>{if(e.target===e.currentTarget)closeApiModal();});
 $('#btnSaveCfg').onclick=saveCfg;
 $('#btnTest').onclick=testCfg;
+$('#btnConfirmAudit').onclick=executeAudit;
+$('#btnCancelAudit').onclick=()=>{$('#confirmMask').classList.remove('show');state.page='verify';render();toast('已停在字段比对，确认后可再点「一键审核」');};
+$('#confirmMask').addEventListener('click',e=>{if(e.target===e.currentTarget)$('#confirmMask').classList.remove('show');});
 /* 登录门禁：复用「运营上架资料库」同一套企业账号（ck_state.asset_auth） */
 const AUTH_URL='https://ybwwdogsduxizahjggtr.supabase.co/rest/v1/ck_state?select=key,value&key=eq.asset_auth';
 const AUTH_KEY='sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT';
