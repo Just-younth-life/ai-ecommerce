@@ -716,16 +716,12 @@ const state={
   records:[],
 };
 function newFood(i){
-  const p=FOOD_PRESETS[i%FOOD_PRESETS.length];
-  const fields=FIELD_DEFS.map(f=>{
-    const iv=p.img[f.k]??p.img[f.k.replace(/ \(.*\)/,'')]??'—';
-    const dv=p.doc[f.k]??iv;
-    return {k:f.k,g:f.g,m:f.m,img:iv,doc:dv,final:iv,src:'img'};
-  });
-  return {id:'f'+Date.now()+Math.random().toString(36).slice(2,5),name:p.name,sub:p.sub,
-    uploads:{basic:false,nutrition:false,mfr:false,doc:false},files:{},fields,compared:false};
+  // 新卡片不预置任何示例字段：识别前所有字段为「—」，名称显示「食品 N（待识别）」
+  const fields=FIELD_DEFS.map(f=>({k:f.k,g:f.g,m:f.m,img:'—',doc:'—',final:'—',src:'img'}));
+  return {id:'f'+Date.now()+Math.random().toString(36).slice(2,5),name:'食品 '+(i+1)+'（待识别）',sub:'上传标签图后点「识别此食品」',
+    uploads:{basic:false,nutrition:false,mfr:false,doc:false},files:{},fields,compared:false,preset:FOOD_PRESETS[i%FOOD_PRESETS.length]};
 }
-state.foods=[newFood(0),newFood(1)];
+state.foods=[newFood(0)];
 state.records=RECORDS_SEED.map(r=>({...r,issues:null}));
 
 /* ============================================================
@@ -970,33 +966,48 @@ function renderGenerate(){
 
 /* ---- 3. 二次核对 ---- */
 function renderVerify(){
-  const f=state.foods[state.genTab]||state.foods[0];
-  const fv=k=>{const x=f.fields.find(y=>y.k===k);return x?x.final:'';};
+  const f=state.foods.find(x=>x.compared)||state.foods[state.genTab]||state.foods[0];
+  const fields=f.fields||[];
+  const diffs=fields.filter(x=>x.img!==x.doc);
+  const same=fields.filter(x=>x.img===x.doc);
   let h=pgHead('二次核对','二次核对与最终确认',
-    '对 AI 识别结果与人工录入值逐字段差异比对，不一致项可自主选择采用原始值或更新值，确认后生成最终结果并导出 Word。',
+    '对「图片识别结果」与「白签文档提取结果」逐字段差异比对，不一致项可自主选择采用图片值或文档值，确认后导出最终结果。',
     `<button class="btn primary" data-act="run-verify"><svg class="ico"><use href="#i-play"/></svg>${state.verifyDone?'重新比对':'开始核对'}</button>
      <button class="btn" data-act="export-verify"><svg class="ico"><use href="#i-download"/></svg>导出最终结果</button>`);
-  const rows=[
-    ['生产商名称',MFR.supplier.n,'C公司',true],
-    ['净含量',fv('净含量')||'43 克','43g',false],
-    ['致敏物质',fv('致敏物质信息')||'含有乳成分、大豆','含乳、大豆、坚果',true],
-    ['委托方名称',MFR.consignor.n,MFR.consignor.n,false],
-    ['许可证号',fv('许可证号 (SC)')||'SC11333048100018',fv('许可证号 (SC)')||'SC11333048100018',false],
-    ['被委托方',MFR.entrusted.n,MFR.entrusted.n,false],
-  ];
-  h+=`<div class="card"><div class="card-h"><h3><svg class="ico" style="color:var(--primary)"><use href="#i-grid"/></svg>字段差异比对</h3>
-    <span class="pill ${state.verifyDone?'green':'gray'}">${state.verifyDone?'<span class="dot"></span>已完成 '+rows.length+' 项比对':'待核对'}</span></div>
-    <div style="overflow-x:auto">
-    <div class="vrow head" style="min-width:760px"><div class="k">核对字段</div><div>原始提取值</div><div>人工更新值</div><div>采用</div></div>`;
-  rows.forEach((r,i)=>{
-    h+=`<div class="vrow" style="min-width:760px"><div class="k">${r[0]}</div>
-      <div class="old">${esc(r[1])}</div><div class="new">${esc(r[2])}</div>
-      <div class="choice"><label><input type="radio" name="v_${i}" value="old" ${!r[3]?'checked':''}/>原始</label>
-      <label><input type="radio" name="v_${i}" value="new" ${r[3]?'checked':''}/>更新</label></div></div>`;
-  });
-  h+=`</div><div class="card-b" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-    <span class="pill amber"><span class="dot"></span>2 项存在差异</span>
-    <span class="hint" style="margin:0">差异项需人工确认后，方可导出最终结果。</span></div></div>`;
+  if(!f.compared){
+    return h+`<div class="card"><div class="empty" style="padding:70px 20px">
+      <svg class="ico" style="width:44px;height:44px;color:#c3cee6;margin:0 auto 14px"><use href="#i-grid"/></svg>
+      <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:6px">还没有可核对的识别结果</div>
+      <div>请先到「标签内容提取」上传标签图并点击「识别此食品」</div>
+      <button class="btn primary" style="margin-top:16px" data-page="extract">去上传标签</button></div></div>`;
+  }
+  h+=`<div class="card"><div class="card-h"><h3><svg class="ico" style="color:var(--primary)"><use href="#i-grid"/></svg>字段差异比对 · ${esc(f.name)}</h3>
+    <span class="pill ${diffs.length?'amber':'green'}"><span class="dot"></span>${diffs.length?diffs.length+' 项差异 / '+fields.length+' 项':''+fields.length+' 项全部一致'}</span></div>`;
+  if(diffs.length){
+    h+=`<div style="overflow-x:auto">
+      <div class="vrow head" style="min-width:760px"><div class="k">核对字段</div><div>图片识别值</div><div>白签文档值</div><div>采用</div></div>`;
+    diffs.forEach((x,i)=>{
+      h+=`<div class="vrow" style="min-width:760px;background:#fffbf3"><div class="k">${esc(x.k)}</div>
+        <div class="old">${esc(x.img)}</div><div class="new">${esc(x.doc)}</div>
+        <div class="choice"><label><input type="radio" name="v_${i}" value="img" data-vsrc="img" data-vkey="${esc(x.k)}" ${x.src==='img'?'checked':''}/>图片</label>
+        <label><input type="radio" name="v_${i}" value="doc" data-vsrc="doc" data-vkey="${esc(x.k)}" ${x.src==='doc'?'checked':''}/>文档</label></div></div>`;
+    });
+    h+=`</div><div class="card-b" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <span class="pill amber"><span class="dot"></span>${diffs.length} 项存在差异</span>
+      <span class="hint" style="margin:0">差异项需人工确认后，方可导出最终结果；也可回「标签内容提取」逐字段编辑最终值。</span></div>`;
+  } else {
+    h+=`<div class="card-b" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span class="pill green"><span class="dot"></span>图片识别与白签文档 ${fields.length} 项字段完全一致</span>
+      <span class="hint" style="margin:0">可直接导出最终结果。</span></div>`;
+  }
+  // 一致项汇总（折叠式列出）
+  if(same.length){
+    h+=`<details style="padding:0 18px 16px"><summary style="font-size:11.5px;color:var(--t2);cursor:pointer;padding:6px 0">查看 ${same.length} 项一致字段 ▾</summary>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:8px">`+
+      same.map(x=>`<div style="border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;font-size:11px"><b style="color:var(--t2)">${esc(x.k)}</b><div style="color:var(--t3);margin-top:2px;line-height:1.5">${esc(x.final)}</div></div>`).join('')+
+      `</div></details>`;
+  }
+  h+=`</div>`;
   return h;
 }
 
@@ -1105,6 +1116,17 @@ function renderRecords(){
   if(!list.length)h+='<div class="empty">没有符合筛选条件的记录</div>';
   h+=`<div class="pager"><span>第 1 页 / 共 1 页</span><button disabled>‹</button><button class="on">1</button><button disabled>›</button></div></div>`;
   return h;
+}
+
+/** 演示兜底：未上传任何图片/文档时点识别，用预置示例数据填充该卡片（并明确标注为示例） */
+function applyPreset(food){
+  const p=food.preset||FOOD_PRESETS[0];
+  food.fields=FIELD_DEFS.map(f=>{
+    const iv=p.img[f.k]??p.img[f.k.replace(/ \(.*\)/,'')]??'—';
+    const dv=p.doc[f.k]??iv;
+    return {k:f.k,g:f.g,m:f.m,img:iv,doc:dv,final:iv,src:'img'};
+  });
+  food.name=p.name;food.sub=p.sub+'（示例）';food.compared=true;food.isDemo=true;
 }
 
 /* ============================================================
@@ -1282,7 +1304,7 @@ function bindDynamic(){
       f.uploads[key]=true;
       f.compared=false;
       render();
-      toast('上传成功：'+file.name);
+      toast('上传成功：'+file.name+'（点「识别此食品」开始识别）');
     });
   });
 }
@@ -1323,9 +1345,10 @@ document.addEventListener('click',e=>{
       runRecognition(state.foods.map((_,i)=>i),true,(cur,total,name)=>$('#progDesc').textContent='正在处理 '+cur+'/'+total+'：'+(name||'')).then(res=>{
         p.done();
         if(res.demo){
-          state.foods.forEach(f=>f.compared=true);render();toast('示例识别完成（未上传真实图片/文档）');}
+          state.foods.forEach(f=>applyPreset(f));render();toast('示例识别完成（未上传真实图片/文档）');}
         else{
-          res.results.forEach(r=>applyRecognition(r.food,r.imgRaw,r.docRes));
+          res.results.forEach(r=>{applyRecognition(r.food,r.imgRaw,r.docRes);});
+          addRecord('audit',state.foods.filter(f=>f.compared).map(f=>f.name).join('、').slice(0,30)+'_识别核对',{score:'—'});
           render();toast('识别完成，共核对 '+res.results.length+' 个食品');
         }
       }).catch(err=>{p.done();toast('识别失败：'+(err.message||err));});
@@ -1336,7 +1359,7 @@ document.addEventListener('click',e=>{
       const p=progress('正在识别标签…','VL 模型识别 + 白签解析 + 字段结构化提取',()=>{});
       runRecognition([i],false).then(res=>{
         p.done();
-        if(res.demo){state.foods[i].compared=true;render();toast('示例识别完成（未上传真实图片/文档）');}
+        if(res.demo){applyPreset(state.foods[i]);render();toast('示例识别完成（未上传真实图片/文档）');}
         else{res.results.forEach(r=>applyRecognition(r.food,r.imgRaw,r.docRes));render();toast('识别完成');}
       }).catch(err=>{p.done();toast('识别失败：'+(err.message||err));});
       break;
@@ -1346,7 +1369,12 @@ document.addEventListener('click',e=>{
     case 'gen-upload':{const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.doc,.docx,.txt,.csv,.jpg,.jpeg,.png';inp.onchange=async()=>{const file=inp.files[0];if(!file)return;try{const r=await parseDocFile(file);const got=Object.keys(r.fields||{}).length;if(got){const f=state.foods[state.genTab]||state.foods[0];FIELD_DEFS.forEach(d=>{const val=r.fields[d.k];if(val){const x=f.fields.find(y=>y.k===d.k);if(x){x.doc=val;x.final=val;x.src='doc';}}});f.compared=true;render();toast('文档已解析并写入 '+got+' 个字段');}else toast('文档已解析，但未匹配到标准字段');}catch(e){toast('文档解析失败：'+(e.message||e));}};inp.click();break;}
     case 'export-label':exportFile('食品标签_'+Date.now()+'.doc','食品标签内容\n\n'+state.foods.map(f=>f.name).join('\n')+'\n\n生产商：'+MFR.supplier.n+'\n委托方：'+MFR.consignor.n);addRecord('generate','食品标签_'+state.foods.length+'项.docx');break;
     case 'to-verify':state.page='verify';render();break;
-    case 'run-verify':{const p=progress('正在逐字段比对…','原始值 vs 人工录入值差异检测',()=>{});setTimeout(()=>{p.done();state.verifyDone=true;render();toast('比对完成');},600);break;}
+    case 'run-verify':{
+      const f=state.foods.find(x=>x.compared)||state.foods[0];
+      const p=progress('正在逐字段比对…','图片识别值 vs 白签文档值 差异检测',()=>{});
+      setTimeout(()=>{p.done();state.verifyDone=true;
+        const d=(f.fields||[]).filter(x=>x.img!==x.doc).length;
+        render();toast('比对完成：'+(d?('发现 '+d+' 项差异'):'全部字段一致'));},600);break;}
     case 'export-verify':exportXlsx('核对最终结果');break;
     case 'to-audit':state.page='audit';render();break;
     case 'run-audit':{
@@ -1370,6 +1398,11 @@ document.addEventListener('change',e=>{
   if(t.dataset.src){const i=+t.dataset.i,j=+t.dataset.j;state.foods[i].fields[j].src=t.value;
     state.foods[i].fields[j].final=t.value==='img'?state.foods[i].fields[j].img:state.foods[i].fields[j].doc;
     const row=t.closest('tr');$('.final-in',row).value=state.foods[i].fields[j].final;}
+  if(t.dataset.vsrc){
+    const f=(state.foods.find(x=>x.compared)||state.foods[0]);
+    const x=f&&f.fields.find(y=>y.k===t.dataset.vkey);
+    if(x){x.src=t.dataset.vsrc;x.final=t.dataset.vsrc==='img'?x.img:x.doc;toast('已采用'+(t.dataset.vsrc==='img'?'图片':'文档')+'值：'+x.k);}
+  }
   if(t.dataset.filter){state.recFilter[t.dataset.filter]=t.value;render();}
 });
 document.addEventListener('input',e=>{
