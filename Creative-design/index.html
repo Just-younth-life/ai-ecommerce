@@ -1479,6 +1479,7 @@ aside.tasks,#tkTab{display:none!important}
     <div class="sg">辅助工具</div>
     <div class="nav" data-m="skill" title="沉淀可复用的提示词/技能包"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="12.5" height="12" rx="2"/><path d="M7 4.5h10.5A2.5 2.5 0 0 1 20 7v10"/><path d="M6.5 12.5h6.5M6.5 16h4.5"/></svg></i>技能卡片库<span class="badge" id="skBadge">卡</span></div>
     <div class="nav" data-m="tz" title="图片翻译：框外原位替换英文，框内像素锁定"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M8.5 4v2"/><path d="M11.2 6c-.6 3.2-2.7 6-5.7 7.8M6.2 6c.6 3.2 2.7 6 5.8 7.8"/><path d="M13 20l3.4-7.5L19.8 20M14.4 17.4h4"/></svg></i>图片翻译</div>
+    <div class="nav" data-m="records" title="记录管理与统一归档"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i>记录管理<span class="badge" id="recBadge">0</span></div>
     <div class="side-foot" id="sideFoot">分析：待配置<br>生图：待配置<br></div>
   </aside>
 
@@ -1534,11 +1535,10 @@ aside.tasks,#tkTab{display:none!important}
             <div class="bk-hd"><span class="bk-n">2</span><h3>模板配置</h3><span class="bk-tip" style="font-size:11px;color:var(--tx3);margin-left:auto">绘制一次，批量套用全部素材 <span style="cursor:help;opacity:.6" title="只框第一张（基准图）即可，其余图片自动复用这套框位；保护区不会改动">ⓘ</span></span></div>
             <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">
               <select class="inp" id="txmBoxImg" style="width:auto;min-width:150px"></select>
-              <select class="inp" id="txmBoxRole" style="width:auto"><option value="text">改字区（只改这里）</option><option value="price">价格框</option><option value="s1">卖点1 框</option><option value="s2">卖点2 框</option><option value="s3">卖点3 框</option><option value="time">活动时间框</option><option value="name">产品名称框</option><option value="spec">规格框</option><option value="protect">保护区（完全不改）</option></select>
+              <select class="inp" id="txmBoxRole" style="width:auto"><option value="text">改字区（只改这里）</option><option value="protect">保护区（完全不改）</option></select>
               <button class="btn sm" id="txmBoxUndo">删最后一个框</button>
               <button class="btn sm" id="txmBoxClear">清空框</button>
-              <button class="btn sm" id="txmBoxSaveTpl" title="把当前框保存为框模板，可批量套用到勾选的图片">保存模板</button>
-              <button class="btn sm" id="txmBoxApply" title="把框模板应用到左侧勾选的图片">应用到全部素材</button>
+              <button class="btn sm" id="txmBoxApply" title="把当前框位应用到全部上传素材">应用到全部素材</button>
               <button class="btn sm" id="txmPrevImg" title="上一张（仅预览）">◀</button>
               <button class="btn sm" id="txmNextImg" title="下一张（仅预览）">▶</button>
             </div>
@@ -1575,7 +1575,7 @@ aside.tasks,#tkTab{display:none!important}
           <div class="fld"><label>补充要求（可选，追加到每张图）</label><input class="inp" id="txmNote" placeholder="例：价格字号保持最大，卖点用红色"></div>
           <div class="fld"><label>输出文件名</label><input class="inp" value="编号 + .jpg" disabled></div>
         </div>
-        <div class="bar"><button class="btn primary" id="txmGo">批量执行改字</button><button class="btn" id="txmZip">下载到文件夹</button><button class="btn" id="txmClear">清空结果</button><span class="st" id="txmSt">等待任务</span></div>
+        <div class="bar"><button class="btn primary" id="txmGo">批量执行改字</button><button class="btn" id="txmDlSel">下载所选</button><button class="btn sm" id="txmSelAll">全选</button><button class="btn" id="txmZip" title="调用系统文件夹选择器直接保存图片（不打包 zip）">存到文件夹</button><button class="btn" id="txmClear">清空结果</button><span class="st" id="txmSt">等待任务</span></div>
         <div class="mini" style="margin-top:6px;color:var(--tx3)">AI 只改表格里写明的字/数字，保持原字体/字号/颜色/排版与位置 <span style="cursor:help;opacity:.6" title="不新增文字、不改商品与背景；文案需符合电商主图规范（不使用极限词）">ⓘ</span></div>
         <div id="txmFails" style="display:none;margin-top:8px"></div>
       </div>
@@ -1974,6 +1974,7 @@ aside.tasks,#tkTab{display:none!important}
                   <div class="big">上传产品图</div>
                   <div class="small" style="font-size:10.5px">文件名 = 编号-1 / 编号-2 / 编号-3</div>
                   <button class="btn primary" id="bulkImgPick">选择产品图</button>
+                  <button class="btn sm" id="bulkBatchPair" style="margin-top:6px" title="一次给全部行指定产品图1/2/3，支持按编号自动配对或按上传顺序批量填充">批量换图1 / 图2 / 图3</button>
                   <input type="file" id="bulkImgFile" accept="image/*" multiple hidden>
                 </div>
                 <div class="thumbs" id="bulkImgThumbs"></div>
@@ -2026,7 +2027,7 @@ aside.tasks,#tkTab{display:none!important}
                 <canvas id="bulkLCv" style="max-width:100%;max-height:40vh;cursor:move;border-radius:8px;background:var(--card);display:inline-block"></canvas>
               </div>
               <div>
-                <div class="row" style="margin-bottom:6px;gap:6px"><select class="inp" id="bulkLayerRow" style="width:auto;flex:1;min-width:0" aria-label="选择分层微调的编号"></select></div>
+                <div class="row" style="margin-bottom:6px;gap:6px"><select class="inp" id="bulkLayerRow" style="width:auto;flex:1;min-width:0" aria-label="选择分层微调的编号"></select><button class="btn sm" id="bulkBatchPair2" title="一次给全部行批量换产品图1/2/3">批量换图</button></div>
                 <div class="mini" id="bulkLInfo" style="margin-bottom:6px">未选中图层</div>
                 <div style="border:1px solid var(--line);border-radius:10px;max-height:34vh;overflow:auto" id="bulkLLs"></div>
               </div>
@@ -2098,7 +2099,7 @@ aside.tasks,#tkTab{display:none!important}
 
           <div class="bk-card">
             <div class="bk-hd"><span class="bk-n">3</span><h3>生成任务 &amp; 结果</h3><span class="bk-tip">按框选区域 AI 原位改字 · 沿用原字样式</span></div>
-            <div class="bar"><button class="btn primary" id="bulkGo">批量生成并导出</button><button class="btn" id="bulkGoImgOnly" title="只把产品图批量换进模板，文案/卖点/价格等原样不动">只换产品图（不改字）</button><button class="btn" id="bulkZip">下载到文件夹</button><span class="st" id="bulkSt">等待任务</span></div>
+            <div class="bar"><button class="btn primary" id="bulkGo">批量生成并导出</button><button class="btn" id="bulkGoImgOnly" title="只把产品图批量换进模板，文案/卖点/价格等原样不动">只换产品图（不改字）</button><button class="btn" id="bulkDlSel">下载所选</button><button class="btn sm" id="bulkSelAll">全选</button><button class="btn" id="bulkZip" title="调用系统文件夹选择器直接保存图片（不打包 zip）">存到文件夹</button><span class="st" id="bulkSt">等待任务</span></div>
             <div id="bulkJobs" style="display:none;margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:180px"></div>
             <div class="res-grid" id="bulkGrid" style="margin-top:8px"></div>
             <div class="empty" id="bulkOutEmpty">暂无结果</div>
@@ -2123,6 +2124,22 @@ aside.tasks,#tkTab{display:none!important}
     <!-- ============ 图片翻译（中→英） ============ -->
     <div id="pane-tz" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
       <div id="tzTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div>
+    <!-- ============ 记录管理与统一归档 ============ -->
+    <div id="pane-records" class="hide" style="display:none;flex-direction:column;height:calc(100vh - 86px);padding:16px 20px;overflow:auto">
+      <div style="margin-bottom:14px">
+        <h2 style="margin:0 0 4px;font-size:19px;font-weight:800">记录管理与统一归档</h2>
+        <div class="mini" style="color:var(--tx3)">表格改字 · 批量换产品图 · 图片翻译的生成结果统一入库，支持按类型/状态筛选、查看详情与直接下载</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <select class="inp" id="recType" style="width:auto"><option value="">全部类型</option><option value="表格改字">表格改字</option><option value="批量换产品图">批量换产品图</option><option value="图片翻译">图片翻译</option></select>
+        <select class="inp" id="recStatus" style="width:auto"><option value="">全部状态</option><option value="成功">成功</option><option value="失败">失败</option><option value="待复核">待复核</option></select>
+        <input class="inp" id="recQ" placeholder="搜索文件名 / 记录 ID / 备注" style="width:220px">
+        <span class="mini" id="recCnt" style="margin-left:auto;color:var(--tx3)">共 0 条记录</span>
+        <button class="btn sm" id="recCsv">导出 CSV</button>
+        <button class="btn sm" id="recClear" style="background:var(--errbg);color:var(--err)">清空记录</button>
+      </div>
+      <div id="recBody" style="border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden"></div>
     </div>
   </section>
 
@@ -2848,6 +2865,173 @@ async function wbSaveFilesToFolder(files,folderName,zipNameFallback){
  toast('已下载 '+list.length+' 张（浏览器不支持选文件夹时自动逐张下载）');
  return true;
 }
+/* ==================== 选择图片直接下载（不用 zip、不弹文件夹选择） ==================== */
+const DL_SEL={txm:new Set(),bulk:new Set(),tz:new Set()};
+function dlChkHtml(kind,i){return '<input type="checkbox" data-dlchk="'+kind+':'+i+'" '+(DL_SEL[kind]&&DL_SEL[kind].has(i)?'checked':'')+' title="勾选后点「下载所选」直接下载" style="width:15px;height:15px;flex:none;cursor:pointer;accent-color:var(--green)">'}
+function dlBindChks(root,kind){
+ root.querySelectorAll('[data-dlchk^="'+kind+':"]').forEach(cb=>cb.onclick=e=>{
+  e.stopPropagation();const i=+cb.dataset.dlchk.split(':')[1];
+  if(cb.checked)DL_SEL[kind].add(i);else DL_SEL[kind].delete(i);
+  dlUpdateBtn(kind);
+ });
+ dlUpdateBtn(kind);
+}
+function dlUpdateBtn(kind){const b=document.getElementById(kind+'DlSel');if(b)b.textContent='下载所选'+(DL_SEL[kind]&&DL_SEL[kind].size?' ('+DL_SEL[kind].size+')':'')}
+function dlToggleAll(kind,out){
+ const s=DL_SEL[kind];if(!s)return;
+ if(s.size>=out.length){s.clear();toast('已取消全选')}
+ else{out.forEach((_,i)=>s.add(i));toast('已全选 '+out.length+' 张')}
+ dlUpdateBtn(kind);
+ const cb=document.querySelectorAll('[data-dlchk^="'+kind+':"]');
+ cb.forEach(c=>{c.checked=s.has(+c.dataset.dlchk.split(':')[1])});
+}
+async function wbDirectDownload(list,label){
+ const arr=(list||[]).filter(f=>f&&f.data);
+ if(!arr.length){toast('请先勾选要下载的图片');return false}
+ for(let i=0;i<arr.length;i++){
+  const f=arr[i];
+  try{
+   const blob=f.data instanceof Blob?f.data:new Blob([f.data]);
+   const u=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=u;a.download=safeName(String(f.name||'image'));
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(u),5000);
+  }catch(e){console.warn('[直接下载] 失败：'+f.name,e)}
+  if(i<arr.length-1)await new Promise(r=>setTimeout(r,160));
+ }
+ toast('已直接下载 '+arr.length+' 张'+(label?' · '+label:''));
+ return true;
+}
+async function dlOutSelected(kind,out,label){
+ const s=DL_SEL[kind];if(!s||!s.size){toast('请先勾选要下载的图片，或点「全选」');return}
+ const list=[];
+ for(const i of [...s].sort((a,b)=>a-b)){
+  const o=out[i];if(!o)continue;
+  try{const b=o.blob||await(await fetch(o.url)).blob();list.push({name:o.name,data:b})}catch(e){}
+ }
+ if(list.length)await wbDirectDownload(list,label);else toast('勾选的图片均无法下载');
+}
+/* ==================== 记录管理与统一归档（三大功能结果自动入库） ==================== */
+const REC={key:'CZ_RECORDS',rows:[],page:1,size:8,_blobs:{},type:['表格改字','批量换产品图','图片翻译']};
+function recLoad(){
+ try{const a=JSON.parse(localStorage.getItem(REC.key)||'[]');REC.rows=Array.isArray(a)?a:[]}catch(e){REC.rows=[]}
+ recBadge();
+}
+function recSave(){
+ try{localStorage.setItem(REC.key,JSON.stringify(REC.rows))}catch(e){
+  /* 空间不足时保留最近 80 条 */
+  REC.rows=REC.rows.slice(0,80);try{localStorage.setItem(REC.key,JSON.stringify(REC.rows))}catch(e2){console.warn('[记录管理] 保存失败',e2)}
+ }
+ recBadge();
+}
+function recBadge(){const b=document.getElementById('recBadge');if(b)b.textContent=String(REC.rows.length)}
+function recNextId(){
+ const d=new Date(),p=n=>String(n).padStart(2,'0');
+ const day=String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate());
+ const same=REC.rows.filter(r=>String(r.id||'').indexOf('R-'+day)===0).length;
+ return 'R-'+day+'-'+String(same+1).padStart(3,'0');
+}
+function recThumb(url){
+ return new Promise(res=>{
+  if(!url)return res('');
+  try{
+   const im=new Image();
+   im.onload=()=>{
+    try{
+     const max=180,k=Math.min(1,max/Math.max(im.naturalWidth||1,im.naturalHeight||1));
+     const c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.naturalWidth||1)*k));c.height=Math.max(1,Math.round((im.naturalHeight||1)*k));
+     c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.72));
+    }catch(e){res('')}
+   };
+   im.onerror=()=>res('');im.src=url;
+  }catch(e){res('')}
+ });
+}
+async function recAdd(o){
+ if(!o||!o.name)return '';
+ const id=recNextId();
+ const d=new Date(),p=n=>String(n).padStart(2,'0');
+ const thumb=o.url?await recThumb(o.url):'';
+ const row={id:id,type:o.type||'表格改字',name:String(o.name),status:o.status||'成功',score:o.score||'—',
+  time:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()),
+  note:o.note||'',thumb:thumb,from:o.from||'',src:''};
+ REC.rows.unshift(row);if(REC.rows.length>300)REC.rows.length=300;
+ if(o.blob)REC._blobs[id]=o.blob;
+ recSave();
+ try{if($('#pane-records')&&!$('#pane-records').classList.contains('hide'))renderRecords()}catch(e){}
+ return id;
+}
+function recFiltered(){
+ const ty=$('#recType')?$('#recType').value:'',st=$('#recStatus')?$('#recStatus').value:'',q=($('#recQ')?$('#recQ').value:'').trim().toLowerCase();
+ return REC.rows.filter(r=>(!ty||r.type===ty)&&(!st||r.status===st)&&(!q||(r.name+' '+r.id+' '+r.note).toLowerCase().indexOf(q)>=0));
+}
+function recRenderDetail(id){
+ const r=REC.rows.find(x=>x.id===id);if(!r)return;
+ const blob=REC._blobs[id];
+ const img=r.thumb?'<img src="'+r.thumb+'" style="max-width:100%;max-height:50vh;border-radius:8px;display:block;margin:0 auto;background:var(--green-x)">':'<div class="mini" style="padding:24px;text-align:center;color:var(--tx3)">无缩略图（旧记录或非本会话生成）</div>';
+ openModal('<h2>记录详情 · '+esc(r.id)+'</h2>'+
+  '<div style="display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:13px;line-height:1.7;margin:10px 0">'+
+  '<span style="color:var(--tx3)">类型</span><b>'+esc(r.type)+'</b>'+
+  '<span style="color:var(--tx3)">文件名</span><b>'+esc(r.name)+'</b>'+
+  '<span style="color:var(--tx3)">状态</span><b>'+esc(r.status)+'</b>'+
+  '<span style="color:var(--tx3)">评分</span><b>'+esc(r.score||'—')+'</b>'+
+  '<span style="color:var(--tx3)">创建时间</span><b>'+esc(r.time)+'</b>'+
+  (r.note?'<span style="color:var(--tx3)">备注</span><span>'+esc(r.note)+'</span>':'')+'</div>'+
+  img+
+  '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">'+
+  '<button class="rbtn" onclick="closeModal()">关闭</button>'+
+  (blob?'<button class="rbtn pri" id="recDlOne">下载该图片</button>':'')+
+  '<button class="rbtn" id="recDelOne" style="background:var(--errbg);color:var(--err)">删除记录</button></div>');
+ setTimeout(()=>{
+  const d1=document.getElementById('recDlOne');if(d1)d1.onclick=()=>wbDirectDownload([{name:r.name,data:blob}],r.type);
+  const d2=document.getElementById('recDelOne');if(d2)d2.onclick=()=>{REC.rows=REC.rows.filter(x=>x.id!==id);delete REC._blobs[id];recSave();closeModal();renderRecords();toast('已删除记录 '+id)};
+ },0);
+}
+function renderRecords(){
+ const g=document.getElementById('recBody');if(!g)return;
+ const list=recFiltered(),total=list.length,pages=Math.max(1,Math.ceil(total/REC.size));
+ if(REC.page>pages)REC.page=pages;
+ const slice=list.slice((REC.page-1)*REC.size,REC.page*REC.size);
+ const cnt=document.getElementById('recCnt');if(cnt)cnt.textContent='共 '+total+' 条记录';
+ g.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:var(--green-x);color:var(--tx2)">'+
+  '<th style="text-align:left;padding:10px 12px;font-weight:600">记录 ID</th><th style="text-align:left;padding:10px 12px;font-weight:600">类型</th><th style="text-align:left;padding:10px 12px;font-weight:600">文件名</th><th style="text-align:left;padding:10px 12px;font-weight:600">状态</th><th style="text-align:left;padding:10px 12px;font-weight:600">评分</th><th style="text-align:left;padding:10px 12px;font-weight:600">创建时间</th><th style="text-align:right;padding:10px 12px;font-weight:600">操作</th></tr></thead><tbody>'+
+  (slice.length?slice.map(r=>{
+   const cls=r.status==='成功'?'var(--green-d)':(r.status==='失败'?'var(--red)':'#B54708');
+   const bg=r.status==='成功'?'var(--green-l)':(r.status==='失败'?'var(--errbg)':'#FFF4E5');
+   const typBg=r.type==='表格改字'?'#E6F4FF':(r.type==='批量换产品图'?'#E8F7EE':'#F3EEFF');
+   const typFg=r.type==='表格改字'?'#0958D9':(r.type==='批量换产品图'?'#16794A':'#6A3EC8');
+   return '<tr style="border-top:1px solid var(--line)"><td style="padding:10px 12px;font-weight:600">'+esc(r.id)+'</td>'+
+    '<td style="padding:10px 12px"><span style="padding:2px 8px;border-radius:999px;font-size:12px;background:'+typBg+';color:'+typFg+'">'+esc(r.type)+'</span></td>'+
+    '<td style="padding:10px 12px">'+esc(r.name)+'</td>'+
+    '<td style="padding:10px 12px"><span style="padding:2px 8px;border-radius:999px;font-size:12px;background:'+bg+';color:'+cls+'">'+esc(r.status)+'</span></td>'+
+    '<td style="padding:10px 12px;color:var(--tx3)">'+esc(r.score||'—')+'</td>'+
+    '<td style="padding:10px 12px;color:var(--tx3)">'+esc(r.time)+'</td>'+
+    '<td style="padding:10px 12px;text-align:right"><button class="btn sm" data-recdet="'+esc(r.id)+'">查看详情 ›</button></td></tr>';
+  }).join(''):'<tr><td colspan="7" style="padding:34px;text-align:center;color:var(--tx3)">暂无记录：执行表格改字 / 批量换产品图 / 图片翻译后会自动归档</td></tr>')+
+  '</tbody></table>'+
+  '<div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:10px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--tx3)">'+
+  '<span>第 '+REC.page+' 页 / 共 '+pages+' 页</span><button class="btn sm" id="recPrev" '+(REC.page<=1?'disabled':'')+'>‹</button>'+
+  '<span style="padding:2px 8px;border-radius:6px;background:var(--green);color:#fff">'+REC.page+'</span>'+
+  '<button class="btn sm" id="recNext" '+(REC.page>=pages?'disabled':'')+'>›</button></div>';
+ g.querySelectorAll('[data-recdet]').forEach(b=>b.onclick=()=>recRenderDetail(b.dataset.recdet));
+ const pv=document.getElementById('recPrev'),nx=document.getElementById('recNext');
+ if(pv)pv.onclick=()=>{REC.page=Math.max(1,REC.page-1);renderRecords()};
+ if(nx)nx.onclick=()=>{REC.page=Math.min(pages,REC.page+1);renderRecords()};
+}
+(function bindRecords(){
+ const t=document.getElementById('recType'),s=document.getElementById('recStatus'),q=document.getElementById('recQ');
+ if(t)t.onchange=()=>{REC.page=1;renderRecords()};
+ if(s)s.onchange=()=>{REC.page=1;renderRecords()};
+ if(q)q.oninput=()=>{REC.page=1;renderRecords()};
+ const clr=document.getElementById('recClear');if(clr)clr.onclick=()=>{if(!REC.rows.length){toast('暂无记录');return}if(!confirm('确定清空全部 '+REC.rows.length+' 条记录？'))return;REC.rows=[];REC._blobs={};recSave();REC.page=1;renderRecords();toast('记录已清空')};
+ const csv=document.getElementById('recCsv');if(csv)csv.onclick=()=>{
+  const list=recFiltered();if(!list.length){toast('暂无可导出的记录');return}
+  const escCsv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const txt='\ufeff记录ID,类型,文件名,状态,评分,创建时间,备注\n'+list.map(r=>[r.id,r.type,r.name,r.status,r.score,r.time,r.note].map(escCsv).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='记录管理_'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('已导出 '+list.length+' 条记录');
+ };
+})();
+recLoad();
 /* ==================== 账号体系（管理员 + 多运营独立账号；与资产库共用 ck_state） ==================== */
 const WB_AUTH = {
   users: [
@@ -3382,10 +3566,11 @@ function switchMain(m){const map={main:['表格改字',''],
  bulk:['批量处理 · 换产品图',''],
  skill:['技能卡片库','分层 Skill 包 · 版本历史 · 拖拽分组 · 导入导出'],
  text:['普通改字','在已有模板图上框选文字区 → 批量改字 → 批量导出'],
- tz:['图片翻译（中→英）','上传中文电商图 → AI 识别并原位翻译为英文 → 保持版式与商品 → 批量导出']};
+ tz:['图片翻译（中→英）','上传中文电商图 → AI 识别并原位翻译为英文 → 保持版式与商品 → 批量导出'],
+ records:['记录管理','表格改字 / 批量换产品图 / 图片翻译统一归档 · 筛选 · 查看详情 · 直接下载']};
  const v=map[m]||map.main;$('#pageTitle').textContent=v[0];$('#pageSub').textContent=v[1];
- ['main','gen','detail','split','batch','ref','replace','bulk','skill','text','tz'].forEach(k=>{const p=$('#pane-'+k);if(!p)return;p.classList.toggle('hide',k!==m);
-  if(k==='skill'||k==='text'||k==='replace'||k==='bulk'||k==='tz')p.style.display=(k===m)?'flex':'none'});
+ ['main','gen','detail','split','batch','ref','replace','bulk','skill','text','tz','records'].forEach(k=>{const p=$('#pane-'+k);if(!p)return;p.classList.toggle('hide',k!==m);
+  if(k==='skill'||k==='text'||k==='replace'||k==='bulk'||k==='tz'||k==='records')p.style.display=(k===m)?'flex':'none'});
  document.querySelectorAll('.wtab').forEach(b=>b.classList.toggle('on',b.dataset.w===m));
  document.querySelectorAll('.nav[data-m]').forEach(n=>n.classList.toggle('on',n.dataset.m===m));
  const pa=document.querySelector('.nav[data-sub]');
@@ -3398,7 +3583,8 @@ function switchMain(m){const map={main:['表格改字',''],
  if(m==='replace'&&typeof renderReplace==='function')renderReplace();
  if(m==='bulk'&&typeof renderBulk==='function'){BULK._auto2=false;renderBulk();setTimeout(()=>{try{drawBulkCv()}catch(e){}},50)}
  if(m==='text'&&typeof renderText==='function'){renderText();svcHealth().then(()=>{updateTxtEngine()})}
- if(m==='tz'&&typeof renderTz==='function'){renderTz();refreshModels();svcHealth().then(()=>{updateTzTag()})}}
+ if(m==='tz'&&typeof renderTz==='function'){renderTz();refreshModels();svcHealth().then(()=>{updateTzTag()})}
+ if(m==='records'&&typeof renderRecords==='function'){recLoad();renderRecords()}}
 $$('.nav[data-m]').forEach(n=>n.onclick=()=>switchMain(n.dataset.m));
 $$('#bulkSteps [data-bk-jump]').forEach(li=>li.onclick=()=>{const t=document.getElementById(li.dataset.bkJump);if(t&&t.scrollIntoView)t.scrollIntoView({block:'start',behavior:'smooth'})});
 $$('.nav[data-sub]').forEach(n=>n.onclick=()=>{const sw=document.getElementById('sub-'+n.dataset.sub);n.classList.toggle('collapsed');if(sw)sw.classList.toggle('hide')});
@@ -4252,10 +4438,11 @@ function repRimLight(pc,amb,strength,dx,dy,dw,dh){
  return pc;
 }
 
-function clearTzOut(){TZ.out.forEach(o=>{try{if(o.url&&o.url.startsWith('blob:'))URL.revokeObjectURL(o.url)}catch(e){}});TZ.out=[]}
+function clearTzOut(){TZ.out.forEach(o=>{try{if(o.url&&o.url.startsWith('blob:'))URL.revokeObjectURL(o.url)}catch(e){}});TZ.out=[];DL_SEL.tz.clear()}
 function renderTzOut(){const b=$('#tzOut');if(!b)return;if(!TZ.out.length){b.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#6F6656;font-size:12px;padding:14px">翻译成品会出现在这里</div>';return}b.innerHTML='';
  TZ.out.forEach((o,i)=>{const d=document.createElement('div');d.className='out-item';d.style.cssText='border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);position:relative';
-  d.innerHTML='<img src="'+o.url+'" style="width:100%;height:92px;object-fit:contain;display:block;cursor:zoom-in;background:var(--green-x)"><div style="display:flex;gap:3px;padding:3px 4px;border-top:1px solid var(--line2)"><span style="font-size:12px;flex:1;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--green-l);color:var(--green-d)" data-tzdl="'+i+'">下载</button></div>';b.appendChild(d)});
+  d.innerHTML='<img src="'+o.url+'" style="width:100%;height:92px;object-fit:contain;display:block;cursor:zoom-in;background:var(--green-x)"><div style="display:flex;gap:3px;padding:3px 4px;border-top:1px solid var(--line2);align-items:center">'+dlChkHtml('tz',i)+'<span style="font-size:12px;flex:1;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--green-l);color:var(--green-d)" data-tzdl="'+i+'">下载</button></div>';b.appendChild(d)});
+ dlBindChks(b,'tz');
  b.querySelectorAll('[data-tzdl]').forEach(x=>x.onclick=e=>{e.stopPropagation();const o=TZ.out[+x.dataset.tzdl];if(o)downloadUrl(o.url,o.name)});
  b.querySelectorAll('img').forEach((x,i)=>x.onclick=()=>{const o=TZ.out[i];if(!o)return;openModal('<h2>成品预览 · '+esc(o.name)+'</h2><div style="background:var(--green-x);border-radius:10px;padding:10px;text-align:center"><img src="'+o.url+'" style="max-width:100%;max-height:60vh"></div><div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="rbtn" onclick="closeModal()">关闭</button><button class="rbtn pri" id="tzPrevDl">下载</button></div>');setTimeout(()=>{$('#tzPrevDl').onclick=()=>downloadUrl(o.url,o.name)},0)})}
 async function zipTzOut(){if(!TZ.out.length){toast('没有成品');return}const entries=[];for(const o of TZ.out){try{const b=o.blob||await(await fetch(o.url)).blob();entries.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}if(!entries.length){toast('保存失败');return}await wbSaveFilesToFolder(entries,'图片翻译')}
@@ -4534,15 +4721,19 @@ async function doTz(){
     const mime=TZ.fmt==='jpg'?'image/jpeg':'image/png';
     if(eng!=='mock'){const dr=tzDiffRatio(cv,t.img);console.log('[图片翻译] 与原图差异率 '+dr.toFixed(4));if(dr<0.004)toast('第 '+(i+1)+' 张返回与原图几乎一致：模型可能没有执行翻译（请确认选的是编辑协议模型，而不是文生图/占位）')}
     const base=String(t.name||'image').replace(/\.[^.]+$/,'')||'image';let name=outName||tzOutName(t,seen);
+    const _url=URL.createObjectURL(blob);
     if(outIdx>=0&&TZ.out[outIdx]){
      /* 补漏轮后替换第 1 轮的临时成品（同一文件名），释放旧 blob URL */
      try{URL.revokeObjectURL(TZ.out[outIdx].url)}catch(e){}
-     TZ.out[outIdx]={name:name,url:URL.createObjectURL(blob),blob:blob,srcName:t.name};
+     TZ.out[outIdx]={name:name,url:_url,blob:blob,srcName:t.name};
+     recAdd({type:'图片翻译',name:name,status:'成功',note:'2 轮补漏完成',url:_url,blob:blob,from:'tz'});
      console.log('[图片翻译] 补漏完成，已替换成品：'+t.name+' → '+name);
     }else{
-     TZ.out.push({name:name,url:URL.createObjectURL(blob),blob:blob,srcName:t.name});console.log('[图片翻译] 完成：'+t.name+' → '+name);
+     TZ.out.push({name:name,url:_url,blob:blob,srcName:t.name});
+     recAdd({type:'图片翻译',name:name,status:'成功',note:'翻译完成',url:_url,blob:blob,from:'tz'});
+     console.log('[图片翻译] 完成：'+t.name+' → '+name);
     }
-   }catch(e){const msg=String(e&&e.message||e).slice(0,160);fails.push(t.name+'：'+msg);console.error('[图片翻译] 失败：'+t.name,e)}
+   }catch(e){const msg=String(e&&e.message||e).slice(0,160);fails.push(t.name+'：'+msg);recAdd({type:'图片翻译',name:t.name,status:'失败',note:msg,from:'tz'});console.error('[图片翻译] 失败：'+t.name,e)}
   }
   renderTz();
   if(fails.length){console.warn('[图片翻译] 未成功：\n'+fails.join('\n'));toast('有 '+fails.length+' 张未处理成功：已自动尝试图片编辑模式，请稍后重试，或在「高级设置」里检查模型')}
@@ -4568,7 +4759,7 @@ function renderTzPanel(){const p=$('#tzPanel');if(!p)return;p.innerHTML='';
  /* ===== ③ 执行（主按钮放大显示） ===== */
  add('<div class="hd"><span>▶</span>执行<span class="tag">按原文件名输出</span></div><button class="go" id="tzGo" style="font-size:15px;padding:12px 14px">批量翻译并生成 '+TZ.files.length+' 张</button><div class="mini" style="margin-top:6px;color:var(--tx3)">原位替换文字、保持原图版式 <span style="cursor:help;opacity:.6" title="输出文件名 = 原文件名（去扩展名）+ 后缀 + .jpg；默认 2 轮（首译 + 补漏残留中文）">ⓘ</span></div><div id="tzLoad"></div>');
  /* ===== ④ 成品列表 ===== */
- const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>✅</span>翻译成品<span class="tag">'+TZ.out.length+'</span>'+(TZ.out.length?'<button class="pill" id="tzZip" style="margin-left:auto">下载到文件夹</button><button class="pill" id="tzClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="tzOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';p.appendChild(res);
+ const res=document.createElement('div');res.className='pcard';res.innerHTML='<div class="hd"><span>✅</span>翻译成品<span class="tag">'+TZ.out.length+'</span>'+(TZ.out.length?'<button class="pill" id="tzDlSel" style="margin-left:auto">下载所选</button><button class="pill" id="tzSelAll" style="margin-left:4px">全选</button><button class="pill" id="tzZip" style="margin-left:4px" title="调用系统文件夹选择器直接保存图片（不打包 zip）">存到文件夹</button><button class="pill" id="tzClearOut" style="margin-left:4px;background:var(--errbg);color:var(--err)">清空</button>':'')+'</div><div id="tzOut" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';p.appendChild(res);
  /* ===== ⑤ 高级设置（默认折叠）：隐藏项统一收进来 ===== */
  const adv=document.createElement('details');adv.id='tzAdv';adv.style.cssText='margin:4px 0 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)';
  adv.innerHTML='<summary style="cursor:pointer;font-size:12px;color:var(--tx2)">高级设置（术语表 / 输出格式 / 后缀 / 参考权重 / 主体保护）</summary>'+
@@ -4591,6 +4782,8 @@ function renderTzPanel(){const p=$('#tzPanel');if(!p)return;p.innerHTML='';
   const ms=$('#tzSuffix');if(ms)ms.oninput=()=>{TZ.suffix=ms.value};
   const mb=$('#tzGo');if(mb)mb.onclick=doTz;
   const mz=$('#tzZip');if(mz)mz.onclick=zipTzOut;
+  const mds=$('#tzDlSel');if(mds)mds.onclick=()=>dlOutSelected('tz',TZ.out,'图片翻译');
+  const msa=$('#tzSelAll');if(msa)msa.onclick=()=>dlToggleAll('tz',TZ.out);
   const mc=$('#tzClearOut');if(mc)mc.onclick=()=>{clearTzOut();renderTz()};
   const mf=$('#tzFont');if(mf)mf.onchange=()=>{TZ.font=mf.value;try{localStorage.setItem('CZ_TZ_FONT',TZ.font)}catch(e){}toast('译文字体：'+((REP_FONTS.find(x=>x.f===TZ.font)||{}).n||TZ.font))};
   const ml=$('#tzLang');if(ml)ml.onchange=()=>{TZ.lang=ml.value;try{localStorage.setItem('CZ_TZ_LANG',TZ.lang)}catch(e){}toast('目标语言：'+ml.options[ml.selectedIndex].text)};
@@ -4814,7 +5007,7 @@ function txmSyncGoDisabled(){const b=$('#txmGo');if(!b)return;
  const hasBox=Object.keys(TXM.boxesByImg||{}).some(k=>(TXM.boxesByImg[k]||[]).length)||(TXM.tplBoxes&&TXM.tplBoxes.length)||(TXM.boxes&&TXM.boxes.length);
  const errOn=!!(document.getElementById('txmParseErr')&&document.getElementById('txmParseErr').style.display!=='none');
  b.disabled=!(hasImg&&hasTbl&&hasBox)||errOn;
- b.title=!hasImg?'请先上传主图':(!hasBox?'请先画框并保存模板':(!hasTbl?'请先导入表格':(errOn?'请先修正表格解析错误':'')));
+ b.title=!hasImg?'请先上传主图':(!hasBox?'请先画改字区':(!hasTbl?'请先导入表格':(errOn?'请先修正表格解析错误':'')));
  const cT=document.getElementById('txmCardTpl'),cB=document.getElementById('txmCardTbl');
  if(cT)cT.classList.toggle('txm-dim',!hasImg);
  if(cB)cB.classList.toggle('txm-dim',!hasImg);
@@ -4832,12 +5025,13 @@ function txmPrompt(changes,note){
   note?'5. 补充要求：'+note:'',
   '只输出修改后的图片。'].filter(Boolean).join('\n');
 }
-function clearTxmOut(){TXM.out.forEach(o=>{try{if(o.url&&o.url.indexOf('blob:')===0)URL.revokeObjectURL(o.url)}catch(e){}});TXM.out=[];try{const fe=document.getElementById('txmFails');if(fe){fe.style.display='none';fe.innerHTML=''}}catch(e){}}
+function clearTxmOut(){TXM.out.forEach(o=>{try{if(o.url&&o.url.indexOf('blob:')===0)URL.revokeObjectURL(o.url)}catch(e){}});TXM.out=[];DL_SEL.txm.clear();try{const fe=document.getElementById('txmFails');if(fe){fe.style.display='none';fe.innerHTML=''}}catch(e){}}
 function renderTxmOut(){
  const g=$('#txmGrid'),em=$('#txmOutEmpty');if(!g)return;
  if(!TXM.out.length){g.innerHTML='';if(em)em.style.display='block';return}
  if(em)em.style.display='none';
- g.innerHTML=TXM.out.map((o,i)=>'<div class="res"><img src="'+o.url+'" data-txmview="'+i+'" data-txmsrc="after"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line)"><span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span>'+(o.noop?'<span style="font-size:11px;color:#b42318;border:1px solid #b42318;border-radius:4px;padding:1px 5px" title="'+esc(o.note||'')+'">未生效</span>':'')+(o.partial?'<span style="font-size:11px;color:#b26a00;border:1px solid #b26a00;border-radius:4px;padding:1px 5px" title="'+esc(o.partial.join('；'))+'">部分未生效</span>':'')+'<button class="btn sm" data-txmcmp="'+i+'">看改前</button><button class="btn sm" data-txmdl="'+i+'">下载</button></div>'+((o.dr!=null&&o.dr<0.0015)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--red)">未检测到改动，建议重新生成</div>':'')+((o.bad)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--amber)">⚠ 非文字区被改动，需人工复核（不进打包）</div>':'')+'</div>').join('');
+ g.innerHTML=TXM.out.map((o,i)=>'<div class="res"><img src="'+o.url+'" data-txmview="'+i+'" data-txmsrc="after"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line)">'+dlChkHtml('txm',i)+'<span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span>'+(o.noop?'<span style="font-size:11px;color:#b42318;border:1px solid #b42318;border-radius:4px;padding:1px 5px" title="'+esc(o.note||'')+'">未生效</span>':'')+(o.partial?'<span style="font-size:11px;color:#b26a00;border:1px solid #b26a00;border-radius:4px;padding:1px 5px" title="'+esc(o.partial.join('；'))+'">部分未生效</span>':'')+'<button class="btn sm" data-txmcmp="'+i+'">看改前</button><button class="btn sm" data-txmdl="'+i+'">下载</button></div>'+((o.dr!=null&&o.dr<0.0015)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--red)">未检测到改动，建议重新生成</div>':'')+((o.bad)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--amber)">⚠ 非文字区被改动，需人工复核</div>':'')+'</div>').join('');
+ dlBindChks(g,'txm');
  g.querySelectorAll('[data-txmcmp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.txmcmp,o=TXM.out[i];const im=g.querySelector('[data-txmview="'+i+'"]');if(!im||!o.before)return;const after=im.dataset.txmsrc!=='before';im.src=after?o.before:o.url;im.dataset.txmsrc=after?'before':'after';b.textContent=after?'看改后':'看改前'});
  g.querySelectorAll('[data-txmdl]').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=TXM.out[+b.dataset.txmdl];if(o)downloadUrl(o.url,o.name)});
  g.querySelectorAll('[data-txmview]').forEach(im=>im.onclick=()=>{const o=TXM.out[+im.dataset.txmview];if(o)openModal('<h2>改字预览 · '+esc(o.name)+'</h2><div style="background:var(--green-x);border-radius:10px;padding:10px;text-align:center"><img src="'+o.url+'" style="max-width:100%;max-height:62vh"></div><div style="text-align:right;margin-top:12px"><button class="rbtn" onclick="closeModal()">关闭</button></div>')});
@@ -4887,12 +5081,12 @@ function drawTxmBoxCv(){
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const c=cv.getContext('2d');c.clearRect(0,0,W,H);c.drawImage(t.img,0,0,W,H);
  const lw=Math.max(2,Math.round(W*0.003)),fs=Math.round(W*0.020);
- const TXM_ROLE_LABEL={text:'改字区',price:'价格',s1:'卖点1',s2:'卖点2',s3:'卖点3',time:'活动时间',name:'产品名称',spec:'规格',protect:'保护区'};
+ const TXM_ROLE_LABEL={text:'改字区',protect:'保护区'};
  TXM.boxes.forEach(b=>{
-  const x=b.x*W,y=b.y*H,w=b.w*W,h=b.h*H,prot=b.role==='protect',sem=!prot&&b.role&&b.role!=='text';
-  c.lineWidth=lw;c.strokeStyle=prot?'#C0392B':(sem?'#1F6FEB':'#16794A');c.fillStyle=prot?'rgba(192,57,43,.12)':(sem?'rgba(31,111,235,.12)':'rgba(22,121,74,.12)');
+  const x=b.x*W,y=b.y*H,w=b.w*W,h=b.h*H,prot=b.role==='protect';
+  c.lineWidth=lw;c.strokeStyle=prot?'#C0392B':'#16794A';c.fillStyle=prot?'rgba(192,57,43,.12)':'rgba(22,121,74,.12)';
   c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);
-  c.font='700 '+fs+'px "Microsoft YaHei",sans-serif';c.fillStyle=prot?'#C0392B':(sem?'#1F6FEB':'#16794A');
+  c.font='700 '+fs+'px "Microsoft YaHei",sans-serif';c.fillStyle=prot?'#C0392B':'#16794A';
   c.fillText(TXM_ROLE_LABEL[b.role]||'改字区',x+lw*2,y+fs+lw);
  });
  const list=document.getElementById('txmBoxList');
@@ -4927,14 +5121,15 @@ function drawTxmBoxCv(){
  if(un)un.onclick=()=>{if(!TXM.boxes.length){toast('还没有框');return}TXM.boxes.pop();drawTxmBoxCv();toast('已删除最后一个框')};
  const cl=document.getElementById('txmBoxClear');
  if(cl)cl.onclick=()=>{TXM.boxes=[];drawTxmBoxCv();toast('已清空所有框')};
- const st=document.getElementById('txmBoxSaveTpl');
- if(st)st.onclick=()=>{if(!TXM.boxes.length){toast('还没有框，先在画布上画框');return}TXM.tplBoxes=JSON.parse(JSON.stringify(TXM.boxes));try{localStorage.setItem('cz_txm_tplboxes',JSON.stringify(TXM.tplBoxes))}catch(e){}TXM.imgs.forEach(u=>{if(!TXM.boxesByImg[u.id]||!TXM.boxesByImg[u.id].length)TXM.boxesByImg[u.id]=JSON.parse(JSON.stringify(TXM.tplBoxes))});renderTxm();txmLoadBoxes();drawTxmBoxCv();toast('✅ 模板已保存，将自动应用到全部上传图片')};
  const ap=document.getElementById('txmBoxApply');
  if(ap)ap.onclick=()=>{
-  if(!TXM.tplBoxes||!TXM.tplBoxes.length){toast('请先「保存模板」');return}
-  let ids=TXM.imgs.map(u=>u.id);
-  let n=0;ids.forEach(id=>{TXM.boxesByImg[id]=JSON.parse(JSON.stringify(TXM.tplBoxes));n++});
-  renderTxm();txmLoadBoxes();drawTxmBoxCv();toast('已将模板应用到全部 '+n+' 张素材');
+  txmSaveBoxes();
+  const tpl=TXM.boxes&&TXM.boxes.length?TXM.boxes:(TXM.tplBoxes||[]);
+  if(!tpl.length){toast('请先在画布上画改字区');return}
+  TXM.tplBoxes=JSON.parse(JSON.stringify(tpl));
+  try{localStorage.setItem('cz_txm_tplboxes',JSON.stringify(TXM.tplBoxes))}catch(e){}
+  let n=0;TXM.imgs.forEach(u=>{TXM.boxesByImg[u.id]=JSON.parse(JSON.stringify(TXM.tplBoxes));n++});
+  renderTxm();txmLoadBoxes();drawTxmBoxCv();toast('已将当前框位应用到全部 '+n+' 张素材');
  };
  const pv=document.getElementById('txmPrevImg');
  if(pv)pv.onclick=()=>{if(!TXM.imgs.length)return;txmSaveBoxes();TXM.boxIdx=Math.max(0,(TXM.boxIdx|0)-1);txmLoadBoxes();renderTxm();drawTxmBoxCv()};
@@ -5027,26 +5222,13 @@ function txmCropDiff(origImg, cropCv, lx, ly, lw, lh, bx, by, bw, bh){
   return diff/Math.max(1,tot);
  }catch(e){ return 1; }
 }
-/* 表格 → 各改字框的内容对应：
-   1) 有结构化列（价格/卖点/时间）或语义框时，按框角色精确落位（普通框按空间顺序补位）；
-   2) 只有「修改点」自由文本时，整块文字区（1 个框）一次传入全部修改点，多框按顺序对应，绝不把最后一行重复填进后续框。 */
+/* 表格 → 各改字框的内容对应（只区分「改字区 / 保护区」，无语义框角色）：
+   1) 单个改字区：一次传入全部修改点（原文），避免遗漏；
+   2) 多个改字区：按修改点条目顺序一一对应，绝不把最后一行重复填进后续框。 */
 function txmBoxTexts(job,boxes){
- const d=job.data||{},f=job.fields||{};
- const val=(a,b)=>String(d[a]||f[b]||f[a]||'').trim();
- const byRole={price:val('price','price'),s1:val('s1','sell'),s2:val('s2','sell2'),s3:val('s3','sell3'),time:val('time','time'),name:val('name','name'),spec:val('spec','spec')};
- const keys=['price','s1','s2','s3','time','name','spec'];
  const lines=String((job.changes||[]).join('\n')).replace(/\r/g,'').split(/[；;\n]+/).map(s=>s.trim()).filter(Boolean);
- const clean=s=>String(s||'').trim().replace(/^(?:将|把)?[^：:=为改]{0,24}?(?:改为|改成|设为|替换为|[:：=])\s*/,'').replace(/^「|」$/g,'').trim();
- const out=new Array(boxes.length).fill('');
- if(keys.some(k=>byRole[k])){
-  boxes.forEach((b,i)=>{if(b.role&&byRole[b.role])out[i]=byRole[b.role]});
-  const rem=keys.filter(k=>byRole[k]&&!boxes.some(b=>b.role===k));
-  boxes.map((b,i)=>({b:b,i:i})).filter(x=>!out[x.i]&&x.b.role!=='protect')
-   .sort((a,b)=>(a.b.y-b.b.y)||(a.b.x-b.b.x))
-   .forEach((x,n)=>{if(rem[n])out[x.i]=byRole[rem[n]]});
-  return out;
- }
  if(boxes.length===1)return [lines.join('；')];
+ const clean=s=>String(s||'').trim().replace(/^(?:将|把)?[^：:=为改]{0,24}?(?:改为|改成|设为|替换为|[:：=])\s*/,'').replace(/^「|」$/g,'').trim();
  const vals=lines.map(clean).filter(Boolean);
  return boxes.map((b,i)=>vals[i]||'');
 }
@@ -5189,7 +5371,7 @@ async function txmRun(opt){
    const _txFail=Array.isArray(cv&&cv._txmFailed)?cv._txmFailed:[];
    console.log('[表格改字] 框选模式 '+job.img.name+' 差异率 '+dr.toFixed(4)+(_txFail.length?' · 未生效 '+_txFail.length+' 处：'+_txFail.join('；'):''));
    /* 严格 AI：一个字都没改成 → 保留原图并标「未生效」进结果区（不再是整批失败无图） */
-   if(dr<0.0015||_txFail.length>=_bxCount(job)){const _why=_txFail.length?_txFail.join('；'):'AI 原样返回';TXM.out.push({name:code+'.jpg',url:job.img.src,before:job.img.src,blob:null,dr:0,bad:false,noop:true,note:_why});failList.push(code+'：未生效（'+_why+'）');failCodes.add(code);console.warn('[表格改字] '+job.img.name+' 未生效：'+_why);return}
+   if(dr<0.0015||_txFail.length>=_bxCount(job)){const _why=_txFail.length?_txFail.join('；'):'AI 原样返回';TXM.out.push({name:code+'.jpg',url:job.img.src,before:job.img.src,blob:null,dr:0,bad:false,noop:true,note:_why});recAdd({type:'表格改字',name:code+'.jpg',status:'失败',note:'未生效 · '+_why,url:job.img.src,from:'txm'});failList.push(code+'：未生效（'+_why+'）');failCodes.add(code);console.warn('[表格改字] '+job.img.name+' 未生效：'+_why);return}
    if(_txFail.length){job._partial=_txFail.slice();failCodes.add(code)}
   }else if(TXM.twoStep&&job.data){
    console.log('[表格改字] 两步法 '+job.img.name+' 开始（整图 AI 修背景）');
@@ -5227,7 +5409,9 @@ async function txmRun(opt){
   const jc=document.createElement('canvas');jc.width=cv.width;jc.height=cv.height;
   const jx=jc.getContext('2d');jx.fillStyle='#fff';jx.fillRect(0,0,jc.width,jc.height);jx.drawImage(cv,0,0);
   const blob=await new Promise(res=>jc.toBlob(res,'image/jpeg',0.95));
-  TXM.out.push({name:code+'.jpg',url:URL.createObjectURL(blob),before:job.img.src,blob:blob,dr:dr,bad:bad,pixGuard:guard,partial:job._partial||null});
+  const _url=URL.createObjectURL(blob);
+  TXM.out.push({name:code+'.jpg',url:_url,before:job.img.src,blob:blob,dr:dr,bad:bad,pixGuard:guard,partial:job._partial||null});
+  recAdd({type:'表格改字',name:code+'.jpg',status:bad?'待复核':'成功',note:(job._partial&&job._partial.length?'部分未生效 · '+job._partial.join('；'):(bad?'非文字区差异偏大，需人工复核':'差异率 '+(dr*100).toFixed(2)+'%')),url:_url,blob:blob,from:'txm'});
   ok++;console.log('[表格改字] '+job.img.name+' 完成');
  };
  try{
@@ -5242,6 +5426,7 @@ async function txmRun(opt){
     catch(e){
      if(jatt===0){console.warn('[表格改字] 整张瞬时失败，自动重试一次：'+job.img.name,e);await new Promise(z=>setTimeout(z,900));continue}
      fail++;lastErr=String(e&&e.message||e).slice(0,90);failList.push(code+'：'+lastErr);failCodes.add(code);
+     recAdd({type:'表格改字',name:code+'.jpg',status:'失败',note:lastErr,from:'txm'});
      console.error('[表格改字] 失败：'+job.img.name,e);
     }
    }
@@ -5281,6 +5466,8 @@ async function txmZip(){
  const go=$('#txmGo');if(go)go.onclick=txmRun;
  const cl=$('#txmClear');if(cl)cl.onclick=()=>{clearTxmOut();renderTxmOut();const st=$('#txmSt');if(st)st.textContent='等待任务'};
  const zp=$('#txmZip');if(zp)zp.onclick=txmZip;
+ const ds=$('#txmDlSel');if(ds)ds.onclick=()=>dlOutSelected('txm',TXM.out,'表格改字');
+ const sa=$('#txmSelAll');if(sa)sa.onclick=()=>dlToggleAll('txm',TXM.out);
 })();
 
 /* ==================== 参考竞品设计（竞品参考图 + 我方产品图 → AI 重制） ==================== */
@@ -5722,14 +5909,21 @@ function bulkTextParse(){
  const sp=lines[0].indexOf('\t')>=0?'\t':(lines[0].indexOf(',')>=0?',':(lines[0].indexOf('，')>=0?'，':'\t'));
  return bulkAoa(lines.map(l=>l.split(sp).map(s=>s.trim().replace(/^"|"$/g,''))));
 }
-/* 产品图匹配：表格写了文件名就按文件名，没写就按 编号-1 / 编号-2 自动找 */
+/* 产品图匹配：表格写了文件名就按文件名（支持不含扩展名的模糊包含），没写就按 编号-1 / 编号-2 自动找；
+   编号允许前导零差异（01 与 1 视为同编号），方便「4076336-1.png / 01-1.jpg」这类命名批量配对。 */
 function bulkFind(row,which){
  if(which>(BULK.slotN||3))return null;
  const want=which===1?row.i1:which===2?row.i2:row.i3;
- if(want){const h=BULK.imgs.find(u=>bulkNorm(u.name)===bulkNorm(want));if(h)return h}
- const k=bulkNorm(row.code);
- const pref=[k+'-'+which,k+'_'+which,k+'('+which+')',k+which,k+'图'+which];
- return BULK.imgs.find(u=>{const b=bulkNorm(u.name);return pref.some(p=>b===p||b.indexOf(p)===0)})||null
+ if(want){
+  const w=bulkNorm(want);
+  let h=BULK.imgs.find(u=>bulkNorm(u.name)===w);
+  if(!h)h=BULK.imgs.find(u=>{const b=bulkNorm(u.name);return b.indexOf(w)>=0||(w.length>=4&&w.indexOf(b)>=0)});
+  if(h)return h;
+ }
+ const raw=bulkNorm(row.code),k=raw.replace(/^0+(?=\d)/,'');
+ const builds=c=>[c+'-'+which,c+'_'+which,c+'('+which+')',c+'（'+which+'）',c+'图'+which,c+' '+which,c+which];
+ const pref=[...new Set([...builds(raw),...builds(k)])];
+ return BULK.imgs.find(u=>{const b=bulkNorm(u.name);return pref.some(p=>b===p||b.indexOf(p)===0||b.indexOf('-'+p)>=0||b.indexOf('_'+p)>=0)})||null
 }
 /* 产品图落位解析：先按 编号-位号 精确匹配；没匹配上的同编号剩余图，按尾部序号排序兜底补进空框；
    无表格编号时再按上传顺序补位，保证已上传的产品图尽量都进到对应框位。 */
@@ -5752,13 +5946,55 @@ function bulkResolveProducts(row){
  }
  return map;
 }
+/* ===== 批量换产品图位（一次给全部行指定 产品图1 / 图2 / 图3） ===== */
+function bulkPairSlots(){return [1,2,3].slice(0,BULK.slotN||3)}
+function bulkAutoPair(){
+ const slots=bulkPairSlots();
+ BULK.rows.forEach(r=>slots.forEach(w=>{
+  const f=bulkFind({code:r.code,i1:'',i2:'',i3:''},w);
+  r['i'+w]=f?f.name:'';
+ }));
+}
+function bulkOrderPair(){
+ const slots=bulkPairSlots(),imgs=BULK.imgs;let k=0;
+ BULK.rows.forEach(r=>slots.forEach(w=>{r['i'+w]=imgs[k]?imgs[k].name:'';k++}));
+}
+function bulkPairModal(){
+ if(!BULK.imgs.length){toast('请先上传产品图');return}
+ if(!BULK.rows.length)BULK.rows=bulkRowsFromImgs();
+ if(!BULK.rows.length){toast('请先导入表格，或上传「编号-1 / 编号-2」命名的产品图');return}
+ bulkAutoPair();renderBulk();
+ const slots=bulkPairSlots(),opts=name=>'<option value="">— 不换 —</option>'+BULK.imgs.map(u=>'<option value="'+esc(u.name)+'"'+(name===u.name?' selected':'')+'>'+esc(u.name)+'</option>').join('');
+ const html='<h2>批量换产品图位（图1 / 图2 / 图3）</h2>'+
+  '<div class="mini" style="margin:6px 0 10px;color:var(--tx3)">一次给全部 '+BULK.rows.length+' 行指定产品图 1/2/3；可按「编号-位号」自动配对，或按上传顺序逐行批量填充</div>'+
+  '<div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">'+
+   '<button class="btn sm" id="bpAuto">按编号-位号自动配对</button>'+
+   '<button class="btn sm" id="bpOrder">按上传顺序批量填充</button>'+
+   '<button class="btn sm" id="bpClear">清空配对</button>'+
+   '<span class="mini" style="margin-left:auto;color:var(--tx3)">已上传 '+BULK.imgs.length+' 张产品图</span></div>'+
+  '<div style="max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:8px">'+
+   '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--green-x);position:sticky;top:0"><th style="text-align:left;padding:7px 9px">编号</th>'+
+   slots.map(w=>'<th style="text-align:left;padding:7px 9px">产品图 '+w+'</th>').join('')+'</tr></thead><tbody>'+
+   BULK.rows.map((r,i)=>'<tr style="border-top:1px solid var(--line)"><td style="padding:6px 9px;font-weight:600">'+esc(r.code)+'</td>'+
+    slots.map(w=>'<td style="padding:5px 7px"><select class="inp" data-bp="'+i+':'+w+'" style="width:100%;font-size:12px;padding:4px 6px">'+opts(r['i'+w])+'</select></td>').join('')+'</tr>').join('')+
+   '</tbody></table></div>'+
+  '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="rbtn" onclick="closeModal()">取消</button><button class="rbtn pri" id="bpApply">应用到全部 '+BULK.rows.length+' 行</button></div>';
+ openModal(html);
+ setTimeout(()=>{
+  const collect=()=>BULK.rows.forEach((r,i)=>slots.forEach(w=>{const el=document.querySelector('[data-bp="'+i+':'+w+'"]');if(el)r['i'+w]=el.value}));
+  const a=document.getElementById('bpAuto');if(a)a.onclick=()=>{bulkAutoPair();bulkPairModal()};
+  const o=document.getElementById('bpOrder');if(o)o.onclick=()=>{bulkOrderPair();bulkPairModal()};
+  const c=document.getElementById('bpClear');if(c)c.onclick=()=>{BULK.rows.forEach(r=>slots.forEach(w=>r['i'+w]=''));bulkPairModal()};
+  const p=document.getElementById('bpApply');if(p)p.onclick=()=>{collect();renderBulk();try{bulkLBuild()}catch(e){};closeModal();toast('已把产品图位批量配对到 '+BULK.rows.length+' 行')};
+ },0);
+}
 /* bulkRole() 由账号体系函数提供：总管理员/美工可操作，运营账号只读 */
 function applyBulkRole(){
  const ro=bulkRole()==='ops';
  const _u=wbCurrentUser();const _rn=_u?(_u.role==='admin'?'总管理员':(_u.role==='ops'?'运营':'美工')):'未登录';
  const tag=$('#bulkRoleTag');if(tag)tag.textContent='角色：'+_rn+(ro?'（只读查看）':'（可操作）');
  const btn=$('#bulkRoleBtn');if(btn)btn.style.display='none';
- ['#bulkGo','#bulkGoImgOnly','#bulkPick','#bulkBoxClear','#bulkParse','#bulkSample','#bulkImgPick','#bulkFile','#bulkImgFile','#bulkTable','#bulkText','#bulkFit','#bulkTextMode','#bulkLBuild','#bulkLExport','#bulkLImportBtn','#bulkConc','#bulkChaiRun','#bulkChaiUrl','#bulkRoleViewP','#bulkRoleViewT','#bulkRoleSel'].forEach(s=>{const e=$(s);if(e)e.disabled=ro});
+ ['#bulkGo','#bulkGoImgOnly','#bulkPick','#bulkBoxClear','#bulkParse','#bulkSample','#bulkImgPick','#bulkBatchPair','#bulkBatchPair2','#bulkFile','#bulkImgFile','#bulkTable','#bulkText','#bulkFit','#bulkTextMode','#bulkLBuild','#bulkLExport','#bulkLImportBtn','#bulkConc','#bulkChaiRun','#bulkChaiUrl','#bulkRoleViewP','#bulkRoleViewT','#bulkRoleSel'].forEach(s=>{const e=$(s);if(e)e.disabled=ro});
  const wrap=$('#bulkWrap');if(wrap)wrap.style.pointerEvents=ro?'none':'auto';
  const btns=document.querySelectorAll('#pane-bulk .drop');btns.forEach(d=>d.style.pointerEvents=ro?'none':'auto');
 }
@@ -5978,13 +6214,14 @@ function bulkMaybeAutoBuild(){
   BULK._auto=true; setTimeout(()=>{bulkLBuild().catch(e=>{console.error('[分层预览] 自动生成失败',e);toast('分层预览生成失败：'+(e&&e.message||e))})},120);
  }
 }
-function bulkClearOut(){BULK.out.forEach(o=>{try{if(o.url&&o.url.indexOf('blob:')===0)URL.revokeObjectURL(o.url)}catch(e){}});BULK.out=[]}
+function bulkClearOut(){BULK.out.forEach(o=>{try{if(o.url&&o.url.indexOf('blob:')===0)URL.revokeObjectURL(o.url)}catch(e){}});BULK.out=[];DL_SEL.bulk.clear()}
 function renderBulkOut(){
  updateBulkSteps();
  const g=$('#bulkGrid'),em=$('#bulkOutEmpty');if(!g)return;
  if(!BULK.out.length){g.innerHTML='';if(em)em.style.display='block';return}
  if(em)em.style.display='none';
- g.innerHTML=BULK.out.map((o,i)=>'<div class="res"><img src="'+o.url+'" data-bulkview="'+i+'" title="'+esc(o.name)+(o.txtInfo?' | '+esc(o.txtInfo):'')+'"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line)"><span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button class="btn sm" data-bulkdl="'+i+'">下载</button></div></div>').join('');
+ g.innerHTML=BULK.out.map((o,i)=>'<div class="res"><img src="'+o.url+'" data-bulkview="'+i+'" title="'+esc(o.name)+(o.txtInfo?' | '+esc(o.txtInfo):'')+'"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line)">'+dlChkHtml('bulk',i)+'<span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button class="btn sm" data-bulkdl="'+i+'">下载</button></div></div>').join('');
+ dlBindChks(g,'bulk');
  g.querySelectorAll('[data-bulkdl]').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=BULK.out[+b.dataset.bulkdl];if(o)downloadUrl(o.url,o.name)});
  g.querySelectorAll('[data-bulkview]').forEach(im=>im.onclick=()=>{const o=BULK.out[+im.dataset.bulkview];if(!o)return;
   const info=(o.layers&&o.layers.length)?'<div class="mini" style="margin-top:8px;line-height:1.7;text-align:left">图层：'+o.layers.map(l=>'<span style="display:inline-block;margin-right:8px">'+esc(l.id)+(/^text_/.test(l.id)?'（x'+Math.round(l.x)+' y'+Math.round(l.y)+' '+Math.round(l.w)+'×'+Math.round(l.h)+'）':'')+(l.ai===1?' <span style="color:var(--ok)">AI</span>':(l.ai===0?' <span style="color:var(--warn)">本地</span>':''))+'</span>').join('')+'</div>':'';
@@ -6515,7 +6752,7 @@ async function bulkLExport(){
  const jc=bulkSizeCanvas(res.cv);
  const blob=await new Promise(r=>jc.toBlob(r,'image/png'));
  const url=URL.createObjectURL(blob),nm=(row.code||'export')+'.png';
- BULK.out.push({name:nm,url:url,blob:blob,code:row.code});renderBulkOut();downloadUrl(url,nm);
+ BULK.out.push({name:nm,url:url,blob:blob,code:row.code});recAdd({type:'批量换产品图',name:nm,status:'成功',note:'导出当前定稿',url:url,blob:blob,from:'bulk'});renderBulkOut();downloadUrl(url,nm);
  bulkHook('final_export',{code:row.code,width:jc.width,height:jc.height});
  toast('已导出定稿 '+jc.width+'×'+jc.height+'（'+nm+'）');
 }
@@ -6635,10 +6872,12 @@ async function bulkRun(imageOnly){
     const res=await bulkCompose(row,imageOnly);
     const jc=bulkSizeCanvas(res.cv);
     const blob=await new Promise(r2=>jc.toBlob(r2,'image/png'));
-    BULK.out.push({name:row.code+'.png',url:URL.createObjectURL(blob),blob:blob,code:row.code,layers:res.layers.map(l=>({id:l.id,x:l.x,y:l.y,w:l.w,h:l.h,ai:l.ai}))});
+    const _url=URL.createObjectURL(blob);
+    BULK.out.push({name:row.code+'.png',url:_url,blob:blob,code:row.code,layers:res.layers.map(l=>({id:l.id,x:l.x,y:l.y,w:l.w,h:l.h,ai:l.ai}))});
+    recAdd({type:'批量换产品图',name:row.code+'.png',status:res.nameFail?'待复核':'成功',note:res.nameFail||(imageOnly?'只换产品图':'批量生成'),url:_url,blob:blob,from:'bulk'});
     BULK.jobs[i].state=res.nameFail?'warn':'ok';BULK.jobs[i].msg=res.nameFail||'';
     renderBulkOut();
-   }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,80);console.error('[批量处理] 失败：'+row.code,e)}
+   }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,80);recAdd({type:'批量换产品图',name:row.code+'.png',status:'失败',note:BULK.jobs[i].msg,from:'bulk'});console.error('[批量处理] 失败：'+row.code,e)}
    done++;try{cubeLoopText('AI 正在生成图片…','已完成 '+done+' / '+BULK.rows.length+' 个编号')}catch(e){};if(btn)btn.textContent='生成中 '+done+'/'+BULK.rows.length;
    bulkRenderJobs();
   }
@@ -6675,10 +6914,12 @@ async function bulkRetry(i){
   const blob=await new Promise(r2=>jc.toBlob(r2,'image/png'));
   const old=BULK.out.findIndex(o=>o.code===row.code);
   if(old>=0){try{URL.revokeObjectURL(BULK.out[old].url)}catch(e){}BULK.out.splice(old,1)}
-  BULK.out.push({name:row.code+'.png',url:URL.createObjectURL(blob),blob:blob,code:row.code,layers:res.layers.map(l=>({id:l.id,x:l.x,y:l.y,w:l.w,h:l.h,ai:l.ai}))});
+  const _url=URL.createObjectURL(blob);
+  BULK.out.push({name:row.code+'.png',url:_url,blob:blob,code:row.code,layers:res.layers.map(l=>({id:l.id,x:l.x,y:l.y,w:l.w,h:l.h,ai:l.ai}))});
+  recAdd({type:'批量换产品图',name:row.code+'.png',status:res.nameFail?'待复核':'成功',note:res.nameFail||'重试生成',url:_url,blob:blob,from:'bulk'});
   BULK.jobs[i].state=res.nameFail?'warn':'ok';BULK.jobs[i].msg=res.nameFail||'';
   renderBulkOut();
- }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,80)}
+ }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,80);recAdd({type:'批量换产品图',name:row.code+'.png',status:'失败',note:BULK.jobs[i].msg,from:'bulk'})}
  BULK.busy=false;bulkRenderJobs();
 }
 /* chaihua 拆层（可选外挂）：本机没部署时直接提示改用「导入拆层 PNG」 */
@@ -6932,6 +7173,9 @@ async function bulkZip(){
  const go=$('#bulkGo');if(go)go.onclick=()=>bulkRun(false);
  const goio=$('#bulkGoImgOnly');if(goio)goio.onclick=()=>bulkRun(true);
  const z=$('#bulkZip');if(z)z.onclick=bulkZip;
+ ['#bulkBatchPair','#bulkBatchPair2'].forEach(s=>{const b=$(s);if(b)b.onclick=()=>bulkPairModal()});
+ const ds=$('#bulkDlSel');if(ds)ds.onclick=()=>dlOutSelected('bulk',BULK.out,'批量换产品图');
+ const sa=$('#bulkSelAll');if(sa)sa.onclick=()=>dlToggleAll('bulk',BULK.out);
  const rb=$('#bulkRoleBtn');if(rb)rb.onclick=()=>{try{localStorage.setItem('cz_bulk_role',bulkRole()==='ops'?'design':'ops')}catch(e){}applyBulkRole();toast(bulkRole()==='ops'?'已切换为运营（只读查看）':'已切换为美工（可操作）')};
  const buildRole=()=>{
   const s=$('#bulkRoleSel');if(!s)return;const cur=s.value;
