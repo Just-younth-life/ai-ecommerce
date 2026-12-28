@@ -4428,7 +4428,7 @@ async function doTz(){
  try{tzLoadShow('正在翻译 '+TZ.files.length+' 张图片…','模型正在按原版式重绘英文文字，通常每张 30–90 秒，请勿关闭页面')}catch(e){}
  try{cubeLoopShow('AI 正在翻译图片…','已上传 '+TZ.files.length+' 张 · 正在按原版式重绘英文文字')}catch(e){}
  if(eng!=='mock')await svcHealth();
- const rounds=2; /* 后端默认 2 轮翻译（首译 + 补漏），前端不显示选择 */
+ const rounds=1; /* 首轮出图即可（省掉补漏轮 = 翻译快约 2x）；要补漏把 TZ_ROUNDS 设成 2 */
  const fails=[];
  try{
   clearTzOut();const seen={};
@@ -5010,6 +5010,15 @@ async function txmBoxCompose(job){
  return outCv;
 }
 
+/* 整图默认色块蒙版：给「两步法」用（整图 inpaint 时文字区 AI 背景修复） */
+function txmDefaultMask(img){
+ const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+ const mk=document.createElement('canvas');mk.width=W;mk.height=H;const mc=mk.getContext('2d');
+ mc.fillStyle='#000';mc.fillRect(0,0,W,H);mc.fillStyle='#fff';
+ mc.fillRect(Math.round(W*0.03),Math.round(H*0.46),Math.round(W*0.42),Math.round(H*0.34));
+ mc.fillRect(Math.round(W*0.03),Math.round(H*0.80),Math.round(W*0.94),Math.round(H*0.16));
+ return mk;
+}
 async function txmTwoStep(job,d){
  const img=job.img.img,W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
  const mk=document.createElement('canvas');mk.width=W;mk.height=H;const mc=mk.getContext('2d');
@@ -5075,7 +5084,7 @@ async function txmRun(){
  if(!SVCDATA.ai){await svcHealth();if(!SVCDATA.ai){toast('AI 改字未连接：请先在「模型配置 → 工具服务」填写地址并测试连接');return}}
  const btn=$('#txmGo'),st=$('#txmSt'),note=($('#txmNote')||{}).value||'';
  TXM.busy=true;clearTxmOut();renderTxmOut();
- const eta=etaStart(st,'AI 改字中',TXM.retouch?15:8,TXM.retouch?45:25);
+ const eta=etaStart(st,'AI 改字中',18,60);
  if(btn){btn.disabled=true;btn.textContent='改字中…'}
  let ok=0,fail=0,lastErr='';
  const failList=[];
@@ -5088,7 +5097,9 @@ async function txmRun(){
    await new Promise(r=>setTimeout(r,0));
    try{
     let cv=null,dr=1;
-    if(TXM.boxes.some(b=>b.role!=='protect')){
+    const _jobBoxes=((TXM.boxesByImg&&job.img&&TXM.boxesByImg[job.img.id])||(TXM.tplBoxes||TXM.boxes||[])).filter(b=>b.role!=='protect');
+    console.log('[表格改字] '+job.img.name+' 分支='+(_jobBoxes.length?'框选('+_jobBoxes.length+'框)':(TXM.twoStep&&job.data?'两步法(整图)':'全图AI'))+' · 待改='+JSON.stringify(job.changes||[]));
+    if(_jobBoxes.length){
      /* 框选模式：只改框内文字，其他区域保持原图像素（换模板用） */
      cv=await txmBoxCompose(job);
      dr=txmDiff(job.img.img,cv);
@@ -5098,6 +5109,7 @@ async function txmRun(){
      if(dr<0.0015||_txFail.length>=_bxCount(job)){const _why=_txFail.length?_txFail.join('；'):'AI 原样返回';TXM.out.push({name:code+'.jpg',url:job.img.src,before:job.img.src,blob:null,dr:0,bad:false,noop:true,note:_why});failList.push(code+'：未生效（'+_why+'）');console.warn('[表格改字] '+job.img.name+' 未生效：'+_why);renderTxmOut();continue}
      if(_txFail.length)job._partial=_txFail.slice();
     }else if(TXM.twoStep&&job.data){
+     console.log('[表格改字] 两步法 '+job.img.name+' 开始（整图 AI 修背景）');
      cv=await txmTwoStep(job,job.data);
      dr=txmDiff(job.img.img,cv);
      console.log('[表格改字] 两步法 '+job.img.name+' 差异率 '+dr.toFixed(4));
