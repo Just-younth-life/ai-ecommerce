@@ -1022,7 +1022,10 @@ function runRules(f){
   RULES.forEach(r=>{
     let ok=false;try{ok=!!r.check(v);}catch(e){ok=false;}
     if(r.check2) ok=ok&&r.check2(v);
-    out.push({g:r.g,risk:r.risk,t:r.t,ok,d:ok?'校验通过':r.d,f:ok?'':r.f});
+    // 通过时标题改为“通过描述”，避免把风险标题按通过项展示
+    const OK_TEXT={SC:'生产许可证编号格式合规',STD:'产品标准代号格式合规',ALG:'致敏物质提示完整',SODIUM:'钠含量符合 GB 28050 要求',ENERGY:'营养成分表能量标注正常',PROT:'蛋白质数值标注合规',WATER:'配料表排序合理',DATE:'生产日期与保质期标注完整',MFR:'生产商信息完整',NA:'营养成分表标注齐全'};
+    const passDesc=r.pass||('校验通过 · '+(OK_TEXT[r.id]||'符合要求'));
+    out.push({g:r.g,risk:r.risk,t:ok?passDesc:r.t,ok,d:ok?'校验通过':r.d,f:ok?'':r.f});
   });
   return out;
 }
@@ -1224,6 +1227,12 @@ async function runRecognition(indices, all, onProgress){
 function applyRecognition(food,imgRaw,docRes){
   const imgFields=imgRaw?normalizeOcrFields(imgRaw.fields||imgRaw):{};
   const docFields=docRes&&docRes.fields?normalizeOcrFields(docRes.fields):null;
+  if(docFields){
+    // 结构化别名补齐：生产许可证号 与 SC 编号互为别名，字段映射时双向填
+    const sc=docFields['许可证号 (SC)'],lic=docFields['食品生产许可证号'];
+    if((!sc||sc==='—')&&lic&&lic!=='—') docFields['许可证号 (SC)']=lic;
+    if((!lic||lic==='—')&&sc&&sc!=='—') docFields['食品生产许可证号']=sc;
+  }
   food.fields=FIELD_DEFS.map(f=>{
     const iv=imgFields[f.k]||'—';
     const dv=(docFields&&docFields[f.k]&&docFields[f.k]!=='—')?docFields[f.k]:iv;
