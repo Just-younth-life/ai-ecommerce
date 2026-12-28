@@ -133,10 +133,23 @@ module.exports = async (req, res) => {
           return;
         } catch (e) { lastStatus = 502; lastText = JSON.stringify({ error: 'MiniMax 网络失败：' + (e.message || e) }); }
       }
-      let lastObj = { error: 'MiniMax 失败' }; try { lastObj = JSON.parse(lastText) } catch (e) {}; return sendJson(res, lastStatus, lastObj);
+      return sendJson(res, lastStatus, JSON.parse(lastText || '{"error":"MiniMax 失败"}'));
     }
 
     /* 局部改字 / 图像编辑（Seedream Flash） */
+    /* 分析模型（DeepSeek 等 OpenAI 兼容 /chat/completions）透传：Key 只在环境变量 DEEPSEEK_API_KEY，前端不保存明文 */
+    if (path === '/v1/analysis' || path === '/v1/analysis/chat/completions') {
+      const dsKey = (process.env.DEEPSEEK_API_KEY || process.env.ANALYSIS_API_KEY || '').trim();
+      if (!dsKey) return sendJson(res, 400, { error: '未配置 DEEPSEEK_API_KEY（Vercel 环境变量）' });
+      const body = await readBody(req);
+      const base = (process.env.DEEPSEEK_BASE || 'https://api.deepseek.com').replace(/\/$/, '');
+      try {
+        const o = await callUpstream(base + '/chat/completions', body, dsKey);
+        res.statusCode = o.status; Object.keys(CORS).forEach(k => res.setHeader(k, CORS[k])); res.end(o.text);
+      } catch (e) { sendJson(res, 502, { error: '分析模型中转失败：' + (e.message || e) }); }
+      return;
+    }
+
     if (path === '/ai_edit') {
       const obj = await readBody(req);
       const img = obj && (obj.image || obj.image_url);

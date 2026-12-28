@@ -3202,13 +3202,18 @@ function renderPForm(){const p=currentP(),f=$('#pform');if(!p){f.innerHTML='<div
    '<div class="fld"><label>模型名</label><input class="inp" id="f_model" value="'+esc(p.model||'')+'" placeholder="deepseek-chat"></div></div>'+
    '<div class="swrow"><div><div class="lb">启用独立分析模型（总开关）</div><div class="ds">关闭后使用本地默认提示词</div></div><div class="sw'+(on?' on':'')+'" id="f_anaon"></div></div>'+
    '<div class="bar"><button class="btn" id="f_test">测试连接</button><span id="f_tr" class="mini"></span></div>'+
-   '<div class="warn">接口地址可填代理服务（例：http://127.0.0.1:8878/v1）；Key 建议只放代理，前端留空。DeepSeek 官方模型名填 deepseek-chat，余额不足会返回 402。</div>';
+   '<div class="warn">接口地址填代理：线上 <b>/api/proxy/v1/analysis</b>（Vercel 环境变量 <b>DEEPSEEK_API_KEY</b>），本机 <b>http://127.0.0.1:8879/v1/analysis</b>；前端不保存 Key。DeepSeek 官方模型名填 deepseek-chat，余额不足会返回 402。</div>';
   bindEye();$('#f_anaon').onclick=()=>{collectForm();CFG.analysisOn=!CFG.analysisOn;saveCfg();renderPForm();renderSet();toast(CFG.analysisOn?'已启用独立分析模型':'已关闭，使用本地提示词')};
   $('#f_test').onclick=async()=>{collectForm();saveCfg();const r=$('#f_tr');if(!p.endpoint){r.textContent='请先填接口地址';return}r.textContent='测试中…';
    try{const base=p.endpoint.replace(/\/$/,'');const url=base.indexOf('/chat/completions')>=0?base:base+'/chat/completions';
+    const hasKey=!!(p.apiKey&&String(p.apiKey).trim());
+    if(!hasKey){r.textContent='缺少 API Key：前端不保存密钥，请把 DeepSeek Key 配到云端代理（Vercel 环境变量 DEEPSEEK_API_KEY）或本机代理 ark_proxy.ps1 / ds_key.txt 后重试';r.style.color='var(--red)';return}
     const x=await withTimeout(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authOf(p)),
      body:JSON.stringify({model:p.model,messages:[{role:'user',content:'只回复 OK'}],max_tokens:5})},CFG.queue.timeout*1000);
-    const j=await x.json();r.textContent=x.ok?'连通（HTTP '+x.status+'）':'HTTP '+x.status;r.style.color=x.ok?'var(--green-d)':'var(--red)'}
+    let j={};try{j=await x.json()}catch(e){}
+    if(x.status===401){r.textContent='HTTP 401：API Key 缺失或无效 —— 前端不保存明文，请把 Key 配到云端代理环境变量 DEEPSEEK_API_KEY，或换成本机代理地址';r.style.color='var(--red)';return}
+    if(x.status===402){r.textContent='HTTP 402：账户余额不足，请充值或换模型';r.style.color='var(--red)';return}
+    r.textContent=x.ok?'连通（HTTP '+x.status+'）':'HTTP '+x.status;r.style.color=x.ok?'var(--green-d)':'var(--red)'}
    catch(e){r.textContent='失败：'+e.message;r.style.color='var(--red)'}};
   return}
  const anaOpts=(CFG.analysis||[]).map(a=>'<option value="'+esc(a.id)+'"'+(p.analysis===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('');
