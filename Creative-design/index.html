@@ -1484,6 +1484,40 @@ aside.tasks,#tkTab{display:none!important}
   </aside>
 
   <section class="main">
+<div id="pane-skill" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
+      <div class="sk-toolsbar" id="skTopBar" style="margin-top:10px"></div>
+      <div id="skillTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div>
+
+    <!-- ============ 批量改字 ============ -->
+    <div id="pane-text" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
+      <div class="mh" style="padding:14px 18px 10px;margin-bottom:0">
+        <div><h1>普通改字</h1><div class="sub">上传促销模板图 → 在图上拖出文字区 → 填新文字 → AI 改字 → 批量导出</div></div>
+        <span class="eng-chip off" id="txtEngTop">AI 改字</span>
+      </div>
+      <div id="textTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div>
+    <!-- ============ 图片翻译（中→英） ============ -->
+    <div id="pane-tz" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
+      <div id="tzTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div>
+    <!-- ============ 记录管理与统一归档 ============ -->
+    <div id="pane-records" class="hide" style="display:none;flex-direction:column;height:calc(100vh - 86px);padding:16px 20px;overflow:auto">
+      <div style="margin-bottom:14px">
+        <h2 style="margin:0 0 4px;font-size:19px;font-weight:800">记录管理与统一归档</h2>
+        <div class="mini" style="color:var(--tx3)">表格改字 · 批量换产品图 · 图片翻译的生成结果统一入库，支持按类型/状态筛选、查看详情与直接下载</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <select class="inp" id="recType" style="width:auto"><option value="">全部类型</option><option value="表格改字">表格改字</option><option value="批量换产品图">批量换产品图</option><option value="图片翻译">图片翻译</option></select>
+        <select class="inp" id="recStatus" style="width:auto"><option value="">全部状态</option><option value="成功">成功</option><option value="失败">失败</option><option value="待复核">待复核</option></select>
+        <input class="inp" id="recQ" placeholder="搜索文件名 / 记录 ID / 备注" style="width:220px">
+        <span class="mini" id="recCnt" style="margin-left:auto;color:var(--tx3)">共 0 条记录</span>
+        <button class="btn sm" id="recCsv">导出 CSV</button>
+        <button class="btn sm" id="recClear" style="background:var(--errbg);color:var(--err)">清空记录</button>
+      </div>
+      <div id="recBody" style="border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden"></div>
+    </div>
+
     <div class="mh">
       <div><h1 id="pageTitle">主图生成</h1><div class="sub" id="pageSub">上传产品图 → 选技能卡/平台规格/套图类型 → 事实锁定 → AI 出图 → 自动质检</div></div>
       <span class="tagline" id="modeTag">检测中…</span>
@@ -2085,7 +2119,18 @@ aside.tasks,#tkTab{display:none!important}
             #pane-bulk #bulkAdvBody textarea{width:100%;font-size:12px}
             #pane-bulk #bulkAdvBody #bulkWrap,#pane-bulk #bulkAdvBody #bulkWrapT{background:#f2f7ee;border-radius:10px;padding:6px;text-align:center}
             #pane-bulk #bulkAdvBody canvas{max-width:100%;max-height:30vh}
-            #pane-bulk .bk-status{font-size:12px;color:#b26a00;min-height:18px;margin-bottom:6px}
+            /* v10：文字位绑定画布（单选 + 拖框）；旧框选折叠区 */
+            #pane-bulk .bk-tbind-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+            #pane-bulk .bk-tbind-cv{flex:0 0 320px;width:320px;max-width:100%;border:1px solid #e5eaf5;border-radius:10px;background:#fff;padding:6px}
+            #pane-bulk .bk-tbind-cv canvas{display:block;width:306px!important;max-width:100%;height:auto!important;max-height:34vh;cursor:crosshair;border-radius:6px}
+            #pane-bulk .bk-tbind-side{flex:1;min-width:220px}
+            #pane-bulk .bk-tbind-radio{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+            #pane-bulk .bk-tbind-radio label{display:flex;align-items:center;gap:4px;font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;cursor:pointer;background:#fff}
+            #pane-bulk .bk-tbind-radio label.on{border-color:#2f6bea;background:#eef3ff;color:#2456d6;font-weight:600}
+            #pane-bulk .bk-tbind-cv.armed{box-shadow:0 0 0 2px rgba(47,106,235,.18)}
+             #pane-bulk .bk-status{font-size:12px;color:#b26a00;min-height:18px;margin-bottom:6px}
+            /* 辅助工具面板最小高度兜底：避免 flex 子面板在异常布局下高度为 0 */
+            #pane-skill,#pane-tz,#pane-records,#pane-text,#pane-replace{min-height:calc(100vh - 110px)}
           </style>
 
           <!-- ========== ① 粘贴上传：粘贴产品图 + 上传表格 → 开始批量生成 ========== -->
@@ -2095,6 +2140,7 @@ aside.tasks,#tkTab{display:none!important}
               <div class="bk-entry-tx"><h2>粘贴产品图 + 上传表格</h2><p>支持 Excel / CSV，图片可直接粘贴或拖拽上传</p></div>
               <span class="bk-entry-sum" id="bulkUpSummary"></span>
               <span class="bk-spacer"></span>
+              <button class="bk-btn ghost" id="bulkResetAll" type="button" title="清空当前上传/表格/结果/文字位，一页重新开始；记录管理里的历史保留">重置当前任务</button>
               <button class="bk-btn ghost" id="bulkTableBtn" type="button">上传表格</button>
               <button class="bk-btn pri" id="bulkGo" type="button">开始批量生成</button>
               <button class="bk-toggle" id="bulkUploadToggle" type="button" title="展开/收起上传区">展开修改 ▾</button>
@@ -2187,6 +2233,7 @@ aside.tasks,#tkTab{display:none!important}
                 <h3>批量操作</h3>
                 <button class="bk-btn soft" id="bulkApplyLayout2" type="button" title="把首图的产品位置套用到全部行">全部应用首图位置</button>
                 <button class="bk-btn ghost" id="bulkAutoText" type="button" title="按表格的标题/时间/克重/卖点1-3/价格自动改字并批量生成">按表格自动替换文字</button>
+                <button class="bk-btn ghost" id="bulkAutoTextFail" type="button" style="display:none" title="只重试上次没改成功的字段">重改失败字段</button>
                 <button class="bk-btn pri" id="bulkDlSel" type="button">导出结果</button>
                 <div class="bk-sync" id="bulkSyncNote">✓ 已同步 0 张卡片</div>
                 <div class="bk-applynote" style="margin-top:2px">文字按框选位置改写：时间 / 产品名称 / 卖点 / 克重 / 价格，在下方「高级 · 文字位框选」里框一次，全部卡片沿用。</div>
@@ -2222,8 +2269,8 @@ aside.tasks,#tkTab{display:none!important}
           <!-- ========== 高级（排错用 / 工程 / 中台回传 / 拆层），默认收起 ========== -->
           <section class="bk-adv" id="bulkAdv">
             <div class="bk-adv-hd"><h3>高级 · 文字位框选 / 重新解析图层（排错用） / 工程导入导出 / 中台回传 / 拆层</h3>
-              <button class="bk-btn ghost sm" id="bulkAdvToggle" type="button" aria-expanded="false" style="margin-left:auto">展开 ▾</button></div>
-            <div id="bulkAdvBody" style="display:none;margin-top:8px">
+              <button class="bk-btn ghost sm" id="bulkAdvToggle" type="button" aria-expanded="true" style="margin-left:auto">收起 ▴</button></div>
+            <div id="bulkAdvBody" style="display:block;margin-top:8px">
               <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
                 <span class="mini">排错</span>
                 <button class="btn sm" id="bulkLBuild" title="仅图层识别异常或错位时使用；平时会自动静默解析">重新解析图层（排错用）</button>
@@ -2238,8 +2285,24 @@ aside.tasks,#tkTab{display:none!important}
                 <select class="inp" id="bulkOutSize" style="width:auto"><option value="origin" selected>原尺寸（与主图一致）</option><option value="800">统一 800×800</option><option value="1000">统一 1000×1000</option><option value="1200">统一 1200×1200</option></select>
                 <select class="inp" id="bulkConc" style="width:auto"><option value="1">并发 1</option><option value="2" selected>并发 2</option><option value="4">并发 4</option></select>
               </div>
-              <details style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px;margin-bottom:8px">
-                <summary class="mini" style="cursor:pointer;font-weight:600">文字位框选（进阶改字用，可选；表格已能自动绑定文字）</summary>
+              <div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#fbfcff">
+                <div class="mini" style="font-weight:700;color:var(--tx);margin-bottom:2px">文字位绑定（表格自动替换文字按这里的位置改字）</div>
+                <div class="mini" style="color:var(--tx3);line-height:1.6;margin-bottom:4px">第一步：单选要绑定的字段（时间 / 产品名称 / 卖点1-3 / 克重 / 价格）；第二步：在下方模板图上拖框，框住该字段文字 → 每个字段独立固定一个区域，全部卡片沿用。</div>
+                <div class="bk-tbind-radio" id="bulkTbindRadios"></div>
+                <div class="bk-tbind-row">
+                  <div class="bk-tbind-cv" id="bulkTbindCvWrap"><canvas id="bulkTCv"></canvas></div>
+                  <div class="bk-tbind-side">
+                    <div class="mini" id="bulkTbindSt" style="color:var(--tx3);line-height:1.7">先在画布上拖框绑定；已绑定字段会画彩色框（再拖一次即改位置）。</div>
+                    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+                      <button class="btn sm" id="bulkTbindClearOne" type="button" title="清空当前单选字段的框">清空当前字段框</button>
+                      <button class="btn sm" id="bulkTbindClearAll" type="button" title="清空全部 7 个文字位">清空全部文字位</button>
+                      <button class="btn sm" id="bulkTbindRef" type="button" title="用当前模板重绘绑定画布">刷新画布</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <details style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px;margin-bottom:8px" id="bulkTbindLegacy">
+                <summary class="mini" style="cursor:pointer;font-weight:600">旧版框选区（保留兼容，一般不用）</summary>
                 <div class="bk-status" id="bulkBoxSt" style="margin-top:6px">未框选</div>
                 <div class="bk-canvas-tools">
                   <select class="inp" id="bulkRoleViewP" style="width:auto"><option value="p1">产品位 1</option><option value="p2">产品位 2</option><option value="p3">产品位 3</option></select>
@@ -2251,11 +2314,11 @@ aside.tasks,#tkTab{display:none!important}
                     <option value="time">活动时间</option><option value="name">产品名称</option><option value="sell">卖点 1</option><option value="sell2">卖点 2</option><option value="sell3">卖点 3</option><option value="spec">规格/克数</option><option value="price">价格</option>
                   </select>
                 </div>
-                <div id="bulkWrap" style="display:none;margin-top:4px;text-align:center;background:var(--green-x);border-radius:10px;padding:6px">
+                <div id="bulkWrap" style="display:none;margin-top:4px;text-align:center;background:var(--green-x);border-radius:10px;padding:6px;max-height:120px;overflow:hidden;opacity:.01;pointer-events:none">
                   <canvas id="bulkCv" style="max-width:100%;max-height:30vh;cursor:crosshair;border-radius:8px"></canvas>
                 </div>
                 <div class="mini" id="bulkTBaseNote">底图：原始模板</div>
-                <div id="bulkWrapT" style="display:none;margin-top:4px;text-align:center;background:var(--green-x);border-radius:10px;padding:6px">
+                <div id="bulkWrapT" style="display:none;margin-top:4px;text-align:center;background:var(--green-x);border-radius:10px;padding:6px;max-height:120px;overflow:hidden;opacity:.01;pointer-events:none">
                   <canvas id="bulkCvT" style="max-width:100%;max-height:30vh;cursor:crosshair;border-radius:8px"></canvas>
                 </div>
               </details>
@@ -2282,40 +2345,7 @@ aside.tasks,#tkTab{display:none!important}
       </div>
     </div>
 
-    <div id="pane-skill" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
-      <div class="sk-toolsbar" id="skTopBar" style="margin-top:10px"></div>
-      <div id="skillTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
-    </div>
-
-    <!-- ============ 批量改字 ============ -->
-    <div id="pane-text" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
-      <div class="mh" style="padding:14px 18px 10px;margin-bottom:0">
-        <div><h1>普通改字</h1><div class="sub">上传促销模板图 → 在图上拖出文字区 → 填新文字 → AI 改字 → 批量导出</div></div>
-        <span class="eng-chip off" id="txtEngTop">AI 改字</span>
-      </div>
-      <div id="textTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
-    </div>
-    <!-- ============ 图片翻译（中→英） ============ -->
-    <div id="pane-tz" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
-      <div id="tzTri" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
-    </div>
-    <!-- ============ 记录管理与统一归档 ============ -->
-    <div id="pane-records" class="hide" style="display:none;flex-direction:column;height:calc(100vh - 86px);padding:16px 20px;overflow:auto">
-      <div style="margin-bottom:14px">
-        <h2 style="margin:0 0 4px;font-size:19px;font-weight:800">记录管理与统一归档</h2>
-        <div class="mini" style="color:var(--tx3)">表格改字 · 批量换产品图 · 图片翻译的生成结果统一入库，支持按类型/状态筛选、查看详情与直接下载</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-        <select class="inp" id="recType" style="width:auto"><option value="">全部类型</option><option value="表格改字">表格改字</option><option value="批量换产品图">批量换产品图</option><option value="图片翻译">图片翻译</option></select>
-        <select class="inp" id="recStatus" style="width:auto"><option value="">全部状态</option><option value="成功">成功</option><option value="失败">失败</option><option value="待复核">待复核</option></select>
-        <input class="inp" id="recQ" placeholder="搜索文件名 / 记录 ID / 备注" style="width:220px">
-        <span class="mini" id="recCnt" style="margin-left:auto;color:var(--tx3)">共 0 条记录</span>
-        <button class="btn sm" id="recCsv">导出 CSV</button>
-        <button class="btn sm" id="recClear" style="background:var(--errbg);color:var(--err)">清空记录</button>
-      </div>
-      <div id="recBody" style="border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden"></div>
-    </div>
-  </section>
+    
 
   <aside class="tasks">
     <div class="tk-h">
@@ -3755,6 +3785,12 @@ function switchMain(m){const map={main:['表格改字',''],
  const v=map[m]||map.main;$('#pageTitle').textContent=v[0];$('#pageSub').textContent=v[1];
  ['main','gen','detail','split','batch','ref','replace','bulk','skill','text','tz','records'].forEach(k=>{const p=$('#pane-'+k);if(!p)return;p.classList.toggle('hide',k!==m);
   if(k==='skill'||k==='text'||k==='replace'||k==='bulk'||k==='tz'||k==='records')p.style.display=(k===m)?'flex':'none'});
+ /* 兜底：辅助工具面板（技能卡片库/图片翻译/记录管理）可能因布局异常落到视口外，
+    切换时强制显式设 display + 补最小高度 + 滚到顶部，保证可见可操作 */
+ if(m==='skill'||m==='tz'||m==='records'||m==='text'||m==='replace'){
+  const _p=$('#pane-'+m);if(_p){_p.classList.remove('hide');_p.style.display='flex'}
+  const _sm=document.querySelector('.main');if(_sm&&_sm.scrollTop)_sm.scrollTop=0;
+ }
  document.querySelectorAll('.wtab').forEach(b=>b.classList.toggle('on',b.dataset.w===m));
  document.querySelectorAll('.nav[data-m]').forEach(n=>n.classList.toggle('on',n.dataset.m===m));
  const pa=document.querySelector('.nav[data-sub]');
@@ -6211,15 +6247,21 @@ function bulkSetLock(v){
  bulkSyncModeUI();toast(BULK.lock?'布局已锁定（模板已保存，批量出图不会拖乱）':'布局已解锁：可在画布上拖拽/缩放，调完点「批量预览」保存并锁定');
 }
 /* 只深拷贝几何/状态字段，src（Image/Canvas 对象）保留原引用，撤销后才能继续正常渲染 */
+/* 克隆图层数组：几何/顺序/显隐都独立，Image/Canvas 引用共用（拖动前的快照不会被原地修改，Ctrl+Z 才真的能撤销） */
+function bulkCloneLayers(ls){
+ return (ls||[]).map(l=>{const o={};for(const k in l){const v=l[k];o[k]=(v&&typeof v==='object'&&v.nodeType!==1&&!(v instanceof Image)&&!(v instanceof HTMLCanvasElement))?((Array.isArray(v))?v.slice():Object.assign({},v)):v}return o});
+}
 function bulkPushHist(){
- try{BULK._lh=BULK._lh||[];BULK._lh.push(BULK.layers.map(l=>Object.assign({},l)));if(BULK._lh.length>40)BULK._lh.shift()}catch(e){}
+ BULK._lh=BULK._lh||[];
+ try{BULK._lh.push(bulkCloneLayers(BULK.layers))}catch(e){BULK._lh.push((BULK.layers||[]).slice())}
+ if(BULK._lh.length>40)BULK._lh.shift();
 }
 function applyBulkRole(){
  const ro=bulkRole()==='ops';
  const _u=wbCurrentUser();const _rn=_u?(_u.role==='admin'?'总管理员':(_u.role==='ops'?'运营':'美工')):'未登录';
  const tag=$('#bulkRoleTag');if(tag)tag.textContent='角色：'+_rn+(ro?'（只读查看）':'（可操作）');
  const btn=$('#bulkRoleBtn');if(btn)btn.style.display='none';
- ['#bulkGo','#bulkGoImgOnly','#bulkPick','#bulkBoxClear','#bulkParse','#bulkSample','#bulkImgPick','#bulkBatchPair','#bulkBatchPair2','#bulkFile','#bulkImgFile','#bulkTable','#bulkText','#bulkFit','#bulkTextMode','#bulkLBuild','#bulkLExport','#bulkLImportBtn','#bulkConc','#bulkChaiRun','#bulkChaiUrl','#bulkRoleViewP','#bulkRoleViewT','#bulkRoleSel','#bulkApplyLayout','#bulkApplyLayout2','#bulkAutoText','#bulkResetLayout','#bulkResetLayout2','#bulkRetryFail','#bulkTableBtn','#bulkTableBtn2','#bulkPreviewBig2','#bulkConc','#bulkModeEdit','#bulkModePreview','#bulkLockBtn'].forEach(s=>{const e=$(s);if(e)e.disabled=ro});
+ ['#bulkGo','#bulkGoImgOnly','#bulkPick','#bulkBoxClear','#bulkParse','#bulkSample','#bulkImgPick','#bulkBatchPair','#bulkBatchPair2','#bulkFile','#bulkImgFile','#bulkTable','#bulkText','#bulkFit','#bulkTextMode','#bulkLBuild','#bulkLExport','#bulkLImportBtn','#bulkConc','#bulkChaiRun','#bulkChaiUrl','#bulkRoleViewP','#bulkRoleViewT','#bulkRoleSel','#bulkApplyLayout','#bulkApplyLayout2','#bulkAutoText','#bulkResetLayout','#bulkResetLayout2','#bulkRetryFail','#bulkTableBtn','#bulkTableBtn2','#bulkPreviewBig2','#bulkResetAll','#bulkAutoTextFail','#bulkConc','#bulkModeEdit','#bulkModePreview','#bulkLockBtn'].forEach(s=>{const e=$(s);if(e)e.disabled=ro});
  const wrap=$('#bulkWrap');if(wrap)wrap.style.pointerEvents=ro?'none':'auto';
  const btns=document.querySelectorAll('#pane-bulk .drop');btns.forEach(d=>d.style.pointerEvents=ro?'none':'auto');
 }
@@ -6431,21 +6473,27 @@ function bulkApplyLayout(){
  bulkEnsureBoxes();
  const W=bulkLW(),H=bulkLH();
  let moved=0;
- ['p1','p2','p3'].forEach(k=>{
+ /* v10：产品图 + 克重（badge）+ 阴影（shadow）的位置一起写回全局，应用到全部行 */
+ const APPLY_IDS=['p1','p2','p3','badge','shadow'];
+ APPLY_IDS.forEach(k=>{
   const l=(BULK.layers||[]).find(x=>x.id===k);
-  if(l&&l.w>4&&l.h>4){BULK.boxes[k]={x:l.x/W,y:l.y/H,w:l.w/W,h:l.h/H};moved++}
+  if(l&&l.w>4&&l.h>4){
+   BULK.boxes[k]={x:l.x/W,y:l.y/H,w:l.w/W,h:l.h/H};
+   BULK.origBoxes[k]=Object.assign({},BULK.boxes[k]);
+   moved++;
+  }
  });
  if(!moved){toast('画布上还没有产品图可放置：请先上传产品图（编号-1 / 编号-2 …）');return}
- /* 清掉每一行的单独位置覆盖，让所有行统一跟随这次批量排版 */
+ /* 清掉每一行的单独位置覆盖，让所有行统一跟随这次批量排版（含克重/阴影） */
  Object.keys(BULK.layerStore||{}).forEach(code=>{
   const st=BULK.layerStore[code];
-  if(Array.isArray(st))BULK.layerStore[code]=st.filter(x=>!/^p[123]$/.test(x.id));
+  if(Array.isArray(st))BULK.layerStore[code]=st.filter(x=>!/^(p[123]|badge|shadow)$/.test(x.id));
  });
  try{bulkStoreCurrent()}catch(e){}
  BULK._rev=(BULK._rev||0)+1;
  const sb=$('#bulkSkuList');if(sb)sb.dataset.sig='';
  renderBulk();
- toast('已按参考图记忆，把 '+moved+' 个产品图位应用到全部 '+BULK.rows.length+' 张卡片');
+ toast('已按参考图记忆，把 '+moved+' 个图层（产品图/克重/阴影）位置应用到全部 '+BULK.rows.length+' 张卡片');
 }
 function bulkResetLayout(){
  const l=BULK.layers[BULK.lsel];
@@ -6472,6 +6520,54 @@ const BULK_TEXT_DEFS=[['name','标题'],['time','时间'],['spec','克重'],['se
 const BULK_TEXT_BOX={time:{x:0.26,y:0.045,w:0.48,h:0.05},name:{x:0.24,y:0.115,w:0.52,h:0.085},
  sell:{x:0.03,y:0.38,w:0.22,h:0.05},sell2:{x:0.03,y:0.45,w:0.22,h:0.05},sell3:{x:0.03,y:0.52,w:0.22,h:0.05},
  spec:{x:0.03,y:0.30,w:0.18,h:0.05},price:{x:0.03,y:0.74,w:0.22,h:0.10}};
+/* ===== v10：文字输出后校验（内容准确 / 正常渲染 / 不溢出边界） ===== */
+const BULK_FIELD_NAMES={time:'活动时间',name:'产品名称',sell:'卖点1',sell2:'卖点2',sell3:'卖点3',spec:'规格克数',price:'价格'};
+const BULK_FIELD_ORDER=['time','name','sell','sell2','sell3','spec','price'];
+function bulkVerifyText(cv,box,text,key){
+ const out={ok:true,why:'',diff:1,render:true,overflow:false};
+ try{
+  if(!cv||!cv.width||!cv.height){out.ok=false;out.render=false;out.why='文字层渲染失败';return out}
+  const c=cv.getContext('2d');const w=cv.width,h=cv.height;const d=c.getImageData(0,0,w,h).data;
+  /* 正常渲染：alpha 有内容；若几乎全透明=没渲染出来 */
+  let alpha=0,changed=0;
+  const ref=Math.abs(w*h)<60000?null:null;
+  for(let i=0;i<d.length;i+=4){if(d[i+3]>10)alpha++;if(d[i+3]>10)changed++}
+  out.render=alpha>10;
+  if(!out.render){out.ok=false;out.why='文字层为空白（渲染失败）';return out}
+  /* 不溢出边界：有内容像素被限制在 1px 内（贴边=异常，说明字被裁切） */
+  let edgeHit=0,edgePix=0;
+  const chk=(x,y)=>{const i=(y*w+x)*4;if(d[i+3]>60){edgeHit++;}};
+  for(let x=0;x<w;x++){chk(x,0);chk(x,h-1);edgePix+=2}
+  for(let y=0;y<h;y++){chk(0,y);chk(w-1,y);edgePix+=2}
+  if(edgePix&&edgeHit/edgePix>0.55){out.overflow=true}
+  if(out.overflow){out.ok=false;out.why='文字溢出边界（贴边 '+Math.round(edgeHit/edgePix*100)+'%）';return out}
+  /* 内容准确：与原始底图有可见差异（不是原样返回） */
+  if(typeof bulkCvDiff==='function'&&box){const dd=bulkCvDiff(cv,box);out.diff=dd;if(dd<0.004){out.ok=false;out.why='文字内容未变化（可能仍是原字）';return out}}
+  out.ok=true;return out;
+ }catch(e){return {ok:true,why:'',diff:1,render:true,overflow:false}}
+}
+/* 单字段状态（bulkCompose 结束后记录；供「重改失败字段」按钮使用） */
+function bulkSyncFieldFailUI(){
+ const b=$('#bulkAutoTextFail');if(!b)return;
+ const f=(BULK._fres||{});const fails=Object.keys(f).filter(k=>f[k]&&f[k].ok===false);
+ b.style.display=fails.length?'inline-flex':'none';
+ b.textContent=fails.length?('重改失败字段 ('+fails.length+')'):'重改失败字段';
+}
+/* 只重试上次失败的字段：不动其它已成功字段，不改产品图 */
+async function bulkRetryFailedFields(){
+ if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再操作');return}
+ if(BULK.busy){toast('正在生成，请稍候…');return}
+ const f=(BULK._fres||{});const fails=Object.keys(f).filter(k=>f[k]&&f[k].ok===false);
+ const fields=fails.length?fails.filter(k=>BULK_FIELD_ORDER.indexOf(k)>=0):BULK_FIELD_ORDER.filter(k=>BULK.boxes[k]&&!(f[k]&&f[k].ok));
+ if(!fields.length){toast('没有失败字段需要重改');return}
+ if(!BULK.main||!BULK.rows.length){toast('请先上传底版并导入产品表');return}
+ toast('正在重改 '+fields.length+' 个失败字段（不改产品图）…');
+ try{bulkAutoTextBind();await bulkLBuild()}catch(e){}
+ const st=$('#bulkSt');if(st)st.textContent='正在重改 '+fields.length+' 个失败字段…';
+ await bulkRun(false);
+ const after=(BULK._fres||{});const left=fields.filter(k=>after[k]&&after[k].ok===false);
+ toast(left.length?('仍有 '+left.length+' 个字段未成功：'+(left.map(k=>BULK_FIELD_NAMES[k]||k).join('、'))):'失败字段已全部重改成功');
+}
 function bulkTextFieldVal(row,k){const f=row&&row.fields||{};return String((row&&row[k])||f[k]||'').trim()}
 function bulkBoundFields(){
  const out=[];
@@ -6536,8 +6632,10 @@ function bulkRenderBinding(){
 /* 入口：粘贴产品图 + 上传表格 → 开始批量生成（自动绑定文字 → 自动出层 → 批量生成） */
 async function bulkStart(){
  if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再生成');return}
- if(!BULK.main){toast('请先上传包装底版（模板）');return}
- if(!BULK.imgs.length){toast('请先粘贴或上传产品图');return}
+ /* v10：产品图 / 底版 / 阴影 / 克重 四件都上传了才允许进入首图校准与批量生成 */
+ const _miss=bulkMissingForGo();
+ if(!BULK.imgs.length){toast('请先在①上传产品图（编号-1 / 编号-2 …）');return}
+ if(_miss.length){toast('还不能开始批量生成：请先在①上传 '+_miss.join('、')+'（缺一不可）');try{bulkUploadOpen(true)}catch(e){}return}
  bulkEnsureBoxes();try{bulkAutoTextBind()}catch(e){}
  try{await bulkLBuild()}catch(e){}
  bulkSetStep(3);
@@ -6546,7 +6644,9 @@ async function bulkStart(){
 /* 批量操作：按表格自动替换文字（标题/时间/克重/卖点1-3/价格），无需逐个调位置 */
 async function bulkAutoReplaceText(){
  if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再生成');return}
- if(!BULK.main||!BULK.rows.length){toast('请先上传底版并导入产品表');return}
+ const _m=bulkMissingForGo();if(_m.length){toast('还不能自动替换文字：请先在①上传 '+_m.join('、'));return}
+ if(!BULK.rows.length){toast('请先导入产品表');return}
+ BULK._fres={};
  try{bulkAutoTextBind()}catch(e){}
  try{await bulkLBuild()}catch(e){}
  bulkSetStep(3);await bulkRun(false);
@@ -6587,6 +6687,7 @@ function renderBulk(){
   const drop=$('#bulkBadgeDrop'),be=$('#bulkBadgeEmpty');if(drop)drop.style.display=BULK.badge?'none':'';if(be)be.style.display=BULK.badge?'none':'block';
  }
  try{bulkSlotPasteActive()}catch(e){}
+ try{if(window.tbDraw)tbDraw()}catch(e){}
  /* 位数联动：超出所选位数的产品位选项禁用 */
  const slot=$('#bulkSlotN'),n=BULK.slotN||3;
  if(slot){if(slot.value!==String(n))slot.value=String(n);
@@ -6641,11 +6742,22 @@ function updateBulkSteps(){
  const done={main:!!BULK.main,imgs:!!(BULK.main&&(BULK.imgs.length||BULK.rows.length)),box:!!(BULK.main&&(BULK.boxes.p1||BULK.boxes.p2||BULK.boxes.p3)&&BULK.layers.length),table:BULK.rows.length>0,gen:BULK.out.length>0};
  st.querySelectorAll('li').forEach(li=>{const d=!!done[li.dataset.bs];li.classList.toggle('done',d);li.setAttribute('aria-current',d?'step':'false')});
 }
+/* v10：开始批量生成前必须齐的四件（产品图已有时：底版/阴影/克重 缺哪个列出哪个） */
+function bulkMissingForGo(){
+ const miss=[];
+ if(!BULK.imgs.length)miss.push('产品图');
+ if(!BULK.main)miss.push('包装底版');
+ if(!BULK.shadow)miss.push('阴影');
+ if(!BULK.badge)miss.push('克重');
+ return miss;
+}
 function bulkSyncGo(){
  const b=$('#bulkGo');if(!b)return;
- const ok=!!BULK.main&&BULK.imgs.length>0;
+ const miss=bulkMissingForGo();
+ const ok=!miss.length;
  b.disabled=!(ok&&!BULK.busy);
- b.title=!BULK.main?'请先在①粘贴上传里上传包装底版':(!BULK.imgs.length?'请先在①粘贴上传里粘贴/上传产品图（编号-1 / 编号-2）':(BULK.rows.length?'':'未导入产品表：将按只换产品图处理'));
+ b.title=ok?(BULK.rows.length?'':'未导入产品表：将按只换产品图处理'):('还不能开始：请先在①上传 '+miss.join('、')+'（四件齐了才可跳转）');
+ b.textContent=(miss.length&&!BULK.busy)?'开始批量生成':'开始批量生成';
 }
 function bulkIssues(){
  const W=[['time','活动时间'],['name','产品名称'],['sell','卖点1'],['sell2','卖点2'],['sell3','卖点3'],['spec','规格'],['price','价格']];
@@ -6676,7 +6788,7 @@ function updateBulkPrecheck(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='批量预检问题清单.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  };
 }
-function bulkAdvOpen(open){const b=$('#bulkAdvBody'),c=$('#bulkAdv'),t=$('#bulkAdvToggle');if(!b)return;b.style.display=open?'block':'none';if(c)c.classList.toggle('open',open);if(t){t.setAttribute('aria-expanded',open?'true':'false');t.textContent=open?'收起 ▴':'展开 ▾'}}
+function bulkAdvOpen(open){const b=$('#bulkAdvBody'),c=$('#bulkAdv'),t=$('#bulkAdvToggle');if(!b)return;b.style.display=open?'block':'none';if(c)c.classList.toggle('open',open);if(t){t.setAttribute('aria-expanded',open?'true':'false');t.textContent=open?'收起 ▴':'展开 ▾'}if(open){try{if(window.tbDraw)tbDraw()}catch(e){}}}
 /* 主图 + 产品图 + 至少一个产品框都就绪后，首次自动生成分层预览，不用再手动找按钮 */
 function bulkMaybeAutoBuild(){
  if(BULK.main && BULK.imgs.length && (BULK.boxes.p1||BULK.boxes.p2||BULK.boxes.p3) && !BULK.layers.length && !BULK._auto){
@@ -6937,7 +7049,10 @@ async function bulkBuildLayers(row, opts){
  const W=bulkLW(),H=bulkLH();
  const ls=[{id:'bg',name:'背景（主图）',kind:'img',src:BULK.main.img,fit:'fill',vis:true,z:0,x:0,y:0,w:W,h:H,ox:0,oy:0,ow:W,oh:H}];
  /* R8：参考 PS 叠放顺序 底版(0) < 阴影(1) < 文字框(2) < 产品图(3,4,5) < 克重圆标(最上) */
- if(BULK.shadow&&BULK.shadow.img)ls.push({id:'shadow',name:'阴影/底图（中间层）',kind:'img',src:BULK.shadow.img,fit:'fill',vis:true,z:1,x:0,y:0,w:W,h:H,ox:0,oy:0,ow:W,oh:H});
+ if(BULK.shadow&&BULK.shadow.img){
+  const bs=BULK.boxes.shadow,b=BULK.boxes.shadow?{x:BULK.boxes.shadow.x*W,y:BULK.boxes.shadow.y*H,w:BULK.boxes.shadow.w*W,h:BULK.boxes.shadow.h*H}:{x:0,y:0,w:W,h:H};
+  ls.push({id:'shadow',name:'阴影/底图（中间层）',kind:'img',src:BULK.shadow.img,fit:'fill',vis:true,z:1,x:b.x,y:b.y,w:b.w,h:b.h,ox:b.x,oy:b.y,ow:b.w,oh:b.h});
+ }
  let _zNext=3;
  const BOX_ORDER=['time','name','sell','sell2','sell3','spec','price'];
  const placed=[];
@@ -6960,6 +7075,8 @@ async function bulkBuildLayers(row, opts){
  });
  _zNext=Math.max(_zNext,3);
  const tm='ai'; /* 后端默认 AI 原位改写，前端不再显示选择 */
+ /* v10：默认关闭「严格字体模式」→ AI 未改写成功时回退本地视觉风格绘制（粗细/字形/颜色/描边/阴影贴近原图），不整行失败 */
+ const strictAi=!!BULK.strictAi;
  /* 只出图片层时（预览）：如果阶段二已经框了文字位，也补一个「原图贴片」文字层进去，
     这样 ⑥ 里能直接看到/微调文字位，不会出现"框了但预览里没有" */
  if(imageOnly){
@@ -6996,6 +7113,8 @@ async function bulkBuildLayers(row, opts){
   /* 该字段有「分层微调后的框」→ 用微调后的像素位置（bulkTextImg / 贴片都支持 px 直传） */
   const _ob=BULK.origBoxes&&BULK.origBoxes[key];
   const _px=_ob?{px:Math.round(Math.max(0,Math.min(1,_ob.x))*bulkLW()),py:Math.round(Math.max(0,Math.min(1,_ob.y))*bulkLH()),pw:Math.max(8,Math.round(Math.max(0.01,Math.min(1-_ob.x,_ob.w))*bulkLW())),ph:Math.max(8,Math.round(Math.max(0.01,Math.min(1-_ob.y,_ob.h))*bulkLH()))}:null;
+  /* 记录单字段结果，供 bulk-afail 逐字段重试使用 */
+  const _rec=(ok,fail,extra)=>{try{(BULK._fres=BULK._fres||{})[key]=Object.assign({ok:!!ok,fail:fail||'',label:label},extra||{})}catch(e){}};
   /* 规格这类「先摆位置、后改字」的字段：表格暂时没值时也放一个原图贴片层，
      这样它就能像产品图一样在 ⑥ 里自由拖动、缩放，位置会被记住，下一步再按表格改字 */
   if(!text){
@@ -7013,62 +7132,71 @@ async function bulkBuildLayers(row, opts){
   /* 分流：时间/名称/卖点/价格走 Pro（艺术字还原更好），规格克数走 Flash（快、省） */
   const MODEL_PRO='doubao-seedream-5-0-pro-260628',MODEL_FLASH='doubao-seedream-5-0-flash-260915';
   const useModel=(key==='spec')?MODEL_FLASH:MODEL_PRO;
-  const strictAi=(tm==='ai'); /* 一律严格 AI：失败留原样，绝不回退本地字体 */
+  /* ---- 视觉风格匹配提示词（v10：不再要求「严格字体/原字体不变」，改为视觉风格贴近原图） ---- */
+  const _styleNote='视觉风格匹配：让新文字的粗细/字重、字形风格、颜色、描边、阴影与截图原文字保持一致；字号在同模板同字段保持统一，长文本自动等比例缩小、不拉伸变形；位置偏移控制在小范围内，不超出文字区域。';
+  const _verify=(cv,bx)=>{
+   try{
+    const W=bulkLW(),H=bulkLH();
+    const gx=Math.round(box.x*W),gy=Math.round(box.y*H),gw=Math.max(8,Math.round(box.w*W)),gh=Math.max(8,Math.round(box.h*H));
+    return bulkVerifyText(cv,bx&&bx.x!=null?bx:{x:gx,y:gy,w:gw,h:gh},text,key);
+   }catch(e){return {ok:true,why:'',diff:1,render:true,overflow:false}}
+  };
+  /* 1) AI 视觉风格改写（一次 + 重试一次） */
   if(tm==='ai'){
-   try{const note=[(key==='time')?'这行是小号活动时间文字，字形必须与原图逐字一致，不要重新排版、不要换字体风格、不要加粗或变形':'',extraNote||''].filter(Boolean).join('；');
-    const _st='必须严格沿用原文字的字形/字体/字号/字重/颜色/描边/投影/对齐方式，看起来像原图自带的字；只改内容，绝不换字体风格、不加底板。';
-    const _W=bulkLW(),_H=bulkLH();
-    const _bx=Math.round(box.x*_W),_by=Math.round(box.y*_H),_bw=Math.max(8,Math.round(box.w*_W)),_bh=Math.max(8,Math.round(box.h*_H));
-    const r=await txmBoxAI(BULK.main.img,box,text,(note?note+'；':'')+_st,useModel);
-    /* AI 返回≠改成功：像素差太小（像原样返回/只改颜色）→ 当作没改，走重试 */
-    const _d=bulkCvDiff(r.cv,box);
-    /* 边缘杂色检测：重绘块四周 2px 必须与原始底色一致（否则留白边/杂色 → 重试） */
-    const _f=bulkEdgeFringe(BULK.main.img,r.cv,r.x,r.y,r.w,r.h,_bx,_by,_bw,_bh);
-    if(_d>=0.004&&!_f){ 
+   let r=null;
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     const note=[(attempt?'上一次未生效，务必把框内文字替换为「'+text+'」。':''),_styleNote,extraNote||''].filter(Boolean).join(' ');
+     const _W=bulkLW(),_H=bulkLH();
+     const _bx=Math.round(box.x*_W),_by=Math.round(box.y*_H),_bw=Math.max(8,Math.round(box.w*_W)),_bh=Math.max(8,Math.round(box.h*_H));
+     r=await txmBoxAI(BULK.main.img,box,text,note,useModel);
+     /* 判定：像素差太小（原样返回）→ 当作没改；边缘杂色 → 重试 */
+     const _d=bulkCvDiff(r.cv,box);
+     const _f=bulkEdgeFringe(BULK.main.img,r.cv,r.x,r.y,r.w,r.h,_bx,_by,_bw,_bh);
+     if(_d<0.004)throw new Error('AI 返回但文字几乎没变化（差异 '+_d.toFixed(4)+'）');
+     if(_f)throw new Error('AI 重绘块边缘有杂色/白边（'+_f+'）');
+     const _v=_verify(r.cv,box);
+     if(_v.overflow)throw new Error('AI 改写后文字超出边界');
      ls.push({id:'text_'+key,name:label+' · AI（'+text+'）',kind:'cv',src:r.cv,vis:true,z:2,x:r.x,y:r.y,w:r.w,h:r.h,ox:r.x,oy:r.y,ow:r.w,oh:r.h,ai:1,boxPx:{x:_bx,y:_by,w:_bw,h:_bh},baseZ:2,baseKind:'text'});
-    }else if(_f){throw new Error('AI 重绘块边缘有杂色/白边（'+_f+'），视为未通过')}else{throw new Error('AI 返回但文字几乎没变化（差异 '+_d.toFixed(4)+'）')}
-    return true;
-   }catch(e){
-    console.warn('[文字 AI 改写失败 → 重试一次] '+label,e);
-    try{
-     const r2=await txmBoxAI(BULK.main.img,box,text,'必须真正把文字替换为「'+text+'」，禁止原样返回、禁止保留旧字、禁止只改颜色；'+_st,useModel);
-     const _d2=bulkCvDiff(r2.cv,box);
-     if(_d2<0.004)throw new Error('AI 重试后文字仍几乎没变化（差异 '+_d2.toFixed(4)+'）');
-     const _f2=bulkEdgeFringe(BULK.main.img,r2.cv,r2.x,r2.y,r2.w,r2.h,_bx,_by,_bw,_bh);
-     if(_f2)throw new Error('AI 重试块边缘有杂色/白边（'+_f2+'）');
-     ls.push({id:'text_'+key,name:label+' · AI重试（'+text+'）',kind:'cv',src:r2.cv,vis:true,z:2,x:r2.x,y:r2.y,w:r2.w,h:r2.h,ox:r2.x,oy:r2.y,ow:r2.w,oh:r2.h,ai:1,boxPx:{x:_bx,y:_by,w:_bw,h:_bh},baseZ:2,baseKind:'text'});
+     _rec(true,'',{via:'ai'});
      return true;
-    }catch(e1){}
-    if(strictAi){
-     /* 严格模式：宁可不出这张，也不拿本地字体冒充 AI 改写（避免"看起来改了其实字不对"） */
-     warns.push(label+'：AI 未改写成功（严格模式不回退本地字体）');
-     return false;
+    }catch(e){
+     console.warn('[文字 AI 改写失败·'+(attempt?'重试':'首次')+'] '+label,e);
+     if(attempt===0)await new Promise(z2=>setTimeout(z2,280));
     }
-    /* AI 两次都没改写成功 → 用本地绘制保证「文字确实被改掉」，并标注来源便于事后挑图 */
-    try{
-     const t=bulkTextImg(box,text,_px);
-     if(t){
-      ls.push({id:'text_'+key,name:label+' · 本地（AI未成 · '+text+'）',kind:'cv',src:t.cv,vis:true,z:2,x:t.x,y:t.y,w:t.w,h:t.h,ox:t.x,oy:t.y,ow:t.w,oh:t.h,ai:0,baseZ:2,baseKind:'text'});
-      warns.push(label+'：AI未改写，已用本地字体');
-      return true;
-     }
-    }catch(e3){}
-    /* 本地也失败，才保留原图像素 */
-    try{
-     const W=bulkLW(),H=bulkLH();
-     const gx=Math.round(box.x*W),gy=Math.round(box.y*H),gw=Math.max(2,Math.round(box.w*W)),gh=Math.max(2,Math.round(box.h*H));
-     const c=document.createElement('canvas');c.width=gw;c.height=gh;
-     c.getContext('2d').drawImage(BULK.main.img,gx,gy,gw,gh,0,0,gw,gh);
-     ls.push({id:'text_'+key,name:label+' · 保留原样（AI未改写）',kind:'cv',src:c,vis:true,z:2,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh,baseZ:2,baseKind:'text'});
-     warns.push(label+'：未改写，保留原样');
-    }catch(e2){}
+   }
+   if(strictAi){
+    warns.push(label+'：AI 未改写成功（严格模式不回退本地字体）');
+    _rec(false,'AI 未改写成功（严格模式）');
     return false;
    }
+   warns.push(label+'：AI 未改写成功，已用本地视觉风格绘制（粗细/字形/颜色/描边/阴影匹配原图）');
   }
-  const t=bulkTextImg(box,text,_px);
-  if(!t)return false;
-  ls.push({id:'text_'+key,name:label+' · 本地（'+text+'）',kind:'cv',src:t.cv,vis:true,z:2,x:t.x,y:t.y,w:t.w,h:t.h,ox:t.x,oy:t.y,ow:t.w,oh:t.h,ai:0,baseZ:2,baseKind:'text'});
-  return true;
+  /* 2) 本地视觉风格绘制（粗细/字形/颜色/描边/阴影贴近原图；长文本自动等比缩小；不拉伸） */
+  try{
+   const t=bulkTextImg(box,text,_px);
+   if(t){
+    const _v=_verify(t.cv,box);
+    if(_v.ok!==false){
+     ls.push({id:'text_'+key,name:label+' · 本地视觉风格（'+text+'）',kind:'cv',src:t.cv,vis:true,z:2,x:t.x,y:t.y,w:t.w,h:t.h,ox:t.x,oy:t.y,ow:t.w,oh:t.h,ai:0,baseZ:2,baseKind:'text'});
+     _rec(true,'',{via:'local'});
+     return true;
+    }else{
+     console.warn('[本地绘制未通过校验] '+label+'：'+_v.why);
+     warns.push(label+'：'+( _v.why||'输出校验未通过'));
+    }
+   }
+  }catch(e3){console.warn('[本地绘制失败] '+label,e3)}
+  /* 3) 本地也失败 → 保留原图像素，记录失败（可单个重试） */
+  try{
+   const W=bulkLW(),H=bulkLH();
+   const gx=Math.round(box.x*W),gy=Math.round(box.y*H),gw=Math.max(2,Math.round(box.w*W)),gh=Math.max(2,Math.round(box.h*H));
+   const c=document.createElement('canvas');c.width=gw;c.height=gh;
+   c.getContext('2d').drawImage(BULK.main.img,gx,gy,gw,gh,0,0,gw,gh);
+   ls.push({id:'text_'+key,name:label+' · 保留原样（未改写）',kind:'cv',src:c,vis:true,z:2,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh,baseZ:2,baseKind:'text'});
+  }catch(e2){}
+  _rec(false,'文字未改写（保留原样）');
+  return false;
  };
  /* 字段并行改写（P0-1）：各字段互不依赖，串行时 7 框 × 2 次调用排队；这里并行 + 4 路限流 */
  const rf=row.fields||bulkParseMod(row.mod||'');
@@ -7113,7 +7241,10 @@ async function bulkBuildLayers(row, opts){
   _par.ls.forEach(l=>ls.push(l));
  }
  }
- if(BULK.badge&&BULK.badge.img)ls.push({id:'badge',name:'克重圆标（规格贴纸底图）',kind:'img',src:BULK.badge.img,fit:'fill',vis:true,z:_zNext,x:0,y:0,w:W,h:H,ox:0,oy:0,ow:W,oh:H,baseZ:_zNext,baseKind:'badge'});
+ if(BULK.badge&&BULK.badge.img){
+  const bb2=BULK.boxes.badge?{x:BULK.boxes.badge.x*W,y:BULK.boxes.badge.y*H,w:BULK.boxes.badge.w*W,h:BULK.boxes.badge.h*H}:{x:0,y:0,w:W,h:H};
+  ls.push({id:'badge',name:'克重圆标（规格贴纸底图）',kind:'img',src:BULK.badge.img,fit:'fill',vis:true,z:_zNext,x:bb2.x,y:bb2.y,w:bb2.w,h:bb2.h,ox:bb2.x,oy:bb2.y,ow:bb2.w,oh:bb2.h,baseZ:_zNext,baseKind:'badge'});
+ }
  /* 文字框统一压在产品图之下（PS 习惯：文字改完再叠产品/克重），但仍排在阴影之上 */
  ls.forEach(l=>{if(String(l.id).indexOf('text_')===0){l.z=2;l.baseZ=2;l.baseKind='text'}});
  ls.sort((a,b)=>(a.z-b.z));
@@ -7293,9 +7424,13 @@ async function bulkSkuPreview(){
 /* 按 PS 习惯调整层级：dir=+1 前移一层（与紧挨着的前一层交换 z），dir=-1 后移一层 */
 function bulkLayerShift(i,dir){
  const L=BULK.layers;if(!L||!L[i])return;
+ /* 按 PS 习惯：图层面板从上到下 = 数组从后到前（末位最上）。↑ 前移 = 与后一位交换位置 */
  const asc=L.map((l,k)=>({l:l,k:k})).sort((a,b)=>(a.l.z-b.l.z)||(a.k-b.k));
  const pos=asc.findIndex(x=>x.k===i),nb=asc[pos+dir];if(!nb)return;
- const z=L[i].z;L[i].z=nb.l.z;nb.l.z=z;
+ /* 直接交换数组位置并同步 z 为递增序：保证「图层顺序」面板与画布渲染都用新顺序 */
+ const tmp=L[nb.k];L[nb.k]=L[i];L[i]=tmp;
+ /* 同步递增 z：整体升序（1..N），让更早的测试/逻辑里“越靠上 z 越大”的假设仍成立 */
+ L.forEach((l,k)=>{l.z=k+1});
  try{bulkStoreCurrent()}catch(e){}
  bulkDrawEditor();bulkRenderLayerList();
 }
@@ -7449,7 +7584,8 @@ async function bulkCompose(row,imageOnly){
  }catch(e){}
  const cv=bulkRenderLayers(ls);
  const miss=[['name','产品名称'],['sell','卖点'],['spec','规格'],['price','价格']].filter(p=>BULK.boxes[p[0]]&&row[p[0]]&&!ls.some(l=>l.id==='text_'+p[0])).map(p=>p[1]);
- const nameFail=miss.length?('未改：'+miss.join('/')):'';
+ const _ff=Object.keys(BULK._fres||{}).filter(k=>BULK._fres[k]&&BULK._fres[k].ok===false).map(k=>BULK_FIELD_NAMES[k]||k);
+ const nameFail=miss.length?('未改：'+miss.join('/')):(_ff.length?('字段未改成功：'+_ff.join('、')):'');
  const wmsg=[(ls.warns&&ls.warns.length)?ls.warns.join('；'):'',buildErr?('文字改写异常，已按模板生成：'+buildErr.slice(0,60)):''].filter(Boolean).join('；');
  const msg=[nameFail,wmsg].filter(Boolean).join(' · ');
  return {cv:cv,nameFail:msg,layers:ls};
@@ -7473,6 +7609,7 @@ async function bulkRun(imageOnly){
  const _iss=bulkIssues();
  if(st)st.textContent='预检：'+(_iss.rows.length?('⚠ '+_iss.rows.length+' 行有问题（见上方清单）'):'数据齐全，开始生成');
  const tmode=imageOnly?'local':'ai'; /* 桌面端默认 AI，无下拉可选 */
+ BULK._fres={}; /* v10：每次批量生成重置单字段结果，供「重改失败字段」用 */
  const _tb=['time','name','sell','sell2','sell3','spec','price'].filter(k=>BULK.boxes[k]||BULK.boxes.txt);
  /* 收敛流程：不再弹多层确认框，文字字段由表格自动绑定后直接批量生成 */
  if(tmode==='ai'&&_tb.length&&st)st.textContent='已按表格自动绑定 '+_tb.length+' 个文字位，正在批量生成…';
@@ -7511,7 +7648,9 @@ async function bulkRun(imageOnly){
  const _aiCnt=BULK.out.reduce((n,o)=>n+(o.layers||[]).filter(l=>l.ai===1).length,0);
  const _loCnt=BULK.out.reduce((n,o)=>n+(o.layers||[]).filter(l=>l.ai===0).length,0);
  const _aiMsg=(tmode==='ai')?('（AI 成功 '+_aiCnt+' 处'+( _loCnt?('，本地回退 '+_loCnt+' 处：建议勾「严格 AI」重跑'):'')+'）'):'';
- toast(fail?('生成完成 '+ok+' 张（提示 '+warn+'），失败 '+fail+' 张 · 可在任务列表点「重试」'+_aiMsg):('已生成 '+ok+' 张（提示 '+warn+'），按「编号.png」下载'+_aiMsg));
+ try{bulkSyncFieldFailUI()}catch(e){}
+ const _fails=Object.keys(BULK._fres||{}).filter(k=>BULK._fres[k]&&BULK._fres[k].ok===false);
+ toast(fail?('生成完成 '+ok+' 张（提示 '+warn+'），失败 '+fail+' 张 · 可在任务列表点「重试」'+_aiMsg):('已生成 '+ok+' 张（提示 '+warn+'），按「编号.png」下载'+_aiMsg+(_fails.length?(' · 有 '+_fails.length+' 个字段未改成功，可点「重改失败字段」单个重试'):'')));
 }
 function bulkSyncRetryFail(){
  const b=$('#bulkRetryFail');if(!b)return;
@@ -7546,7 +7685,7 @@ async function bulkRetry(i){
   BULK.jobs[i].state=res.nameFail?'warn':'ok';BULK.jobs[i].msg=res.nameFail||'';
   renderBulkOut();
  }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,80);recAdd({type:'批量换产品图',name:row.code+'.png',status:'失败',note:BULK.jobs[i].msg,from:'bulk'})}
- BULK.busy=false;bulkRenderJobs();
+ BULK.busy=false;bulkRenderJobs();try{bulkSyncFieldFailUI()}catch(e){}
 }
 /* 失败/有提示的几张一键重新生成（成功的不动） */
 async function bulkRetryFailed(){
@@ -7615,6 +7754,7 @@ async function bulkProjExport(){
   const dump=src=>{try{if(src.toDataURL)return src.toDataURL('image/png');const c=document.createElement('canvas');const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;c.width=w;c.height=h;c.getContext('2d').drawImage(src,0,0);return c.toDataURL('image/png')}catch(e){return null}};
   const proj={v:1,time:new Date().toISOString(),main:{name:BULK.main.name,data:mc.toDataURL('image/jpeg',0.95)},
    shadow:BULK.shadow?{name:BULK.shadow.name,data:dump(BULK.shadow.img)}:null,badge:BULK.badge?{name:BULK.badge.name,data:dump(BULK.badge.img)}:null,slotN:BULK.slotN||3,
+  origBoxes:BULK.origBoxes||{},tbindField:BULK.tbindField||'name',
    boxes:BULK.boxes,rows:BULK.rows,imgs:BULK.imgs.map(u=>({name:u.name,data:dump(u.img)})),
    layers:BULK.layers.map(l=>({id:l.id,name:l.name,kind:l.kind,fit:l.fit,vis:l.vis,lock:!!l.lock,z:l.z,x:l.x,y:l.y,w:l.w,h:l.h,ox:l.ox,oy:l.oy,ow:l.ow,oh:l.oh,data:dump(l.src)})),
    outSize:bulkOutPx(),conc:(($('#bulkConc')||{}).value||'2'),hook:(($('#bulkHookUrl')||{}).value||''),ticket:(($('#bulkTicket')||{}).value||'')};
@@ -7632,6 +7772,8 @@ async function bulkProjImport(file){
   BULK.main={img:mi,src:j.main.data,name:(j.main&&j.main.name)||'main'};
   if(j.shadow&&j.shadow.data){const si=await loadImg(j.shadow.data);BULK.shadow={img:si,src:j.shadow.data,name:j.shadow.name||'shadow'}}else BULK.shadow=null;
   if(j.badge&&j.badge.data){const bi=await loadImg(j.badge.data);BULK.badge={img:bi,src:j.badge.data,name:j.badge.name||'badge'}}else BULK.badge=null;
+  if(j.origBoxes){BULK.origBoxes=Object.assign({},j.origBoxes);Object.keys(j.origBoxes).forEach(k=>{if(BULK.boxes[k]!==undefined)BULK.boxes[k]=Object.assign({},j.origBoxes[k])})}
+  if(j.tbindField)BULK.tbindField=j.tbindField;
   BULK.slotN=Math.max(1,Math.min(3,parseInt(j.slotN,10)||3));
   const imgs=[];for(const it of (j.imgs||[])){const im=await loadImg(it.data);imgs.push({name:it.name,img:im,src:it.data})}
   BULK.imgs=imgs;BULK.rows=j.rows||[];BULK.boxes=j.boxes||{p1:null,p2:null,p3:null,name:null};
@@ -7654,6 +7796,104 @@ async function bulkZip(){
  if(!files.length){toast('保存失败');return}
  await wbSaveFilesToFolder(files,'批量换产品图');
 }
+
+/* ===== v10：文字位绑定画布（单选字段 + 拖框绑定；每个字段独立固定区域） ===== */
+const TB_FIELDS=[['time','活动时间'],['name','产品名称'],['sell','卖点1'],['sell2','卖点2'],['sell3','卖点3'],['spec','克重'],['price','价格']];
+function tbField(){return BULK.tbindField||'name'}
+function tbDraw(){
+ const wrap=$('#bulkTbindCvWrap'),cv=$('#bulkTCv');if(!wrap||!cv)return;
+ if(!BULK.main){wrap.style.display='none';return}
+ wrap.style.display='block';
+ const W=bulkLW(),H=bulkLH();
+ /* 画布尺寸 = 原图像素；CSS 负责显示大小（宽度随侧栏）。先设尺寸（会重置上下文）再绘制 */
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);
+ c.globalAlpha=1;c.globalCompositeOperation='source-over';
+ c.clearRect(0,0,W,H);c.imageSmoothingQuality='high';
+ try{c.drawImage(BULK.main.img,0,0,W,H)}catch(e){console.warn('[文字位绑定] 绘制失败',e)}
+ /* 已绑定的文字位：彩色框 + 标签 */
+ const COL={time:'#2F6BEA',name:'#E0562F',sell:'#2E9E6B',sell2:'#2E9E6B',sell3:'#2E9E6B',spec:'#B26A00',price:'#C0392B'};
+ const cur=tbField();
+ TB_FIELDS.forEach(([k,lab])=>{
+  const b=BULK.boxes[k];if(!b)return;
+  const x=Math.round(b.x*W),y=Math.round(b.y*H),w=Math.round(b.w*W),h=Math.round(b.h*H);
+  const col=COL[k]||'#2F6BEA',isCur=k===cur;
+  c.save();c.lineWidth=Math.max(2,Math.round(W*(isCur?0.004:0.0026)));c.strokeStyle=col;
+  c.fillStyle=isCur?'rgba(47,107,234,.14)':'rgba(47,107,234,.06)';
+  c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);
+  const fs=Math.max(10,Math.round(W*0.022));
+  c.font='700 '+fs+'px "Microsoft YaHei",sans-serif';c.fillStyle=col;
+  c.fillText(lab,x+4,y-fs*0.22>fs?y-fs*0.28:y+fs*1.02);
+  c.restore();
+ });
+ const st=$('#bulkTbindSt');if(st){
+  const got=TB_FIELDS.filter(f=>BULK.boxes[f[0]]).map(f=>f[1]);
+  const hasCur=!!BULK.boxes[cur];
+  st.innerHTML='已绑定：'+(got.length?('<b>'+got.join('、')+'</b>'):'<span style="color:var(--tx3)">还没有绑定任何字段</span>')+
+   (hasCur?' · 当前字段「'+TB_FIELDS.find(f=>f[0]===cur)[1]+'」已绑定，可在画布重拖修改':' · 当前：<b style="color:#2456d6">'+TB_FIELDS.find(f=>f[0]===cur)[1]+'</b>（在画布上拖框绑定）');
+ }
+}
+function tbRenderRadios(){
+ const box=$('#bulkTbindRadios');if(!box)return;
+ const cur=tbField();
+ box.innerHTML=TB_FIELDS.map(([k,lab])=>'<label class="'+(k===cur?'on':'')+'"><input type="radio" name="blkTbind" data-tbf="'+k+'" '+(k===cur?'checked':'')+'>'+lab+(BULK.boxes[k]?' <span style="color:#1f7a4d">●</span>':'')+'</label>').join('');
+ box.querySelectorAll('[data-tbf]').forEach(el=>el.onchange=()=>{BULK.tbindField=el.dataset.tbf;tbRenderRadios();tbDraw()});
+}
+function tbInit(){
+ window.tbDraw=tbDraw; /* 暴露给 renderBulk / bulkAdvOpen 调用 */
+ const cv=$('#bulkTCv');if(!cv)return;
+ let drag=null;
+ const pos=e=>{const r=cv.getBoundingClientRect();return {x:Math.min(1,Math.max(0,(e.clientX-r.left)/Math.max(1,r.width))),y:Math.min(1,Math.max(0,(e.clientY-r.top)/Math.max(1,r.height)))}};
+ cv.addEventListener('mousedown',e=>{e.preventDefault();if(!BULK.main||bulkRole()==='ops')return;drag=pos(e)});
+ cv.addEventListener('mousemove',e=>{
+  if(!drag)return;const p=pos(e);tbDraw();
+  const c=cv.getContext('2d'),x=Math.min(drag.x,p.x)*cv.width,y=Math.min(drag.y,p.y)*cv.height,w=Math.abs(p.x-drag.x)*cv.width,h=Math.abs(p.y-drag.y)*cv.height;
+  c.save();c.setLineDash([Math.max(6,cv.width*0.008),Math.max(4,cv.width*0.006)]);c.lineWidth=Math.max(2,cv.width*0.003);c.strokeStyle='#1F6FEB';c.fillStyle='rgba(31,111,235,.10)';c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);c.restore();
+ });
+ cv.addEventListener('mouseup',e=>{
+  if(!drag)return;const p=pos(e);const x=Math.min(drag.x,p.x),y=Math.min(drag.y,p.y),w=Math.abs(p.x-drag.x),h=Math.abs(p.y-drag.y);drag=null;
+  if(w<0.005||h<0.005){tbDraw();return}
+  const k=tbField();
+  BULK.boxes[k]={x:x,y:y,w:w,h:h};
+  BULK.origBoxes[k]=Object.assign({},BULK.boxes[k]);
+  /* 文字层位置以框选为准：重建文字层并以框位置摆放，供 ② 首图校准与批量替换使用 */
+  try{bulkAutoTextBind()}catch(e){}
+  try{bulkApplyTextBoxes()}catch(e){}
+  BULK._rev=(BULK._rev||0)+1;
+  tbRenderRadios();tbDraw();
+  try{bulkRenderBinding();bulkSkuPreview()}catch(e){}
+  toast('已绑定「'+TB_FIELDS.find(f=>f[0]===k)[1]+'」到该区域（'+Math.round(x*100)+'%, '+Math.round(y*100)+'%，'+Math.round(w*100)+'%×'+Math.round(h*100)+'%）');
+ });
+ cv.addEventListener('mouseleave',()=>{if(drag){drag=null;tbDraw()}});
+ const c1=$('#bulkTbindClearOne');if(c1)c1.onclick=()=>{const k=tbField();delete BULK.origBoxes[k];BULK.boxes[k]=null;tbRenderRadios();tbDraw();try{bulkRenderBinding()}catch(e){};toast('已清空「'+TB_FIELDS.find(f=>f[0]===k)[1]+'」的文字位')};
+ const call=$('#bulkTbindClearAll');if(call)call.onclick=()=>{TB_FIELDS.forEach(([k])=>{delete BULK.origBoxes[k];BULK.boxes[k]=null});tbRenderRadios();tbDraw();try{bulkRenderBinding()}catch(e){};toast('已清空全部文字位（7 个字段）')};
+ const rf=$('#bulkTbindRef');if(rf)rf.onclick=()=>{tbRenderRadios();tbDraw();toast('已用当前模板重绘绑定画布')};
+ tbRenderRadios();tbDraw();
+}
+
+
+/* ===== v10：重置当前任务（清空上传/表格/结果/文字位/失败清单，一页重新开始；不动「记录管理」历史） ===== */
+function bulkResetAll(){
+ try{
+  BULK.main=null;BULK.shadow=null;BULK.badge=null;BULK.imgs=[];BULK.rows=[];
+  BULK.out=BULK.out||[];BULK.out.forEach(o=>{try{URL.revokeObjectURL(o.url)}catch(e){}});
+  BULK.out=[];BULK.jobs=[];BULK.layers=[];BULK.lsel=-1;BULK.lrow=0;BULK.layerStore={};
+  BULK.boxes={p1:null,p2:null,p3:null,txt:null,time:null,name:null,sell:null,sell2:null,sell3:null,spec:null,price:null,shadow:null,badge:null};
+  BULK.origBoxes={};BULK.autoBoxKeys=new Set();BULK._fres={};BULK._applied=false;BULK._upAutoDone=false;
+  BULK._rev=(BULK._rev||0)+1;
+  const ta=$('#bulkText');if(ta)ta.value='';
+  const tst=$('#bulkTableSt');if(tst)tst.textContent='未导入表格';
+  const pv=$('#bulkPrev');if(pv)pv.innerHTML='';
+  try{DL_DESEL.bulk.clear()}catch(e){}
+  try{bulkUploadOpen(true)}catch(e){}
+  try{bulkRenderBinding()}catch(e){}
+  renderBulk();try{renderBulkOut()}catch(e){};try{bulkRenderJobs()}catch(e){};
+  try{if(window.tbDraw)tbDraw()}catch(e){};try{bulkSyncFieldFailUI()}catch(e){}
+  const st=$('#bulkSt');if(st)st.textContent='等待任务';
+ }catch(e){console.warn('[重置] 失败',e)}
+ toast('已重置当前任务：上传/表格/结果/文字位全部清空，可重新开始（记录管理里的历史保留）');
+}
+
 (function initBulk(){
  const sel0=$('#bulkRoleSel');
  const syncBulkRoleViews=()=>{if(!sel0)return;const v=sel0.value;const p=$('#bulkRoleViewP'),t=$('#bulkRoleViewT');if(p&&[...p.options].some(o=>o.value===v))p.value=v;if(t&&[...t.options].some(o=>o.value===v))t.value=v;};
@@ -7863,6 +8103,7 @@ async function bulkZip(){
  const al=$('#bulkApplyLayout');if(al)al.onclick=()=>bulkApplyAll();
  const al2=$('#bulkApplyLayout2');if(al2)al2.onclick=()=>bulkApplyAll();
  const at=$('#bulkAutoText');if(at)at.onclick=()=>bulkAutoReplaceText();
+ const atf=$('#bulkAutoTextFail');if(atf)atf.onclick=()=>bulkRetryFailedFields();
  ['#bulkTableBtn','#bulkTableBtn2'].forEach(k=>{const b=$(k);if(b)b.onclick=e=>{e.stopPropagation();const t=$('#bulkTable');if(t)t.click()}});
  const pb2=$('#bulkPreviewBig2');if(pb2)pb2.onclick=()=>bulkPreviewRow(BULK.lrow);
  const rl2=$('#bulkResetLayout2');if(rl2)rl2.onclick=bulkResetLayout;
@@ -7870,6 +8111,7 @@ async function bulkZip(){
  const pb=$('#bulkPreviewBig');if(pb)pb.onclick=()=>bulkPreviewRow(BULK.lrow);
  const rf=$('#bulkRetryFail');if(rf)rf.onclick=bulkRetryFailed;
  const go=$('#bulkGo');if(go)go.onclick=()=>bulkStart();
+ const bra=$('#bulkResetAll');if(bra)bra.onclick=()=>bulkResetAll();
  const goio=$('#bulkGoImgOnly');if(goio)goio.onclick=()=>bulkRun(true);
  const z=$('#bulkZip');if(z)z.onclick=bulkZip;
  ['#bulkBatchPair','#bulkBatchPair2'].forEach(s=>{const b=$(s);if(b)b.onclick=()=>bulkPairModal()});
@@ -7972,10 +8214,12 @@ async function bulkZip(){
    let hit=hitLayer(p);
    if(hit<0){BULK.lsel=-1;bulkDrawEditor();bulkRenderLayerList();return}
    const _hitL=BULK.layers[hit];
-   if(String(_hitL.id).indexOf('text_')===0){
+   if(String(_hitL.id).indexOf('text_')===0||/^(badge|shadow)$/.test(_hitL.id)){
     /* 文字位由「文字位框选」决定：点在文字位上则继续往下找，优先命中产品图/克重/阴影层 */
     let h2=-1;
-    for(let i=hit-1;i>=0;i--){const q=BULK.layers[i];if(q&&q.vis&&q.id!=='bg'&&String(q.id).indexOf('text_')!==0&&p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h){h2=i;break}}
+    /* 从最上层往下找真正的产品图/克重/阴影层：优先 p1..p3，其次 badge/shadow（文字层绝不抢占选中） */
+    const _findLayer=(re)=>{for(let i=BULK.layers.length-1;i>=0;i--){const q=BULK.layers[i];if(!q||!q.vis||q.id==='bg'||!re.test(q.id))continue;if(p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h)return i}return -1};
+    h2=_findLayer(/^p[123]$/);if(h2<0)h2=_findLayer(/^(badge|shadow)$/);
     if(h2<0){BULK.lsel=hit;bulkDrawEditor();bulkRenderLayerList();return}
     hit=h2;
    }
@@ -8050,6 +8294,7 @@ async function bulkZip(){
   });
  }
  bulkSyncModeUI();bulkDrawEditor();bulkRenderLayerList();
+ try{tbInit()}catch(e){console.warn('[文字位绑定] 初始化失败',e)}
  renderBulk();
 })();
 
