@@ -2005,6 +2005,22 @@ aside.tasks,#tkTab{display:none!important}
             #pane-bulk #bulkPrev th,#pane-bulk #bulkPrev td{padding:4px 7px!important}
             #pane-bulk .bk-bindbar{margin-top:8px;border-radius:8px;background:#f2f6ff;border:1px solid #e3ebff;padding:6px 10px;font-size:10.8px;color:#5a6a94;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
             #pane-bulk .bk-bindbar b{color:#1f7a4d;font-weight:700}
+            /* R8 三个独立上传槽位：包装底版 / 克重 / 阴影（拖拽 + 粘贴） */
+            #pane-bulk .bk-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+            @media(max-width:1080px){#pane-bulk .bk-slots{grid-template-columns:1fr}}
+            #pane-bulk .bk-slot{border:1px dashed #d9e0f0;border-radius:10px;padding:8px 9px;background:#fbfcff;min-width:0;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s}
+            #pane-bulk .bk-slot.dragover,#pane-bulk .bk-slot.over{border-color:#2f6bea;background:#f0f5ff}
+            #pane-bulk .bk-slot.paste{border-color:#2f6bea;background:#f3f7ff}
+            #pane-bulk .bk-slot-hd{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#3d4759}
+            #pane-bulk .bk-slot-hd span{font-weight:400;font-size:10.5px;color:#9aa3b2}
+            #pane-bulk .bk-slot-hd .bk-slot-paste{margin-left:auto;font-size:10px;color:#9aa3b2;font-weight:400;white-space:nowrap}
+            #pane-bulk .bk-slot-hd .bk-slot-paste.on{color:#2456d6;font-weight:700}
+            #pane-bulk .bk-slot .thumbs{display:flex;flex-wrap:wrap;gap:6px}
+            #pane-bulk .bk-slot .thumbs .thumb{width:56px;border:1px solid #e6eaf3;border-radius:7px;padding:3px;background:#fff;text-align:center;position:relative}
+            #pane-bulk .bk-slot .thumbs .thumb img{width:100%;height:44px;object-fit:contain;border-radius:4px;display:block;background:#f7f8fc}
+            #pane-bulk .bk-slot .thumbs .thumb .nm{font-size:9.5px;color:#8a94a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+            #pane-bulk .bk-slot .thumbs .thumb .del{position:absolute;right:-4px;top:-5px;background:#fff;border:1px solid #e6eaf3;border-radius:50%;width:15px;height:15px;line-height:13px;font-size:11px;color:#8a94a6;cursor:pointer}
+            #pane-bulk .bk-slot .empty{margin:0}
             #pane-bulk .bk-tplrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
             #pane-bulk .bk-tplrow>div:first-child{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#3d4759}
             #pane-bulk .bk-tplrow .thumbs{display:flex;gap:6px}
@@ -2107,9 +2123,25 @@ aside.tasks,#tkTab{display:none!important}
                 </div>
                 <div class="bk-bindbar" id="bulkBindBar"></div>
               </div>
-              <div class="bk-tplrow">
-                <div><span>包装底版（模板）</span><div class="thumbs" id="bulkThumbs"></div><div class="empty" id="bulkEmpty">还没有上传底版</div></div>
-                <div class="drop" id="bulkDrop"><div class="big">上传包装底版（整框模板）</div><button class="bk-btn sm" id="bulkPick" type="button">选择底版</button><input type="file" id="bulkFile" accept="image/*" hidden></div>
+              <div class="bk-slots" id="bulkSlots">
+                <div class="bk-slot" id="bulkSlotMain" data-bkslot="main" title="上传/拖拽/粘贴包装底版（整框模板）">
+                  <div class="bk-slot-hd"><span>包装底版（模板）</span><span class="bk-slot-paste" id="bulkSlotPasteMain">未激活</span></div>
+                  <div class="thumbs" id="bulkThumbs"></div>
+                  <div class="bk-dropmini" id="bulkDrop"><button class="bk-btn sm" id="bulkPick" type="button">选择底版</button><span>拖到此格，或点此格后 Ctrl+V 粘贴</span><input type="file" id="bulkFile" accept="image/*" hidden></div>
+                  <div class="empty" id="bulkEmpty">还没有上传底版</div>
+                </div>
+                <div class="bk-slot" id="bulkSlotBadge" data-bkslot="badge" title="上传/拖拽/粘贴克重图（圆标/规格贴纸）">
+                  <div class="bk-slot-hd"><span>克重</span><span>单独上传</span><span class="bk-slot-paste" id="bulkSlotPasteBadge">未激活</span></div>
+                  <div class="thumbs" id="bulkBadgeThumbs"></div>
+                  <div class="bk-dropmini" id="bulkBadgeDrop"><button class="bk-btn sm" id="bulkBadgePick" type="button">选择克重图</button><span>拖到此格，或点此格后 Ctrl+V 粘贴</span><input type="file" id="bulkBadgeFile" accept="image/*" hidden></div>
+                  <div class="empty" id="bulkBadgeEmpty">还没有上传克重图</div>
+                </div>
+                <div class="bk-slot" id="bulkSlotShadow" data-bkslot="shadow" title="上传/拖拽/粘贴阴影图">
+                  <div class="bk-slot-hd"><span>阴影</span><span>单独上传</span><span class="bk-slot-paste" id="bulkSlotPasteShadow">未激活</span></div>
+                  <div class="thumbs" id="bulkShadowThumbs"></div>
+                  <div class="bk-dropmini" id="bulkShadowDrop"><button class="bk-btn sm" id="bulkShadowPick" type="button">选择阴影图</button><span>拖到此格，或点此格后 Ctrl+V 粘贴</span><input type="file" id="bulkShadowFile" accept="image/*" hidden></div>
+                  <div class="empty" id="bulkShadowEmpty">还没有上传阴影图</div>
+                </div>
               </div>
             </div>
             <!-- 兼容区：复杂参数/工程/中台/批量换图弹窗入口全部收起，主流程不再出现 -->
@@ -2126,10 +2158,6 @@ aside.tasks,#tkTab{display:none!important}
               <button class="btn sm" id="bulkLExport">导出当前定稿</button>
               <button class="btn sm" id="bulkPreviewBig">预览当前图</button>
               <button class="btn sm" id="bulkResetLayout">重置当前位置</button>
-              <div class="drop" id="bulkShadowDrop"><button class="btn sm" id="bulkShadowPick">选择阴影图</button><input type="file" id="bulkShadowFile" accept="image/*" hidden></div>
-              <div class="thumbs" id="bulkShadowThumbs"></div><div class="empty" id="bulkShadowEmpty"></div>
-              <div class="drop" id="bulkBadgeDrop"><button class="btn sm" id="bulkBadgePick">选择规格贴纸</button><input type="file" id="bulkBadgeFile" accept="image/*" hidden></div>
-              <div class="thumbs" id="bulkBadgeThumbs"></div><div class="empty" id="bulkBadgeEmpty"></div>
             </div>
           </section>
 
@@ -2161,6 +2189,7 @@ aside.tasks,#tkTab{display:none!important}
                 <button class="bk-btn ghost" id="bulkAutoText" type="button" title="按表格的标题/时间/克重/卖点1-3/价格自动改字并批量生成">按表格自动替换文字</button>
                 <button class="bk-btn pri" id="bulkDlSel" type="button">导出结果</button>
                 <div class="bk-sync" id="bulkSyncNote">✓ 已同步 0 张卡片</div>
+                <div class="bk-applynote" style="margin-top:2px">文字按框选位置改写：时间 / 产品名称 / 卖点 / 克重 / 价格，在下方「高级 · 文字位框选」里框一次，全部卡片沿用。</div>
               </div>
             </div>
             <div class="bk-applybar">
@@ -6287,6 +6316,44 @@ function bulkSlotThumbs(box, items, opt){
   t.ondrop=e=>{e.preventDefault();t.classList.remove('over');opt.onDrop(e.dataTransfer.files)};
  });
 }
+/* R8：三个独立上传槽位（包装底版 / 克重 / 阴影）。setter 支持 File / Blob（粘贴的截图），自动识别类型 */
+function bulkUploadSlot(kind,file){
+ if(!file)return;
+ const defs={main:{set:(o)=>{BULK.main=o;BULK._upAutoDone=false},label:'底版'},badge:{set:(o)=>{BULK.badge=o},label:'克重图'},shadow:{set:(o)=>{BULK.shadow=o},label:'阴影图'}};
+ const d=defs[kind];if(!d)return;
+ if(!/^image\//.test(file.type||'')&&!/\.(png|jpe?g|webp|bmp)$/i.test(file.name||'')){toast('请上传图片文件');return}
+ const r=new FileReader();
+ r.onload=()=>{
+  const im=new Image();
+  im.onload=()=>{
+   const name=file.name&&file.name!=='blob'?file.name:(kind==='main'?'底版-粘贴.png':kind+'-粘贴.png');
+   d.set({name:name,src:r.result,img:im});
+   try{bulkAutoTextBind()}catch(e){}
+   renderBulk();
+   try{if(kind==='main'&&BULK.main&&(BULK.imgs.length||BULK.rows.length))bulkUploadOpen(false)}catch(e){}
+   try{bulkLBuild()}catch(e){}
+   toast(d.label+'已就位：'+name);
+  };
+  im.onerror=()=>toast('图片读取失败');
+  im.src=r.result;
+ };
+ r.readAsDataURL(file);
+}
+/* 点击哪个槽位，Ctrl+V 粘贴就进哪个槽位 */
+function bulkSlotPasteActive(){
+ const box=$('#bulkSlots');if(!box)return;
+ if(!BULK.pasteSlot&&!(BULK.imgs||[]).length&&!(BULK.rows||[]).length)BULK.pasteSlot='main';
+ const cur=BULK.pasteSlot||'imgs';
+ const names={main:'底版',badge:'克重',shadow:'阴影',imgs:'产品图'};
+ box.querySelectorAll('[data-bkslot]').forEach(el=>{
+  const k=el.dataset.bkslot,on=cur===k;
+  el.classList.toggle('paste',on);
+  const t=el.querySelector('.bk-slot-paste');
+  if(t){t.textContent=on?('Ctrl+V 粘贴到这 · '+names[k]):'未激活';t.classList.toggle('on',on)}
+ });
+ const imgs=document.querySelector('.bk-files-imgs');
+ if(imgs)imgs.classList.toggle('paste',cur==='imgs');
+}
 /* ===== 上传区折叠：模板/表格/产品图就绪后自动收起，点 ① 上传素材 可展开增删 ===== */
 function bulkUpReady(){return !!(BULK.main&&(BULK.imgs.length||BULK.rows.length))}
 function bulkRenderUpSummary(){
@@ -6402,9 +6469,9 @@ async function bulkPreviewRow(i){
 /* 表格列名 → 引擎文字字段（标题/时间/克重/卖点1-3/价格），与 bulkAoa 的解析保持一致 */
 const BULK_TEXT_DEFS=[['name','标题'],['time','时间'],['spec','克重'],['sell','卖点1'],['sell2','卖点2'],['sell3','卖点3'],['price','价格']];
 /* 默认「文字占位」：表格有该列时自动给一个可拖动的文字位，设计师只需在首图校准里确认一次 */
-const BULK_TEXT_BOX={name:{x:0.24,y:0.115,w:0.52,h:0.085},time:{x:0.26,y:0.045,w:0.48,h:0.05},
- spec:{x:0.03,y:0.30,w:0.18,h:0.05},sell:{x:0.03,y:0.38,w:0.22,h:0.05},sell2:{x:0.03,y:0.45,w:0.22,h:0.05},
- sell3:{x:0.03,y:0.52,w:0.22,h:0.05},price:{x:0.03,y:0.74,w:0.22,h:0.10}};
+const BULK_TEXT_BOX={time:{x:0.26,y:0.045,w:0.48,h:0.05},name:{x:0.24,y:0.115,w:0.52,h:0.085},
+ sell:{x:0.03,y:0.38,w:0.22,h:0.05},sell2:{x:0.03,y:0.45,w:0.22,h:0.05},sell3:{x:0.03,y:0.52,w:0.22,h:0.05},
+ spec:{x:0.03,y:0.30,w:0.18,h:0.05},price:{x:0.03,y:0.74,w:0.22,h:0.10}};
 function bulkTextFieldVal(row,k){const f=row&&row.fields||{};return String((row&&row[k])||f[k]||'').trim()}
 function bulkBoundFields(){
  const out=[];
@@ -6519,6 +6586,7 @@ function renderBulk(){
    onDrop:fs=>{fs=[...(fs||[])];if(fs.length&&act.badge)act.badge(fs[0])}});
   const drop=$('#bulkBadgeDrop'),be=$('#bulkBadgeEmpty');if(drop)drop.style.display=BULK.badge?'none':'';if(be)be.style.display=BULK.badge?'none':'block';
  }
+ try{bulkSlotPasteActive()}catch(e){}
  /* 位数联动：超出所选位数的产品位选项禁用 */
  const slot=$('#bulkSlotN'),n=BULK.slotN||3;
  if(slot){if(slot.value!==String(n))slot.value=String(n);
@@ -6868,8 +6936,10 @@ async function bulkBuildLayers(row, opts){
  const warns=[];
  const W=bulkLW(),H=bulkLH();
  const ls=[{id:'bg',name:'背景（主图）',kind:'img',src:BULK.main.img,fit:'fill',vis:true,z:0,x:0,y:0,w:W,h:H,ox:0,oy:0,ow:W,oh:H}];
- if(BULK.shadow&&BULK.shadow.img)ls.push({id:'shadow',name:'阴影/底图（中间层）',kind:'img',src:BULK.shadow.img,fit:'fill',vis:true,z:0.5,x:0,y:0,w:W,h:H,ox:0,oy:0,ow:W,oh:H});
- if(BULK.badge&&BULK.badge.img)ls.push({id:'badge',name:'克重圆标（规格贴纸底图）',kind:'img',src:BULK.badge.img,fit:'fill',vis:true,z:0.6,x:0,y:0,w:W,h:H,ox:0,oy:0,ow:W,oh:H});
+ /* R8：参考 PS 叠放顺序 底版(0) < 阴影(1) < 文字框(2) < 产品图(3,4,5) < 克重圆标(最上) */
+ if(BULK.shadow&&BULK.shadow.img)ls.push({id:'shadow',name:'阴影/底图（中间层）',kind:'img',src:BULK.shadow.img,fit:'fill',vis:true,z:1,x:0,y:0,w:W,h:H,ox:0,oy:0,ow:W,oh:H});
+ let _zNext=3;
+ const BOX_ORDER=['time','name','sell','sell2','sell3','spec','price'];
  const placed=[];
  const prodMap=bulkResolveProducts(row);
  [['p1',1],['p2',2],['p3',3]].forEach(p=>{
@@ -6885,8 +6955,10 @@ async function bulkBuildLayers(row, opts){
   });
   if(dup)return;
   placed.push(g);
-  ls.push({id:p[0],name:'产品图 '+p[1]+'（'+f.name+'）',kind:'img',src:bulkCutWhite(f.img),fit:bulkFitMode(),vis:true,z:p[1],x:g.x,y:g.y,w:g.w,h:g.h,ox:g.x,oy:g.y,ow:g.w,oh:g.h});
+  ls.push({id:p[0],name:'产品图 '+p[1]+'（'+f.name+'）',kind:'img',src:bulkCutWhite(f.img),fit:bulkFitMode(),vis:true,z:_zNext,x:g.x,y:g.y,w:g.w,h:g.h,ox:g.x,oy:g.y,ow:g.w,oh:g.h,baseZ:_zNext,baseKind:'prod'});
+  _zNext++; /* 底版0 < 阴影1 < 文字框2 < 产品图从3开始 < 克重圆标最上 */
  });
+ _zNext=Math.max(_zNext,3);
  const tm='ai'; /* 后端默认 AI 原位改写，前端不再显示选择 */
  /* 只出图片层时（预览）：如果阶段二已经框了文字位，也补一个「原图贴片」文字层进去，
     这样 ⑥ 里能直接看到/微调文字位，不会出现"框了但预览里没有" */
@@ -6896,7 +6968,7 @@ async function bulkBuildLayers(row, opts){
    Object.keys(BULK.origBoxes||{}).forEach(k=>{const ob=BULK.origBoxes[k];if(!ob)return;
     const gx=Math.round(ob.x*_W),gy=Math.round(ob.y*_H),gw=Math.max(8,Math.round(ob.w*_W)),gh=Math.max(8,Math.round(ob.h*_H));
     const c=document.createElement('canvas');c.width=gw;c.height=gh;c.getContext('2d').drawImage(BULK.main.img,gx,gy,gw,gh,0,0,gw,gh);
-    ls.push({id:'text_'+k,name:'文字位 '+k+'（阶段二框 · 原图贴片）',kind:'cv',src:c,vis:true,z:9,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh});
+    ls.push({id:'text_'+k,name:'文字位 '+k+'（阶段二框 · 原图贴片）',kind:'cv',src:c,vis:true,z:2,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh,baseZ:2,baseKind:'text'});
    });
   }catch(e){}
  }
@@ -6932,7 +7004,7 @@ async function bulkBuildLayers(row, opts){
     const gx=_px?_px.px:Math.round(box.x*W),gy=_px?_px.py:Math.round(box.y*H),gw=_px?_px.pw:Math.max(2,Math.round(box.w*W)),gh=_px?_px.ph:Math.max(2,Math.round(box.h*H));
     const c=document.createElement('canvas');c.width=gw;c.height=gh;
     c.getContext('2d').drawImage(BULK.main.img,gx,gy,gw,gh,0,0,gw,gh);
-    ls.push({id:'text_'+key,name:label+' · 贴片（第一步：先摆位置；表格有值后自动改字）',kind:'cv',src:c,vis:true,z:z,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh});
+    ls.push({id:'text_'+key,name:label+' · 贴片（第一步：先摆位置；表格有值后自动改字）',kind:'cv',src:c,vis:true,z:2,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh,baseZ:2,baseKind:'text'});
     return true;
    }catch(e){return false}
   }
@@ -6953,7 +7025,7 @@ async function bulkBuildLayers(row, opts){
     /* 边缘杂色检测：重绘块四周 2px 必须与原始底色一致（否则留白边/杂色 → 重试） */
     const _f=bulkEdgeFringe(BULK.main.img,r.cv,r.x,r.y,r.w,r.h,_bx,_by,_bw,_bh);
     if(_d>=0.004&&!_f){ 
-     ls.push({id:'text_'+key,name:label+' · AI（'+text+'）',kind:'cv',src:r.cv,vis:true,z:z,x:r.x,y:r.y,w:r.w,h:r.h,ox:r.x,oy:r.y,ow:r.w,oh:r.h,ai:1,boxPx:{x:_bx,y:_by,w:_bw,h:_bh}});
+     ls.push({id:'text_'+key,name:label+' · AI（'+text+'）',kind:'cv',src:r.cv,vis:true,z:2,x:r.x,y:r.y,w:r.w,h:r.h,ox:r.x,oy:r.y,ow:r.w,oh:r.h,ai:1,boxPx:{x:_bx,y:_by,w:_bw,h:_bh},baseZ:2,baseKind:'text'});
     }else if(_f){throw new Error('AI 重绘块边缘有杂色/白边（'+_f+'），视为未通过')}else{throw new Error('AI 返回但文字几乎没变化（差异 '+_d.toFixed(4)+'）')}
     return true;
    }catch(e){
@@ -6964,7 +7036,7 @@ async function bulkBuildLayers(row, opts){
      if(_d2<0.004)throw new Error('AI 重试后文字仍几乎没变化（差异 '+_d2.toFixed(4)+'）');
      const _f2=bulkEdgeFringe(BULK.main.img,r2.cv,r2.x,r2.y,r2.w,r2.h,_bx,_by,_bw,_bh);
      if(_f2)throw new Error('AI 重试块边缘有杂色/白边（'+_f2+'）');
-     ls.push({id:'text_'+key,name:label+' · AI重试（'+text+'）',kind:'cv',src:r2.cv,vis:true,z:z,x:r2.x,y:r2.y,w:r2.w,h:r2.h,ox:r2.x,oy:r2.y,ow:r2.w,oh:r2.h,ai:1,boxPx:{x:_bx,y:_by,w:_bw,h:_bh}});
+     ls.push({id:'text_'+key,name:label+' · AI重试（'+text+'）',kind:'cv',src:r2.cv,vis:true,z:2,x:r2.x,y:r2.y,w:r2.w,h:r2.h,ox:r2.x,oy:r2.y,ow:r2.w,oh:r2.h,ai:1,boxPx:{x:_bx,y:_by,w:_bw,h:_bh},baseZ:2,baseKind:'text'});
      return true;
     }catch(e1){}
     if(strictAi){
@@ -6976,7 +7048,7 @@ async function bulkBuildLayers(row, opts){
     try{
      const t=bulkTextImg(box,text,_px);
      if(t){
-      ls.push({id:'text_'+key,name:label+' · 本地（AI未成 · '+text+'）',kind:'cv',src:t.cv,vis:true,z:z,x:t.x,y:t.y,w:t.w,h:t.h,ox:t.x,oy:t.y,ow:t.w,oh:t.h,ai:0});
+      ls.push({id:'text_'+key,name:label+' · 本地（AI未成 · '+text+'）',kind:'cv',src:t.cv,vis:true,z:2,x:t.x,y:t.y,w:t.w,h:t.h,ox:t.x,oy:t.y,ow:t.w,oh:t.h,ai:0,baseZ:2,baseKind:'text'});
       warns.push(label+'：AI未改写，已用本地字体');
       return true;
      }
@@ -6987,7 +7059,7 @@ async function bulkBuildLayers(row, opts){
      const gx=Math.round(box.x*W),gy=Math.round(box.y*H),gw=Math.max(2,Math.round(box.w*W)),gh=Math.max(2,Math.round(box.h*H));
      const c=document.createElement('canvas');c.width=gw;c.height=gh;
      c.getContext('2d').drawImage(BULK.main.img,gx,gy,gw,gh,0,0,gw,gh);
-     ls.push({id:'text_'+key,name:label+' · 保留原样（AI未改写）',kind:'cv',src:c,vis:true,z:z,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh});
+     ls.push({id:'text_'+key,name:label+' · 保留原样（AI未改写）',kind:'cv',src:c,vis:true,z:2,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh,baseZ:2,baseKind:'text'});
      warns.push(label+'：未改写，保留原样');
     }catch(e2){}
     return false;
@@ -6995,7 +7067,7 @@ async function bulkBuildLayers(row, opts){
   }
   const t=bulkTextImg(box,text,_px);
   if(!t)return false;
-  ls.push({id:'text_'+key,name:label+' · 本地（'+text+'）',kind:'cv',src:t.cv,vis:true,z:z,x:t.x,y:t.y,w:t.w,h:t.h,ox:t.x,oy:t.y,ow:t.w,oh:t.h,ai:0});
+  ls.push({id:'text_'+key,name:label+' · 本地（'+text+'）',kind:'cv',src:t.cv,vis:true,z:2,x:t.x,y:t.y,w:t.w,h:t.h,ox:t.x,oy:t.y,ow:t.w,oh:t.h,ai:0,baseZ:2,baseKind:'text'});
   return true;
  };
  /* 字段并行改写（P0-1）：各字段互不依赖，串行时 7 框 × 2 次调用排队；这里并行 + 4 路限流 */
@@ -7041,6 +7113,10 @@ async function bulkBuildLayers(row, opts){
   _par.ls.forEach(l=>ls.push(l));
  }
  }
+ if(BULK.badge&&BULK.badge.img)ls.push({id:'badge',name:'克重圆标（规格贴纸底图）',kind:'img',src:BULK.badge.img,fit:'fill',vis:true,z:_zNext,x:0,y:0,w:W,h:H,ox:0,oy:0,ow:W,oh:H,baseZ:_zNext,baseKind:'badge'});
+ /* 文字框统一压在产品图之下（PS 习惯：文字改完再叠产品/克重），但仍排在阴影之上 */
+ ls.forEach(l=>{if(String(l.id).indexOf('text_')===0){l.z=2;l.baseZ=2;l.baseKind='text'}});
+ ls.sort((a,b)=>(a.z-b.z));
  try{ls.warns=warns}catch(e){}
  return ls;
 }
@@ -7098,15 +7174,18 @@ function bulkDrawEditor(){
   c.restore();
  }
  const l=BULK.layers[BULK.lsel];
+ const _isTxt=l&&String(l.id).indexOf('text_')===0;
  if(l&&l.id!=='bg'){
-  c.save();c.strokeStyle='#1F6FEB';c.lineWidth=Math.max(2,Math.round(W*0.002));c.setLineDash([12,8]);c.strokeRect(l.x,l.y,l.w,l.h);c.restore();
-  /* 四角缩放手柄：仅模板编辑且已解锁时出现 */
-  if(bulkCanEdit()&&!l.lock){
-   bulkHandlePos(l,W).forEach(h=>{c.save();c.fillStyle='#fff';c.strokeStyle='#1F6FEB';c.lineWidth=Math.max(2,Math.round(W*0.002));c.fillRect(h.x-h.r,h.y-h.r,h.r*2,h.r*2);c.strokeRect(h.x-h.r,h.y-h.r,h.r*2,h.r*2);c.restore()});
+  if(!_isTxt){
+   c.save();c.strokeStyle='#1F6FEB';c.lineWidth=Math.max(2,Math.round(W*0.002));c.setLineDash([12,8]);c.strokeRect(l.x,l.y,l.w,l.h);c.restore();
+   /* 四角缩放手柄：仅模板编辑且已解锁时出现 */
+   if(bulkCanEdit()&&!l.lock){
+    bulkHandlePos(l,W).forEach(h=>{c.save();c.fillStyle='#fff';c.strokeStyle='#1F6FEB';c.lineWidth=Math.max(2,Math.round(W*0.002));c.fillRect(h.x-h.r,h.y-h.r,h.r*2,h.r*2);c.strokeRect(h.x-h.r,h.y-h.r,h.r*2,h.r*2);c.restore()});
+   }
   }
  }
  const inf=$('#bulkLInfo');
- if(inf){inf.textContent=l?('当前：'+l.name+' · x'+Math.round(l.x)+' y'+Math.round(l.y)+' · '+Math.round(l.w)+'×'+Math.round(l.h)+'（画布 '+W+'×'+H+'）'+(l.lock?' · 已锁定':'')):'未选中图层（点画布上的产品/文字即可选中）'}
+ if(inf){inf.textContent=l?('当前：'+l.name+' · x'+Math.round(l.x)+' y'+Math.round(l.y)+' · '+Math.round(l.w)+'×'+Math.round(l.h)+'（画布 '+W+'×'+H+'）'+(l.lock?' · 已锁定':'')+(_isTxt?' · 文字位由「文字位框选」决定（当前框选可拖动调整该文字块大小/位置）':'')):'未选中图层（点画布上的产品或右侧列表即可选中）'}
  bulkSyncModeUI();bulkRenderPropPanel();try{bulkSlotPickActive()}catch(e){}bulkStoreCurrent();
 }
 /* 右侧「选中项属性面板」：选中画布元素才出现，参数与画布双向同步 */
@@ -7257,7 +7336,7 @@ async function bulkLBuild(){
   if(Array.isArray(_prev)&&_prev.length){
    _prev.forEach(s=>{if(/^text_/.test(s.id))return;const t=BULK.layers.find(q=>q.id===s.id);if(t&&t.kind==='img'&&s.w>4&&s.h>4){t.x=s.x;t.y=s.y;t.w=s.w;t.h=s.h;if(s.z!=null)t.z=s.z;if(s.vis!=null)t.vis=s.vis!==false;if(s.fit)t.fit=s.fit}});
   }
-  BULK.lsel=BULK.layers.length>1?1:-1;
+  {const _pi=BULK.layers.findIndex(l=>/^p[123]$/.test(l.id));BULK.lsel=_pi>=0?_pi:(BULK.layers.length>1?1:-1)}
   /* 预览层里的文字层是「原图贴片」占位，不是最终效果 → 不写进 layerStore，避免旧 state 盖住批量结果 */
   BULK.layerStore[row.code]=BULK.layers.filter(l=>String(l.id).indexOf('text_')!==0).map(l=>({id:l.id,kind:l.kind,src:l.src,fit:l.fit,vis:l.vis,lock:!!l.lock,z:l.z,x:l.x,y:l.y,w:l.w,h:l.h,ox:l.ox,oy:l.oy,ow:l.ow,oh:l.oh}));
   /* 重新出层后，把「阶段二框好的文字位」当场套到文字层上，避免旧 layerStore 里的文字层几何把新位置盖回去 */
@@ -7269,7 +7348,7 @@ async function bulkLBuild(){
     if(BULK.layers.some(l=>l.id==='text_'+k))return;
     const gx=Math.round(ob.x*_W),gy=Math.round(ob.y*_H),gw=Math.max(8,Math.round(ob.w*_W)),gh=Math.max(8,Math.round(ob.h*_H));
     const c=document.createElement('canvas');c.width=gw;c.height=gh;c.getContext('2d').drawImage(BULK.main.img,gx,gy,gw,gh,0,0,gw,gh);
-    BULK.layers.push({id:'text_'+k,name:'文字位 '+k+'（阶段二框 · 原图贴片）',kind:'cv',src:c,vis:true,z:9,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh});
+    BULK.layers.push({id:'text_'+k,name:'文字位 '+k+'（阶段二框 · 原图贴片）',kind:'cv',src:c,vis:true,z:2,x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh,baseZ:2,baseKind:'text'});
    });
    BULK.layers.sort((a,b)=>a.z-b.z);
   }catch(e){}
@@ -7637,7 +7716,7 @@ async function bulkZip(){
  bindBoxCv($('#bulkCv'));bindBoxCv($('#bulkCvT'));
  window.addEventListener('keydown',e=>{if(e.key==='Escape'){drawBulkCv();e.preventDefault()}});
  const f=$('#bulkFile'),drop=$('#bulkDrop'),pick=$('#bulkPick');
- const setMain=file=>{if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{BULK.main={name:file.name,src:r.result,img:im};BULK._upAutoDone=false;renderBulk();try{bulkUploadOpen(false)}catch(e){}toast('底版已就位：'+file.name+'（'+im.naturalWidth+'×'+im.naturalHeight+'）· 要点①「上传素材」展开增删产品图/产品表')};im.onerror=()=>toast('图片读取失败');im.src=r.result};r.readAsDataURL(file)};
+ const setMain=file=>{if(!file)return;bulkUploadSlot('main',file)};
  if(f)f.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)setMain(fs[0])};
  if(pick)pick.onclick=e=>{e.stopPropagation();$('#bulkFile').click()};
  if(drop){
@@ -7647,7 +7726,7 @@ async function bulkZip(){
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const fs=[...(e.dataTransfer.files||[])];if(fs.length)setMain(fs[0])};
  }
  const sfile=$('#bulkShadowFile'),sdrop=$('#bulkShadowDrop'),spick=$('#bulkShadowPick');
- const setShadow=file=>{if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{BULK.shadow={name:file.name,src:r.result,img:im};renderBulk();toast('阴影/底图已就位：'+file.name)};im.onerror=()=>toast('图片读取失败');im.src=r.result};r.readAsDataURL(file)};
+ const setShadow=file=>{if(!file)return;bulkUploadSlot('shadow',file)};
  if(sfile)sfile.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)setShadow(fs[0])};
  if(spick)spick.onclick=e=>{e.stopPropagation();$('#bulkShadowFile').click()};
  if(sdrop){
@@ -7656,8 +7735,20 @@ async function bulkZip(){
   sdrop.ondragleave=()=>sdrop.classList.remove('over');
   sdrop.ondrop=e=>{e.preventDefault();sdrop.classList.remove('over');const fs=[...(e.dataTransfer.files||[])];if(fs.length)setShadow(fs[0])};
  }
+ /* R8：三个槽位点击激活粘贴目标；拖拽高亮 + 落盘 */
+ document.querySelectorAll('#bulkSlots [data-bkslot]').forEach(el=>{
+  const kind=el.dataset.bkslot;
+  el.addEventListener('click',()=>{BULK.pasteSlot=kind;try{bulkSlotPasteActive()}catch(e){}});
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('dragover')});
+  el.addEventListener('dragleave',()=>el.classList.remove('dragover'));
+  el.addEventListener('drop',e=>{
+   e.preventDefault();e.stopPropagation();el.classList.remove('dragover');
+   const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(!fs.length)return;
+   bulkUploadSlot(kind,fs[0]);
+  });
+ });
  const bfile=$('#bulkBadgeFile'),bdrop=$('#bulkBadgeDrop'),bpick=$('#bulkBadgePick');
- const setBadge=file=>{if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{BULK.badge={name:file.name,src:r.result,img:im};renderBulk();toast('克重圆标已就位：'+file.name)};im.onerror=()=>toast('图片读取失败');im.src=r.result};r.readAsDataURL(file)};
+ const setBadge=file=>{if(!file)return;bulkUploadSlot('badge',file)};
  if(bfile)bfile.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)setBadge(fs[0])};
  if(bpick)bpick.onclick=e=>{e.stopPropagation();$('#bulkBadgeFile').click()};
  if(bdrop){
@@ -7713,6 +7804,9 @@ async function bulkZip(){
  if(ifile)ifile.onchange=e=>{const fs=[...e.target.files];e.target.value='';addImgs(fs)};
  if(ipick)ipick.onclick=e=>{e.stopPropagation();$('#bulkImgFile').click()};
  if(idrop){idrop.onclick=e=>{if(e.target===idrop)$('#bulkImgFile').click()};idrop.ondragover=e=>{e.preventDefault();idrop.classList.add('over')};idrop.ondragleave=()=>idrop.classList.remove('over');idrop.ondrop=e=>{e.preventDefault();idrop.classList.remove('over');addImgs(e.dataTransfer.files)}}
+ const imgsZone=document.querySelector('.bk-files-imgs'),tblZone=$('#bulkTableDrop');
+ if(imgsZone)imgsZone.addEventListener('click',()=>{BULK.pasteSlot='imgs';try{bulkSlotPasteActive()}catch(e){}});
+ if(tblZone)tblZone.addEventListener('click',()=>{BULK.pasteSlot='table';try{bulkSlotPasteActive()}catch(e){}});
  const tf=$('#bulkTable');
  if(tf)tf.onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)bulkReadTableFile(file)};
  const pp=$('#bulkParse');if(pp)pp.onclick=()=>bulkTextParse();
@@ -7739,14 +7833,23 @@ async function bulkZip(){
   const tag=((e.target&&e.target.tagName)||'').toLowerCase();
   if(tag==='input'||tag==='textarea'||tag==='select')return;
   const txt=cd.getData('text/plain')||'';
-  if(txt&&(/\t/.test(txt)||txt.split('\n').length>1||/[,，]/.test(txt))){
+  const _ps=BULK.pasteSlot||'';
+  /* 多行/Tab/逗号文本始终按「产品表」解析（不因槽位激活而误当图片）；单行文本只有点「产品表」时才解析 */
+  if(txt&&(/\t/.test(txt)||txt.split('\n').length>1||(_ps==='table'&&/[,，]/.test(txt)))){
    e.preventDefault();if(ta0)ta0.value=txt.trim();
    const n=bulkTextParse();
    if(n)toast('已粘贴并解析产品表：'+n+' 行');
    return;
   }
   const fs=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));
-  if(fs.length){e.preventDefault();addImgs(fs);toast('已粘贴 '+fs.length+' 张图片到产品图')}
+  if(fs.length){
+   e.preventDefault();
+   const slot=BULK.pasteSlot||((BULK.imgs||[]).length||!(BULK.rows||[]).length?'imgs':'badge');
+   if(slot==='main'){bulkUploadSlot('main',fs[0]);toast('已粘贴到「包装底版」')}
+   else if(slot==='badge'){bulkUploadSlot('badge',fs[0]);toast('已粘贴到「克重」')}
+   else if(slot==='shadow'){bulkUploadSlot('shadow',fs[0]);toast('已粘贴到「阴影」')}
+   else{addImgs(fs);toast('已粘贴 '+fs.length+' 张图片到产品图')}
+  }
  });
  const sm=$('#bulkSample');if(sm)sm.onclick=()=>{const csv='\ufeff编号,产品名称,产品图1,产品图2,产品图3\n01,川珍红花椒 500g,01-1.jpg,01-2.jpg,\n02,川珍青花椒 250g,02-1.jpg,02-2.jpg,02-3.jpg\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='批量换产品图_样例.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 
@@ -7861,13 +7964,21 @@ async function bulkZip(){
    /* 编辑模式且解锁：优先命中四角缩放手柄 */
    if(bulkCanEdit()&&BULK.lsel>=0){
     const cur=BULK.layers[BULK.lsel];
-    if(cur&&cur.id!=='bg'&&!cur.lock){
+    if(cur&&cur.id!=='bg'&&!cur.lock&&String(cur.id).indexOf('text_')!==0){
      const hs=bulkHandlePos(cur,W).find(h=>Math.abs(p.x-h.x)<=h.r+3&&Math.abs(p.y-h.y)<=h.r+3);
      if(hs){const _pr=$('#bulkPropRatio');bulkPushHist();drag={i:BULK.lsel,mode:'resize',k:hs.k,ratio:e.shiftKey||!!(_pr&&_pr.checked),ow:cur.w,oh:cur.h,cx:cur.x+cur.w/2,cy:cur.y+cur.h/2};e.preventDefault();return}
     }
    }
    let hit=hitLayer(p);
    if(hit<0){BULK.lsel=-1;bulkDrawEditor();bulkRenderLayerList();return}
+   const _hitL=BULK.layers[hit];
+   if(String(_hitL.id).indexOf('text_')===0){
+    /* 文字位由「文字位框选」决定：点在文字位上则继续往下找，优先命中产品图/克重/阴影层 */
+    let h2=-1;
+    for(let i=hit-1;i>=0;i--){const q=BULK.layers[i];if(q&&q.vis&&q.id!=='bg'&&String(q.id).indexOf('text_')!==0&&p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h){h2=i;break}}
+    if(h2<0){BULK.lsel=hit;bulkDrawEditor();bulkRenderLayerList();return}
+    hit=h2;
+   }
    BULK.lsel=hit;const l=BULK.layers[hit];
    /* 预览模式锁定布局：只选中查看，hover 提示批量替换产品图，不进入拖动 */
    if(!bulkCanEdit()||l.lock){bulkDrawEditor();bulkRenderLayerList();
