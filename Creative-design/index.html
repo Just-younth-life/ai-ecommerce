@@ -2234,7 +2234,7 @@ aside.tasks,#tkTab{display:none!important}
                 <button class="bk-btn soft" id="bulkApplyLayout2" type="button" title="把首图的产品位置套用到全部行">全部应用首图位置</button>
                 <button class="bk-btn ghost" id="bulkAutoText" type="button" title="按表格的标题/时间/克重/卖点1-3/价格自动改字并批量生成">按表格自动替换文字</button>
                 <button class="bk-btn ghost" id="bulkAutoTextFail" type="button" style="display:none" title="只重试上次没改成功的字段">重改失败字段</button>
-                <button class="bk-btn pri" id="bulkDlSel" type="button">导出结果</button>
+                <button class="bk-btn pri" id="bulkDlSel" type="button" title="导出时可按框选位置用 AI 视觉保真重绘文字，失败自动回退前端直接替换结果；下载默认全选">导出结果</button>
                 <div class="bk-sync" id="bulkSyncNote">✓ 已同步 0 张卡片</div>
                 <div class="bk-applynote" style="margin-top:2px">文字按框选位置改写：时间 / 产品名称 / 卖点 / 克重 / 价格，在下方「高级 · 文字位框选」里框一次，全部卡片沿用。</div>
               </div>
@@ -6527,25 +6527,23 @@ function bulkVerifyText(cv,box,text,key){
  const out={ok:true,why:'',diff:1,render:true,overflow:false};
  try{
   if(!cv||!cv.width||!cv.height){out.ok=false;out.render=false;out.why='文字层渲染失败';return out}
-  const c=cv.getContext('2d');const w=cv.width,h=cv.height;const d=c.getImageData(0,0,w,h).data;
-  /* 正常渲染：alpha 有内容；若几乎全透明=没渲染出来 */
-  let alpha=0,changed=0;
-  const ref=Math.abs(w*h)<60000?null:null;
-  for(let i=0;i<d.length;i+=4){if(d[i+3]>10)alpha++;if(d[i+3]>10)changed++}
+  const ctx=cv.getContext('2d');const w=cv.width,h=cv.height;const d=ctx.getImageData(0,0,w,h).data;
+  /* 1) 正常渲染：有不透明像素（文字层整块不透明，用字母覆盖率判断「有没有字」） */
+  let alpha=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>10)alpha++;
   out.render=alpha>10;
   if(!out.render){out.ok=false;out.why='文字层为空白（渲染失败）';return out}
-  /* 不溢出边界：有内容像素被限制在 1px 内（贴边=异常，说明字被裁切） */
+  /* 2) 不溢出边界：有字像素不能被裁切到画布边缘（文字层整块不透明，不能按 alpha 贴边判断） */
   let edgeHit=0,edgePix=0;
-  const chk=(x,y)=>{const i=(y*w+x)*4;if(d[i+3]>60){edgeHit++;}};
-  for(let x=0;x<w;x++){chk(x,0);chk(x,h-1);edgePix+=2}
-  for(let y=0;y<h;y++){chk(0,y);chk(w-1,y);edgePix+=2}
-  if(edgePix&&edgeHit/edgePix>0.55){out.overflow=true}
-  if(out.overflow){out.ok=false;out.why='文字溢出边界（贴边 '+Math.round(edgeHit/edgePix*100)+'%）';return out}
-  /* 内容准确：与原始底图有可见差异（不是原样返回） */
+  const isInk=(x,y)=>{const i=(y*w+x)*4;return d[i+3]>10&&((d[i]+d[i+1]+d[i+2])/3<205)};
+  for(let x=0;x<w;x++){if(isInk(x,0))edgeHit++;if(isInk(x,h-1))edgeHit++;edgePix+=2}
+  for(let y=0;y<h;y++){if(isInk(0,y))edgeHit++;if(isInk(w-1,y))edgeHit++;edgePix+=2}
+  if(edgePix&&edgeHit/edgePix>0.55){out.overflow=true;out.ok=false;out.why='文字溢出边界（贴边 '+Math.round(edgeHit/edgePix*100)+'%）';return out}
+  /* 3) 内容准确：与原始底图有可见差异（不是原样返回） */
   if(typeof bulkCvDiff==='function'&&box){const dd=bulkCvDiff(cv,box);out.diff=dd;if(dd<0.004){out.ok=false;out.why='文字内容未变化（可能仍是原字）';return out}}
   out.ok=true;return out;
  }catch(e){return {ok:true,why:'',diff:1,render:true,overflow:false}}
 }
+
 /* 单字段状态（bulkCompose 结束后记录；供「重改失败字段」按钮使用） */
 function bulkSyncFieldFailUI(){
  const b=$('#bulkAutoTextFail');if(!b)return;
@@ -6569,6 +6567,16 @@ async function bulkRetryFailedFields(){
  toast(left.length?('仍有 '+left.length+' 个字段未成功：'+(left.map(k=>BULK_FIELD_NAMES[k]||k).join('、'))):'失败字段已全部重改成功');
 }
 function bulkTextFieldVal(row,k){const f=row&&row.fields||{};return String((row&&row[k])||f[k]||'').trim()}
+/* v11：表格里有值 且 已框选（文字位绑定）的字段 = 可自动替换文字的字段 */
+function bulkFramedFields(){
+ const bound=bulkBoundFields();
+ return BULK_FIELD_ORDER.filter(k=>!!BULK.origBoxes&&BULK.origBoxes[k]||!!(BULK.boxes&&BULK.boxes[k])).filter(k=>bound.indexOf(k)>=0);
+}
+/* 还未框选的字段（表格有值但用户没在画布上框） */
+function bulkUnframedFields(){
+ const bound=bulkBoundFields();
+ return bound.filter(k=>!(BULK.origBoxes&&BULK.origBoxes[k])&&!(BULK.boxes&&BULK.boxes[k]));
+}
 function bulkBoundFields(){
  const out=[];
  BULK_TEXT_DEFS.forEach(d=>{if((BULK.rows||[]).some(r=>bulkTextFieldVal(r,d[0])))out.push(d[0])});
@@ -6577,18 +6585,13 @@ function bulkBoundFields(){
 /* 文字按表格自动绑定：有值的列 → 自动占位框 + origBoxes（可直接进 AI 原位改字），
    用户自己在高级区框过的位不动；列消失时把自动建的那部分清掉，避免残留叠字。 */
 function bulkAutoTextBind(){
+ /* v11：文字位必须由用户在「文字位绑定」里框选（write boxes/origBoxes）；
+    这里不再自动给占位框，避免「没框也能改字」以及框选后位置被覆盖。
+    列消失时只清掉历史上自动建的那部分。 */
  if(!BULK.main)return;
  BULK.origBoxes=BULK.origBoxes||{};
  BULK.autoBoxKeys=BULK.autoBoxKeys||new Set();
  const bound=bulkBoundFields();
- bound.forEach(k=>{
-  if(!BULK.boxes[k]){
-   const d=BULK_TEXT_BOX[k]||BULK_TEXT_BOX.name;
-   BULK.boxes[k]={x:d.x,y:d.y,w:d.w,h:d.h};
-   BULK.autoBoxKeys.add(k);
-  }
-  if(!BULK.origBoxes[k])BULK.origBoxes[k]=Object.assign({},BULK.boxes[k]);
- });
  BULK.autoBoxKeys.forEach(k=>{
   if(bound.indexOf(k)>=0)return;
   delete BULK.boxes[k];delete BULK.origBoxes[k];BULK.autoBoxKeys.delete(k);
@@ -6625,17 +6628,58 @@ function bulkRenderBinding(){
  if(bb)bb.innerHTML='图片编号 → 产品图 &nbsp;·&nbsp; 标题、时间、克重 → 文字占位 &nbsp;·&nbsp; 卖点 1-3、价格 → 替换区 &nbsp;·&nbsp; '+
   (rows&&imgs?('<b>✓ 自动对应完成（已绑定 '+bound.length+' 个文字字段）</b>'):'等待上传产品图与产品表');
  set('#bulkSyncNote','✓ 已同步 '+(BULK._applied?rows:0)+' 张卡片');
+ try{bulkTextReadyUI()}catch(e){}
  const an=$('#bulkApplyNote');
  if(an)an.innerHTML=(BULK._applied?('<b>✓ 已应用到 '+rows+' 张卡片</b> · '):'')+'后续卡片将沿用首图产品位置、缩放比例、文字占位和版式';
  bulkSetStep();
 }
+
+/* v11：文字改字前置状态提示（先框选再改字）——① 绑定条 / ② 按钮都给出清晰指引 */
+function bulkTextReadyUI(){
+ const rows=(BULK.rows||[]).length;
+ const bound=bulkBoundFields();
+ const framed=bulkFramedFields();
+ const unframed=bulkUnframedFields();
+ const bb=$('#bulkBindBar');
+ if(bb&&rows){
+  if(!bound.length){
+   bb.innerHTML='<b>产品图按编号配对</b> &nbsp;·&nbsp; 表格里没有文字列（标题/时间/克重/卖点/价格）：本次只换产品图';
+  }else if(!framed.length){
+   bb.innerHTML='<b style="color:#b26a00">⚠ 表格有 '+bound.length+' 个文字字段，但还没框选文字位</b> &nbsp;·&nbsp; 请到 ②「首图校准」下方「文字位绑定」选字段 → 在画布拖框，再改字（避免乱改到错的位置）';
+  }else{
+   const un=unframed.length?(' &nbsp;·&nbsp; <span style="color:#b26a00">未框选（不会改）：'+unframed.map(k=>(BULK_FIELD_NAMES[k]||k)).join('、')+'</span>'):'';
+   bb.innerHTML='<b>✓ 已框选 '+framed.length+' 个文字位</b>：'+framed.map(k=>(BULK_FIELD_NAMES[k]||k)).join('、')+un;
+  }
+ }
+ const at=$('#bulkAutoText');
+ if(at){
+  const noFrame=rows&&bound.length&&!framed.length;
+  at.disabled=!!noFrame||bulkRole()==='ops';
+  at.title=noFrame?'请先在「文字位绑定」里框选文字位再改字':'前端直接替换文字（不调模型）；导出时可再 AI 视觉保真';
+ }
+}
+
 /* 入口：粘贴产品图 + 上传表格 → 开始批量生成（自动绑定文字 → 自动出层 → 批量生成） */
+/* v11：文字改字前必须先框选 —— 表格里有文字字段、但还没在「文字位绑定」框过任何字段时拦截 */
+function bulkTextReadyCheck(){
+ if(!BULK.rows.length)return {ok:true,unframed:[]};
+ const bound=bulkBoundFields();
+ const framed=bulkFramedFields();
+ if(bound.length&&!framed.length){
+  const names=bound.map(k=>(BULK_FIELD_NAMES[k]||k)).join('、');
+  return {ok:false,unframed:bound,msg:'请先在「文字位绑定」里框选文字位（'+names+'）后再改字：点单选框选字段 → 在模板图上拖框 → 全部卡片沿用'};
+ }
+ return {ok:true,unframed:bulkUnframedFields()};
+}
 async function bulkStart(){
  if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再生成');return}
  /* v10：产品图 / 底版 / 阴影 / 克重 四件都上传了才允许进入首图校准与批量生成 */
  const _miss=bulkMissingForGo();
  if(!BULK.imgs.length){toast('请先在①上传产品图（编号-1 / 编号-2 …）');return}
  if(_miss.length){toast('还不能开始批量生成：请先在①上传 '+_miss.join('、')+'（缺一不可）');try{bulkUploadOpen(true)}catch(e){}return}
+ /* v11：先框选再改字 */
+ const _tr=bulkTextReadyCheck();
+ if(!_tr.ok){toast(_tr.msg);try{const tb=document.getElementById('bulkTbindRadios');if(tb&&tb.scrollIntoView)tb.scrollIntoView({block:'center'})}catch(e){}return}
  bulkEnsureBoxes();try{bulkAutoTextBind()}catch(e){}
  try{await bulkLBuild()}catch(e){}
  bulkSetStep(3);
@@ -6646,6 +6690,9 @@ async function bulkAutoReplaceText(){
  if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再生成');return}
  const _m=bulkMissingForGo();if(_m.length){toast('还不能自动替换文字：请先在①上传 '+_m.join('、'));return}
  if(!BULK.rows.length){toast('请先导入产品表');return}
+ /* v11：先框选再改字 */
+ const _tr=bulkTextReadyCheck();
+ if(!_tr.ok){toast(_tr.msg);try{const tb=document.getElementById('bulkTbindRadios');if(tb&&tb.scrollIntoView)tb.scrollIntoView({block:'center'})}catch(e){}return}
  BULK._fres={};
  try{bulkAutoTextBind()}catch(e){}
  try{await bulkLBuild()}catch(e){}
@@ -6754,10 +6801,11 @@ function bulkMissingForGo(){
 function bulkSyncGo(){
  const b=$('#bulkGo');if(!b)return;
  const miss=bulkMissingForGo();
- const ok=!miss.length;
+ const tr=bulkTextReadyCheck();
+ const ok=!miss.length&&tr.ok;
  b.disabled=!(ok&&!BULK.busy);
- b.title=ok?(BULK.rows.length?'':'未导入产品表：将按只换产品图处理'):('还不能开始：请先在①上传 '+miss.join('、')+'（四件齐了才可跳转）');
- b.textContent=(miss.length&&!BULK.busy)?'开始批量生成':'开始批量生成';
+ b.title=!miss.length&&!tr.ok?tr.msg:(ok?(BULK.rows.length?'':'未导入产品表：将按只换产品图处理'):('还不能开始：请先在①上传 '+miss.join('、')+'（四件齐了才可跳转）'));
+ b.textContent='开始批量生成';
 }
 function bulkIssues(){
  const W=[['time','活动时间'],['name','产品名称'],['sell','卖点1'],['sell2','卖点2'],['sell3','卖点3'],['spec','规格'],['price','价格']];
@@ -7045,6 +7093,7 @@ function bulkGrowBox(box){
 }
 async function bulkBuildLayers(row, opts){
  const imageOnly=!!(opts&&opts.imageOnly);
+ const aiText=!!(opts&&opts.aiText); /* v11 方案C：默认 false = 前端直接替换文字（不调模型）；true = AI 视觉保真（导出时用） */
  const warns=[];
  const W=bulkLW(),H=bulkLH();
  const ls=[{id:'bg',name:'背景（主图）',kind:'img',src:BULK.main.img,fit:'fill',vis:true,z:0,x:0,y:0,w:W,h:H,ox:0,oy:0,ow:W,oh:H}];
@@ -7076,7 +7125,7 @@ async function bulkBuildLayers(row, opts){
  _zNext=Math.max(_zNext,3);
  const tm='ai'; /* 后端默认 AI 原位改写，前端不再显示选择 */
  /* v10：默认关闭「严格字体模式」→ AI 未改写成功时回退本地视觉风格绘制（粗细/字形/颜色/描边/阴影贴近原图），不整行失败 */
- const strictAi=!!BULK.strictAi;
+ const strictAi=!!BULK.strictAi; /* 默认 false：关闭严格字体模式，AI 失败回退本地视觉风格（粗细/字形/颜色/描边/阴影贴近原图） */
  /* 只出图片层时（预览）：如果阶段二已经框了文字位，也补一个「原图贴片」文字层进去，
     这样 ⑥ 里能直接看到/微调文字位，不会出现"框了但预览里没有" */
  if(imageOnly){
@@ -7141,7 +7190,24 @@ async function bulkBuildLayers(row, opts){
     return bulkVerifyText(cv,bx&&bx.x!=null?bx:{x:gx,y:gy,w:gw,h:gh},text,key);
    }catch(e){return {ok:true,why:'',diff:1,render:true,overflow:false}}
   };
-  /* 1) AI 视觉风格改写（一次 + 重试一次） */
+  /* 方案C：前端直接替换文字（不调模型）。表格文字由前端本地绘制，长文本等比缩小、颜色/描边/阴影贴近原图 */
+  if(!aiText){
+   try{
+    const t=bulkTextImg(box,text,_px);
+    if(t){
+     const _v=_verify(t.cv,box);
+     if(_v.ok!==false){
+      ls.push({id:'text_'+key,name:label+' · 视觉匹配（'+text+'）',kind:'cv',src:t.cv,vis:true,z:2,x:t.x,y:t.y,w:t.w,h:t.h,ox:t.x,oy:t.y,ow:t.w,oh:t.h,ai:0,baseZ:2,baseKind:'text'});
+      _rec(true,'',{via:'front'});return true;
+     }
+     warns.push(label+'：'+( _v.why||'输出校验未通过'));
+     _rec(false,(_v.why||'输出校验未通过'));return false;
+    }
+   }catch(e0){console.warn('[前端改字失败] '+label,e0)}
+   _rec(false,'前端改字失败');
+   return false;
+  }
+  /* 1) AI 视觉风格改写（导出时保真用；一次 + 重试一次） */
   if(tm==='ai'){
    let r=null;
    for(let attempt=0;attempt<2;attempt++){
@@ -7250,6 +7316,10 @@ async function bulkBuildLayers(row, opts){
  ls.sort((a,b)=>(a.z-b.z));
  try{ls.warns=warns}catch(e){}
  return ls;
+}
+/* 方案C：导出用 AI 视觉保真版（bulkBuildLayers 的 aiText 版本）；失败回退前端直接替换结果（由调用方兜底） */
+async function bulkBuildLayersAI(row, opts){
+ return await bulkBuildLayers(row,Object.assign({},opts||{},{aiText:true}));
 }
 function bulkDrawLayer(c,l,W,H){
  if(l.kind==='cv'){c.drawImage(l.src,l.x,l.y,l.w,l.h);return}
@@ -7564,13 +7634,15 @@ function bulkPlace(c,prod,box,W,H){
  tc.globalCompositeOperation='destination-in';tc.drawImage(m,0,0);
  c.drawImage(t,dx,dy);
 }
-async function bulkCompose(row,imageOnly){
- /* 统一走图层合成：和「分层微调」同一套算法，所见即所得；
-    该编号已被美工微调过（layerStore 命中）就把图片层的位置/缩放/显隐套回，文字层仍按表格自动生成；
-    imageOnly=true（「只换产品图」模式）：只生成图片层，文案/卖点/价格等一律不动 */
+async function bulkCompose(row,imageOnly,aiExport){
+ /* 方案C：默认前端直接替换文字（不调模型，快且稳定）；aiExport=true 时才走 AI 视觉保真（导出阶段）。
+    该编号已被美工微调过（layerStore 命中）就把图片层的位置/缩放/显隐套回；imageOnly=true = 只换产品图，文字不动 */
  let ls=null,buildErr='';
- try{ ls=await bulkBuildLayers(row,{imageOnly:!!imageOnly}); }
- catch(e){ buildErr=String(e&&e.message||e); console.warn('[批量处理] 文字改写异常，按模板+产品图兜底：'+row.code,buildErr); ls=await bulkBuildLayers(row,{imageOnly:true}); }
+ try{ ls=await bulkBuildLayers(row,{imageOnly:!!imageOnly,aiText:!!aiExport}); }
+ catch(e){
+  buildErr=String(e&&e.message||e); console.warn('[批量处理] 文字改写异常，回退前端直接替换：'+row.code,buildErr);
+  try{ ls=await bulkBuildLayers(row,{imageOnly:!!imageOnly,aiText:false}); }catch(e2){ ls=await bulkBuildLayers(row,{imageOnly:true}); }
+ }
  const stored=BULK.layerStore[row.code];
  /* 只有「图片层（背景/阴影/圆标/产品）」套用分层微调保存的几何；
     文字层的位置由「阶段二框（origBoxes）」/ 表格框决定，若被旧 layerStore 几何覆盖，就会出现
@@ -7590,7 +7662,10 @@ async function bulkCompose(row,imageOnly){
  const msg=[nameFail,wmsg].filter(Boolean).join(' · ');
  return {cv:cv,nameFail:msg,layers:ls};
 }
-async function bulkRun(imageOnly){
+async function bulkRun(imageOnly,aiExport){
+ /* v11 方案C：bulkRun(imageOnly) 默认 = 前端直接替换文字（不调模型，快）；
+    bulkRun(imageOnly, true) = 导出/AI 视觉保真（按框选区域 AI 重绘文字），失败自动回退前端结果 */
+ aiExport=!!aiExport;
  if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再生成');return}
  /* 生成前先把 ⑥ 里当前的微调结果存进 layerStore，并把阶段二框的位置套回文字层，保证「所见即所得」 */
  try{bulkApplyTextBoxes()}catch(e){}
@@ -7604,20 +7679,21 @@ async function bulkRun(imageOnly){
  if(!imageOnly&&!BULK.rows.length){toast('请先导入文案表');return}
  if(!BULK.imgs.length){toast('请先上传产品图（编号-1 / 编号-2 / 编号-3）');return}
  if(imageOnly&&!BULK.rows.length){BULK.rows=bulkRowsFromImgs();}
+ if(!imageOnly){const _tr2=bulkTextReadyCheck();if(!_tr2.ok){toast(_tr2.msg);bulkSetStep(2);return}}
  updateBulkPrecheck();
  const btn=$('#bulkGo'),st=$('#bulkSt');
  const _iss=bulkIssues();
  if(st)st.textContent='预检：'+(_iss.rows.length?('⚠ '+_iss.rows.length+' 行有问题（见上方清单）'):'数据齐全，开始生成');
- const tmode=imageOnly?'local':'ai'; /* 桌面端默认 AI，无下拉可选 */
+ const tmode=(imageOnly||!aiExport)?'local':'ai'; /* 方案C：前端直接替换为默认（local），导出 AI 保真时才 ai */
  BULK._fres={}; /* v10：每次批量生成重置单字段结果，供「重改失败字段」用 */
  const _tb=['time','name','sell','sell2','sell3','spec','price'].filter(k=>BULK.boxes[k]||BULK.boxes.txt);
  /* 收敛流程：不再弹多层确认框，文字字段由表格自动绑定后直接批量生成 */
- if(tmode==='ai'&&_tb.length&&st)st.textContent='已按表格自动绑定 '+_tb.length+' 个文字位，正在批量生成…';
+ if(st&&_tb.length)st.textContent=aiExport?('已按框选 '+_tb.length+' 个文字位，正在用 AI 视觉保真生成…'):('已按框选 '+_tb.length+' 个文字位，正在前端直接替换文字（不调模型）…');
  const conc=Math.max(1,Math.min(30,parseInt(($('#bulkConc')||{}).value,10)||2));
- BULK.jobs=BULK.rows.map(r=>({code:r.code,state:'wait',msg:'',imageOnly:!!imageOnly}));
+ BULK.jobs=BULK.rows.map(r=>({code:r.code,state:'wait',msg:'',imageOnly:!!imageOnly,aiExport:aiExport}));
  BULK.busy=true;bulkClearOut();renderBulkOut();bulkRenderJobs();
  if(btn){btn.disabled=true;btn.textContent='生成中…'}
- try{cubeLoopShow(imageOnly?'正在批量换产品图…':'AI 正在生成图片…','共 '+BULK.rows.length+' 个编号 · '+(imageOnly?'只替换产品图，文字保持原样':'正在按框选区域重绘文字'))}catch(e){}
+ try{cubeLoopShow(imageOnly?'正在批量换产品图…':(aiExport?'AI 视觉保真中…':'正在批量改字（前端直接替换）…'),'共 '+BULK.rows.length+' 个编号 · '+(imageOnly?'只替换产品图，文字保持原样':(aiExport?'AI 按框选区域重绘文字':'前端直接替换文字，不调用模型')))}catch(e){}
  if(!BULK.boxes.name&&BULK.rows.some(r=>r.name))toast('没有框「产品名称文字框」：本次只换产品图，产品名不会改');
  const eta=etaStart(st,'批量生成中（并发 '+conc+'）',6,20);
  let next=0,done=0;
@@ -7626,7 +7702,7 @@ async function bulkRun(imageOnly){
    const i=next++;if(i>=BULK.rows.length)return;
    const row=BULK.rows[i];BULK.jobs[i].state='run';bulkRenderJobs();
    try{
-    const res=await bulkCompose(row,imageOnly);
+    const res=await bulkCompose(row,imageOnly,aiExport);
     const jc=bulkSizeCanvas(res.cv);
     const blob=await new Promise(r2=>jc.toBlob(r2,'image/png'));
     const _url=URL.createObjectURL(blob);
@@ -7647,7 +7723,7 @@ async function bulkRun(imageOnly){
  if(!BULK.layers.length&&BULK.rows.length){BULK.lrow=0;bulkLBuild()}
  const _aiCnt=BULK.out.reduce((n,o)=>n+(o.layers||[]).filter(l=>l.ai===1).length,0);
  const _loCnt=BULK.out.reduce((n,o)=>n+(o.layers||[]).filter(l=>l.ai===0).length,0);
- const _aiMsg=(tmode==='ai')?('（AI 成功 '+_aiCnt+' 处'+( _loCnt?('，本地回退 '+_loCnt+' 处：建议勾「严格 AI」重跑'):'')+'）'):'';
+ const _aiMsg=(tmode==='ai')?('（AI 视觉保真 '+_aiCnt+' 处'+( _loCnt?('，回退前端 '+_loCnt+' 处'):'')+'）'):'（前端直接替换文字，未调模型）';
  try{bulkSyncFieldFailUI()}catch(e){}
  const _fails=Object.keys(BULK._fres||{}).filter(k=>BULK._fres[k]&&BULK._fres[k].ok===false);
  toast(fail?('生成完成 '+ok+' 张（提示 '+warn+'），失败 '+fail+' 张 · 可在任务列表点「重试」'+_aiMsg):('已生成 '+ok+' 张（提示 '+warn+'），按「编号.png」下载'+_aiMsg+(_fails.length?(' · 有 '+_fails.length+' 个字段未改成功，可点「重改失败字段」单个重试'):'')));
@@ -7674,7 +7750,7 @@ async function bulkRetry(i){
  const row=BULK.rows[i];if(!row||BULK.busy)return;
  BULK.busy=true;BULK.jobs[i].state='run';BULK.jobs[i].msg='';bulkRenderJobs();
  try{
-  const res=await bulkCompose(row,!!(BULK.jobs[i]&&BULK.jobs[i].imageOnly));
+  const res=await bulkCompose(row,!!(BULK.jobs[i]&&BULK.jobs[i].imageOnly),!!(BULK.jobs[i]&&BULK.jobs[i].aiExport));
   const jc=bulkSizeCanvas(res.cv);
   const blob=await new Promise(r2=>jc.toBlob(r2,'image/png'));
   const old=BULK.out.findIndex(o=>o.code===row.code);
