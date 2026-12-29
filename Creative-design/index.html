@@ -2424,7 +2424,7 @@ aside.tasks,#tkTab{display:none!important}
 
 <script>
 /* PROXY_BASE 必须最先定义：loadCfg() 在脚本更早处调用它（TDZ 否则被 catch 吞掉） */
-var PROXY_BASE=(location.protocol==='file:')?'http://127.0.0.1:8879':'/api/proxy';
+var PROXY_BASE=(location.protocol==='file:')?'http://127.0.0.1:8879':'https://ybwwdogsduxizahjggtr.supabase.co/functions/v1/proxy';
 /* __sbFetchWrap：调 Supabase Edge Function 时自动带 apikey（publishable key，公开值；Edge Function 默认 verify_jwt） */
 (function(){var K='sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT',H='ybwwdogsduxizahjggtr.supabase.co/functions/';var f=window.fetch;if(!f)return;window.fetch=function(u,o){var s=typeof u==='string'?u:(u&&u.url)||'';if(s.indexOf(H)>=0){o=Object.assign({},o||{});var hd=Object.assign({},o.headers||{});if(!hd.apikey)hd.apikey=K;if(!hd.Authorization)hd.Authorization='Bearer '+K;o.headers=hd}return f.call(this,u,o)}})();
 
@@ -2437,7 +2437,7 @@ const BAD=['最佳','最好','最强','最优','第一','顶级','纯天然','�
 
 /* ==================== 配置 ==================== */
 const DEF={
-  analysisOn:true,
+  analysisOn:false,
   image:[
     {id:'seed',name:'Seedream 5.0 Flash（本机代理）',model:'doubao-seedream-5-0-flash-260915',endpoint:'/api/proxy/v1/flash/images/generations',apiKey:'',resolution:'1024x1024',savePath:'./outputs/',price:'0.12 元/次',enabled:true,independent:true,analysis:'a1',mode:'edit',protocol:'openai',bodyTpl:''},
     {id:'seedpro',name:'Seedream 5.0 Pro（本机代理 · 主图扩图）',model:'doubao-seedream-5-0-pro-260628',endpoint:'/api/proxy/v1/pro/images/generations',apiKey:'',resolution:'1K',savePath:'./outputs/',price:'按张计费',enabled:true,independent:true,analysis:'a1',mode:'edit',protocol:'openai',bodyTpl:''},
