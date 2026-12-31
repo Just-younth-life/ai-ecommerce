@@ -1479,6 +1479,7 @@ aside.tasks,#tkTab{display:none!important}
     <div class="sg">辅助工具</div>
     <div class="nav" data-m="skill" title="沉淀可复用的提示词/技能包"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="12.5" height="12" rx="2"/><path d="M7 4.5h10.5A2.5 2.5 0 0 1 20 7v10"/><path d="M6.5 12.5h6.5M6.5 16h4.5"/></svg></i>技能卡片库<span class="badge" id="skBadge">卡</span></div>
     <div class="nav" data-m="tz" title="图片翻译：框外原位替换英文，框内像素锁定"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M8.5 4v2"/><path d="M11.2 6c-.6 3.2-2.7 6-5.7 7.8M6.2 6c.6 3.2 2.7 6 5.8 7.8"/><path d="M13 20l3.4-7.5L19.8 20M14.4 17.4h4"/></svg></i>图片翻译</div>
+    <div class="nav" style="display:none" data-m="cutout" title="批量抠图：拖拽上传多张图 → 后端 rembg 抠图 → 透明 PNG 打包下载到「批量抠图」文件夹"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></i>批量抠图</div>
     <div class="nav" data-m="records" title="记录管理与统一归档"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i>记录管理<span class="badge" id="recBadge">0</span></div>
     <div class="side-foot" id="sideFoot">分析：待配置<br>生图：待配置<br></div>
   </aside>
@@ -1609,7 +1610,7 @@ aside.tasks,#tkTab{display:none!important}
           <div class="fld"><label>补充要求（可选，追加到每张图）</label><input class="inp" id="txmNote" placeholder="例：价格字号保持最大，卖点用红色"></div>
           <div class="fld"><label>输出文件名</label><input class="inp" value="编号 + .jpg" disabled></div>
         </div>
-        <div class="bar"><button class="btn primary" id="txmGo">批量执行改字</button><button class="btn" id="txmDlSel">下载全部</button><button class="btn sm" id="txmSelAll">全选/取消</button><button class="btn" id="txmZip" title="调用系统文件夹选择器直接保存图片（不打包 zip）">存到文件夹</button><button class="btn" id="txmClear">清空结果</button><span class="st" id="txmSt">等待任务</span></div>
+        <div class="bar"><button class="btn primary" id="txmGo">批量执行改字</button><button class="btn" id="txmDlSel">下载全部</button><button class="btn sm" id="txmSelAll">全选/取消</button><button class="btn" id="txmZip" title="调用系统文件夹选择器直接保存图片（不打包 zip）">存到文件夹</button><button class="btn" id="txmReSel" style="display:none">重新生成所选 (0)</button><button class="btn" id="txmClear">清空结果</button><span class="st" id="txmSt">等待任务</span></div>
         <div class="mini" style="margin-top:6px;color:var(--tx3)">AI 只改表格里写明的字/数字，保持原字体/字号/颜色/排版与位置 <span style="cursor:help;opacity:.6" title="不新增文字、不改商品与背景；文案需符合电商主图规范（不使用极限词）">ⓘ</span></div>
         <div id="txmFails" style="display:none;margin-top:8px"></div>
       </div>
@@ -1978,6 +1979,7 @@ aside.tasks,#tkTab{display:none!important}
           <li data-bs="gen" data-bk-jump="bkStep3" title="批量自动生成与导出"><b>3</b><span>批量完成</span><small>自动生成 · 导出</small></li>
                   </ol>
           <span class="bk-stat" id="bulkRailStat">0 张产品图 · 0 条数据</span>
+          <span class="bk-flow-status" id="bulkFlowStatus">⏳ 等待素材</span>
         </div>
 
           <style>
@@ -2114,7 +2116,38 @@ aside.tasks,#tkTab{display:none!important}
             #pane-bulk .bk-adv{border:1px dashed #dde3ef;border-radius:11px;padding:8px 11px;background:#fbfcff}
             #pane-bulk .bk-adv-hd{display:flex;align-items:center;gap:8px}
             #pane-bulk .bk-adv-hd h3{font-size:11.5px;font-weight:600;color:#8a94a6;margin:0}
-            #pane-bulk #bulkAdvBody{font-size:12px}
+            
+/* ===== v12：批量换产品图三区块极简流程 ===== */
+.bk-flow-status{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;margin-left:8px;padding:3px 10px;border-radius:999px;background:#eef3ff;color:#2456d6;border:1px solid #dbe5ff}
+.bk-flow-status.ok{background:#eaf8f1;color:#0f7a4f;border-color:#c9eedd}
+.bk-flow-status.warn{background:#fff7df;color:#b87500;border-color:#f5d57b}
+.bk-flow-status.bad{background:#fff0f0;color:#c0392b;border-color:#f5b2b2}
+.bk-optional{margin-top:8px;border:1px dashed #dbe3ee;border-radius:10px;padding:6px 10px;background:#fbfcff}
+.bk-optional summary{cursor:pointer;font-size:12px;font-weight:600;color:#52627a}
+.bk-optional .bk-opt-body{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.bk-opt-slot{flex:1;min-width:150px;border:1px solid #e6eaf3;border-radius:9px;padding:7px 9px;background:#fff}
+.bk-opt-slot .bk-slot-hd{font-size:11px;color:#76849a;display:flex;justify-content:space-between;margin-bottom:5px}
+.bk-opt-slot .thumbs:empty{display:none}
+.bk-opt-slot .empty{font-size:11px;color:#a0aabb;padding:2px 0}
+.bk-opt-slot .bk-dropmini{font-size:11px;gap:6px}
+.bk-step-spacer{height:2px}
+#bulkPrecheck.precheck{font-size:12px}
+#bulkGrid .res.failed{border-color:#f5b2b2!important;background:#fff7f7}
+#bulkGrid .res .bk-res-fail{font-size:11px;color:#c0392b;padding:4px 7px;background:#fff0f0;border-top:1px solid #f5d0d0;line-height:1.45;word-break:break-all}
+#bulkGrid .res .bk-res-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+#bulkGrid .res .bk-res-dot.ok{background:#19a86b}
+#bulkGrid .res .bk-res-dot.warn{background:#f59e0b}
+#bulkGrid .res .bk-res-dot.fail{background:#ef4444}
+#bulkGrid .res .bk-res-dot.manual{background:#8b5cf6}
+.bk-tbind-radio button.on{background:#2f6bea!important;color:#fff!important;border-color:#2f6bea!important}
+.bk-tbind-radio button.missing{border-color:#f5b2b2;color:#c0392b}
+.bk-tbind-row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.bk-tbind-cv{flex:1;min-width:280px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;position:relative}
+.bk-tbind-side{flex:0 0 220px}
+.bk-tbind-cv canvas{max-width:100%;max-height:48vh;cursor:crosshair;border-radius:6px}
+.bk-tbind-cv .bk-tbind-empty{font-size:12px;color:#8a94a6;padding:26px 8px;text-align:center}
+
+#pane-bulk #bulkAdvBody{font-size:12px}
             #pane-bulk #bulkAdvBody .inp{font-size:12px;padding:4px 7px}
             #pane-bulk #bulkAdvBody textarea{width:100%;font-size:12px}
             #pane-bulk #bulkAdvBody #bulkWrap,#pane-bulk #bulkAdvBody #bulkWrapT{background:#f2f7ee;border-radius:10px;padding:6px;text-align:center}
@@ -2131,7 +2164,35 @@ aside.tasks,#tkTab{display:none!important}
              #pane-bulk .bk-status{font-size:12px;color:#b26a00;min-height:18px;margin-bottom:6px}
             /* 辅助工具面板最小高度兜底：避免 flex 子面板在异常布局下高度为 0 */
             #pane-skill,#pane-tz,#pane-records,#pane-text,#pane-replace{min-height:calc(100vh - 110px)}
-          </style>
+          
+/* ============ 批量抠图 ============ */
+            #pane-cutout .cut-drop{border:1.5px dashed var(--line2);border-radius:14px;background:var(--green-x);padding:26px 18px;text-align:center;cursor:pointer;transition:border-color .18s,background .18s,transform .18s var(--ease)}
+            #pane-cutout .cut-drop:hover{border-color:var(--green);background:var(--green-l)}
+            #pane-cutout .cut-drop.over{border-color:var(--green);background:var(--green-l);transform:scale(1.005)}
+            #pane-cutout .cut-drop-ic{font-size:26px;margin-bottom:6px}
+            #pane-cutout .cut-drop b{display:block;font-size:13.5px;color:var(--tx);margin-bottom:4px}
+            #pane-cutout .cut-drop small{color:var(--tx3);font-size:12px}
+            #pane-cutout .cut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}
+            #pane-cutout .cut-card{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+            #pane-cutout .cut-thumb{position:relative;aspect-ratio:1/1;display:grid;place-items:center;
+              background-color:#fff;
+              background-image:linear-gradient(45deg,#e8e2d4 25%,transparent 25%),linear-gradient(-45deg,#e8e2d4 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e8e2d4 75%),linear-gradient(-45deg,transparent 75%,#e8e2d4 75%);
+              background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+            #pane-cutout .cut-thumb img{max-width:88%;max-height:88%;object-fit:contain;display:block}
+            #pane-cutout .cut-thumb .ph{font-size:12px;color:var(--tx3);padding:0 10px;text-align:center}
+            #pane-cutout .cut-meta{padding:8px 10px;border-top:1px solid var(--line)}
+            #pane-cutout .cut-name{font-size:11.5px;color:var(--tx2);white-space:normal;word-break:break-all;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+            #pane-cutout .cut-status{font-size:11.5px;margin-top:4px}
+            #pane-cutout .cut-status.ok{color:var(--green-d)}
+            #pane-cutout .cut-status.run{color:var(--blue)}
+            #pane-cutout .cut-status.err{color:var(--red)}
+            #pane-cutout .cut-status.warn{color:var(--amber)}
+            #pane-cutout .cut-acts{display:flex;gap:6px;padding:0 10px 10px;margin-top:auto}
+            #pane-cutout .cut-acts button{flex:1;padding:5px 8px;font-size:11.5px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--tx2);cursor:pointer}
+            #pane-cutout .cut-acts button:hover{border-color:var(--green);color:var(--green-d)}
+            #pane-cutout .cut-acts button:disabled{opacity:.45;cursor:not-allowed}
+            #pane-cutout .cut-del{color:var(--red)!important}
+</style>
 
           <!-- ========== ① 粘贴上传：粘贴产品图 + 上传表格 → 开始批量生成 ========== -->
           <section class="bk-sec" id="bkStep1">
@@ -2210,6 +2271,18 @@ aside.tasks,#tkTab{display:none!important}
           <!-- ========== ② 首图校准：只调第一张，按参考图记忆应用到全部 ========== -->
           <section class="bk-sec" id="bkStep2">
             <div class="bk-sec-hd"><h2>首图校准</h2><span>只调第一张：画布拖动调位置 · 滚轮缩放，后面的图自动沿用</span></div>
+            <div id="bulkLayerBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center"></div>
+            <div id="bulkTbindInline" style="border:1px solid #e6eaf3;border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#fbfcff">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                <b style="font-size:12px">文字位</b>
+                <span class="mini" style="color:var(--tx3)">点字段标签 → 在校准画布上拖框即可绑定/改位</span>
+                <button class="btn sm" id="bulkTbindClearOne2" type="button" title="清空当前字段框">清空当前</button>
+                <button class="btn sm" id="bulkTbindClearAll2" type="button" title="清空全部 7 个文字位">清空全部</button>
+                <button class="btn sm" id="bulkTbindRef2" type="button" title="用当前模板重绘绑定画布">刷新画布</button>
+              </div>
+              <div class="bk-tbind-radio" id="bulkTbindRadiosInCal"></div>
+              <div class="mini" id="bulkTbindStInCal" style="color:var(--tx3);line-height:1.6;margin-top:4px">先在画布上拖框绑定；已绑定字段会画彩色框（再拖一次即改位置）。</div>
+            </div>
             <div class="info-bar" id="bulkLayHint" style="display:none;margin-bottom:6px"></div>
             <div class="bk-cal" id="bulkPreviewCard">
               <div class="bk-cal-cv">
@@ -2257,6 +2330,7 @@ aside.tasks,#tkTab{display:none!important}
           <!-- ========== ③ 批量完成：结果预览与导出 ========== -->
           <section class="bk-sec" id="bkStep3">
             <div class="bk-sec-hd"><h2>批量结果预览</h2><span id="bulkOutStat">0 张卡片 · 0 张产品图</span><span class="bk-spacer"></span>
+              <button class="bk-btn ghost sm" id="bulkReSel" style="display:none" type="button" title="勾选结果卡片后，只重新生成这些编号">重新生成所选 (0)</button>
               <button class="bk-btn ghost sm" id="bulkRetryFail" style="display:none" type="button" title="只重新生成失败/有提示的那几张">重新生成失败的</button>
             </div>
             <div class="precheck" id="bulkPrecheck" style="display:none" role="status" aria-live="polite"></div>
@@ -2269,8 +2343,8 @@ aside.tasks,#tkTab{display:none!important}
           <!-- ========== 高级（排错用 / 工程 / 中台回传 / 拆层），默认收起 ========== -->
           <section class="bk-adv" id="bulkAdv">
             <div class="bk-adv-hd"><h3>高级 · 文字位框选 / 重新解析图层（排错用） / 工程导入导出 / 中台回传 / 拆层</h3>
-              <button class="bk-btn ghost sm" id="bulkAdvToggle" type="button" aria-expanded="true" style="margin-left:auto">收起 ▴</button></div>
-            <div id="bulkAdvBody" style="display:block;margin-top:8px">
+              <button class="bk-btn ghost sm" id="bulkAdvToggle" type="button" aria-expanded="false" style="margin-left:auto">展开 ▾</button></div>
+            <div id="bulkAdvBody" style="display:none;margin-top:8px">
               <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
                 <span class="mini">排错</span>
                 <button class="btn sm" id="bulkLBuild" title="仅图层识别异常或错位时使用；平时会自动静默解析">重新解析图层（排错用）</button>
@@ -2285,7 +2359,7 @@ aside.tasks,#tkTab{display:none!important}
                 <select class="inp" id="bulkOutSize" style="width:auto"><option value="origin" selected>原尺寸（与主图一致）</option><option value="800">统一 800×800</option><option value="1000">统一 1000×1000</option><option value="1200">统一 1200×1200</option></select>
                 <select class="inp" id="bulkConc" style="width:auto"><option value="1">并发 1</option><option value="2" selected>并发 2</option><option value="4">并发 4</option></select>
               </div>
-              <div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#fbfcff">
+              <div id="bulkTbindLegacyWrap" style="display:none"><div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#fbfcff">
                 <div class="mini" style="font-weight:700;color:var(--tx);margin-bottom:2px">文字位绑定（表格自动替换文字按这里的位置改字）</div>
                 <div class="mini" style="color:var(--tx3);line-height:1.6;margin-bottom:4px">第一步：单选要绑定的字段（时间 / 产品名称 / 卖点1-3 / 克重 / 价格）；第二步：在下方模板图上拖框，框住该字段文字 → 每个字段独立固定一个区域，全部卡片沿用。</div>
                 <div class="bk-tbind-radio" id="bulkTbindRadios"></div>
@@ -2322,7 +2396,7 @@ aside.tasks,#tkTab{display:none!important}
                   <canvas id="bulkCvT" style="max-width:100%;max-height:30vh;cursor:crosshair;border-radius:8px"></canvas>
                 </div>
               </details>
-              <div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+              </div><div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
                 <button class="btn sm" id="bulkLImportBtn">导入拆层 PNG</button>
                 <input type="file" id="bulkLImport" accept="image/*" multiple hidden>
               </div>
@@ -2424,7 +2498,10 @@ aside.tasks,#tkTab{display:none!important}
 
 <script>
 /* PROXY_BASE 必须最先定义：loadCfg() 在脚本更早处调用它（TDZ 否则被 catch 吞掉） */
-var PROXY_BASE=(location.protocol==='file:')?'http://127.0.0.1:8879':'https://ybwwdogsduxizahjggtr.supabase.co/functions/v1/proxy';
+var PROXY_BASE=(location.protocol==='file:')?'http://127.0.0.1:8879':'/api/proxy';
+var APP_VER='2026-12-30.1600-cutout-hidden';
+/* 批量抠图前端开关：false=隐藏入口（接口引擎未就绪时用）；true=显示 */
+var CUTOUT_UI=false;
 /* __sbFetchWrap：调 Supabase Edge Function 时自动带 apikey（publishable key，公开值；Edge Function 默认 verify_jwt） */
 (function(){var K='sb_publishable_czIriWrCy7zxy891OJLr5Q_nBUE8bXT',H='ybwwdogsduxizahjggtr.supabase.co/functions/';var f=window.fetch;if(!f)return;window.fetch=function(u,o){var s=typeof u==='string'?u:(u&&u.url)||'';if(s.indexOf(H)>=0){o=Object.assign({},o||{});var hd=Object.assign({},o.headers||{});if(!hd.apikey)hd.apikey=K;if(!hd.Authorization)hd.Authorization='Bearer '+K;o.headers=hd}return f.call(this,u,o)}})();
 
@@ -2434,6 +2511,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')};
 const uid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const BAD=['最佳','最好','最强','最优','第一','顶级','纯天然','无添加','国家级','极品','绝对','100%','根治','特效'];
+
 
 /* ==================== 配置 ==================== */
 const DEF={
@@ -2448,7 +2526,7 @@ const DEF={
     {id:'a1',name:'凌霄（DeepSeek）',model:'deepseek-chat',endpoint:'/api/proxy/analysis',apiKey:'',price:'按 token',enabled:true}
   ],
   queue:{concurrency:2,batchMax:30,timeout:600,retry:1},
-  tool:{svcBase:'/api/proxy',negExtra:'',retextMode:'ai'}
+  tool:{svcBase:'/api/proxy',negExtra:'',retextMode:'ai',cutoutUrl:''}
 };
 let CFG=loadCfg();
 function loadCfg(){try{const r=localStorage.getItem('cz_wb_v2');if(r){const c=JSON.parse(r);const cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),c);
@@ -2522,7 +2600,7 @@ function saveCfg(){try{localStorage.setItem('cz_wb_v2',JSON.stringify(CFG))}catc
 let curTab='image',curPid='seed';
 const AN=()=>CFG.analysis.find(a=>a.id==='a1')||CFG.analysis[0]||null;
 /* 生图/分析模型是否可用：只需启用 + 填接口地址；API Key 由代理服务/后端保存，前端可留空 */
-const IM=()=>{const l=CFG.image.filter(p=>p.enabled&&p.endpoint);return l.find(p=>p.id===CFG.imagePrimary)||l[0]||null};
+const IM=()=>{const l=CFG.image.filter(p=>p.enabled&&p.endpoint);return l.find(p=>p.id===CFG.imagePrimary)||l.find(p=>/doubao-seedream-5-0-pro/i.test(String(p.model||'')))||l.find(p=>String(p.id)==='seedpro')||l[0]||null};
 /* 顶部 chip 与左下角状态：任何时候都按「主用通道」显示，改动后立即刷新 */
 function refreshChips(){
  try{
@@ -2569,14 +2647,42 @@ function parseImgUrl(j){const g=(...a)=>{for(const x of a){if(x)return x}return 
    j&&j.result&&j.result.images&&j.result.images[0]&&(j.result.images[0].url||j.result.images[0].image_url))}
 /* 远端图片先经本机代理中转（带 ACAO 头），否则 canvas 会被跨域图片污染，toBlob 直接报 Tainted canvases */
 function imgProxy(u){if(!(/^https?:\/\//i.test(u)&&!/\/api\/proxy/i.test(u)))return u;/* 方舟图片 URL 走 Vercel 备份代理中转（Supabase Edge 出站到 volces 会超时） */if(location.protocol!=='file:')return '/api/proxy/img?url='+encodeURIComponent(u);return (PROXY_BASE||'')+'/img?url='+encodeURIComponent(u)}
-async function loadImg(src){return await new Promise((res,rej)=>{
+async function loadImg(src){
  const abs=src.indexOf('data:')===0?src:(src.indexOf('base64')>=0?'data:image/png;base64,'+src:src);
+ const load=(u,cors)=>new Promise((res,rej)=>{const im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>rej(new Error('img fail'));im.src=u});
+ /* ① 首选：工具服务 /img 转发成 blob（服务端取图 + 同源 blob，画布不会被污染）。
+    方舟 TOS 的出图地址不带 CORS 头，直接 <img crossOrigin> 必失败、不加 crossOrigin 又污染画布（getImageData 直接抛错）。 */
+ if(/^https?:/i.test(abs)){
+  try{
+   const b=(typeof svcBase==='function')?svcBase():'';
+   if(b&&/^https?:/i.test(b)){
+    const r=await fetch(b.replace(/\/$/,'')+'/img?url='+encodeURIComponent(abs),{signal:AbortSignal.timeout(30000)});
+    if(r.ok){
+     const ct=(r.headers.get('content-type')||'');
+     if(!/json|text/i.test(ct)){
+      const blob=await r.blob();
+      if(blob&&blob.size>200){
+       const ou=URL.createObjectURL(blob);
+       try{const im=await load(ou,false);setTimeout(()=>{try{URL.revokeObjectURL(ou)}catch(e){}},30000);return im}catch(e){try{URL.revokeObjectURL(ou)}catch(e2){}}
+      }
+     }
+    }
+   }
+  }catch(e){console.warn('[loadImg] /img 转发失败，改用直连：'+String(e&&e.message||e).slice(0,60))}
+ }
+ /* ② 直连：先带 crossOrigin（能读到像素），再退不带（能显示但画布可能被污染） */
  const via=/^https?:/i.test(abs)?imgProxy(abs):abs;
- const im=new Image();im.crossOrigin='anonymous';
- im.onload=()=>res(im);
- im.onerror=()=>{const _c=[];const _sb=(typeof PROXY_BASE==='string'&&PROXY_BASE&&/^https?:/i.test(abs)&&!/\/api\/proxy/i.test(abs))?(PROXY_BASE.replace(/\/$/,'')+'/img?url='+encodeURIComponent(abs)):'';if(_sb&&_sb!==via)_c.push(_sb);if(abs!==via)_c.push(abs);
-  const _nx=()=>{const u=_c.shift();if(!u){rej(new Error('图片加载失败'));return}const im2=new Image();im2.crossOrigin='anonymous';im2.onload=()=>res(im2);im2.onerror=_nx;im2.src=u};_nx()};
- im.src=via})}
+ const cand=[];
+ if(/^https?:/i.test(abs)){
+  if(via&&via!==abs)cand.push([via,true]);
+  cand.push([abs,true]);
+  cand.push([abs,false]);
+ }else cand.push([abs,false]);
+ for(const [u,cors] of cand){
+  try{const im=await load(u,cors);if(!cors&&/^https?:/i.test(abs))im._tainted=true;return im}catch(e){}
+ }
+ throw new Error('图片加载失败');
+}
 function imgData(im){try{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;
  c.getContext('2d').drawImage(im,0,0);return c.toDataURL('image/png')}catch(e){return im.src}}
 function toBlob(dataUrl){return new Promise(res=>{const t=dataUrl.split(',')[0],m=t.match(/:(.*?);/),b=atob(dataUrl.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);res(new Blob([a],{type:m?m[1]:'image/png'}))})}
@@ -3114,6 +3220,14 @@ async function wbDirectDownload(list,label){
  toast('已直接下载 '+arr.length+' 张'+(label?' · '+label:''));
  return true;
 }
+/* 文件夹名：优先用「上传的表格名称」（去掉扩展名），没有表格时回退默认名 */
+function dlFolderName(kind,fallback){
+ let nm='';
+ try{ if(kind==='txm')nm=(typeof TXM!=='undefined'&&TXM&&TXM.tableName)||''; else if(kind==='bulk')nm=(typeof BULK!=='undefined'&&BULK&&BULK.tableName)||''; }catch(e){}
+ nm=String(nm||'').trim();
+ if(!nm)return fallback||'川珍AI物料';
+ return nm.replace(/\.[^.]+$/,'').replace(/[\/:*?"<>|]/g,'_');
+}
 async function dlOutSelected(kind,out,label){
  const des=(DL_DESEL[kind]||new Set());
  const list=[];
@@ -3123,7 +3237,19 @@ async function dlOutSelected(kind,out,label){
   try{const b=o.blob||await(await fetch(o.url)).blob();list.push({name:o.name,data:b})}catch(e){}
  }
  if(!list.length){toast(out.length?'没有可下载的图片（都已被取消勾选）':'还没有结果可下载');return}
- await wbDirectDownload(list,label);
+ await dlToFolder(kind,list,label);
+}
+/* 统一「下载成果」：直接建一个文件夹（名=上传表格名）保存，不再逐张下单 */
+async function dlToFolder(kind,files,label){
+ try{
+  if(window.showDirectoryPicker){
+   const ok=await wbSaveFilesToFolder(files,dlFolderName(kind,label||'川珍AI物料'));
+   if(ok){toast('已把 '+files.length+' 张保存到文件夹「'+dlFolderName(kind,label||'川珍AI物料')+'」');return true}
+   return false; /* 用户取消 */
+  }
+ }catch(e){console.warn('[下载文件夹] 目录选择失败，退回逐张：',e)}
+ /* 浏览器不支持目录选择（或失败）→ 退回逐张下载（老逻辑，保证能拿到文件） */
+ return await wbDirectDownload(files,label);
 }
 /* ==================== 记录管理与统一归档（三大功能结果自动入库） ==================== */
 const REC={key:'CZ_RECORDS',rows:[],page:1,size:8,_blobs:{},type:['表格改字','批量换产品图','图片翻译']};
@@ -3772,6 +3898,11 @@ function renderShotChips(){
  box.innerHTML=[...s.options].map(o=>{const on=o.value===cur;return '<button type="button" data-shot="'+esc(o.value)+'" style="padding:7px 12px;border-radius:999px;border:1px solid '+(on?'var(--green)':'var(--line2)')+';background:'+(on?'var(--green-x)':'#fff')+';color:'+(on?'var(--green-d)':'var(--tx2)')+';font-size:12px'+(on?';font-weight:600':'')+'">'+esc(o.textContent)+'</button>'}).join('');
  box.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{s.value=b.dataset.shot;renderShotChips()});
 }
+/* 2026-12-30：支持 #/cockpit 这类 hash 直达（默认落到表格改字主面板；cockpit=总览/工作台首页） */
+function wbRouteFromHash(){try{const h=String(location.hash||'').replace(/^#\/?/,'').toLowerCase();if(!h)return null;
+ const aliases={cockpit:'main',dashboard:'main',main:'main',bulk:'bulk',skill:'skill',tz:'tz',records:'records',gen:'gen',detail:'detail',split:'split',batch:'batch',ref:'ref',replace:'replace',text:'text'};
+ return aliases[h]||null}catch(e){return null}}
+try{window.addEventListener('hashchange',()=>{const m=wbRouteFromHash();if(m){try{switchMain(m)}catch(e){}}});}catch(e){}
 function switchMain(m){const map={main:['表格改字',''],
  gen:['主图生成','上传产品图 → 选技能卡/平台规格/套图类型 → 事实锁定 → AI 出图 → 自动质检'],
  detail:['详情图生成','每条卖点直接交给 AI 出图 · 支持技能卡与平台规格'],split:['主图生成','上传详情页长图 → 按块拆分 → 扩成 800×800 主图（文字等比缩放、背景连续）'],batch:['批量生成图','直接上传图片/文件 → AI 逐张生成多张变体，无母版'],
@@ -3781,13 +3912,15 @@ function switchMain(m){const map={main:['表格改字',''],
  skill:['技能卡片库','分层 Skill 包 · 版本历史 · 拖拽分组 · 导入导出'],
  text:['普通改字','在已有模板图上框选文字区 → 批量改字 → 批量导出'],
  tz:['图片翻译（中→英）','上传中文电商图 → AI 识别并原位翻译为英文 → 保持版式与商品 → 批量导出'],
+ /* 2026-12-30：批量抠图前端隐藏（接口引擎未就绪），恢复时去掉注释即可
+ cutout:['批量抠图','拖拽上传多张商品图 → 后端 rembg 抠图 → 透明 PNG，可单张下载或打包到「批量抠图」文件夹'], */
  records:['记录管理','表格改字 / 批量换产品图 / 图片翻译统一归档 · 筛选 · 查看详情 · 直接下载']};
  const v=map[m]||map.main;$('#pageTitle').textContent=v[0];$('#pageSub').textContent=v[1];
- ['main','gen','detail','split','batch','ref','replace','bulk','skill','text','tz','records'].forEach(k=>{const p=$('#pane-'+k);if(!p)return;p.classList.toggle('hide',k!==m);
-  if(k==='skill'||k==='text'||k==='replace'||k==='bulk'||k==='tz'||k==='records')p.style.display=(k===m)?'flex':'none'});
+ ['main','gen','detail','split','batch','ref','replace','bulk','skill','text','tz','records','cutout'].forEach(k=>{const p=$('#pane-'+k);if(!p)return;p.classList.toggle('hide',k!==m);
+  if(k==='skill'||k==='text'||k==='replace'||k==='bulk'||k==='tz'||k==='records'||k==='cutout')p.style.display=(k===m)?'flex':'none'});
  /* 兜底：辅助工具面板（技能卡片库/图片翻译/记录管理）可能因布局异常落到视口外，
     切换时强制显式设 display + 补最小高度 + 滚到顶部，保证可见可操作 */
- if(m==='skill'||m==='tz'||m==='records'||m==='text'||m==='replace'){
+ if(m==='skill'||m==='tz'||m==='records'||m==='text'||m==='replace'||m==='cutout'){
   const _p=$('#pane-'+m);if(_p){_p.classList.remove('hide');_p.style.display='flex'}
   const _sm=document.querySelector('.main');if(_sm&&_sm.scrollTop)_sm.scrollTop=0;
  }
@@ -3804,7 +3937,8 @@ function switchMain(m){const map={main:['表格改字',''],
  if(m==='bulk'&&typeof renderBulk==='function'){BULK._auto2=false;renderBulk();setTimeout(()=>{try{drawBulkCv()}catch(e){}},50)}
  if(m==='text'&&typeof renderText==='function'){renderText();svcHealth().then(()=>{updateTxtEngine()})}
  if(m==='tz'&&typeof renderTz==='function'){renderTz();refreshModels();svcHealth().then(()=>{updateTzTag()})}
- if(m==='records'&&typeof renderRecords==='function'){recLoad();renderRecords()}}
+ if(m==='records'&&typeof renderRecords==='function'){recLoad();renderRecords()}
+ if(m==='cutout'&&typeof cutBind==='function'){try{cutBind()}catch(e){};try{cutHealth()}catch(e){}}}
 $$('.nav[data-m]').forEach(n=>n.onclick=()=>switchMain(n.dataset.m));
 $$('#bulkSteps [data-bk-jump]').forEach(li=>li.onclick=()=>{
  const t=document.getElementById(li.dataset.bkJump);if(t&&t.scrollIntoView)t.scrollIntoView({block:'start',behavior:'smooth'});
@@ -3864,8 +3998,10 @@ async function svc(path,payload,timeout){
    const d=await res.json().catch(()=>({ok:false,error:'返回非 JSON'}));
    if(d.ok)return d;
    let em=d.error;if(em&&typeof em==='object')em=em.message||em.msg||em.code||JSON.stringify(em);
-   em=String(em||'服务处理失败');lastErr=new Error(em);
-   const retryable=res.status===429||res.status>=500||/429|rate limit|timeout|超时|繁忙|network|fetch failed|上游/i.test(em);
+   em=String(em||d.message||'服务处理失败');
+   /* 上游状态码与原始报文必须透出：/health 通过 ≠ /ai_edit 成功，泛化成"服务处理失败"会让失败无法定位 */
+   lastErr=new Error('服务失败('+res.status+')：'+em);lastErr.status=res.status;lastErr.raw=em;
+   const retryable=res.status===429||res.status===403||res.status>=500||/429|rate limit|timeout|超时|繁忙|network|fetch failed|上游|model not found|InvalidParameter/i.test(em);
    if(!retryable||attempt>=1)throw lastErr;
   }catch(e){
    lastErr=e;
@@ -4801,9 +4937,7 @@ async function tzOnce(src,prompt,p,eng,log){
  /* 与表格改字同一规则：按原图尺寸出图，面积不足 921600 时按比例放大，避免 1024 中转导致发糊 */
  const ow=(src.img&&(src.img.naturalWidth||src.img.width))||src.width||1024;
  const oh=(src.img&&(src.img.naturalHeight||src.img.height))||src.height||1024;
- let tw=ow,th=oh;const minArea=921600;
- if(tw*th<minArea){const k=Math.sqrt(minArea/Math.max(1,tw*th));tw=Math.round(tw*k);th=Math.round(th*k)}
- tw=Math.min(tw,4096);th=Math.min(th,4096);const tzSize=tw+'x'+th;
+ const tzSize=fitSize(ow,oh);
  const isBal=m=>/402|insufficient|balance|quota|余额|欠费|credit/i.test(String(m||''));
  if(eng==='auto'||eng==='svc'){
   if(!data)errs.push('图片预处理失败');
@@ -4848,7 +4982,7 @@ function tzPromptPass2(t){
  const m=tzMap(),gl=Object.keys(m).map(k=>k+'='+m[k]).join('；'),pr=tzProtect(t),keep=tzKeepWords();
  const prTxt=pr.map((b,i)=>'区域'+(i+1)+'（x '+Math.round(b.x1*100)+'%~'+Math.round(b.x2*100)+'%，y '+Math.round(b.y1*100)+'%~'+Math.round(b.y2*100)+'%）').join('；');
  return ['这是一张已经翻译过一轮的电商图片。请逐块检查整张画面（尤其主标题、底部清单、橙色/红色促销贴、右侧数量列），找出所有仍然残留的中文或中英叠字，先用周围底色把中文笔画彻底擦净，再在原位写英文替换，确保画面最终不含任何中文（汉字、中文标点、中文量词单位）。',
- '重点检查容易遗漏的地方：主标题大字号、促销贴底栏、底部逐行清单与右侧「袋/桶/瓶/套」数量、小字、包装正面与侧面、配料表、净含量/规格、厂名厂址、产地、储存方法、保质期、执行标准、营养成分表、角标、按钮文字、表头、口号、半透明或阴影处的文字、旋转或竖向文字、艺术字与印章。中文量词与单位一律译为英文（袋=bag、桶=bucket、瓶=bottle、套=set、克=g、毫升=mL、升=L）；英文不得叠在原中文上，不得出现双语并列。',
+ '重点检查容易遗漏的地方：主标题大字号、促销贴底栏、底部逐行清单与右侧「袋/桶/瓶/套」数量、小字、包装正面与侧面、配料表、净含量/规格、厂名厂址、产地、储存方法、保质期、执行标准、营养成分表、角标、按钮文字、表头、口号、半透明或阴影处的文字、旋转或竖向文字、艺术字与印章。中文量词与单位一律译为英文（袋=bag、桶=bucket、瓶=bottle、套=set、克=g、毫升=mL、升=L）；英文不得叠在原中文上，不得出现双语并列；同一术语全图统一一种英文译法，不得出现拼音或中文标点；',
  '已经翻译好的英文文字、数字、英文标签保持不变，不要重译、不要改写、不要移动；底栏/色块位置与形状保持原样，不产生错位或覆盖；',
  '商品、包装图案、Logo、构图、光影、色调、背景保持不变，不新增任何文字、图标、水印；',
  keep.length?'品牌/保留词保持原样不翻译：'+keep.join('、')+'；':'',
@@ -4882,6 +5016,22 @@ function tzMockImg(t){
  return cv;
 }
 function tzDiffRatio(cv,img){try{const n=64,a=document.createElement('canvas'),b=document.createElement('canvas');a.width=a.height=b.width=b.height=n;const ax=a.getContext('2d'),bx=b.getContext('2d');ax.drawImage(cv,0,0,n,n);bx.drawImage(img,0,0,n,n);const da=ax.getImageData(0,0,n,n).data,db=bx.getImageData(0,0,n,n).data;let s=0;for(let i=0;i<da.length;i+=4)s+=Math.abs(da[i]-db[i])+Math.abs(da[i+1]-db[i+1])+Math.abs(da[i+2]-db[i+2]);return s/(n*n*3*255)}catch(e){return 1}}
+/* v12：通用有限并发执行器（结果按原顺序回填；每路独立 try/catch/finally） */
+async function runLimit(items, limit, worker){
+ const arr=Array.from(items||[]);
+ const out=new Array(arr.length);
+ const max=Math.max(1,Math.min(4,parseInt(limit,10)||2));
+ let next=0;
+ async function runner(){
+  while(true){
+   const i=next++;if(i>=arr.length)return;
+   try{ out[i]=await worker(arr[i],i); }
+   catch(e){ out[i]={__err:e}; }
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(max,arr.length)},()=>runner()));
+ return out;
+}
 async function doTz(){
  if(!TZ.files.length){toast('请先上传图片');return}
  if(TZ.busy){ if(Date.now()-(TZ._busyAt||0)<180000){toast('翻译处理中，请稍候…');return;} TZ.busy=false; }
@@ -4899,11 +5049,12 @@ async function doTz(){
  const fails=[];
  try{
   clearTzOut();const seen={};
-  for(let i=0;i<TZ.files.length;i++){
-   const t=TZ.files[i];if(btn)btn.textContent='翻译中 '+(i+1)+'/'+TZ.files.length+'…';
-   try{tzLoadText('正在翻译第 '+(i+1)+' / '+TZ.files.length+' 张：'+t.name,'模型正在按原版式重绘英文文字，请稍候…')}catch(e){}
-   try{cubeLoopText('AI 正在翻译图片…','第 '+(i+1)+' / '+TZ.files.length+' 张：'+t.name)}catch(e){}
-   await new Promise(r=>setTimeout(r,0));
+  let _tzDone=0;const _tzTotal=TZ.files.length;
+  const _tzConc=Math.max(1,Math.min(4,parseInt(((CFG.queue||{}).concurrency),10)||2));
+  const _tzTick=()=>{try{_tzDone++;if(btn)btn.textContent='翻译中 '+_tzDone+'/'+_tzTotal+'…';cubeLoopText('AI 正在翻译图片…','已完成 '+_tzDone+' / '+_tzTotal+' 张')}catch(e){}};
+  await runLimit(TZ.files, _tzConc, async (t, i) => {
+   try{tzLoadText('正在翻译第 '+(i+1)+' / '+_tzTotal+' 张：'+t.name,'模型正在按原版式重绘英文文字，请稍候…')}catch(e){}
+   try{cubeLoopText('AI 正在翻译图片…','第 '+(i+1)+' / '+_tzTotal+' 张：'+t.name)}catch(e){}
    let prompt='';try{prompt=tzPromptFor(t)}catch(err){prompt=tzPrompt()}
    console.log('[图片翻译] 开始：'+t.name+' · 引擎 '+eng+' · 轮次 '+rounds+' · 不翻译框 '+tzProtect(t).length+' 个');
    try{
@@ -4943,8 +5094,16 @@ async function doTz(){
     /* 最终收尾：不翻译框贴回 + 可选清晰度保护，统一在 tzFinalize 内完成（避免重复贴回） */
     const fin=await tzFinalize(t,cv,W,H,eng);cv=fin.cv;const blob=fin.blob;
     const mime=TZ.fmt==='jpg'?'image/jpeg':'image/png';
-    if(eng!=='mock'){const dr=tzDiffRatio(cv,t.img);console.log('[图片翻译] 与原图差异率 '+dr.toFixed(4));if(dr<0.004)toast('第 '+(i+1)+' 张返回与原图几乎一致：模型可能没有执行翻译（请确认选的是编辑协议模型，而不是文生图/占位）')}
     const base=String(t.name||'image').replace(/\.[^.]+$/,'')||'image';let name=outName||tzOutName(t,seen);
+    /* 原样返回 = 没翻译：不能再当成功交付（旧版只弹一句 toast，成品区照样摆着原图，交出去才发现没译） */
+    if(eng!=='mock'){
+     const dr=tzDiffRatio(cv,t.img);console.log('[图片翻译] 与原图差异率 '+dr.toFixed(4));
+     if(dr<0.004){
+      try{TZ.out=(TZ.out||[]).filter(o=>o&&o.name!==name&&o.srcName!==t.name)}catch(e){}
+      try{renderTzOut()}catch(e){}
+      throw new Error('返回与原图几乎一致（差异 '+(dr*100).toFixed(2)+'%），模型未执行翻译；请确认工具服务 /ai_edit 背后接的是图像编辑模型');
+     }
+    }
     const _url=URL.createObjectURL(blob);
     if(outIdx>=0&&TZ.out[outIdx]){
      /* 补漏轮后替换第 1 轮的临时成品（同一文件名），释放旧 blob URL */
@@ -4957,8 +5116,9 @@ async function doTz(){
      recAdd({type:'图片翻译',name:name,status:'成功',note:'翻译完成',url:_url,blob:blob,from:'tz'});
      console.log('[图片翻译] 完成：'+t.name+' → '+name);
     }
-   }catch(e){const msg=String(e&&e.message||e).slice(0,160);fails.push(t.name+'：'+msg);recAdd({type:'图片翻译',name:t.name,status:'失败',note:msg,from:'tz'});console.error('[图片翻译] 失败：'+t.name,e)}
-  }
+   }catch(e){const rawMsg=String(e&&e.message||e);const mg=rawMsg.match(/HTTP\s*(\d{3})|\[(\d{3})\]/);const code=mg?(mg[1]||mg[2]):'';const msg=(code?('['+code+'] '):'')+rawMsg.slice(0,220);fails.push(t.name+'：'+msg);recAdd({type:'图片翻译',name:t.name,status:'失败',note:msg,from:'tz'});console.error('[图片翻译] 失败：'+t.name,e)}
+   _tzTick();
+  });
   renderTz();
   if(fails.length){console.warn('[图片翻译] 未成功：\n'+fails.join('\n'));toast('有 '+fails.length+' 张未处理成功：已自动尝试图片编辑模式，请稍后重试，或在「高级设置」里检查模型')}
   else toast('翻译完成 '+TZ.out.length+'/'+TZ.files.length+' 张，请人工复核英文文案');
@@ -5045,7 +5205,7 @@ function tzMap(){const m={};String(TZ.glossary||'').replace(/\r/g,'').split('\n'
 function tzFontMeta(){return REP_FONTS.find(x=>x.f===TZ.font)||REP_FONTS[0]}
 function tzFontCss(){const f=tzFontMeta();return '"'+f.f+'",'+f.fb}
 function tzFontPrompt(){const f=tzFontMeta();return '译文英文使用「'+f.n+'」的字形风格（'+(f.fb.indexOf('serif')>=0?'衬线宋体':'无衬线黑体')+'），字重、行距与原图气质保持一致；'}
-function tzPrompt(){const m=tzMap(),gl=Object.keys(m).map(k=>k+'='+m[k]).join('；');return ['请把这张电商图片中所有中文文字翻译为英文，并在原文字位置替换为英文文字。','严格要求：','1. 只翻译文字：先用周围原背景色/底栏把原中文笔画完全擦净，再在原位写英文，严禁中英文重叠、双语并列或留下中文残影；保持原有版式位置、对齐方式、行数层级、字号比例、'+tzFontPrompt()+'颜色、描边、底栏与背景不变，底栏色块不移位；','2. 英文自然准确、符合电商表达，拼写与大小写正确，自动适配原文字区域，不溢出、不重叠、不被裁切；主标题、促销贴、底部逐行清单与右侧数量列逐行检查，中文量词单位一并译成英文（袋=bag、桶=bucket、瓶=bottle、套=set、克=g、毫升=mL、升=L），画面不得残留任何中文；','3. 商品本体、包装、Logo、图案、食材、构图、光影、色调、画质与背景保持不变，不新增或删除任何元素；','4. 不要新增原文没有的文字、价格、图标或水印，不改变图片尺寸比例；',gl?'5. 术语对照优先使用：'+gl+'。':'','只输出翻译后的图片。'].filter(Boolean).join('\n')}
+function tzPrompt(){const m=tzMap(),gl=Object.keys(m).map(k=>k+'='+m[k]).join('；');return ['请把这张电商图片中所有中文文字翻译为英文，并在原文字位置替换为英文文字。','严格要求：','1. 只翻译文字：先用周围原背景色/底栏把原中文笔画完全擦净，再在原位写英文，严禁中英文重叠、双语并列或留下中文残影；保持原有版式位置、对齐方式、行数层级、字号比例、'+tzFontPrompt()+'颜色、描边、底栏与背景不变，底栏色块不移位；','2. 英文自然准确、符合电商表达，拼写与大小写正确，自动适配原文字区域，不溢出、不重叠、不被裁切；主标题、促销贴、底部逐行清单与右侧数量列逐行检查，中文量词单位一并译成英文（袋=bag、桶=bucket、瓶=bottle、套=set、克=g、毫升=mL、升=L），画面不得残留任何中文；同一术语全图只允许一种英文译法（不能一处 bag、一处 packs），英文里不得出现拼音、汉字或中文标点，数字与单位保留原值；','3. 商品本体、包装、Logo、图案、食材、构图、光影、色调、画质与背景保持不变，不新增或删除任何元素；','4. 不要新增原文没有的文字、价格、图标或水印，不改变图片尺寸比例；',gl?'5. 术语对照优先使用：'+gl+'。':'','只输出翻译后的图片。'].filter(Boolean).join('\n')}
 function tzProtect(t){return t?(t.protect||(t.protect=[])):[]}
 function tzKeepWords(){return String(TZ.keepWords||'').split(/[\n,，、;；]+/).map(s=>s.trim()).filter(Boolean)}
 function tzPromptFor(t){
@@ -5096,7 +5256,7 @@ function tzEngineHint(){
 }
 function renderTz(){const tri=$('#tzTri');if(!tri)return;tri.innerHTML='';const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;flex:1;min-height:0';const stage=document.createElement('div');stage.className='stage-wrap';const left=document.createElement('div');left.className='panel';left.style.cssText='display:flex;flex-direction:column;min-height:0';left.innerHTML='<div class="hd"><span>🌐 待翻译图片</span><span class="badge">支持批量 · 自动识别中文并原位译成英文 · 可在图上拖框标记不翻译区域</span><span style="flex:1"></span><button class="pill" id="tzAdd">＋ 加图</button><button class="pill" id="tzClear">全部清空</button></div><div class="paint-stage" id="tzStage"></div><div class="paint-foot" id="tzFoot"></div>';const right=document.createElement('div');right.className='panel';const rb=document.createElement('div');rb.className='scroll';rb.id='tzPanel';right.appendChild(rb);stage.appendChild(left);stage.appendChild(right);wrap.appendChild(stage);tri.appendChild(wrap);setTimeout(()=>{const a=$('#tzAdd');if(a)a.onclick=()=>$('#tzInput').click();const c=$('#tzClear');if(c)c.onclick=()=>{clearTzOut();TZ.files=[];TZ.cur=0;renderTz()};renderTzStage();renderTzPanel();updateTzTag()},0)}
 /* ==================== Tab1 表格改字（文件名=编号 → 表格修改点 → AI 原位改字） ==================== */
-const TXM={imgs:[],rows:[],out:[],busy:false,twoStep:true,retouch:false,norm800:false,boxes:[],boxIdx:0,boxesByImg:{},sel:new Set(),tplBoxes:null};
+const TXM={imgs:[],rows:[],out:[],busy:false,twoStep:false,drawText:false,concurrency:2,retouch:false,norm800:false,boxes:[],boxIdx:0,boxesByImg:{},sel:new Set(),tplBoxes:null};
 /* 非文字区校验：与上传原图逐块比对，文字框以外出现明显改动即判为 Logo/商品被重绘（返回差异比例） */
 function txmGuard(base,cv){
  try{
@@ -5109,7 +5269,7 @@ function txmGuard(base,cv){
    const rx=x/n,ry=y/n;
    /* 画了框就以框为准：只有改字区允许有差异 */
    if(boxes.length){let inBox=false;for(const bx2 of boxes){if(rx>=bx2.x&&rx<=bx2.x+bx2.w&&ry>=bx2.y&&ry<=bx2.y+bx2.h){inBox=true;break}}if(inBox)continue}
-   else if((rx>=0.02&&rx<=0.46&&ry>=0.45&&ry<=0.81)||(rx>=0.02&&rx<=0.98&&ry>=0.79&&ry<=0.97))continue;
+   /* 没有框时不再用「这一款促销图」的固定文字区去豁免差异（换模板会把真实改动全放过） */
    const i=(y*n+x)*4,tot2=Math.abs(da[i]-db[i])+Math.abs(da[i+1]-db[i+1])+Math.abs(da[i+2]-db[i+2]);
    tot++;if(tot2>48)diff++}
   return tot?diff/tot:0
@@ -5237,14 +5397,13 @@ function txmSyncGoDisabled(){const b=$('#txmGo');if(!b)return;
  if(cB)cB.classList.toggle('txm-dim',!hasImg);
 }
 function txmPrompt(changes,note){
- return ['这是一张固定版式的电商促销主图。请只修改下列文字/数字内容：',
+ return ['这是一张电商物料图（主图/详情图/海报等固定版式）。请只修改下列文字/数字内容：',
   changes.map((c,i)=>(i+1)+') '+c).join('\n'),
-  '【必须保持不变】第一行的产品名称与规格文字、商品与包装、Logo、品牌角标、底纹、边框、装饰图形、背景与整体构图全部原样保留，一个像素都不要重绘。',
-  '【允许变化的位置】只有三处：左下角「预估到手价」四个字本身不变、只改它下方的价格数字；左侧三条卖点文案；活动时间。',
+  '【必须保持不变】除上述内容以外的所有文字（产品名称、规格、品牌名、Logo、角标、参数、免责声明）、商品与包装、图案、底纹、边框、装饰图形、背景与整体构图全部原样保留，一个像素都不要重绘。',
   '严格要求：',
   '1. 只改上述内容，其他文字、数字、图标、商品、包装、构图、光影、背景与画质保持不变；',
   '2. 新文字必须沿用原位置的原字体、字号、字重、颜色、描边、倾斜与对齐方式：颜色从原文字取样（深灰/黑就保持同色，不改成纯黑）、字号与原字高度一致、原粗体必须粗体、原描边/阴影必须保留，与背景自然融合，看不出修改痕迹；',
-  '3. 文字长度变化时在原区域内自动适配字号与字距，不溢出不重叠不被裁切；三条卖点可保持原顺序排布，但内容必须与给出的一致；',
+  '3. 文字长度变化时在原区域内自动适配字号与字距，不溢出不重叠不被裁切；原有行数、对齐与顺序保持不变，内容必须与给出的一致；',
   '4. 保留原有品牌名与商标；不新增原本不存在的文字、图案、贴片或水印；不使用极限词与绝对化用语，符合电商主图规范；',
   note?'5. 补充要求：'+note:'',
   '只输出修改后的图片。'].filter(Boolean).join('\n');
@@ -5254,8 +5413,13 @@ function renderTxmOut(){
  const g=$('#txmGrid'),em=$('#txmOutEmpty');if(!g)return;
  if(!TXM.out.length){g.innerHTML='';if(em)em.style.display='block';return}
  if(em)em.style.display='none';
- g.innerHTML=TXM.out.map((o,i)=>'<div class="res"><img src="'+o.url+'" data-txmview="'+i+'" data-txmsrc="after"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line)">'+dlChkHtml('txm',i)+'<span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span>'+(o.noop?'<span style="font-size:11px;color:#b42318;border:1px solid #b42318;border-radius:4px;padding:1px 5px" title="'+esc(o.note||'')+'">未生效</span>':'')+(o.partial?'<span style="font-size:11px;color:#b26a00;border:1px solid #b26a00;border-radius:4px;padding:1px 5px" title="'+esc(o.partial.join('；'))+'">部分未生效</span>':'')+'<button class="btn sm" data-txmcmp="'+i+'">看改前</button><button class="btn sm" data-txmdl="'+i+'">下载</button></div>'+((o.dr!=null&&o.dr<0.0015)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--red)">未检测到改动，建议重新生成</div>':'')+((o.bad)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--amber)">⚠ 非文字区被改动，需人工复核</div>':'')+'</div>').join('');
+ g.innerHTML=TXM.out.map((o,i)=>'<div class="res" data-txmcard="'+i+'"><img src="'+o.url+'" data-txmview="'+i+'" data-txmsrc="after"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line);flex-wrap:wrap"><label class="mini" style="cursor:pointer;flex:none" title="勾选后点「重新生成所选」只重跑这些图"><input type="checkbox" data-txmregen="'+i+'" '+(o.regen?'checked':'')+' style="width:14px;height:14px;cursor:pointer;accent-color:#B26A00;vertical-align:-2px"></label>'+dlChkHtml('txm',i)+'<span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span>'+(o.noop?'<span style="font-size:11px;color:#b42318;border:1px solid #b42318;border-radius:4px;padding:1px 5px" title="'+esc(o.note||'')+'">未生效</span>':'')+(o.partial?'<span style="font-size:11px;color:#b26a00;border:1px solid #b26a00;border-radius:4px;padding:1px 5px" title="'+esc(o.partial.join('；'))+'">部分未生效</span>':'')+'<button class="btn sm" data-txmregen="'+i+'" title="只重新生成这一张">重生成</button><button class="btn sm" data-txmregen="'+i+'" title="只重新生成这一张">重生成</button><button class="btn sm" data-txmcmp="'+i+'">看改前</button><button class="btn sm" data-txmdl="'+i+'">下载</button></div>'+((o.dr!=null&&o.dr<0.0015)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--red)">未检测到改动，建议重新生成</div>':'')+((o.bad)?'<div style="padding:0 7px 6px;font-size:12px;color:var(--amber)">⚠ 非文字区被改动，需人工复核</div>':'')+'</div>').join('');
  dlBindChks(g,'txm');
+ /* 单张「重生成」按钮：点击即重跑这一张（不勾选） */
+ g.querySelectorAll('button[data-txmregen]').forEach(bt=>bt.onclick=e=>{e.stopPropagation();txmRegenOne(+bt.dataset.txmregen)});
+ g.querySelectorAll('input[data-txmregen]').forEach(cb=>{cb.onclick=e=>e.stopPropagation();cb.onchange=()=>{const i=+cb.dataset.txmregen;const o=TXM.out&&TXM.out[i];if(o)o.regen=cb.checked;try{const b=$('#txmReSel');if(b){const n=(TXM.out||[]).filter(x=>x&&x.regen).length;b.style.display=n?'inline-flex':'none';b.textContent='重新生成所选 ('+n+')'}}catch(e2){}}});
+ g.querySelectorAll('button[data-txmregen]').forEach(bt=>bt.onclick=e=>{e.stopPropagation();try{txmRegenOne(+bt.dataset.txmregen)}catch(e3){toast('重生成失败：'+String(e3&&e3.message||e3).slice(0,50))}});
+ try{const b=$('#txmReSel');if(b){const n=(TXM.out||[]).filter(x=>x&&x.regen).length;b.style.display=n?'inline-flex':'none';b.textContent='重新生成所选 ('+n+')'}}catch(e3){}
  g.querySelectorAll('[data-txmcmp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.txmcmp,o=TXM.out[i];const im=g.querySelector('[data-txmview="'+i+'"]');if(!im||!o.before)return;const after=im.dataset.txmsrc!=='before';im.src=after?o.before:o.url;im.dataset.txmsrc=after?'before':'after';b.textContent=after?'看改后':'看改前'});
  g.querySelectorAll('[data-txmdl]').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=TXM.out[+b.dataset.txmdl];if(o)downloadUrl(o.url,o.name)});
  g.querySelectorAll('[data-txmview]').forEach(im=>im.onclick=()=>{const o=TXM.out[+im.dataset.txmview];if(o)openModal('<h2>改字预览 · '+esc(o.name)+'</h2><div style="background:var(--green-x);border-radius:10px;padding:10px;text-align:center"><img src="'+o.url+'" style="max-width:100%;max-height:62vh"></div><div style="text-align:right;margin-top:12px"><button class="rbtn" onclick="closeModal()">关闭</button></div>')});
@@ -5274,6 +5438,22 @@ function txmDrawText(cv,d){
  lines.forEach((t,i)=>{const s=Math.round(H*0.030);c.font=F(s,'700');c.fillStyle='#FFFFFF';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=Math.round(H*0.006);c.fillText(t,Math.round(W*0.05),Math.round(H*(0.60+i*0.055)));c.shadowBlur=0});
  if(d.time){const s=Math.round(H*0.024);c.font=F(s,'600');c.fillStyle='#FFE9B0';c.fillText(d.time,Math.round(W*0.60),Math.round(H*0.925))}
  return cv;
+}
+/* 上游 size 硬约束：面积 ≥921600、≤4624200、单边 ≤4096。
+   历史 bug：按比例四舍五入后面积略低于 921600（如 1439×640），上游直接 400，重试也一样 400，
+   表现就是"这张图怎么都改不了/翻译失败"。这里统一给 2% 余量并二次兜底。 */
+function fitSize(w,h){
+ const MIN=921600,MAX=4624200,LIM=4096;
+ let tw=Math.max(8,Math.round(w||0)),th=Math.max(8,Math.round(h||0));
+ if(!isFinite(tw)||!isFinite(th)){tw=1024;th=1024}
+ if(tw*th<MIN){const k=Math.sqrt((MIN*1.02)/(tw*th));tw=Math.round(tw*k);th=Math.round(th*k)}
+ if(tw*th>MAX){const k=Math.sqrt(MAX/(tw*th));tw=Math.floor(tw*k);th=Math.floor(th*k)}
+ if(tw>LIM||th>LIM){
+  const k=Math.min(LIM/tw,LIM/th);tw=Math.floor(tw*k);th=Math.floor(th*k);
+ }
+ if(tw*th<MIN){if(tw>=th)th=Math.min(LIM,Math.ceil((MIN*1.01)/tw));else tw=Math.min(LIM,Math.ceil((MIN*1.01)/th))}
+ if(tw*th<MIN){tw=Math.min(LIM,Math.ceil(Math.sqrt(MIN*1.02*(tw/th))));th=Math.min(LIM,Math.ceil(MIN*1.02/tw))}
+ return tw+'x'+th;
 }
 /* ==================== 表格改字 · 模板框选（换其他促销模板用） ==================== */
 function txmBoxImg(){return TXM.imgs[TXM.boxIdx|0]||TXM.imgs[0]||null}
@@ -5383,8 +5563,7 @@ async function txmBoxAI(img,box,text,note,model){
  }
  const crop=document.createElement('canvas');crop.width=sw;crop.height=sh;
  crop.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
- let size=sw+'x'+sh;const minArea=921600;
- if(sw*sh<minArea){const k=Math.sqrt(minArea/(sw*sh));size=Math.min(4096,Math.round(sw*k))+'x'+Math.min(4096,Math.round(sh*k))}
+ const size=fitSize(sw,sh);
  const note2='这是电商图片上的一小块局部截图。只把这块区域内的文字改成「'+text+'」：严格沿用原字体字形（原图若是粗黑体/美术字/描边字，必须保持同样的字形风格，不得替换成常见无衬线字体）、字重、颜色、描边、投影与对齐位置，长度变化时在原区域内自适应字号字距，不溢出、不重叠、不被裁切；禁止新增白色底板、卡片、边框、阴影、色块，禁止改变该区域原有的底色与背景纹理（原底色是红色渐变/金色描边/红色画布等必须逐像素还原，不得在文字周围产生杂色、灰边、亮边或模糊晕圈），禁止挪动周围元素；背景、商品、图案、光影与其他文字保持原样，不新增元素、不加边框水印。'+(note?'补充要求：'+note:'');
  const dj=await aiSvc('/ai_edit',{image:crop.toDataURL('image/png'),task:'retext',size:size,note:note2,model:model||''});
  const u=dj&&(dj.image||dj.url||dj.dataUrl||(dj.result&&dj.result.image)||(dj.images&&dj.images[0]));
@@ -5414,6 +5593,56 @@ async function txmBoxAI(img,box,text,note,model){
   pctx.globalCompositeOperation='destination-over';
   pctx.drawImage(ring,0,0);
   pctx.globalCompositeOperation='source-over';
+ })();
+ /* 底版重建 + 文字移植：AI 擦掉旧字后背景常留下一块可见色块接缝（平色/渐变背景一眼就能看出）。
+    做法：在原图框内先把旧字像素用邻域扩散抹平成「干净底版」（背景连续、无接缝），
+    再把 AI 渲染出的新字像素贴回底版，AI 的背景涂抹一律丢弃。 */
+ (function(){
+  try{
+   const bx=x-sx,by=y-sy;
+   if(w<3||h<3)return;
+   const oid=crop.getContext('2d').getImageData(bx,by,w,h),od=oid.data;
+   const aid=pctx.getImageData(bx,by,w,h),ad=aid.data;
+   /* ① 众数背景色 */
+   const mm=new Map();let bk='',bn=0;
+   for(let i=0;i<od.length;i+=4){const k=(od[i]>>4)+','+(od[i+1]>>4)+','+(od[i+2]>>4);const v=(mm.get(k)||0)+1;mm.set(k,v);if(v>bn){bn=v;bk=k}}
+   const bg=bk.split(',').map(n=>Number(n)<<4);
+   /* ② 旧字像素标记 + 底版像素 */
+   const plate=new Uint8ClampedArray(od.length),known=new Uint8Array(w*h);
+   for(let i=0,p=0;i<od.length;i+=4,p++){
+    const d=Math.abs(od[i]-bg[0])+Math.abs(od[i+1]-bg[1])+Math.abs(od[i+2]-bg[2]);
+    if(d>72){known[p]=0}
+    else{known[p]=1;plate[i]=od[i];plate[i+1]=od[i+1];plate[i+2]=od[i+2];plate[i+3]=255}
+   }
+   /* ③ 多轮邻域扩散填平旧字区 */
+   for(let it=0;it<8;it++){
+    const kn=known.slice();let filled=0;
+    for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+     const p=yy*w+xx;if(known[p])continue;
+     let r=0,g=0,b=0,c=0;
+     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const nx=xx+dx,ny=yy+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;
+      const q=ny*w+nx;if(!known[q])continue;
+      r+=plate[q*4];g+=plate[q*4+1];b+=plate[q*4+2];c++;
+     }
+     if(c){plate[p*4]=r/c;plate[p*4+1]=g/c;plate[p*4+2]=b/c;plate[p*4+3]=255;kn[p]=1;filled++}
+    }
+    known.set(kn);if(!filled)break;
+   }
+   /* ④ 软边移植：按「与底版的差异」算透明度，字心用 AI、边缘平滑过渡（避免硬切出毛边/发虚） */
+   let moved=0;
+   for(let i=0;i<ad.length;i+=4){
+    const d=Math.abs(ad[i]-plate[i])+Math.abs(ad[i+1]-plate[i+1])+Math.abs(ad[i+2]-plate[i+2]);
+    let a=(d-60)/110;if(a<=0){a=0}else if(a>1){a=1}
+    if(a>0)moved++;
+    ad[i]=plate[i]+(ad[i]-plate[i])*a;
+    ad[i+1]=plate[i+1]+(ad[i+1]-plate[i+1])*a;
+    ad[i+2]=plate[i+2]+(ad[i+2]-plate[i+2])*a;
+    ad[i+3]=255;
+   }
+   pctx.putImageData(aid,bx,by);
+   window.__txmPlate={bg:bg,moved:moved};
+  }catch(e){console.warn('[表格改字] 底版重建跳过：'+String(e&&e.message||e).slice(0,60))}
  })();
  /* 改动检测：AI 常常「原样吐回」，这时要报错而不是静默出一张没变的图 */
  try{
@@ -5513,10 +5742,8 @@ async function txmTwoStep(job,d){
  mc.fillRect(Math.round(W*0.03),Math.round(H*0.46),Math.round(W*0.42),Math.round(H*0.34));
  mc.fillRect(Math.round(W*0.03),Math.round(H*0.80),Math.round(W*0.94),Math.round(H*0.16));
  /* 关键：把原图尺寸传给模型。不传 size 时代理会按 1024x1024 生成，导致清晰度下降；方舟要求面积 ≥921600 */
- const minArea=921600;let tw=W,th=H;
- if(tw*th<minArea){const k=Math.sqrt(minArea/(tw*th));tw=Math.round(tw*k);th=Math.round(th*k)}
- tw=Math.min(tw,4096);th=Math.min(th,4096);
- const dj=await aiSvc('/ai_edit',{image:job.img.src,task:'inpaint',mask:mk.toDataURL('image/png'),format:'png',strength:0.25,size:tw+'x'+th,note:'只修复白色蒙版区域的背景：把该区域内原有文字、价格、标签全部清除，用周围背景自然补全，保持色调、纹理与光影连续；黑色区域（商品、包装、右侧图表、Logo）像素完全不动，不得重绘商品。'});
+ const _sz2=fitSize(W,H);
+ const dj=await aiSvc('/ai_edit',{image:job.img.src,task:'inpaint',mask:mk.toDataURL('image/png'),format:'png',strength:0.25,size:_sz2,note:'只修复白色蒙版区域的背景：把该区域内原有文字、价格、标签全部清除，用周围背景自然补全，保持色调、纹理与光影连续；蒙版外（商品、包装、Logo、图表）像素完全不动，不得重绘商品。'});
  const u=dj&&(dj.image||dj.url||dj.dataUrl||(dj.result&&dj.result.image)||(dj.images&&dj.images[0]));
  if(!u)throw new Error('背景修复未返回图片');
  const im=await loadImg(u);
@@ -5541,25 +5768,52 @@ async function txmTwoStep(job,d){
  /* 3) 商业精修（可选）：去灰尘/指纹/划痕/反光，统一色彩、重塑光影、提升锐度；失败则跳过不影响改字 */
  if(TXM.retouch){
   try{
-   const rj=await aiSvc('/ai_edit',{image:cv.toDataURL('image/jpeg',0.95),task:'retouch',size:tw+'x'+th,strength:0.2,
+   const rj=await aiSvc('/ai_edit',{image:cv.toDataURL('image/jpeg',0.95),task:'retouch',size:_sz2,strength:0.2,
     note:'商业产品精修，3D渲染级质感：保持构图、商品位置、包装设计与版式100%不变，严禁修改或重绘包装上的中文/英文标签文字与Logo；清除灰尘、毛发、指纹、污渍、划痕、磨损与不必要的反光；色彩校正统一、白平衡一致；重塑光影增强立体感与材质质感；提升清晰度与锐度，边缘干净无杂色。'});
    const ru=rj&&(rj.image||rj.url||rj.dataUrl||(rj.result&&rj.result.image)||(rj.images&&rj.images[0]));
    if(ru){const rim=await loadImg(ru);c.clearRect(0,0,W,H);c.drawImage(rim,0,0,W,H);console.log('[表格改字] 商业精修完成')}
   }catch(e){console.warn('[表格改字] 精修跳过：'+String(e&&e.message||e).slice(0,80))}
  }
- /* 4) 右侧图强制保护 + 锐化：右侧 40% 起用上传原图像素回填（不提亮），再做 USM 让标签 Logo 更清晰 */
- const protectX=Math.round(W*0.40);
- if(protectX<W){
-  c.drawImage(img,protectX,0,W-protectX,H,protectX,0,W-protectX,H);
-  txmSharpenRect(cv,protectX,0.55);
- }
- /* 左上角（Logo/标题）原像素不动：左上 40%×20% 区域直接还原上传原图，不锐化不提亮 */
- const tlW=Math.round(W*0.40),tlH=Math.round(H*0.20);
- if(tlW>0&&tlH>0)c.drawImage(img,0,0,tlW,tlH,0,0,tlW,tlH);
- /* 用户画的保护区（如左侧时间下方的产品信息）最后整块还原原像素 */
- return txmProtectRestore(txmDrawText(cv,d),img,(TXM.boxesByImg&&job&&job.img&&TXM.boxesByImg[job.img.id])||TXM.tplBoxes||TXM.boxes);
+ /* 4) 不再写死「右侧 40% / 左上 40%×20%」保护带：那是单一促销模板的位置，换模板会把设计改回去一半。
+    这里只按用户自己画的「保护区」框还原原像素；是否本地绘制文字由 TXM.drawText 控制（默认关闭，避免固定坐标错位）。 */
+ if(TXM.drawText)txmDrawText(cv,d);
+ return txmProtectRestore(cv,img,(TXM.boxesByImg&&job&&job.img&&TXM.boxesByImg[job.img.id])||TXM.tplBoxes||TXM.boxes);
 }
 function _bxCount(job){try{const _b=(TXM.boxesByImg&&job.img&&TXM.boxesByImg[job.img.id])||(TXM.tplBoxes||TXM.boxes||[]);return txmBoxTexts(job,_b.filter(x=>x.role!=='protect')).filter(Boolean).length}catch(e){return 0}}
+/* v12：表格改字生成前对齐校验 —— 逐框对比「框数 ↔ 修改点数」，返回明确缺口 */
+function txmAlign(jobOrFirst){
+ try{
+  const jobs=Array.isArray(jobOrFirst)?jobOrFirst:(jobOrFirst?[jobOrFirst]:[]);
+  if(!jobs.length)return {ok:true,extraFrames:0,missingChanges:0,badBoxes:[],text:''};
+  const job=jobs[0];
+  const boxes=((TXM.boxesByImg&&job.img&&TXM.boxesByImg[job.img.id])||(TXM.tplBoxes||TXM.boxes||[])).filter(b=>b.role!=='protect');
+  const changes=String((job.changes||[]).join('\n')).replace(/\r/g,'').split(/[；;\n]+/).map(s=>s.trim()).filter(Boolean);
+  const extra=Math.max(0,boxes.length-changes.length);
+  const missing=Math.max(0,changes.length-boxes.length);
+  const badBoxes=[];
+  boxes.forEach((b,i)=>{if(i>=changes.length)badBoxes.push('第'+(i+1)+'个框')});
+  const missingIdx=[];changes.forEach((c,i)=>{if(i>=boxes.length)missingIdx.push('第'+(i+1)+'条修改点')});
+  const text=extra?('多出的框（不会改）：'+badBoxes.join('、')+(missing?('；未落条目（无框可改）：'+missingIdx.join('、')):'')):(missing?('未落条目（无框可改）：'+missingIdx.join('、')):'');
+  return {ok:extra===0&&missing===0,extraFrames:extra,missingChanges:missing,badBoxes,missingIdx,text};
+ }catch(e){return {ok:true,extraFrames:0,missingChanges:0,badBoxes:[],text:''}}
+}
+function txmAlignWarn(align){
+ /* 在结果区上方显示对齐警告条 */
+ try{
+  const host=$('#txmOut')||document.getElementById('txmOut');
+  let bar=document.getElementById('txmAlignBar');
+  if(!align||align.ok){if(bar)bar.style.display='none';return}
+  if(!bar){
+   const anchor=$('#txmGo')||(host&&host.parentNode)||document.body;
+   bar=document.createElement('div');bar.id='txmAlignBar';
+   bar.style.cssText='display:none;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#fff7df;border:1px solid #f5d57b;font-size:12px;color:#8a5a00;line-height:1.5';
+   const res=document.getElementById('txmRes')||host;
+   if(res&&res.parentNode)res.parentNode.insertBefore(bar,res);else anchor.parentNode&&anchor.parentNode.insertBefore(bar,anchor);
+  }
+  bar.style.display='block';
+  bar.innerHTML='⚠ <b>改字框对齐有问题</b>：画了 <b>'+(align.extraFrames+align.missingChanges||'?')+'</b> 个不一致。'+esc(align.text)+'。请按「1 个框 = 1 条修改点」对齐。';
+ }catch(e){}
+}
 async function txmRun(opt){
  if(!TXM.imgs.length){toast('请先上传主图（文件名=编号）');return}
  if(!TXM.rows.length){toast('请先导入表格（编号 + 修改点）');return}
@@ -5573,6 +5827,16 @@ async function txmRun(opt){
  const jobs=onlyFailed?jobsAll.filter(j=>retrySet.has(txmCode(j.img.name)||j.img.name)):jobsAll;
  if(!jobs.length){toast('没有需要重试的失败/未生效图片');return}
  if(!SVCDATA.ai){await svcHealth();if(!SVCDATA.ai){toast('AI 改字未连接：请先在「模型配置 → 工具服务」填写地址并测试连接');return}}
+ /* 框数 vs 修改点数不一致 → 生成前对齐校验（v12）：明确多出框/未落条目 + 结果区警告条 */
+ try{
+  const _al=txmAlign(jobs);
+  if(!_al.ok){txmAlignWarn(_al);if(_al.text)toast('⚠ 改字框对齐有问题：'+_al.text)}
+ }catch(e){}
+ /* 没有框 = 整图重绘：版式/Logo/商品会被一起改掉，这种图交出去不可用；直接拦在门外，先框选再改 */
+ try{
+  const _nb=((TXM.boxesByImg&&jobs[0]&&TXM.boxesByImg[jobs[0].img.id])||(TXM.tplBoxes||TXM.boxes||[])).filter(b=>b.role!=='protect');
+  if(!_nb.length){toast('请先框选改字区：只框「要改的那几处文字」，框外像素保持原样；整图重绘会把版式、Logo、商品一起改掉，出图不可用');return}
+ }catch(e){}
  const btn=$('#txmGo'),st=$('#txmSt'),note=($('#txmNote')||{}).value||'';
  TXM.lastJobs=jobsAll;
  TXM.busy=true;
@@ -5618,12 +5882,8 @@ async function txmRun(opt){
    }
    cv=document.createElement('canvas');cv.width=job.img.img.naturalWidth||job.img.img.width;cv.height=job.img.img.naturalHeight||job.img.img.height;
    const cbc=cv.getContext('2d');cbc.drawImage(im,0,0,cv.width,cv.height);
-   /* 全图分支同样保护右侧包装/Logo：右侧 40% 起还原原图并做 USM 锐化（不提亮） */
-   const px=Math.round(cv.width*0.40);
-   if(px<cv.width){cbc.drawImage(job.img.img,px,0,cv.width-px,cv.height,px,0,cv.width-px,cv.height);txmSharpenRect(cv,px,0.55)}
-   /* 左上角 Logo/标题同样原像素还原 */
-   const tw2=Math.round(cv.width*0.40),th2=Math.round(cv.height*0.20);
-   if(tw2>0&&th2>0)cbc.drawImage(job.img.img,0,0,tw2,th2,0,0,tw2,th2);
+   /* 全图重绘分支：不再写死"右侧 40% / 左上 40%×20%"这种模板专属保护带（换模板会把设计改回去一半，
+      看起来"改了又没改"）。只按用户自己画的「保护区」框还原原像素。 */
    txmProtectRestore(cv,job.img.img,(TXM.boxesByImg&&job.img&&TXM.boxesByImg[job.img.id])||TXM.tplBoxes||TXM.boxes);
   }
   /* 校验：文字框以外的像素与上传原图比对，差异过大说明 Logo/商品被重绘，标红不进打包 */
@@ -5634,28 +5894,40 @@ async function txmRun(opt){
   const jx=jc.getContext('2d');jx.fillStyle='#fff';jx.fillRect(0,0,jc.width,jc.height);jx.drawImage(cv,0,0);
   const blob=await new Promise(res=>jc.toBlob(res,'image/jpeg',0.95));
   const _url=URL.createObjectURL(blob);
+  /* v12：对齐缺口写进待复核说明，不谎报成功 */
+  try{const _al=txmAlign(job);if(!_al.ok){job._partial=job._partial||[];job._partial.push('对齐缺口：'+( _al.text||'框与修改点数量不一致'))}}catch(e){}
   TXM.out.push({name:code+'.jpg',url:_url,before:job.img.src,blob:blob,dr:dr,bad:bad,pixGuard:guard,partial:job._partial||null});
   recAdd({type:'表格改字',name:code+'.jpg',status:bad?'待复核':'成功',note:(job._partial&&job._partial.length?'部分未生效 · '+job._partial.join('；'):(bad?'非文字区差异偏大，需人工复核':'差异率 '+(dr*100).toFixed(2)+'%')),url:_url,blob:blob,from:'txm'});
   ok++;console.log('[表格改字] '+job.img.name+' 完成');
  };
  try{
-  for(let i=0;i<jobs.length;i++){
-   const job=jobs[i],code=txmCode(job.img.name)||('img'+(i+1));
-   if(btn)btn.textContent='改字 '+(i+1)+'/'+jobs.length+'…';
-   if(st)st.title='正在处理 '+(i+1)+'/'+jobs.length+' · '+code;
-   await new Promise(r=>setTimeout(r,0));
+  /* 有限并发：每张图独立成功/失败，进度按"已完成张数"更新；并发默认 2（上游限流时别调高） */
+  const _conc=Math.max(1,Math.min(4,(TXM.concurrency|0)||2));
+  let _done=0,_idx=0;
+  const _one=async(job,code,i)=>{
    let doneJob=false;
    for(let jatt=0;jatt<2&&!doneJob;jatt++){
     try{await proc(job,code,i);doneJob=true}
     catch(e){
      if(jatt===0){console.warn('[表格改字] 整张瞬时失败，自动重试一次：'+job.img.name,e);await new Promise(z=>setTimeout(z,900));continue}
-     fail++;lastErr=String(e&&e.message||e).slice(0,90);failList.push(code+'：'+lastErr);failCodes.add(code);
+     const _m0=String(e&&e.message||e);const _mg0=_m0.match(/HTTP\s*(\d{3})|\[(\d{3})\]/);const _c0=_mg0?(_mg0[1]||_mg0[2]):'';fail++;lastErr=(_c0?('['+_c0+'] '):'')+_m0.slice(0,160);failList.push(code+'：'+lastErr);failCodes.add(code);
      recAdd({type:'表格改字',name:code+'.jpg',status:'失败',note:lastErr,from:'txm'});
      console.error('[表格改字] 失败：'+job.img.name,e);
     }
    }
+   _done++;
+   if(btn)btn.textContent='改字 '+_done+'/'+jobs.length+'…';
+   if(st)st.title='已完成 '+_done+'/'+jobs.length+' · 最近 '+code;
    renderTxmOut();
-  }
+  };
+  const _worker=async()=>{
+   while(_idx<jobs.length){
+    const i=_idx++;const job=jobs[i],code=txmCode(job.img.name)||('img'+(i+1));
+    await new Promise(r=>setTimeout(r,0));
+    await _one(job,code,i);
+   }
+  };
+  await Promise.all(Array.from({length:Math.min(_conc,jobs.length)},()=>_worker()));
   TXM.lastFails=failList.slice();TXM.lastFailCodes=[...failCodes];
   const _noopCnt=(TXM.out||[]).filter(o=>o&&o.noop).length;
   try{const fe=$('#txmFails');if(fe){if(failList.length){fe.style.display='block';fe.innerHTML='<div class="mini" style="color:#b42318">有 '+failList.length+' 张/处未生效（可只重试这些）：</div><div class="mini" style="color:var(--tx3);white-space:pre-wrap">'+esc(failList.slice(0,12).join('\n'))+'</div><button class="btn sm" id="txmRetryFails" style="margin-top:6px">仅重试这 '+failCodes.size+' 张</button>'}else{fe.style.display='none';fe.innerHTML=''};const rf=document.getElementById('txmRetryFails');if(rf)rf.onclick=()=>txmRetryFailed()}}catch(e){}
@@ -5669,25 +5941,56 @@ async function txmZip(){
  if(!TXM.out.length){toast('没有可打包的结果');return}
  const files=[];let skipped=0;for(const o of TXM.out){if(o.bad||o.noop){skipped++;continue}try{const b=o.blob||await(await fetch(o.url)).blob();files.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
  if(!files.length){toast(skipped?('没有合格图片：'+skipped+' 张被标记为需人工复核'):'保存失败');return}
- await wbSaveFilesToFolder(files,'主图改字');
+ await dlToFolder('txm',files,'表格改字');
 }
 (function initTxm(){
  const noteEl=document.querySelector('#txmNote');
- try{TXM.twoStep=true}catch(e){} /* 两步法固定为默认，不再显示勾选 */
+ /* 两步法（整图修背景 + 本地按固定坐标画字）只对单一促销模板成立，换模板必错位；
+    默认关闭，改为「框选改字区」驱动：框内 AI 原位改字，框外像素保持原样。 */
+ try{TXM.twoStep=false;TXM.drawText=false;if(!(TXM.concurrency>0))TXM.concurrency=2}catch(e){}
  const f=$('#txmFile'),drop=$('#txmDrop'),pick=$('#txmPick');
  if(f)f.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)txmRead(fs)};
  if(pick)pick.onclick=e=>{e.stopPropagation();$('#txmFile').click()};
  if(drop){drop.onclick=e=>{if(e.target===drop)$('#txmFile').click()};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)txmRead(e.dataTransfer.files)}}
- const cf=$('#txmCsvFile');if(cf)cf.onchange=e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ const cf=$('#txmCsvFile');if(cf)cf.onchange=e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{TXM.tableName=file.name||''}catch(e){}
   const isX=/\.xlsx?$/i.test(file.name||''),r=new FileReader();
   r.onload=()=>{try{
    if(isX&&window.XLSX){const wb=XLSX.read(r.result,{type:'array'});const sh=wb.Sheets[wb.SheetNames[0]];txmAoa(XLSX.utils.sheet_to_json(sh,{header:1,raw:false,defval:''}))}
    else{const txt=String(r.result||'');const ta=$('#txmCsvText');if(ta)ta.value=txt;txmText(txt)}
   }catch(err){toast('表格解析失败：'+err.message)}};
   if(isX)r.readAsArrayBuffer(file);else r.readAsText(file,'utf-8')};
- const pp=$('#txmParsePaste');if(pp)pp.onclick=()=>txmText($('#txmCsvText').value);
+ const pp=$('#txmParsePaste');if(pp)pp.onclick=()=>{try{TXM.tableName=''}catch(e){}txmText($('#txmCsvText').value)};
  const sm=$('#txmSample');if(sm)sm.onclick=()=>{const csv='\ufeff编号,修改点\n01,把 500g 改为 250g\n02,价格 29.9 改为 19.9；卖点改为「当季新货」\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='主图改字样例.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+ /* 2026-12-30：单独/批量重生成 —— 选中的卡打「重生成」标记，点「重新生成所选」只重跑这些图 */
+ function txmSyncReBtn(){const b=$('#txmReSel');if(!b)return;const n=(TXM.out||[]).filter(o=>o&&o.regen).length;b.style.display=n?'inline-flex':'none';b.textContent='重新生成所选 ('+n+')'}
+ function txmToggleRegen(i){const o=TXM.out&&TXM.out[i];if(!o)return;o.regen=!o.regen;renderTxmOut();try{txmSyncReBtn()}catch(e){}}
+ async function txmRegenOne(idx){
+  if(TXM.busy){toast('正在改字中，请稍候…');return}
+  const o=TXM.out&&TXM.out[idx];if(!o)return;
+  const code=String(o.name||'').replace(/\.[^.]+$/,'');
+  const img=(TXM.imgs||[]).find(u=>String(txmCode(u.name)||'')===code||String(u.name||'').replace(/\.[^.]+$/,'')===code);
+  if(!img){toast('找不到对应的素材，请重新上传后再试');return}
+  TXM.out=TXM.out.filter((x,i2)=>!(x&&x.name===o.name)&&i2!==idx);
+  renderTxmOut();
+  const bak=TXM.imgs;TXM.imgs=[img];
+  try{await txmRun()}finally{TXM.imgs=bak}
+ }
+ /* 批量换产品图：单张重生成按钮 */
+ async function txmRegenSelected(){
+  if(TXM.busy){toast('正在改字中，请稍候…');return}
+  const sel=(TXM.out||[]).filter(o=>o&&o.regen);
+  if(!sel.length){toast('请先在结果卡片上勾选要重新生成的图片');return}
+  const codes=new Set(sel.map(o=>String(o.name||'').replace(/\.[^.]+$/,'')));
+  const imgs=(TXM.imgs||[]).filter(u=>codes.has(String(txmCode(u.name)||''))||codes.has(String(u.name||'').replace(/\.[^.]+$/,'')));
+  if(!imgs.length){toast('找不到对应的素材，请重新上传后再试');return}
+  /* 清掉旧结果（按编号），再复用 txmRun（只跑这几张） */
+  TXM.out=(TXM.out||[]).filter(o=>!(o&&codes.has(String(o.name||'').replace(/\.[^.]+$/,''))));
+  renderTxmOut();
+  const bak=TXM.imgs;TXM.imgs=imgs;
+  try{await txmRun()}finally{TXM.imgs=bak}
+ }
  const go=$('#txmGo');if(go)go.onclick=txmRun;
+ const resel=$('#txmReSel');if(resel)resel.onclick=txmRegenSelected;
  const cl=$('#txmClear');if(cl)cl.onclick=()=>{clearTxmOut();renderTxmOut();const st=$('#txmSt');if(st)st.textContent='等待任务'};
  const zp=$('#txmZip');if(zp)zp.onclick=txmZip;
  const ds=$('#txmDlSel');if(ds)ds.onclick=()=>dlOutSelected('txm',TXM.out,'表格改字');
@@ -6055,9 +6358,9 @@ const BULK={main:null,shadow:null,badge:null,slotN:3,boxes:{p1:null,p2:null,p3:n
 const BULK_CODE_NAMES=['编号','图片名','文件名','图片编号','款号','sku','id','code'];
 const BULK_MOD_NAMES=['修改点','修改内容','改字内容','整体文字','文字内容','全部文字','促销文案'];
 const BULK_NAME_NAMES=['产品名称','品名','产品名','商品名称','新名称','名称','标题'];
-const BULK_SELL_NAMES=['卖点1','卖点','卖点①','主卖点','副标题','促销语','利益点','slogan'];
-const BULK_SELL2_NAMES=['卖点2','卖点②','卖点二'];
-const BULK_SELL3_NAMES=['卖点3','卖点③','卖点三'];
+const BULK_SELL_NAMES=['卖点1','卖点','卖点①','主卖点','副标题','促销语','利益点','利益点1','利益点①','优势','卖点利益点','slogan'];
+const BULK_SELL2_NAMES=['卖点2','卖点②','卖点二','利益点2','利益点②','优势2'];
+const BULK_SELL3_NAMES=['卖点3','卖点③','卖点三','利益点3','利益点③','优势3'];
 const BULK_PRICE_NAMES=['价格','售价','到手价','活动价','现价','券后价','price'];
 const BULK_SPEC_NAMES=['规格','克数','净含量','重量','净重','容量','克重','spec','size'];
 const BULK_TIME_NAMES=['时间','活动时间','活动日期','日期','期限','time','period'];
@@ -6091,6 +6394,11 @@ function bulkAoa(aoa){
  const head=aoa[0].map(norm);
  const idx=names=>{for(const n of names){const i=head.findIndex(h=>h&&h.toLowerCase().indexOf(String(n).toLowerCase())>=0);if(i>=0)return i}return -1};
  let ci=idx(BULK_CODE_NAMES),mi=idx(BULK_MOD_NAMES),ni=idx(BULK_NAME_NAMES),si=idx(BULK_SELL_NAMES),s2=idx(BULK_SELL2_NAMES),s3=idx(BULK_SELL3_NAMES),pi=idx(BULK_PRICE_NAMES),gi=idx(BULK_SPEC_NAMES),ti=idx(BULK_TIME_NAMES),i1=idx(BULK_I1_NAMES),i2=idx(BULK_I2_NAMES),i3=idx(BULK_I3_NAMES),start=1;
+ /* v12：通用「利益点/卖点」子串若先命中「利益点 2/3」「卖点2/3」列，按数字后缀归到对应槽位，不把第二条压进第一个槽 */
+ try{
+  const slotOfIdx=(i)=>{const h=(head[i]||'').toLowerCase();const m=h.match(/(?:利益点|卖点)[^0-9一二三①②③]{0,2}([123])/);if(m)return +m[1];if(/利益点[①②]|卖点①|卖点一/.test(h))return 1;if(/利益点[②③]|卖点[②③]|卖点[二三]/.test(h))return h.indexOf('三')>=0||h.indexOf('③')>=0?3:2;return 0};
+  [si,s2,s3].forEach((ix,slot)=>{if(ix>=0){const s=slotOfIdx(ix);if(s&&s!==slot+1){if(s===1){if(si===ix)si=-1;else if(s2===ix)s2=-1;else if(s3===ix)s3=-1}else if(s===2){if(si===ix)si=-1;else if(s3===ix)s3=-1}else if(s===3){if(si===ix)si=-1;else if(s2===ix)s2=-1}}}});
+ }catch(e){}
  if(ci<0){ci=0;start=0}
  /* 没有名称/修改点列时，按「编号,文本」两列表的习惯取第 2 列（表里没有产品图列才启用，避免把图名当文字） */
  if(ni<0&&mi<0&&i1<0&&i2<0&&i3<0&&head.length>1)ni=1;
@@ -6359,6 +6667,30 @@ function bulkSlotThumbs(box, items, opt){
  });
 }
 /* R8：三个独立上传槽位（包装底版 / 克重 / 阴影）。setter 支持 File / Blob（粘贴的截图），自动识别类型 */
+/* 2026-12-30：单独上传阴影/克重后，位置自动沿用「首图校准备份」里调好的位置（不用再手动摆） */
+function bulkApplyUploadedLayerPos(kind){
+ try{
+  if(!BULK.main)return;
+  const W=bulkLW(),H=bulkLH();
+  const id=kind==='shadow'?'shadow':(kind==='badge'?'badge':null);
+  if(!id)return;
+  /* 优先用当前编辑器图层里的位置（若已有） */
+  let l=(BULK.layers||[]).find(x=>x.id===id);
+  if(l&&l.w>4&&l.h>4){BULK.boxes[id]={x:l.x/W,y:l.y/H,w:l.w/W,h:l.h/H};return}
+  /* 其次用 BULK.boxes[id]（首图校准「全部应用首图位置」写入的） */
+  if(BULK.boxes&&BULK.boxes[id]&&BULK.boxes[id].w>0){
+   const b=BULK.boxes[id];
+   /* 塞一个 shadow/badge 图层，并保证层级顺序（shadow=1, badge=最上） */
+   const obj=(kind==='shadow'?BULK.shadow:BULK.badge);
+   if(obj&&obj.img){
+    const gx=Math.round(b.x*W),gy=Math.round(b.y*H),gw=Math.max(8,Math.round(b.w*W)),gh=Math.max(8,Math.round(b.h*H));
+    const ex=(BULK.layers||[]).find(x=>x.id===id);
+    if(ex){ex.x=gx;ex.y=gy;ex.w=gw;ex.h=gh;ex.ox=gx;ex.oy=gy;ex.ow=gw;ex.oh=gh}
+    else BULK.layers=(BULK.layers||[]).concat([{id:id,name:(kind==='shadow'?'阴影/底图（中间层）':'克重圆标（规格贴纸底图）'),kind:'img',src:obj.img,fit:'fill',vis:true,z:(kind==='shadow'?1:99),x:gx,y:gy,w:gw,h:gh,ox:gx,oy:gy,ow:gw,oh:gh}]);
+   }
+  }
+ }catch(e){console.warn('[图层位置同步] '+kind,e)}
+}
 function bulkUploadSlot(kind,file){
  if(!file)return;
  const defs={main:{set:(o)=>{BULK.main=o;BULK._upAutoDone=false},label:'底版'},badge:{set:(o)=>{BULK.badge=o},label:'克重图'},shadow:{set:(o)=>{BULK.shadow=o},label:'阴影图'}};
@@ -6371,7 +6703,9 @@ function bulkUploadSlot(kind,file){
    const name=file.name&&file.name!=='blob'?file.name:(kind==='main'?'底版-粘贴.png':kind+'-粘贴.png');
    d.set({name:name,src:r.result,img:im});
    try{bulkAutoTextBind()}catch(e){}
+   try{bulkApplyUploadedLayerPos(kind)}catch(e){}
    renderBulk();
+   try{if(window.tbDraw)tbDraw()}catch(e){}
    try{if(kind==='main'&&BULK.main&&(BULK.imgs.length||BULK.rows.length))bulkUploadOpen(false)}catch(e){}
    try{bulkLBuild()}catch(e){}
    toast(d.label+'已就位：'+name);
@@ -6424,6 +6758,7 @@ function bulkMaybeCollapseUpload(){
 function bulkReadTableFile(file){
  if(!file)return;
  const isX=/\.xlsx?$/i.test(file.name||''),r=new FileReader();
+ try{BULK.tableName=file.name||''}catch(e){}
  r.onload=()=>{try{
    if(isX&&window.XLSX){const wb=XLSX.read(r.result,{type:'array'});const sh=wb.Sheets[wb.SheetNames[0]];bulkAoa(XLSX.utils.sheet_to_json(sh,{header:1,raw:false,defval:''}))}
    else{const txt=String(r.result||'');const ta=$('#bulkText');if(ta)ta.value=txt;bulkTextParse()}
@@ -6493,6 +6828,8 @@ function bulkApplyLayout(){
  BULK._rev=(BULK._rev||0)+1;
  const sb=$('#bulkSkuList');if(sb)sb.dataset.sig='';
  renderBulk();
+ try{if(window.tbDraw)tbDraw()}catch(e){}
+ try{bulkDrawEditor()}catch(e){}
  toast('已按参考图记忆，把 '+moved+' 个图层（产品图/克重/阴影）位置应用到全部 '+BULK.rows.length+' 张卡片');
 }
 function bulkResetLayout(){
@@ -6534,9 +6871,19 @@ function bulkVerifyText(cv,box,text,key){
   if(!out.render){out.ok=false;out.why='文字层为空白（渲染失败）';return out}
   /* 2) 不溢出边界：有字像素不能被裁切到画布边缘（文字层整块不透明，不能按 alpha 贴边判断） */
   let edgeHit=0,edgePix=0;
-  const isInk=(x,y)=>{const i=(y*w+x)*4;return d[i+3]>10&&((d[i]+d[i+1]+d[i+2])/3<205)};
-  for(let x=0;x<w;x++){if(isInk(x,0))edgeHit++;if(isInk(x,h-1))edgeHit++;edgePix+=2}
-  for(let y=0;y<h;y++){if(isInk(0,y))edgeHit++;if(isInk(w-1,y))edgeHit++;edgePix+=2}
+  /* 边缘溢出：只统计「相对原图被改动」的边缘像素。文字层自带底色，按"暗像素"判贴边会把整块底色
+     误判成溢出（历史上大量字段被这条卡成"溢出"，再回退/报错）。 */
+  try{
+   const W0=bulkLW(),H0=bulkLH();
+   const bx=Math.round(((box&&box.x)||0)*W0),by=Math.round(((box&&box.y)||0)*H0);
+   const bw=Math.max(8,Math.round(((box&&box.w)||1)*W0)),bh=Math.max(8,Math.round(((box&&box.h)||1)*H0));
+   const oc=document.createElement('canvas');oc.width=w;oc.height=h;
+   const octx=oc.getContext('2d');octx.drawImage(BULK.main.img,bx,by,bw,bh,0,0,w,h);
+   const od=octx.getImageData(0,0,w,h).data;
+   const hit=(x,y)=>{const i=(y*w+x)*4;const dv=Math.abs(d[i]-od[i])+Math.abs(d[i+1]-od[i+1])+Math.abs(d[i+2]-od[i+2]);return dv>40&&(d[i]+d[i+1]+d[i+2])/3<235};
+   for(let x=0;x<w;x++){if(hit(x,0))edgeHit++;if(hit(x,h-1))edgeHit++;edgePix+=2}
+   for(let y=0;y<h;y++){if(hit(0,y))edgeHit++;if(hit(w-1,y))edgeHit++;edgePix+=2}
+  }catch(e){edgePix=0}
   if(edgePix&&edgeHit/edgePix>0.55){out.overflow=true;out.ok=false;out.why='文字溢出边界（贴边 '+Math.round(edgeHit/edgePix*100)+'%）';return out}
   /* 3) 内容准确：与原始底图有可见差异（不是原样返回） */
   if(typeof bulkCvDiff==='function'&&box){const dd=bulkCvDiff(cv,box);out.diff=dd;if(dd<0.004){out.ok=false;out.why='文字内容未变化（可能仍是原字）';return out}}
@@ -6609,6 +6956,60 @@ function bulkSyncTextPlaceholders(){
  });
 }
 /* 三步状态 + 各处状态文案（左侧进度 / 标题 / 已解析文件 / 绑定条 / 同步说明） */
+async function bulkProbeModel(){
+ /* 轻量探活：/api/proxy/health 或 /api/proxy/models，2.5s 超时；结果写 BULK.modelOk */
+ try{
+  const base=svcBase();if(!base)return;
+  const r=await fetch(base+'/health',{signal:AbortSignal.timeout(2500)});
+  if(r.ok){const d=await r.json().catch(()=>({}));BULK.modelOk=!!(d&&(d.ai===true||(d.ai&&d.ai.available)||d.ok===true));}
+  else BULK.modelOk=false;
+ }catch(e){BULK.modelOk=null}
+ try{bulkUpdateFlowStatus()}catch(e){}
+}
+function bulkFlowState(){
+ /* 返回 {cls,text,issues}：给顶部状态点与生成按钮用（预检/模型探活） */
+ const miss=bulkMissingForGo();
+ const tr=bulkTextReadyCheck();
+ const rows=(BULK.rows||[]);
+ const bound=bulkBoundFields();
+ const framed=bulkFramedFields();
+ const out=[];
+ if(!BULK.imgs.length)out.push('缺产品图');
+ if(!BULK.main)out.push('缺包装底版');
+ if(!BULK.shadow)out.push('缺阴影');
+ if(!BULK.badge)out.push('缺克重');
+ if(bound.length&&!framed.length)out.push('缺文字位框选');
+ if(!rows.length)out.push('缺产品表');
+ /* 编号匹配校验：表格编号 vs 产品图编号 */
+ try{
+  if(rows.length&&BULK.imgs.length){
+   const imgKeys={};BULK.imgs.forEach(f=>{const k=bulkCodeOfName(f.name);if(k)imgKeys[k]=(imgKeys[k]||0)+1});
+   const missN=rows.filter(r=>{const k=bulkCodeOfName(r.code);return k&&BULK.imgs.length&&!imgKeys[k]}).length;
+   if(missN)out.push('编号不匹配 '+missN+' 行');
+  }
+ }catch(e){}
+ const adOk=!!(typeof PROXY_OK!=='undefined'&&PROXY_OK)||!!(typeof SVCDATA!=='undefined'&&SVCDATA&&SVCDATA.ai);
+ if(out.length)return {cls:'warn',text:'⚠ '+out[0]+(out.length>1?(' 等 '+out.length+' 项'):'')};
+ return {cls:'ok',text:'✓ 可生成 '+rows.length+' 张'};
+}
+function bulkRenderLayerBar(){
+ const bar=$('#bulkLayerBar');if(!bar)return;
+ if(!BULK.main){bar.innerHTML='<span class="mini" style="color:#8a94a6">上传底版后这里显示图层条：底版 / 产品1-3 / 克重 / 文字位</span>';return}
+ const items=[['bg','▢ 底版']];
+ const prodMap=bulkResolveProducts?bulkResolveProducts(BULK.rows&&BULK.rows[0]||{code:''})||{}:{};
+ [['p1','产品1'],['p2','产品2'],['p3','产品3']].forEach(([id,lab])=>{if(prodMap[id]||BULK.boxes[id])items.push([id,'▣ '+lab])});
+ items.push(['badge','🏷 克重']);
+ items.push(['text','✎ 文字位 '+TB_FIELDS.filter(f=>BULK.boxes[f[0]]).length+'/7']);
+ bar.innerHTML=items.map(([id,lab])=>`<span class="chip" data-lbar="${id}" style="cursor:pointer">${lab}</span>`).join('');
+ bar.querySelectorAll('[data-lbar]').forEach(el=>el.onclick=()=>{try{const id=el.dataset.lbar;if(id==='text'){const tb=document.getElementById('bulkTbindInline');if(tb&&tb.scrollIntoView)tb.scrollIntoView({behavior:'smooth',block:'center'})}else if(id==='badge'){const s=document.getElementById('bulkSlotBadge');if(s&&s.scrollIntoView)s.scrollIntoView({behavior:'smooth',block:'center'})}}catch(e){}});
+}
+function bulkUpdateFlowStatus(){
+ const el=$('#bulkFlowStatus');if(!el)return;
+ const st=bulkFlowState();
+ el.className='bk-flow-status '+st.cls;el.textContent=st.cls==='ok'?st.text:st.text;
+ try{bulkRenderLayerBar()}catch(e){}
+ try{bulkBindInlineText()}catch(e){}
+}
 function bulkSetStep(n){
  const rail=$('#bulkSteps');if(!rail)return;
  if(!n)n=BULK.out.length?3:((BULK.main&&BULK.imgs.length)?2:1);
@@ -6632,6 +7033,7 @@ function bulkRenderBinding(){
  const an=$('#bulkApplyNote');
  if(an)an.innerHTML=(BULK._applied?('<b>✓ 已应用到 '+rows+' 张卡片</b> · '):'')+'后续卡片将沿用首图产品位置、缩放比例、文字占位和版式';
  bulkSetStep();
+ try{bulkUpdateFlowStatus()}catch(e){}
 }
 
 /* v11：文字改字前置状态提示（先框选再改字）——① 绑定条 / ② 按钮都给出清晰指引 */
@@ -6675,8 +7077,8 @@ async function bulkStart(){
  if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再生成');return}
  /* v10：产品图 / 底版 / 阴影 / 克重 四件都上传了才允许进入首图校准与批量生成 */
  const _miss=bulkMissingForGo();
- if(!BULK.imgs.length){toast('请先在①上传产品图（编号-1 / 编号-2 …）');return}
- if(_miss.length){toast('还不能开始批量生成：请先在①上传 '+_miss.join('、')+'（缺一不可）');try{bulkUploadOpen(true)}catch(e){}return}
+ if(!BULK.imgs.length){toast('请先在①上传产品图（编号-1 / 编号-2 …）');try{bulkUploadOpen(true)}catch(e){}try{bulkMarkMissingSlots()}catch(e){}return}
+ if(_miss.length){toast('还不能开始批量生成：请先在①上传 '+_miss.join('、')+'（缺一不可）');try{bulkUploadOpen(true)}catch(e){}try{bulkMarkMissingSlots()}catch(e){}return}
  /* v11：先框选再改字 */
  const _tr=bulkTextReadyCheck();
  if(!_tr.ok){toast(_tr.msg);try{const tb=document.getElementById('bulkTbindRadios');if(tb&&tb.scrollIntoView)tb.scrollIntoView({block:'center'})}catch(e){}return}
@@ -6790,6 +7192,16 @@ function updateBulkSteps(){
  st.querySelectorAll('li').forEach(li=>{const d=!!done[li.dataset.bs];li.classList.toggle('done',d);li.setAttribute('aria-current',d?'step':'false')});
 }
 /* v10：开始批量生成前必须齐的四件（产品图已有时：底版/阴影/克重 缺哪个列出哪个） */
+function bulkMarkMissingSlots(){
+ const map={产品图:'#bulkSlotProduct',包装底版:'#bulkSlotMain',阴影:'#bulkSlotShadow',克重:'#bulkSlotBadge'};
+ document.querySelectorAll('#pane-bulk .bk-slot').forEach(el=>el.style.outline='');
+ const miss=bulkMissingForGo();
+ const targets=[];
+ if(!BULK.imgs.length)targets.push(document.querySelector('.bk-files-imgs'));
+ const byId={'包装底版':'#bulkSlotMain','阴影':'#bulkSlotShadow','克重':'#bulkSlotBadge'};
+ miss.forEach(m=>{const e=$(byId[m]);if(e)targets.push(e)});
+ targets.forEach(e=>{if(e){e.style.outline='2px solid #ef4444';e.style.outlineOffset='2px';setTimeout(()=>{e.style.outline=''},2600)}});
+}
 function bulkMissingForGo(){
  const miss=[];
  if(!BULK.imgs.length)miss.push('产品图');
@@ -6812,10 +7224,14 @@ function bulkIssues(){
  const need=W.filter(f=>!!BULK.boxes[f[0]]);
  const imgOn=!!(BULK.boxes.p1||BULK.boxes.p2||BULK.boxes.p3);
  const rows=[];
+ /* 编号匹配校验（v12）：产品图编号 ↔ 表格行 ↔ 缺号/重号 */
+ const imgKeys={};try{(BULK.imgs||[]).forEach(f=>{const k=bulkCodeOfName(f.name);if(k)imgKeys[k]=(imgKeys[k]||0)+1})}catch(e){}
+ const rowKeys={};try{(BULK.rows||[]).forEach(r=>{const k=bulkCodeOfName(r.code);if(k)rowKeys[k]=(rowKeys[k]||0)+1})}catch(e){}
  BULK.rows.forEach(r=>{
   const probs=[];
   if(!(r.mod&&String(r.mod).trim()))need.forEach(f=>{if(!(r[f[0]]&&String(r[f[0]]).trim()))probs.push('缺'+f[1])});
   if(imgOn&&![1,2,3].some(w=>bulkFind(r,w)))probs.push('缺产品图');
+  try{const k=bulkCodeOfName(r.code);if(k&&BULK.imgs.length&&!imgKeys[k])probs.push('编号无产品图');if(k&&rowKeys[k]>1)probs.push('编号重复')}catch(e){}
   if(probs.length)rows.push({code:r.code,probs:probs.join('、')});
  });
  const missText=need.map(f=>{const n=BULK.rows.filter(r=>!(r.mod&&String(r.mod).trim())&&!(r[f[0]]&&String(r[f[0]]).trim())).length;return n?f[1]+' 缺 '+n+' 行':''}).filter(Boolean);
@@ -6846,13 +7262,51 @@ function bulkMaybeAutoBuild(){
  }
 }
 function bulkClearOut(){BULK.out.forEach(o=>{try{if(o.url&&o.url.indexOf('blob:')===0)URL.revokeObjectURL(o.url)}catch(e){}});BULK.out=[];DL_DESEL.bulk.clear()}
+/* 2026-12-30：批量换产品图「单独/批量重生成」——勾选结果卡片后只重跑这些编号 */
+function bulkSyncReBtn(){const b=$('#bulkReSel');if(!b)return;const n=(BULK.out||[]).filter(o=>o&&o.regen).length;b.style.display=n?'inline-flex':'none';b.textContent='重新生成所选 ('+n+')'}
+async function bulkRegenOne(outIdx){
+ if(BULK.busy){toast('正在生成，请稍候…');return}
+ const o=BULK.out&&BULK.out[outIdx];if(!o)return;
+ const code=String(o.code||o.name||'').replace(/\.[^.]+$/,'');
+ const idx=(BULK.rows||[]).findIndex(r=>String(r.code||'').replace(/\.[^.]+$/,'')===code);
+ if(idx<0){toast('找不到对应的表格行');return}
+ const old=BULK.out.findIndex(x=>String(x.code||x.name||'').replace(/\.[^.]+$/,'')===code);
+ if(old>=0){try{URL.revokeObjectURL(BULK.out[old].url)}catch(e){}BULK.out.splice(old,1)}
+ try{await bulkRetry(idx)}catch(e){}
+ renderBulkOut();toast('已重新生成这一张');
+}
+async function bulkRegenSelected(){
+ if(BULK.busy){toast('正在生成，请稍候…');return}
+ const sel=(BULK.out||[]).filter(o=>o&&o.regen);
+ if(!sel.length){toast('请先在结果卡片上勾选要重新生成的图片');return}
+ const codes=new Set(sel.map(o=>String(o.code||o.name||'').replace(/\.[^.]+$/,'')));
+ const idx=[];(BULK.rows||[]).forEach((r,i)=>{if(codes.has(String(r.code||'').replace(/\.[^.]+$/,'')))idx.push(i)});
+ if(!idx.length){toast('找不到对应的表格行，请确认表格已导入');return}
+ for(const i of idx){
+  const code=String(BULK.rows[i].code||'').replace(/\.[^.]+$/,'');
+  /* 清掉旧结果 */
+  const old=BULK.out.findIndex(o=>String(o.code||o.name||'').replace(/\.[^.]+$/,'')===code);
+  if(old>=0){try{URL.revokeObjectURL(BULK.out[old].url)}catch(e){}BULK.out.splice(old,1);try{if(DL_DESEL.bulk)BULK.out.forEach((o,j)=>{})}catch(e){}}
+  try{await bulkRetry(i)}catch(e){}
+ }
+ renderBulkOut();toast('已重新生成所选 '+idx.length+' 张');
+}
 function renderBulkOut(){
  updateBulkSteps();try{bulkRenderBinding()}catch(e){}
  const g=$('#bulkGrid'),em=$('#bulkOutEmpty');if(!g)return;
  if(!BULK.out.length){g.innerHTML='';if(em)em.style.display='block';return}
  if(em)em.style.display='none';
- g.innerHTML=BULK.out.map((o,i)=>'<div class="res"><img src="'+o.url+'" data-bulkview="'+i+'" title="'+esc(o.name)+(o.txtInfo?' | '+esc(o.txtInfo):'')+'"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line)">'+dlChkHtml('bulk',i)+'<span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button class="btn sm" data-bulkdl="'+i+'">下载</button></div></div>').join('');
+ g.innerHTML=BULK.out.map((o,i)=>{
+  const st=o.st||((o.failMsg||o.txtInfo)?'warn':'ok');
+  const dotCls=st==='fail'?'fail':(st==='warn'?'warn':(st==='manual'?'manual':'ok'));
+  const dotTxt=st==='fail'?'失败':(st==='warn'?'待复核':(st==='manual'?'待人工':'可用'));
+  return '<div class="res'+(st==='fail'?' failed':'')+'" data-bulkcard="'+i+'"><img src="'+o.url+'" data-bulkview="'+i+'" title="'+esc(o.name)+(o.txtInfo?' | '+esc(o.txtInfo):'')+'"><div style="padding:5px 7px;display:flex;gap:4px;align-items:center;border-top:1px solid var(--line)"><label class="mini" style="cursor:pointer;flex:none" title="勾选后点「重新生成所选」只重跑这些图"><input type="checkbox" data-bulkregen="'+i+'" '+(o.regen?'checked':'')+' style="width:14px;height:14px;cursor:pointer;accent-color:#B26A00;vertical-align:-2px"></label>'+dlChkHtml('bulk',i)+'<span title="'+dotTxt+'" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#52627a"><i class="bk-res-dot '+dotCls+'"></i>'+dotTxt+'</span><span style="flex:1;font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.name)+'</span><button class="btn sm" data-bulkregen1="'+i+'" title="只重新生成这一张">重生成</button><button class="btn sm" data-bulkdl="'+i+'">下载</button></div>'+(o.failMsg||o.txtInfo?'<div class="bk-res-fail">'+esc(o.failMsg||o.txtInfo)+'</div>':'')+'</div>';
+ }).join('');
  dlBindChks(g,'bulk');
+ g.querySelectorAll('[data-bulkregen]').forEach(cb=>{cb.onclick=e=>e.stopPropagation();cb.onchange=()=>{const i=+cb.dataset.bulkregen;const o=BULK.out&&BULK.out[i];if(o)o.regen=cb.checked;bulkSyncReBtn()}});
+ g.querySelectorAll('[data-bulkregen1]').forEach(bt=>bt.onclick=e=>{e.stopPropagation();try{bulkRegenOne(+bt.dataset.bulkregen1)}catch(e3){toast('重生成失败：'+String(e3&&e3.message||e3).slice(0,50))}});
+ try{bulkSyncReBtn()}catch(e){}
+
  g.querySelectorAll('[data-bulkdl]').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=BULK.out[+b.dataset.bulkdl];if(o)downloadUrl(o.url,o.name)});
  g.querySelectorAll('[data-bulkview]').forEach(im=>im.onclick=()=>{const o=BULK.out[+im.dataset.bulkview];if(!o)return;
   const info=(o.layers&&o.layers.length)?'<div class="mini" style="margin-top:8px;line-height:1.7;text-align:left">图层：'+o.layers.map(l=>'<span style="display:inline-block;margin-right:8px">'+esc(l.id)+(/^text_/.test(l.id)?'（x'+Math.round(l.x)+' y'+Math.round(l.y)+' '+Math.round(l.w)+'×'+Math.round(l.h)+'）':'')+(l.ai===1?' <span style="color:var(--ok)">AI</span>':(l.ai===0?' <span style="color:var(--warn)">本地</span>':''))+'</span>').join('')+'</div>':'';
@@ -7190,8 +7644,12 @@ async function bulkBuildLayers(row, opts){
     return bulkVerifyText(cv,bx&&bx.x!=null?bx:{x:gx,y:gy,w:gw,h:gh},text,key);
    }catch(e){return {ok:true,why:'',diff:1,render:true,overflow:false}}
   };
+  /* 2026-12-30：批量换产品图按用户要求「文字一律 AI 渲染」（字体/风格贴近原图，文字内容按表格）：
+     —— _mustExact 改为受 BULK.forceLocal 控制，默认 false（全部走 AI 视觉保真）；AI 失败自动回退本地兜底、不整行失败。
+     需要锁定某字段用本地精确绘制时，把 BULK.forceLocal 设为 true 即可恢复旧行为。 */
+  const _mustExact=!!BULK.forceLocal&&(key==='name'||key==='spec'||key==='price');
   /* 方案C：前端直接替换文字（不调模型）。表格文字由前端本地绘制，长文本等比缩小、颜色/描边/阴影贴近原图 */
-  if(!aiText){
+  if(!aiText||_mustExact){
    try{
     const t=bulkTextImg(box,text,_px);
     if(t){
@@ -7322,7 +7780,14 @@ async function bulkBuildLayersAI(row, opts){
  return await bulkBuildLayers(row,Object.assign({},opts||{},{aiText:true}));
 }
 function bulkDrawLayer(c,l,W,H){
- if(l.kind==='cv'){c.drawImage(l.src,l.x,l.y,l.w,l.h);return}
+ if(l.kind==='cv'){
+  /* 2026-12-30：文字层/贴片层源图与目标框尺寸不一致时不能拉伸（会把字拉扁）——等比 contain 居中 */
+  const sw2=l.src.naturalWidth||l.src.width,sh2=l.src.naturalHeight||l.src.height;
+  if(Math.abs(sw2-l.w)<=1&&Math.abs(sh2-l.h)<=1){c.drawImage(l.src,l.x,l.y,l.w,l.h);return}
+  const k=Math.min(l.w/sw2,l.h/sh2),dw=Math.round(sw2*k),dh=Math.round(sh2*k);
+  c.imageSmoothingQuality='high';
+  c.drawImage(l.src,l.x+Math.round((l.w-dw)/2),l.y+Math.round((l.h-dh)/2),dw,dh);
+  return}
  const iw=l.src.naturalWidth||l.src.width,ih=l.src.naturalHeight||l.src.height;
  if(l.id==='bg'){c.drawImage(l.src,0,0,W,H);return}
  const k=l.fit==='cover'?Math.max(l.w/iw,l.h/ih):Math.min(l.w/iw,l.h/ih)*0.98;
@@ -7652,6 +8117,8 @@ async function bulkCompose(row,imageOnly,aiExport){
  try{
   const W=bulkLW(),H=bulkLH();
   Object.keys(BULK.origBoxes||{}).forEach(k=>{const ob=BULK.origBoxes[k];if(!ob)return;const tl=ls.find(l=>l.id==='text_'+k);if(!tl)return;
+   /* 2026-12-30：AI 文字层（ai===1）自带上下文外扩并已按块坐标 r.x/r.y 落位，不再强改几何（强改会拉伸变形） */
+   if(tl.ai===1)return;
    tl.x=Math.round(ob.x*W);tl.y=Math.round(ob.y*H);tl.w=Math.max(8,Math.round(ob.w*W));tl.h=Math.max(8,Math.round(ob.h*H));});
  }catch(e){}
  const cv=bulkRenderLayers(ls);
@@ -7665,6 +8132,8 @@ async function bulkCompose(row,imageOnly,aiExport){
 async function bulkRun(imageOnly,aiExport){
  /* v11 方案C：bulkRun(imageOnly) 默认 = 前端直接替换文字（不调模型，快）；
     bulkRun(imageOnly, true) = 导出/AI 视觉保真（按框选区域 AI 重绘文字），失败自动回退前端结果 */
+ /* 2026-12-30：批量换产品图默认文字用 AI 渲染（aiExport 默认 true）；只换产品图 imageOnly 时无文字层不受影响 */
+ if(aiExport==null)aiExport=true;
  aiExport=!!aiExport;
  if(bulkRole()==='ops'){toast('运营角色只读：请切回美工再生成');return}
  /* 生成前先把 ⑥ 里当前的微调结果存进 layerStore，并把阶段二框的位置套回文字层，保证「所见即所得」 */
@@ -7709,8 +8178,9 @@ async function bulkRun(imageOnly,aiExport){
     BULK.out.push({name:row.code+'.png',url:_url,blob:blob,code:row.code,layers:res.layers.map(l=>({id:l.id,x:l.x,y:l.y,w:l.w,h:l.h,ai:l.ai}))});
     recAdd({type:'批量换产品图',name:row.code+'.png',status:res.nameFail?'待复核':'成功',note:res.nameFail||(imageOnly?'只换产品图':'批量生成'),url:_url,blob:blob,from:'bulk'});
     BULK.jobs[i].state=res.nameFail?'warn':'ok';BULK.jobs[i].msg=res.nameFail||'';
+    BULK.out[BULK.out.length-1].st=res.nameFail?'warn':'ok';BULK.out[BULK.out.length-1].failMsg=res.nameFail||'';
     renderBulkOut();
-   }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,80);recAdd({type:'批量换产品图',name:row.code+'.png',status:'失败',note:BULK.jobs[i].msg,from:'bulk'});console.error('[批量处理] 失败：'+row.code,e)}
+   }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,120);recAdd({type:'批量换产品图',name:row.code+'.png',status:'失败',note:BULK.jobs[i].msg,from:'bulk'});console.error('[批量处理] 失败：'+row.code,e)}
    done++;try{cubeLoopText('AI 正在生成图片…','已完成 '+done+' / '+BULK.rows.length+' 个编号')}catch(e){};if(btn)btn.textContent='生成中 '+done+'/'+BULK.rows.length;
    bulkRenderJobs();
   }
@@ -7756,11 +8226,11 @@ async function bulkRetry(i){
   const old=BULK.out.findIndex(o=>o.code===row.code);
   if(old>=0){try{URL.revokeObjectURL(BULK.out[old].url)}catch(e){}BULK.out.splice(old,1)}
   const _url=URL.createObjectURL(blob);
-  BULK.out.push({name:row.code+'.png',url:_url,blob:blob,code:row.code,layers:res.layers.map(l=>({id:l.id,x:l.x,y:l.y,w:l.w,h:l.h,ai:l.ai}))});
+  BULK.out.push({name:row.code+'.png',url:_url,blob:blob,code:row.code,st:res.nameFail?'warn':'ok',failMsg:res.nameFail||'',layers:res.layers.map(l=>({id:l.id,x:l.x,y:l.y,w:l.w,h:l.h,ai:l.ai}))});
   recAdd({type:'批量换产品图',name:row.code+'.png',status:res.nameFail?'待复核':'成功',note:res.nameFail||'重试生成',url:_url,blob:blob,from:'bulk'});
   BULK.jobs[i].state=res.nameFail?'warn':'ok';BULK.jobs[i].msg=res.nameFail||'';
   renderBulkOut();
- }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,80);recAdd({type:'批量换产品图',name:row.code+'.png',status:'失败',note:BULK.jobs[i].msg,from:'bulk'})}
+ }catch(e){BULK.jobs[i].state='fail';BULK.jobs[i].msg=String(e&&e.message||e).slice(0,120);recAdd({type:'批量换产品图',name:row.code+'.png',status:'失败',note:BULK.jobs[i].msg,from:'bulk'})}
  BULK.busy=false;bulkRenderJobs();try{bulkSyncFieldFailUI()}catch(e){}
 }
 /* 失败/有提示的几张一键重新生成（成功的不动） */
@@ -7870,7 +8340,7 @@ async function bulkZip(){
  const files=[];
  for(const o of BULK.out){try{const b=o.blob||await(await fetch(o.url)).blob();files.push({name:o.name,data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
  if(!files.length){toast('保存失败');return}
- await wbSaveFilesToFolder(files,'批量换产品图');
+ await dlToFolder('bulk',files,'批量换产品图');
 }
 
 /* ===== v10：文字位绑定画布（单选字段 + 拖框绑定；每个字段独立固定区域） ===== */
@@ -7887,6 +8357,18 @@ function tbDraw(){
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
  c.clearRect(0,0,W,H);c.imageSmoothingQuality='high';
  try{c.drawImage(BULK.main.img,0,0,W,H)}catch(e){console.warn('[文字位绑定] 绘制失败',e)}
+ /* 2026-12-30：把已摆好的「克重圆标」叠到绑定画布上（位置用上一步产品图里调好的 badge 位置），
+    这样下方「文字位绑定」能直接看到克重图标，不用盲框 */
+ try{
+  if(BULK.badge&&BULK.badge.img&&BULK.boxes&&BULK.boxes.badge&&BULK.boxes.badge.w>0){
+   const bb=BULK.boxes.badge;
+   c.save();c.globalAlpha=0.92;
+   c.drawImage(BULK.badge.img,BULK.boxes.badge.x*W,BULK.boxes.badge.y*H,BULK.boxes.badge.w*W,BULK.boxes.badge.h*H);
+   c.restore();
+   c.save();c.lineWidth=Math.max(1.5,Math.round(W*0.0018));c.strokeStyle='rgba(47,107,234,.85)';c.setLineDash([Math.round(W*0.012),Math.round(W*0.008)]);
+   c.strokeRect(bb.x*W,bb.y*H,bb.w*W,bb.h*H);c.setLineDash([]);c.restore();
+  }
+ }catch(e){}
  /* 已绑定的文字位：彩色框 + 标签 */
  const COL={time:'#2F6BEA',name:'#E0562F',sell:'#2E9E6B',sell2:'#2E9E6B',sell3:'#2E9E6B',spec:'#B26A00',price:'#C0392B'};
  const cur=tbField();
@@ -7902,6 +8384,7 @@ function tbDraw(){
   c.fillText(lab,x+4,y-fs*0.22>fs?y-fs*0.28:y+fs*1.02);
   c.restore();
  });
+ const st2=$('#bulkTbindStInCal');if(st2){const got2=TB_FIELDS.filter(f=>BULK.boxes[f[0]]).map(f=>f[1]);st2.textContent=got2.length?'已绑定：'+got2.join('、'):'还没有绑定任何字段（点上面字段，再在画布上拖框）';}
  const st=$('#bulkTbindSt');if(st){
   const got=TB_FIELDS.filter(f=>BULK.boxes[f[0]]).map(f=>f[1]);
   const hasCur=!!BULK.boxes[cur];
@@ -7910,10 +8393,19 @@ function tbDraw(){
  }
 }
 function tbRenderRadios(){
+ try{bulkBindInlineText()}catch(e){}
  const box=$('#bulkTbindRadios');if(!box)return;
  const cur=tbField();
  box.innerHTML=TB_FIELDS.map(([k,lab])=>'<label class="'+(k===cur?'on':'')+'"><input type="radio" name="blkTbind" data-tbf="'+k+'" '+(k===cur?'checked':'')+'>'+lab+(BULK.boxes[k]?' <span style="color:#1f7a4d">●</span>':'')+'</label>').join('');
  box.querySelectorAll('[data-tbf]').forEach(el=>el.onchange=()=>{BULK.tbindField=el.dataset.tbf;tbRenderRadios();tbDraw()});
+}
+function bulkBindInlineText(){
+ const box=$('#bulkTbindRadiosInCal');if(!box)return;
+ const cur=tbField();
+ box.innerHTML=TB_FIELDS.map(([k,lab])=>'<button type="button" class="btn sm '+(k===cur?'on':'')+'" data-tbf2="'+k+'" title="点选后在画布拖框">'+lab+(BULK.boxes[k]?' ●':'')+'</button>').join('');
+ box.querySelectorAll('[data-tbf2]').forEach(el=>el.onclick=()=>{BULK.tbindField=el.dataset.tbf2;bulkBindInlineText();try{tbRenderRadios();tbDraw()}catch(e){}});
+ const st=$('#bulkTbindStInCal');
+ if(st){const got=TB_FIELDS.filter(f=>BULK.boxes[f[0]]).map(f=>f[1]);st.textContent=got.length?'已绑定：'+got.join('、'):'还没有绑定任何字段（点上面字段，再在画布上拖框）';}
 }
 function tbInit(){
  window.tbDraw=tbDraw; /* 暴露给 renderBulk / bulkAdvOpen 调用 */
@@ -7945,6 +8437,10 @@ function tbInit(){
  const call=$('#bulkTbindClearAll');if(call)call.onclick=()=>{TB_FIELDS.forEach(([k])=>{delete BULK.origBoxes[k];BULK.boxes[k]=null});tbRenderRadios();tbDraw();try{bulkRenderBinding()}catch(e){};toast('已清空全部文字位（7 个字段）')};
  const rf=$('#bulkTbindRef');if(rf)rf.onclick=()=>{tbRenderRadios();tbDraw();toast('已用当前模板重绘绑定画布')};
  tbRenderRadios();tbDraw();
+ try{bulkBindInlineText()}catch(e){}
+ const c1b=$('#bulkTbindClearOne2');if(c1b)c1b.onclick=()=>{const k=tbField();delete BULK.origBoxes[k];BULK.boxes[k]=null;tbRenderRadios();tbDraw();try{bulkRenderBinding()}catch(e){};toast('已清空当前字段文字位')};
+ const callb=$('#bulkTbindClearAll2');if(callb)callb.onclick=()=>{TB_FIELDS.forEach(([k])=>{delete BULK.origBoxes[k];BULK.boxes[k]=null});tbRenderRadios();tbDraw();try{bulkRenderBinding()}catch(e){};toast('已清空全部文字位')};
+ const rfb=$('#bulkTbindRef2');if(rfb)rfb.onclick=()=>{tbRenderRadios();tbDraw();toast('已用当前模板重绘绑定画布')};
 }
 
 
@@ -8186,9 +8682,14 @@ function bulkResetAll(){
  const rl=$('#bulkResetLayout');if(rl)rl.onclick=bulkResetLayout;
  const pb=$('#bulkPreviewBig');if(pb)pb.onclick=()=>bulkPreviewRow(BULK.lrow);
  const rf=$('#bulkRetryFail');if(rf)rf.onclick=bulkRetryFailed;
+ const reselb=$('#bulkReSel');if(reselb)reselb.onclick=bulkRegenSelected;
  const go=$('#bulkGo');if(go)go.onclick=()=>bulkStart();
  const bra=$('#bulkResetAll');if(bra)bra.onclick=()=>bulkResetAll();
  const goio=$('#bulkGoImgOnly');if(goio)goio.onclick=()=>bulkRun(true);
+ /* v12：进入页面轻量探活 + 渲染状态点/图层条/文字位内联 */
+ try{bulkProbeModel()}catch(e){}
+ try{bulkUpdateFlowStatus();bulkRenderLayerBar();bulkBindInlineText()}catch(e){}
+ setTimeout(()=>{try{bulkProbeModel()}catch(e){}},1500);
  const z=$('#bulkZip');if(z)z.onclick=bulkZip;
  ['#bulkBatchPair','#bulkBatchPair2'].forEach(s=>{const b=$(s);if(b)b.onclick=()=>bulkPairModal()});
  const ds=$('#bulkDlSel');if(ds)ds.onclick=()=>dlOutSelected('bulk',BULK.out,'批量换产品图');
@@ -8374,7 +8875,7 @@ function bulkResetAll(){
  renderBulk();
 })();
 
-switchMain('bulk');
+switchMain(wbRouteFromHash()||'bulk');
 /* 启动：恢复登录态（无则弹登录页）；账号数据从云端 asset_auth 同步 */
 (async function(){
   try{
@@ -8384,6 +8885,179 @@ switchMain('bulk');
     wbShowLogin();
   }catch(e){ try{wbShowLogin()}catch(_){} }
 })();
+
+/* ==================== 测试后门（?selftest=1） ==================== */
+/* ==================== 测试后门（?selftest=1） ==================== */
+(function(){try{
+ if(!/[?&]selftest=1/.test(location.search))return;
+ window.__wbTest={
+  BULK:()=>BULK, TXM:()=>TXM,
+  bulkBuildLayers:(...a)=>bulkBuildLayers(...a), bulkRenderLayers:(...a)=>bulkRenderLayers(...a),
+  bulkCompose:(...a)=>bulkCompose(...a), bulkRun:(...a)=>bulkRun(...a), bulkLBuild:(...a)=>bulkLBuild(...a),
+  txmBoxCompose:(...a)=>txmBoxCompose(...a), txmBoxAI:(...a)=>txmBoxAI(...a),
+  loadImg:(...a)=>loadImg(...a),
+  dlFolderName:(...a)=>dlFolderName(...a), dlToFolder:(...a)=>dlToFolder(...a),
+  bulkApplyUploadedLayerPos:(...a)=>bulkApplyUploadedLayerPos(...a),
+  CUT:()=>CUT, cutBase:()=>cutBase(), cutReadFiles:(...a)=>cutReadFiles(...a), runCutout:(...a)=>runCutout(...a), renderCutout:(...a)=>renderCutout(...a), cutHealth:(...a)=>cutHealth(...a),
+  ver:()=>String(window.APP_VER||'')
+ };
+}catch(e){}})();
+
+/* ==================== 批量抠图（后端 rembg → 透明 PNG） ==================== */
+const CUT={items:[],busy:false};
+function cutBase(){
+  const url=((CFG.tool&&CFG.tool.cutoutUrl)||'').trim();
+  if(url)return url.replace(/\/$/,'');
+  return svcBase()||'/api/proxy';
+}
+function cutAcceptFile(f){return /^image\//i.test(f.type)||/\.(png|jpe?g|webp|bmp)$/i.test(f.name)}
+function cutReadFiles(files){
+  const arr=[...(files||[])].filter(cutAcceptFile);
+  if(!arr.length){toast('请选择图片文件（PNG/JPG/WEBP）');return}
+  const max=CFG.queue.batchMax||30;
+  let take=arr;
+  if(arr.length>max){toast('批量上限 '+max+' 张，本次只取前 '+max+' 张');take=arr.slice(0,max)}
+  let left=take.length;
+  take.forEach(f=>{
+    const it={id:uid(),name:f.name,file:f,src:null,blob:null,outUrl:null,status:'queued',err:'',size:0};
+    const fr=new FileReader();
+    fr.onload=()=>{it.src=fr.result;if(--left===0){renderCutout();toast('已添加 '+take.length+' 张待抠图')}};
+    fr.onerror=()=>{it.status='err';it.err='读取失败';if(--left===0)renderCutout()};
+    fr.readAsDataURL(f);
+    CUT.items.unshift(it);
+  });
+  if(CUT.items.length>max)CUT.items=CUT.items.slice(0,max);
+  renderCutout();
+}
+async function cutOne(it){
+  it.status='run';it.err='';renderCutout();
+  try{
+    const fd=new FormData();fd.append('file',it.file,it.name);
+    const res=await fetch(cutBase()+'/cutout',{method:'POST',body:fd,signal:AbortSignal.timeout((CFG.queue.timeout||180)*1000)});
+    const ct=res.headers.get('content-type')||'';
+    if(!res.ok){
+      let msg='';try{msg=(await res.text()).slice(0,200)}catch(_){}
+      throw new Error('服务失败('+res.status+')：'+(msg||res.statusText||'未知错误'));
+    }
+    if(/json|text/i.test(ct)){
+      let msg='';try{const t=await res.text();msg=t.slice(0,200);try{const j=JSON.parse(t);msg=j.error||j.message||JSON.stringify(j)}catch(_){}}catch(_){}
+      throw new Error('服务返回异常：'+msg);
+    }
+    const blob=await res.blob();
+    if(!blob||blob.size<50)throw new Error('返回图片为空或过小');
+    it.blob=blob;it.size=blob.size;
+    if(it.outUrl)URL.revokeObjectURL(it.outUrl);
+    it.outUrl=URL.createObjectURL(blob);
+    it.status='ok';
+  }catch(e){
+    it.status='err';it.err=String(e&&e.message||e).slice(0,160);
+  }
+  renderCutout();
+}
+async function runCutout(){
+  if(CUT.busy){toast('正在抠图，请稍候');return}
+  const todo=CUT.items.filter(x=>x.status==='queued'||x.status==='err');
+  if(!todo.length){toast('没有待抠图的图片');return}
+  CUT.busy=true;
+  const conc=Math.max(1,Math.min(4,CFG.queue.concurrency||2));
+  let i=0;
+  const pump=async()=>{while(i<todo.length){const it=todo[i++];await cutOne(it)}};
+  await Promise.all(Array.from({length:conc},pump));
+  CUT.busy=false;
+  const ok=CUT.items.filter(x=>x.status==='ok').length;
+  const er=CUT.items.filter(x=>x.status==='err').length;
+  toast('抠图完成：成功 '+ok+(er?' · 失败 '+er:''));
+  renderCutout();
+}
+function dlCutOne(it){
+  if(!it.blob){toast('还没有可下载的成品');return}
+  const u=URL.createObjectURL(it.blob);
+  const a=document.createElement('a');a.href=u;a.download=safeName(it.name.replace(/\.[^.]+$/,''))+'.png';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+async function dlCutZip(){
+  const ok=CUT.items.filter(x=>x.status==='ok'&&x.blob);
+  if(!ok.length){toast('还没有可打包的成品');return}
+  const files=[];
+  for(const it of ok){
+    const buf=new Uint8Array(await it.blob.arrayBuffer());
+    files.push({name:'批量抠图/'+safeName(it.name.replace(/\.[^.]+$/,''))+'.png',data:buf});
+  }
+  await wbSaveFilesToFolder(files,'批量抠图');
+}
+function cutHealth(){
+  const chip=$('#cutEngTop');if(!chip)return;
+  fetch(cutBase()+'/cutout/health',{signal:AbortSignal.timeout(4000)}).then(r=>{
+    if(r.ok){chip.textContent='抠图服务：在线';chip.className='eng-chip on'}
+    else{chip.textContent='抠图服务：异常('+r.status+')';chip.className='eng-chip off'}
+  }).catch(()=>{chip.textContent='抠图服务：离线/未启动';chip.className='eng-chip off'});
+}
+function renderCutout(){
+  const grid=$('#cutGrid');if(!grid)return;
+  const urlIn=$('#cutUrl');
+  if(urlIn&&document.activeElement!==urlIn)urlIn.value=cutBase();
+  const items=CUT.items;
+  const okN=items.filter(x=>x.status==='ok').length;
+  const cnt=$('#cutCnt');if(cnt)cnt.textContent=items.length?('共 '+items.length+' 张 · 成功 '+okN):'';
+  const zip=$('#cutZip');if(zip)zip.disabled=!okN;
+  if(!items.length){grid.innerHTML='';return}
+  const stMap={queued:['warn','待抠图'],run:['run','抠图中…'],ok:['ok','已完成'],err:['err','失败']};
+  grid.innerHTML='';
+  items.forEach(it=>{
+    const card=document.createElement('div');card.className='cut-card';
+    const pair=stMap[it.status]||stMap.queued;const cls=pair[0],label=pair[1];
+    const thumb=it.outUrl?`<img src="${it.outUrl}" alt="${esc(it.name)}">`:(it.src?`<img src="${it.src}" alt="">`:`<div class="ph">待处理</div>`);
+    card.innerHTML=
+      `<div class="cut-thumb">${thumb}</div>`+
+      `<div class="cut-meta"><div class="cut-name">${esc(it.name)}</div>`+
+      `<div class="cut-status ${cls}">${it.status==='err'?esc(it.err||label):label}</div></div>`+
+      `<div class="cut-acts"><button data-act="dl" ${it.blob?'':'disabled'}>下载 PNG</button>`+
+      `<button data-act="del" class="cut-del">移除</button></div>`;
+    card.querySelector('[data-act=dl]').onclick=()=>dlCutOne(it);
+    card.querySelector('[data-act=del]').onclick=()=>{CUT.items=CUT.items.filter(x=>x.id!==it.id);if(it.outUrl)URL.revokeObjectURL(it.outUrl);renderCutout()};
+    grid.appendChild(card);
+  });
+}
+function cutBind(){
+  const drop=$('#cutDrop'),file=$('#cutFile'),run=$('#cutRun'),zip=$('#cutZip'),clr=$('#cutClear'),urlIn=$('#cutUrl');
+  if(!drop)return;
+  drop.onclick=()=>file.click();
+  file.onchange=e=>{cutReadFiles(e.target.files);e.target.value=''};
+  ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+  drop.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)cutReadFiles(e.dataTransfer.files)});
+  if(run)run.onclick=runCutout;
+  if(zip)zip.onclick=dlCutZip;
+  if(clr)clr.onclick=()=>{CUT.items.forEach(x=>x.outUrl&&URL.revokeObjectURL(x.outUrl));CUT.items=[];renderCutout();toast('已清空列表')};
+  if(urlIn)urlIn.onchange=()=>{CFG.tool=CFG.tool||{};CFG.tool.cutoutUrl=urlIn.value.trim();saveCfg();cutHealth()};
+  cutHealth();
+}
+try{ if(typeof CUTOUT_UI!=='undefined'&&!CUTOUT_UI){ var _cn=document.querySelector('.nav[data-m="cutout"]'); if(_cn)_cn.style.display='none'; var _cp=document.getElementById('pane-cutout'); if(_cp){_cp.classList.add('hide');_cp.style.display='none'} } }catch(e){}
+if(document.readyState!=='loading')cutBind();else document.addEventListener('DOMContentLoaded',cutBind);
 </script>
+
+<!-- ============ 批量抠图（后端 rembg → 透明 PNG） ============ -->
+    <div id="pane-cutout" class="hide" style="padding:0;display:none;flex-direction:column;height:calc(100vh - 86px)">
+      <div class="mh" style="padding:14px 18px 10px;margin-bottom:0">
+        <div><h1>批量抠图</h1><div class="sub">拖拽上传多张商品图 → 后端 rembg 抠图 → 透明 PNG，可单张下载或打包到「批量抠图」文件夹</div></div>
+        <span class="eng-chip off" id="cutEngTop" role="status" aria-live="polite">抠图服务：检测中…</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;min-height:0;padding:0 18px 18px;overflow:auto">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+          <input class="inp" id="cutUrl" placeholder="抠图接口基础地址（默认 工具服务/cutout）" style="width:300px" title="留空则沿用模型配置里的工具服务地址；接口路径 /cutout、/cutout/health">
+          <button class="rbtn pri" id="cutRun">开始抠图</button>
+          <button class="rbtn" id="cutZip" disabled>打包下载（批量抠图）</button>
+          <span class="mini" id="cutCnt" style="color:var(--tx3)"></span>
+          <button class="rbtn" id="cutClear" style="margin-left:auto">清空列表</button>
+        </div>
+        <div id="cutDrop" class="cut-drop" title="点击选择或直接把图片拖到这里">
+          <div class="cut-drop-ic">✂️</div>
+          <b>拖拽图片到这里，或点击选择（支持多张 PNG / JPG / WEBP）</b>
+          <small>输出为带透明通道的 PNG；打包下载时统一放进「批量抠图」文件夹</small>
+        </div>
+        <input type="file" id="cutFile" accept="image/*" multiple hidden>
+        <div id="cutGrid" class="cut-grid"></div>
+      </div>
+    </div>
 </body>
 </html>
