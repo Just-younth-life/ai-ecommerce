@@ -1892,8 +1892,9 @@ async function apiGen(action, body, timeoutMs = 120000) {
     }
     const hd = { 'Content-Type': 'application/json', apikey: AUTH_KEY, Authorization: 'Bearer ' + AUTH_KEY };
     if (action === 'plan' || action === 'brief') {
-      const r = await fetch('https://www.智脑.tech/api/proxy/analysis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal, body: JSON.stringify({ model: 'deepseek-chat', messages: [{ role: 'user', content: body.prompt }], temperature: action === 'brief' ? 0.5 : 0.85 }) });
-      const j = await r.json(); const txt = (((j.choices || [])[0] || {}).message || {}).content || '';
+      let r;
+      try { r = await fetch('https://www.智脑.tech/api/proxy/analysis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal, body: JSON.stringify({ model: 'deepseek-chat', messages: [{ role: 'user', content: body.prompt }], temperature: action === 'brief' ? 0.5 : 0.85 }) }); } catch (e1) { return { ok: false, error: '云端文本通道不可用（将用本地规则）' }; }
+      const j = await r.json().catch(() => ({})); const txt = (((j.choices || [])[0] || {}).message || {}).content || '';
       if (action === 'brief') { const m = txt.match(/\{[\s\S]*\}/); let d = null; try { d = m ? JSON.parse(m[0]) : null; } catch (e) {} return { ok: !!d, data: d, source: d ? 'deepseek' : 'local' }; }
       const m = txt.match(/\[[\s\S]*\]/); return { ok: true, copy: m ? JSON.parse(m[0]) : null, source: 'deepseek' };
     }
