@@ -1880,9 +1880,11 @@ $('#btnLogout').onclick = () => { localStorage.removeItem(AUTH_LS); sessionStora
 const SB_PROXY = 'https://ybwwdogsduxizahjggtr.supabase.co/functions/v1/proxy';
 async function apiGen(action, body, timeoutMs = 120000) {
   const local = location.protocol === 'file:';
+  // GitHub Pages 静态托管（*.github.io）没有服务端 /api/gen，走云端代理兜底
+  const noBackend = local || /github\.io$/i.test(location.hostname || '');
   const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    if (!local) {
+    if (!noBackend) {
       const r = await fetch('/api/gen?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}), signal: ctrl.signal });
       const j = await r.json().catch(() => ({ ok: false, error: '返回非 JSON（HTTP ' + r.status + '）' }));
       if (!r.ok && j.ok !== false) return { ok: false, error: j.error || ('HTTP ' + r.status) };
