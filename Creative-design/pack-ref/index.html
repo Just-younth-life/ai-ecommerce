@@ -1904,7 +1904,13 @@ async function apiGen(action, body, timeoutMs = 120000) {
       if (body.seed !== undefined && body.seed !== null && body.seed !== '') pbody.seed = Number(body.seed);
       let note = '';
       const post = (p, payload) => fetch(SB_PROXY + p, { method: 'POST', headers: hd, signal: ctrl.signal, body: JSON.stringify(payload) });
-      let r = await post('/v1/images/generations', pbody);
+      const postT = async (p, payload, ms) => {
+        const c = new AbortController(); const tt = setTimeout(() => c.abort(), ms);
+        try { const rr = await fetch(SB_PROXY + p, { method: 'POST', headers: hd, signal: c.signal, body: JSON.stringify(payload) }); return rr; }
+        finally { clearTimeout(tt); }
+      };
+      let r;
+      try { r = await postT('/v1/images/generations', pbody, 45000); } catch (e1) { r = { status: 504, json: async () => ({ error: 'pro 通道超时' }) }; }
       let j = await r.json().catch(() => ({}));
       if ([429, 500, 502, 503, 504, 546].includes(r.status)) {
         /* 546 / WORKER_RESOURCE_LIMIT = 云端算力被同时出图占满（实测 3 路并发必炸），退避后重试一次 */
