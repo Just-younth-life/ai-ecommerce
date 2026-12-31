@@ -89,24 +89,40 @@ async function doImage(req, res, body) {
   const prompt = String(body.prompt || '').trim();
   if (!prompt) return send(res, 400, { ok: false, error: '缺少 prompt' });
   if (!ARK_KEY) return send(res, 400, { ok: false, error: '未配置 ARK Key（Vercel 环境变量 ARK_KEY）' });
-  const size = body.size || '1024x1024';
   const ref = body.image || body.image_url || '';
-  const model = body.model || (body.pro && ARK_KEY ? PRO_MODEL : ARK_EDIT_MODEL);
+  // 创意参考默认走 pro（seedream-5.0-pro）；只有显式传 pro:false 才降到 flash。
+  // 之前默认 flash，画质与提案稿差一档，是"生出来的图不如手测好"的主因。
+  const model = body.model || (body.pro === false ? ARK_EDIT_MODEL : (ARK_KEY ? PRO_MODEL : ARK_EDIT_MODEL));
   const key = /pro/i.test(model) ? ARK_KEY : ARK_KEY_FLASH;
-  // 不在请求里塞图片对象时，仅文本 prompt；带参考图时走 image 字段（Seedream 图生图/编辑）
-  const payload = { model, prompt, size: ref ? (process.env.ARK_EDIT_SIZE || '2K') : size, response_format: 'url', watermark: false };
-  if (ref) payload.image = String(ref);
-  let o = await postJson(ARK_BASE + '/images/generations', payload, key, 110000);
+  const wantSize = String(body.size || '1024x1024');
+  const seedRaw = body.seed;
+  const seed = (seedRaw === undefined || seedRaw === null || seedRaw === '' || !Number.isFinite(Number(seedRaw))) ? undefined : Number(seedRaw);
+  const payloadOf = (size) => {
+    const p = { model, prompt, size: ref ? (process.env.ARK_EDIT_SIZE || '2K') : size, response_format: 'url', watermark: false };
+    if (ref) p.image = String(ref);
+    if (seed !== undefined) p.seed = seed;
+    return p;
+  };
+  let usedSize = ref ? (process.env.ARK_EDIT_SIZE || '2K') : wantSize;
+  let o = await postJson(ARK_BASE + '/images/generations', payloadOf(usedSize), key, 110000);
   if ([429, 500, 502, 503, 504].includes(o.status)) {
     await new Promise((r) => setTimeout(r, 900));
-    o = await postJson(ARK_BASE + '/images/generations', payload, key, 110000);
+    o = await postJson(ARK_BASE + '/images/generations', payloadOf(usedSize), key, 110000);
+  }
+  // 竖版/横版尺寸不被上游接受时自动回退方图，把回退原因带回前端（不静默）
+  let sizeNote = '';
+  if (o.status === 400 && !ref && usedSize !== '1024x1024' && /size|尺寸|resolution|ratio/i.test(String(o.text || ''))) {
+    const firstErr = String(o.text || '').slice(0, 160);
+    usedSize = '1024x1024';
+    o = await postJson(ARK_BASE + '/images/generations', payloadOf(usedSize), key, 110000);
+    if (o.status === 200 && extractUrl(o.json)) sizeNote = '竖版尺寸被上游拒绝，已回退 1024x1024（' + firstErr.slice(0, 80) + '）';
   }
   const u = extractUrl(o.json);
   if (o.status !== 200 || !u) {
-    let em = (o.json && o.json.error && (o.json.error.message || o.json.error.code)) || ('上游 HTTP ' + o.status);
-    return send(res, 502, { ok: false, error: String(em).slice(0, 240) });
+    const em = (o.json && o.json.error && (o.json.error.message || o.json.error.code)) || ('上游 HTTP ' + o.status);
+    return send(res, 502, { ok: false, error: String(em).slice(0, 240), status: o.status, raw: String(o.text || '').slice(0, 300), size: usedSize });
   }
-  return send(res, 200, { ok: true, image: u, url: u, model });
+  return send(res, 200, { ok: true, image: u, url: u, model, size: usedSize, seed: seed === undefined ? null : seed, note: sizeNote });
 }
 
 async function doElement(req, res, body) {

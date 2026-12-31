@@ -145,25 +145,93 @@ textarea,input,select{font:inherit;color:inherit}
 .ver-foot{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 .ver-foot .meta{font-size:11px;color:var(--tx3);margin-right:auto}
 
-/* 第二步：创意方向 */
-.dirs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+/* 第二步：创意参考（多构图变体卡） */
+.dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (min-width:1500px){.dirs{grid-template-columns:repeat(4,1fr)}}
 .dir{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:all .18s;cursor:pointer}
 .dir:hover{box-shadow:0 12px 30px rgba(15,23,42,.10);transform:translateY(-1px)}
 .dir.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
-.dir-prev{position:relative;aspect-ratio:16/10;background:#eef2f7;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.dir-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.dir-prev{position:relative;aspect-ratio:4/5;background:#f8fafc;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.dir-prev img{width:100%;height:100%;object-fit:contain;background:#f8fafc;display:block}
 .dir-prev .ph{display:flex;flex-direction:column;align-items:center;gap:6px;color:#94a3b8;font-size:11.5px;text-align:center;padding:0 10px}
 .dir-prev .sk{width:64%;height:58%;border-radius:12px;background:linear-gradient(110deg,#e6ebf2 8%,#f6f8fb 18%,#e6ebf2 33%);background-size:200% 100%;animation:sh 1.2s linear infinite}
 @keyframes sh{to{background-position-x:-200%}}
 .dir-tick{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent}
 .dir.selected .dir-tick{background:var(--blue);border-color:var(--blue);color:#fff}
-.dir-body{padding:11px 12px 12px;display:flex;flex-direction:column;gap:4px}
-.dir-name{font-size:14px;font-weight:800}
-.dir-desc{font-size:11.5px;color:var(--tx3);line-height:1.5;min-height:34px}
+.dir-body{padding:10px 12px 11px;display:flex;flex-direction:column;gap:5px}
+.dir-name{font-size:13.5px;font-weight:800;line-height:1.35}
+.dir-desc{font-size:11.5px;color:var(--tx3);line-height:1.45}
 .dir-tags{font-size:11px;color:var(--tx3)}
-.dir-foot{margin-top:6px}
-.dir-foot .btn{width:100%}
-.dir.selected .dir-foot .btn{background:var(--blue);border-color:var(--blue);color:#fff}
+.dir-foot{margin-top:6px;display:flex;gap:6px}
+.dir-foot .btn{width:auto;flex:1}
+.dir.selected .dir-foot .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* 配色卡 / DNA 行 / Prompt 折叠 / 失败态 */
+.swatch{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.swatch i{width:13px;height:13px;border-radius:4px;border:1px solid rgba(15,23,42,.12);display:inline-block}
+.swatch span{font-size:10px;color:#94a3b8;letter-spacing:-.2px}
+.dir-dna{font-size:10.5px;color:var(--tx3);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dir-dna.mat{color:#64748b}
+.dir-prompt{font-size:10.5px;color:var(--tx3)}
+.dir-prompt summary{cursor:pointer;color:var(--blue);font-weight:600;list-style:none;padding:2px 0}
+.dir-prompt summary::-webkit-details-marker{display:none}
+.dir-prompt summary::before{content:"▸ "}
+.dir-prompt[open] summary::before{content:"▾ "}
+.dir-prompt pre{white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 0;font-size:10px;line-height:1.5;max-height:170px;overflow:auto;font-family:inherit;color:#334155}
+.dir-prev .ph.err{gap:4px}
+.dir-prev .ph.err .errmsg{font-size:10px;color:#b91c1c;line-height:1.4;max-width:92%}
+.btn.xs{padding:3px 8px;font-size:10.5px;border-radius:7px}
+
+/* 张数控制 / 说明 / 进度 */
+.shot-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.shot-ctl .lbl{font-size:11.5px;color:var(--tx3)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:5px 11px;font-size:11.5px;color:#475569;cursor:pointer;font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--blue);color:#fff}
+.shot-tip{font-size:11.5px;color:var(--tx3);line-height:1.6;margin:-2px 0 12px;padding:9px 11px;background:#f8fafc;border:1px solid var(--line);border-radius:10px}
+/* 风格库条：把满意的图冻成可搬运的风格包 */
+.stylebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:9px 11px;background:#fffdf5;border:1px solid #f0e2bd;border-radius:10px}
+.stylebar .h{font-size:11.5px;font-weight:700;color:#8a6d1f}
+.stylebar .stk{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e8d9b0;border-radius:99px;padding:4px 8px 4px 4px;font-size:11.5px;color:#5b4a1a;cursor:pointer}
+.stylebar .stk i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.stylebar .stk .x{border:0;background:none;color:#b08b3a;font-size:12px;padding:0 1px;cursor:pointer}
+/* 批量品类行 */
+.rowbatch{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.rowbatch input{flex:1 1 320px;min-width:220px;height:32px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;font-size:12px;outline:none}
+/* 批量分组标题 */
+.cat-head{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#0f172a;margin:6px 0 0;padding:5px 0;border-bottom:1px solid var(--line)}
+.cat-head .n{font-size:11px;font-weight:600;color:var(--tx3)}
+/* 卡片上"锁定这套/精修" */
+.dir-lock{display:flex;gap:6px;margin-top:6px}
+.shot-tip b{color:#334155}
+.shot-progress{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.shot-progress .bar{flex:1;height:6px;border-radius:999px;background:#e8eef7;overflow:hidden}
+.shot-progress .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#60a5fa);transition:width .25s}
+.shot-progress span{font-size:11px;color:var(--tx3);white-space:nowrap}
+.dir-vname{font-size:10.5px;color:#64748b;font-weight:600;letter-spacing:.2px}
+.dir-hook{font-size:11px;color:#0f5c34;background:#f0f7f2;border:1px solid #d9ece1;border-radius:7px;padding:4px 7px;line-height:1.5;margin-top:2px}
+.dn-en{font-size:9.5px;color:#94a3b8;font-weight:500;margin-left:4px;letter-spacing:.3px;text-transform:none}
+.dir-zoom{position:absolute;left:8px;bottom:8px;font-size:9.5px;color:#fff;background:rgba(15,23,42,.55);padding:2px 6px;border-radius:6px;opacity:0;transition:opacity .15s}
+.dir:hover .dir-zoom{opacity:1}
+
+/* 大图灯箱 */
+.lb{position:fixed;inset:0;z-index:120}
+.lb-mask{position:absolute;inset:0;background:rgba(15,23,42,.62);backdrop-filter:blur(3px)}
+.lb-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1080px,94vw);max-height:90vh;background:#fff;border-radius:18px;box-shadow:0 30px 80px rgba(2,6,23,.35);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);overflow:hidden}
+.lb-x{position:absolute;right:10px;top:10px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:#475569}
+.lb-img{background:#0f172a;display:flex;align-items:center;justify-content:center;max-height:90vh;overflow:hidden}
+.lb-img img{max-width:100%;max-height:90vh;object-fit:contain;display:block}
+.lb-empty{color:#cbd5e1;font-size:12px;padding:40px 20px;text-align:center}
+.lb-info{padding:20px 20px 16px;overflow:auto;max-height:90vh;display:flex;flex-direction:column;gap:7px}
+.lb-title{font-size:17px;font-weight:800}
+.lb-sub{font-size:12px;color:var(--tx3);line-height:1.6}
+.lb-meta{font-size:10.5px;color:#94a3b8}
+.lb-line{font-size:11.5px;color:#475569;line-height:1.6}
+.lb-line b{display:inline-block;min-width:34px;color:#0f172a;margin-right:4px}
+.lb-foot{margin-top:auto;display:flex;gap:8px;padding-top:10px}
+.lb-foot .btn{flex:1}
+@media (max-width:900px){.lb-box{grid-template-columns:1fr;width:94vw}.lb-img{max-height:52vh}}
 
 /* 第三步：模板 & 批量变体 */
 .tpl-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);gap:18px;align-items:start}
@@ -385,9 +453,45 @@ textarea,input,select{font:inherit;color:inherit}
         </div>
       </section>
 
-      <!-- 第二步：创意方向 -->
+      <!-- 第二步：创意参考（思路卡：12 个预置提案角度，3~12 张） -->
       <section class="stage-sec" data-stage="2" id="stageDirs" hidden>
-        <div class="sec-title"><h2>选择创意方向 <span class="pill gray">4 组风格卡片</span></h2><span class="hint">选一个方案，生成对应包装模板与占位框</span></div>
+        <div class="sec-title">
+          <h2>创意参考 <span class="pill gray" id="shotCountPill">6 张</span></h2>
+          <div class="shot-ctl">
+            <span class="lbl">思路模式</span>
+            <div class="seg" id="ideaModeSeg">
+              <button data-mode="new" class="on" type="button">新包装设计</button>
+              <button data-mode="refresh" type="button">老包装换新</button>
+            </div>
+            <label class="btn ghost sm" id="oldPackPick" type="button" hidden><span id="oldPackTxt">换新底图</span><input type="file" id="oldPackImg" accept="image/*" hidden /></label>
+            <span class="lbl">出图数量</span>
+            <div class="seg" id="shotCountSeg">
+              <button data-cnt="3" type="button">3</button>
+              <button data-cnt="4" type="button">4</button>
+              <button data-cnt="6" class="on" type="button">6</button>
+              <button data-cnt="9" type="button">9</button>
+              <button data-cnt="12" type="button">12</button>
+            </div>
+            <button class="btn ghost sm" id="shotCopyAll" type="button">复制全部 Prompt</button>
+            <button class="btn ghost sm" id="shotRedrawAll" type="button">全部重抽</button>
+            <span class="lbl">出图档</span>
+            <div class="seg" id="qualitySeg">
+              <button data-q="draft" class="on" type="button">海选 18s</button>
+              <button data-q="fine" type="button">精修 66s</button>
+            </div>
+          </div>
+        </div>
+        <div class="stylebar" id="styleBar" hidden></div>
+        <div class="rowbatch">
+          <input id="batchCats" placeholder="批量海选：多个品类一行一个（青花椒、八角、桂皮…），最多 6 个品类 × 3 张" />
+          <button class="btn ghost sm" id="batchRunBtn" type="button">批量海选</button>
+          <button class="btn ghost sm" id="batchClearBtn" type="button">回到单品类</button>
+        </div>
+        <div class="shot-tip">12 个预置提案角度，每张卡解决一个问题：<b>货架识别</b>（远看一块色）· <b>开窗暴击</b>（食材自己说话）· <b>水墨典藏</b>（送礼显贵）· <b>产地叙事</b>（讲来处）· <b>规格全家桶</b>（50g 到礼盒）· <b>礼赠体面</b>（开盖有内衬）· <b>厨房即食</b>（锅气蒸汽）· <b>内容电商</b>（竖屏挂车）· <b>白底合规</b>（审核一次过）· <b>促销堆头</b>（量大实在）· <b>餐饮B端</b>（参数清楚）· <b>平铺开箱</b>（摊开看全）。什么都不用填也能出；选了「老包装换新」并上传旧图，会在保留品牌名位置与主色的前提下重做。2 路并发出图（云端算力限制，3 路会炸），单张可重抽。</div>
+        <div class="shot-progress" id="shotProgress" hidden>
+          <div class="bar"><i id="shotProgressBar"></i></div>
+          <span id="shotProgressTxt"></span>
+        </div>
         <div class="dirs" id="dirGrid"></div>
       </section>
 
@@ -491,7 +595,7 @@ textarea,input,select{font:inherit;color:inherit}
 <div id="modalRoot"></div>
 
 <script>
-/* ===== src/data.js + src/compliance.js (inline) ===== */
+/* ===== src/data.js + src/compliance.js + src/prompt.js (inline) ===== */
 (function(){
 // 包装参考工作台 · 内置合规数据集（平台默认约束，维护表，非永久不变）
 // 任何页面都从这份数据取值，用户无需自行判断版权。
@@ -1269,8 +1373,416 @@ function buildReviewPayload({ reqId, brief, tpl, variants }) {
   };
 }
 
+/* ============================================================
+   src/prompt.js —— 包装创意参考 · 提示词引擎（六段骨架 + 风格 DNA + 构图变体矩阵）
+   目的：把「一句话 + 一个风格名」升级成「结构化设计 brief → 提案级出图 prompt」。
+   参考资料（GitHub 上的成熟做法，落到本工程是"文本侧"实现）：
+     - ControlNet / lineart 先定版式再渲染（本文件用文字把版式分区写死）
+     - IP-Adapter 用品牌历史稿对齐风格（本文件用 DIR_DNA 固定配色与纹样）
+     - layerdiffuse 把底图与文字层分开（本文件强制"文字只留占位区，不让模型编字"）
+     - IC-Light 让平面稿有真实光感（本文件用摄影段统一布光与背景）
+   ============================================================ */
+
+/* ---------- 风格 DNA：每个方向的材质 / 版式 / 配色 / 纹样 / 摄影 一次写清 ---------- */
+const DIR_DNA = {
+  guofeng: {
+    pack: '哑光自立袋（平底带拉链）',
+    material: '哑光触感膜打底，正面中部哑光开窗露实物，花椒枝与边框局部烫金，外轮廓一圈细压纹',
+    layout: '上方 20% 留品牌与主标题，中部 55% 为开窗视觉中心，底部 18% 为横向浅色信息条',
+    pattern: '水墨山峦晕染 + 烫金细线勾勒的花椒枝，边角小印章式点缀',
+    colors: [
+      { hex: '#0F3D2E', name: '墨绿', ratio: 60 },
+      { hex: '#C9A227', name: '烫金', ratio: 15 },
+      { hex: '#F2EFE6', name: '宣纸白', ratio: 20 },
+      { hex: '#7A2E1F', name: '朱砂', ratio: 5 },
+    ],
+    camera: '棚拍柔光，浅灰背景，正面 3/4 微侧，右侧投影自然，边缘锐利',
+    scene: '浅灰水泥台面，配一只散落同款食材的白瓷小碟',
+  },
+  retail: {
+    pack: '哑光自立袋（平底带拉链）',
+    material: '哑光触感膜，大面积纯净色块对撞，无烫金，正面小面积透明开窗',
+    layout: '左 62% 白底放品牌与卖点，右 38% 竖色块压边，右上圆形净含量预留位，底部 15% 浅灰信息条',
+    pattern: '无纹样，仅一条极细的品类色描边与圆角矩形切片',
+    colors: [
+      { hex: '#1F6F54', name: '品类绿', ratio: 45 },
+      { hex: '#FFFFFF', name: '纯白', ratio: 40 },
+      { hex: '#E8EDE9', name: '浅灰绿', ratio: 10 },
+      { hex: '#D97706', name: '暖橙点缀', ratio: 5 },
+    ],
+    camera: '白底货架场景，正面正视 + 侧面 45° 两袋并排，干净通透，无杂乱背景',
+    scene: '纯白棚拍台面，右侧一小盆绿植营造即时零售货架感',
+  },
+  realistic: {
+    pack: '哑光自立袋（平底带拉链）',
+    material: '深色哑光膜，大面积透明开窗（开窗边一圈哑光包边），袋面局部 UV 提亮食材',
+    layout: '开窗占中部 60%，左上品牌竖排，右下净含量与卖点，底部 15% 深色信息条',
+    pattern: '无插画纹样，用食材本身的肌理与蒸汽做画面层次',
+    colors: [
+      { hex: '#12362A', name: '深绿', ratio: 55 },
+      { hex: '#B4552B', name: '暖褐', ratio: 15 },
+      { hex: '#F5E9D7', name: '暖米', ratio: 20 },
+      { hex: '#7CB342', name: '鲜绿（食材）', ratio: 10 },
+    ],
+    camera: '厨房木桌场景，暖光侧逆光，蒸汽可见，景深虚化背景，高级食品广告摄影',
+    scene: '深色木桌，散落的新鲜食材与一只粗陶碗，暖色窗光',
+  },
+  xiangtu: {
+    pack: '牛皮纸质感自立袋（平底带拉链）',
+    material: '本色牛皮纸 + 单色胶印，正面小面积开窗，封口贴纸手写感',
+    layout: '上 25% 品牌木刻字，中部 50% 版画风主视觉，底部 20% 米色信息条',
+    pattern: '木刻版画风的山野与农具剪影，粗颗粒肌理，双色套印',
+    colors: [
+      { hex: '#7A5A2B', name: '土棕', ratio: 50 },
+      { hex: '#FBF4E6', name: '米黄', ratio: 30 },
+      { hex: '#3F4A2E', name: '墨绿', ratio: 15 },
+      { hex: '#B23A2E', name: '印章红', ratio: 5 },
+    ],
+    camera: '自然日光，麻布与竹编场景，平实俯拍带轻微仰角，质感粗粝真实',
+    scene: '粗麻布铺底，竹匾与干辣椒串做道具',
+  },
+};
+
+/* ---------- 构图变体矩阵：同一风格出不同"可交付物"，不是同一张图换个色 ---------- */
+const PACK_VARIANTS = [
+  {
+    id: 'hero', name: '立体提案稿', size: '1152x1536',
+    brief: '单只立袋 3/4 微侧，带投影与场景道具，提案级主视觉',
+    extra: '袋体有真实厚度与褶皱，封口拉链可见，袋底自然立住',
+  },
+  {
+    id: 'flat', name: '正侧双面稿', size: '1152x1536',
+    brief: '正面正视 + 侧面 45° 两袋并排，展示正侧信息分布',
+    extra: '左右两袋同款同色，侧面可见配料信息条与条码位',
+  },
+  {
+    id: 'family', name: '规格延展组', size: '1536x1152',
+    brief: '小份装 / 家庭装 / 礼盒装三件并排，同一套视觉在不同规格上的延展',
+    extra: '三件高低错落排列，比例真实（小袋约家庭装 1/2 高），底部留白写规格对比',
+  },
+  {
+    id: 'macro', name: '卖点特写稿', size: '1152x1536',
+    brief: '袋面开窗区域微距特写，食材颗粒与水光成为画面主体',
+    extra: '只保留袋面上部三分之一可见，其余被食材特写占满，浅景深',
+  },
+];
+
+/* ---------- 思路卡：12 个预置"设计总监式"提案角度 ----------
+   为什么不用随机抽样：随机组合出来的东西没人能解释"这张在解决什么问题"，
+   最懒的使用者需要的是「一张图对应一个我听得懂的理由」。
+   每张卡 = 一个真实场景 + 一句人话钩子 + 一组覆盖六段骨架的参数。
+   mode: 'new' 新包装设计 / 'refresh' 老包装换新（保留品牌资产重做）/ 'both' 都适用 */
+const IDEA_CARDS = [
+  {
+    id: 'shelf', name: '货架识别款', hook: '远看是一块大色，近看才有细节——货架三米外也能认出你家',
+    mode: 'both', dirId: 'retail', variantId: 'hero',
+    layout: '上 22% 超大品名占满宽度，中部 50% 单一色块 + 小面积开窗，底部 18% 卖点条',
+    pattern: '无纹样，靠一块高纯度色块 + 一条品类色描边做识别',
+    craft: '哑光触感膜，单一专色大面积平铺，不开烫金（成本可控、印刷稳定）',
+    scene: '商超货架正面平视，背景是同排竞品的模糊虚影，主体清晰突出',
+    toneNote: '整体对比度高、信息层级粗暴清晰',
+  },
+  {
+    id: 'window', name: '开窗暴击款', hook: '把袋子撕开给你看——食材本身就是最好的广告',
+    mode: 'both', dirId: 'realistic', variantId: 'hero',
+    layout: '开窗占中部 62%，边框一圈哑光包边，品牌与净含量退到开窗上下边缘',
+    pattern: '无插画，靠食材颗粒的堆叠肌理、水光与阴影层次撑画面',
+    craft: '深色哑光膜 + 大面积透明开窗 + 食材局部 UV 提亮，开窗边缘做磨砂过渡',
+    scene: '深色木桌，散落新鲜食材与粗陶碗，暖侧逆光带蒸汽',
+    toneNote: '食欲优先，画面要"能闻到味道"',
+  },
+  {
+    id: 'ink', name: '水墨典藏款', hook: '把产地山水印在袋子上——送礼时它看起来比其他家贵一档',
+    mode: 'both', dirId: 'guofeng', variantId: 'hero',
+    layout: '上方 20% 品牌与主标题留白，中部 55% 开窗 + 山水晕染，底部 18% 浅色信息条',
+    pattern: '水墨山峦远近三层晕染 + 烫金细线勾勒主料枝形，边角小印章',
+    craft: '哑光触感膜打底，山水局部压纹，枝形与边框烫金，外轮廓一圈细压纹',
+    scene: '浅灰水泥台面，白瓷小碟盛原料，柔光侧照',
+    toneNote: '克制、留白多、低饱和，高级感来自"少"',
+  },
+  {
+    id: 'origin', name: '产地叙事款', hook: '不讲配方讲来处——田埂、晒场、老农具，一看就是土生土长',
+    mode: 'both', dirId: 'xiangtu', variantId: 'hero',
+    layout: '上 25% 木刻字品牌，中部 50% 版画风产地场景，底部 20% 米色信息条',
+    pattern: '木刻版画风的田埂、晒场、竹匾与农具剪影，粗颗粒双色套印',
+    craft: '本色牛皮纸 + 单色胶印，正面小面积开窗，封口贴纸带手写感',
+    scene: '粗麻布铺底，竹匾与干辣椒串做道具，自然日光',
+    toneNote: '质朴、粗粝、有手作温度',
+  },
+  {
+    id: 'family', name: '规格全家桶', hook: '一次把 50g 到礼盒排齐——让运营直接拿去和渠道谈排面',
+    mode: 'new', dirId: 'guofeng', variantId: 'family',
+    layout: '三件并排，共用一套版式与配色，仅在克重区与信息条长度上做区分',
+    pattern: '纹样随规格等比缩放，不裁切主体，小袋只保留纹样局部',
+    craft: '同一材质工艺横向延展，礼盒单独加内衬隔档',
+    scene: '浅灰台面三件高低错落，底部留白放规格对照条',
+    toneNote: '整齐、成套、有系统感',
+  },
+  {
+    id: 'gift', name: '礼赠体面款', hook: '开盖有内衬、有说明卡——送人时不用再套一层纸袋',
+    mode: 'both', dirId: 'guofeng', variantId: 'hero',
+    packType: '硬质方形礼盒（天地盖 + 内衬隔档 + 提绳）',
+    weightHint: '礼盒装（内含 2~3 个规格）',
+    layout: '礼盒正面上下四分：上半品牌与主题字，下半开窗或压印主料，侧面留提绳位',
+    pattern: '烫金几何回纹或山水局部的克制点缀，不做满版插画',
+    craft: '硬质礼盒 + 内衬隔档 + 局部烫金 + 触感膜，盒盖开合处做磁吸或丝带',
+    scene: '深色背景，礼盒半开露出内衬与产品，侧光勾边',
+    toneNote: '贵重、克制、有分量',
+  },
+  {
+    id: 'kitchen', name: '厨房即食款', hook: '锅气、蒸汽、刚下锅那一下——让人立刻想做一道菜',
+    mode: 'both', dirId: 'realistic', variantId: 'hero',
+    layout: '袋面下部信息压缩，把 60% 面积留给食材与烹饪场景',
+    pattern: '无插画，靠锅气、油光、蒸汽与食材飞溅的动态瞬间',
+    craft: '哑光膜 + 局部 UV 提亮油光，开窗做在食材正对位置',
+    scene: '厨房灶台，铁锅与热油，暖光侧逆，蒸汽可见，背景虚化',
+    toneNote: '动感、热、有烟火气',
+  },
+  {
+    id: 'content', name: '内容电商冲击款', hook: '竖屏刷到就停——一块高饱和底 + 一句大字卖点，适合抖音挂车',
+    mode: 'both', dirId: 'retail', variantId: 'hero',
+    layout: '竖版构图，上 30% 手写感大标题，中部产品 3/4 侧，下部 20% 卖点贴纸',
+    pattern: '手绘涂鸦箭头、圈选、贴纸感标签，故意保留不完美的手写痕迹',
+    craft: '哑光膜 + 局部 UV，允许出现贴纸、撕口、手写痕等"内容感"元素',
+    scene: '浅色桌面或手持场景，正面强光，背景干净高饱和',
+    toneNote: '年轻、直给、有网感',
+  },
+  {
+    id: 'shelfc', name: '白底合规款', hook: '猫超/京东白底主图——信息前置、留白够，审核一次过',
+    mode: 'both', dirId: 'retail', variantId: 'flat',
+    layout: '正面正视，品牌左上、品名居中、净含量右上、卖点条底部，四周留白充足',
+    pattern: '无纹样，纯色块 + 极细描边，正面与侧面同款同色并排',
+    craft: '哑光膜，单一专色 + 白，不做烫金不做 UV（电商图不需要）',
+    scene: '纯白背景，无道具，产品正面与侧面 45° 并排，硬光均匀无重影',
+    toneNote: '干净、清楚、可复制',
+  },
+  {
+    id: 'promo', name: '促销堆头款', hook: 'PDD 堆头要的就是"便宜又实在"——超大克重数字 + 高饱和',
+    mode: 'both', dirId: 'retail', variantId: 'hero',
+    layout: '上半 40% 超大克重数字与品名，下半 45% 产品图与"量大"视觉暗示',
+    pattern: '无插画，用超大字号、色块斜切、角标贴纸营造促销感',
+    craft: '哑光膜 + 单色印刷，成本优先，允许大面积纯色',
+    scene: '堆头或纸箱场景，产品成组摆放，正面平视，背景简单',
+    toneNote: '热闹、直白、有量感',
+  },
+  {
+    id: 'b2b', name: '餐饮 B 端款', hook: '大袋、耐油、参数清楚——后厨看得懂，采购敢下单',
+    mode: 'new', dirId: 'realistic', variantId: 'flat',
+    packType: '大规格哑光自立袋（5kg 级，加厚耐油膜）',
+    weightHint: '5kg / 10kg',
+    layout: '正面大色块分区：上 25% 品牌与品类，中部 50% 参数表格占位，下 25% 规格与储存',
+    pattern: '无装饰纹样，用规整的表格线、色块分区与图标传达"专业"',
+    craft: '金属化铝箔或厚哑光膜，耐油污，正面不做开窗（防油）',
+    scene: '后厨不锈钢台面，大袋立放，冷白光，背景有商用灶具虚影',
+    toneNote: '专业、耐造、参数优先',
+  },
+  {
+    id: 'table', name: '平铺开箱款', hook: '俯拍把袋子、原料、器具摊开——一眼看完"里面有什么"',
+    mode: 'both', dirId: 'realistic', variantId: 'flat',
+    layout: '俯拍平铺，袋子平放占画面 40%，其余由原料、器具、说明卡填补',
+    pattern: '无插画纹样，靠物品排列的秩序感与材质对比',
+    craft: '哑光膜，袋面可有压纹与烫金细节，平放时能看到封口与底褶结构',
+    scene: '浅灰或米色台面 knolling 俯拍，物品按网格排布，硬光柔和，投影短',
+    toneNote: '整洁、有秩序、信息完整',
+  },
+];
+
+/* 按模式取思路卡：refresh（换新）优先"能保留品牌资产"的角度 */
+function planIdeas(total = 6, mode = 'new') {
+  const order = mode === 'refresh'
+    ? ['shelf', 'ink', 'window', 'shelfc', 'gift', 'kitchen', 'origin', 'content', 'promo', 'family', 'b2b', 'table']
+    : ['shelf', 'ink', 'window', 'family', 'gift', 'kitchen', 'origin', 'content', 'shelfc', 'promo', 'b2b', 'table'];
+  const n = Math.max(1, Math.min(12, Number(total) || 6));
+  const out = [];
+  for (const id of order) {
+    const c = IDEA_CARDS.find((x) => x.id === id);
+    if (!c) continue;
+    out.push({ ...c, key: 'idea#' + c.id });
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
+/* ---------- 工具 ---------- */
+/* 品牌占位守卫：模型在没有明确品牌时会自己编一个假品牌（实测编出"山野青"），
+   会让提案被误当成已定稿，所以品牌名必须由调用方显式给出，并锁死克重数字。 */
+const banOf = (brand, weight) =>
+  `只允许出现品牌名"${brand}"与一个主标题，不得编造其他品牌名、商标、英文标语或 slogan；` +
+  `净含量数字必须与上文完全一致（${weight}），不得改写或新增规格；` +
+  `其余信息用浅色占位条示意，不要出现错乱文字或多余英文；不做虚假食材效果图，不夸张功效，` +
+  `不使用真实商标，不出现极限词（最、第一、纯天然、无添加、100%）`;
+
+function paletteLine(colors) {
+  return colors.map((c) => `${c.name} ${c.hex} 占 ${c.ratio}%`).join('，');
+}
+
+function pickPackType(brief) {
+  const t = String((brief && brief.category) || '') + String((brief && brief.raw) || '');
+  if (/油|酱|汁|醋|酒/.test(t)) return '玻璃瓶（哑光标签纸环绕）';
+  if (/礼盒|礼装|伴手/.test(t)) return '方形礼盒 + 内衬隔档';
+  if (/粉|面|调料包|汤包/.test(t)) return '哑光自立袋（平底带拉链）';
+  return '哑光自立袋（平底带拉链）';
+}
+
+/* ---------- 配色：AI 给的品类色替换 DNA 前三色，比例沿用版式逻辑 ---------- */
+function resolveColors(dirId, aiPalette) {
+  const dna = DIR_DNA[dirId] || DIR_DNA.guofeng;
+  const base = dna.colors.map((c) => ({ ...c }));
+  if (!Array.isArray(aiPalette)) return base;
+  const hexes = aiPalette
+    .map((h) => String(h || '').trim())
+    .filter((h) => /^#[0-9a-fA-F]{6}$/.test(h))
+    .slice(0, 3);
+  if (hexes.length < 2) return base;
+  const names = ['主色', '辅色', '点缀色'];
+  hexes.forEach((h, i) => { base[i] = { hex: h.toUpperCase(), name: names[i] || base[i].name, ratio: base[i].ratio }; });
+  return base;
+}
+
+/* ---------- 六段骨架：一次出结构，三处差异化；带 idea 时用思路卡覆盖版式/纹样/工艺/摄影 ---------- */
+function buildPackPrompt(brief, dirId, variantId, opts = {}) {
+  const idea = opts.idea || null;
+  const dna = DIR_DNA[dirId] || DIR_DNA.guofeng;
+  const wantVariant = idea ? idea.variantId : variantId;
+  const va = PACK_VARIANTS.find((v) => v.id === wantVariant) || PACK_VARIANTS[0];
+  const b = brief || {};
+  const colors = (Array.isArray(opts.colors) && opts.colors.length ? opts.colors : resolveColors(dirId, opts.palette));
+  const category = String((opts.category || b.category) || '香辛料').slice(0, 12);
+  const audience = opts.audience || b.audience || '家庭日常做饭人群';
+  const channel = opts.channel || b.channel || '流通款';
+  const elements = (opts.elements && opts.elements.length ? opts.elements : (b.elements && b.elements.length ? b.elements : ['主料颗粒', '香料枝', '粗陶器具'])).slice(0, 3).join('、');
+  const brand = opts.brand || b.brand || '川珍';
+  const packType = (idea && idea.packType) || opts.packType || pickPackType(b);
+  const weight = (idea && idea.weightHint) || opts.weight || (va.id === 'family' ? '50g / 200g / 礼盒' : '200g');
+
+  const layout = (idea && idea.layout) || dna.layout;
+  const pattern = (idea && idea.pattern) || dna.pattern;
+  const material = (idea && idea.craft) || dna.material;
+  const camera = (idea && idea.camera) || dna.camera;
+  const scene = (idea && idea.scene) || dna.scene;
+  const tone = (idea && idea.toneNote) || (b.style && b.style.tone) || dna.camera;
+  const angle = idea ? `，提案角度「${idea.name}」` : '';
+  const refresh = opts.refresh
+    ? '。这是在原有包装基础上重做：品牌名位置、主色与品名字形必须保留原样，只改版式结构、纹样与工艺表达'
+    : '';
+
+  const prompt = [
+    `主体：${category}食品包装设计，${packType}，${weight}，${va.brief}。${va.extra}${angle}${refresh}。`,
+    `版式：${layout}；品牌 Logo 位固定左上、写"${brand}"，四周 3mm 出血；除品牌名与一个主标题外，其余文字只作为占位条示意，不写具体内容。`,
+    `配色：${paletteLine(colors)}，整体低饱和、印刷可还原。`,
+    `元素：主视觉为${elements}；纹样为${pattern}。`,
+    `材质工艺：${material}。`,
+    `摄影：${camera}；场景：${scene}；氛围：${tone}；面向${audience}，渠道${channel}。`,
+    `负面：${banOf(brand, weight)}`,
+  ].join('\n');
+
+  return {
+    prompt,
+    dirId,
+    variantId: va.id,
+    label: idea ? idea.name : `${(b.style && b.style.id === dirId ? '主推 · ' : '')}${dirLabel(dirId)} · ${va.name}`,
+    hook: idea ? idea.hook : '',
+    idea: idea ? { id: idea.id, name: idea.name, hook: idea.hook } : null,
+    size: va.size,
+    brand,
+    material,
+    layout,
+    pattern,
+    colors,
+    camera,
+    layers: {
+      colorCard: colors.map((c) => ({ ...c })),
+      layoutNote: layout,
+      materialNote: material,
+      elementNote: `${elements}；${pattern}`,
+    },
+  };
+}
+
+const DIR_LABEL = { guofeng: '新中式国风', retail: '即时零售简约', realistic: '食欲写实', xiangtu: '传统乡土' };
+function dirLabel(id) { return DIR_LABEL[id] || DIR_LABEL.guofeng; }
+
+/* ---------- 出图排片：按"主推方向优先 + 变体轮转"分配 N 张 ---------- */
+function planShots(brief, total = 6) {
+  const primary = (brief && brief.style && brief.style.id) || 'guofeng';
+  const order = [primary, ...['guofeng', 'retail', 'realistic', 'xiangtu'].filter((x) => x !== primary)];
+  const prio = [];
+  // 第一优先：主推方向的两个"提案感"变体（立体稿 + 规格延展组）
+  prio.push([primary, 'hero'], [primary, 'family']);
+  // 第二优先：其余方向各出一张立体稿
+  order.slice(1).forEach((d) => prio.push([d, 'hero']));
+  // 第三优先：主推方向剩下变体、其余方向的双面稿
+  prio.push([primary, 'flat'], [primary, 'macro']);
+  order.slice(1).forEach((d) => prio.push([d, 'flat']));
+  order.forEach((d) => prio.push([d, 'macro']));
+  order.slice(1).forEach((d) => prio.push([d, 'family']));
+  // 兜底：补满（避免 total 大于候选数时丢张）
+  const seen = new Set();
+  const out = [];
+  for (const [d, v] of prio) {
+    const key = d + '#' + v;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const va = PACK_VARIANTS.find((x) => x.id === v) || PACK_VARIANTS[0];
+    out.push({ key, dirId: d, variantId: v, name: `${dirLabel(d)} · ${va.name}`, size: va.size });
+    if (out.length >= Math.max(1, Math.min(12, total))) break;
+  }
+  return out;
+}
+
+/* ---------- 配色卡（给卡片用，hex 可直接抄进设计稿） ---------- */
+function colorCardOf(dirId) {
+  const dna = DIR_DNA[dirId] || DIR_DNA.guofeng;
+  return dna.colors.map((c) => ({ ...c }));
+}
+
+/* ============================================================
+   风格复用：把一张"满意的图"冻成一个可搬运的风格包
+   解决的问题：看到第 3 张觉得对，但下一个品类要从头再抽一遍。
+   做法：把该卡的 角度/版式/纹样/工艺/场景/配色 全部提出来存成 token，
+         换品类时只替换「主体」里的品类与元素，其余参数原样保留 —— 这就是准确复用。
+   对应 GitHub 上的做法：IP-Adapter 抽风格向量、ControlNet 锁构图；
+   这里用结构化 token 达到同样目的的文本侧等价物，且可直接喂给 ComfyUI。
+   ============================================================ */
+function makeStyleToken(st) {
+  const s = st || {};
+  const idea = s.id ? {
+    id: s.id, name: s.name || '', hook: s.hook || '', mode: s.mode || 'both',
+    dirId: s.dirId, variantId: s.variantId,
+    layout: s.layout, pattern: s.pattern, craft: s.craft, scene: s.scene,
+    toneNote: s.toneNote || '', packType: s.packType || '', weightHint: s.weightHint || '',
+  } : null;
+  return {
+    v: 1,
+    id: 'st_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    name: String(s.name || '我的风格'),
+    dirId: s.dirId || 'guofeng',
+    variantId: s.variantId || 'hero',
+    idea,
+    colors: (s.colors || []).map((c) => ({ ...c })),
+    fromCategory: String(s.category || ''),
+    brand: String(s.brand || ''),
+    size: s.size || '1152x1536',
+    savedAt: new Date().toISOString().slice(0, 10),
+  };
+}
+
+/* 用风格包在新品类上重新出图：只换主体，版式/纹样/工艺/摄影/配色不动 */
+function applyStyle(brief, token, opts = {}) {
+  if (!token) return null;
+  return buildPackPrompt(brief || {}, token.dirId, token.variantId, {
+    idea: token.idea,
+    colors: (Array.isArray(token.colors) && token.colors.length ? token.colors : undefined),
+    brand: token.brand || opts.brand,
+    category: opts.category,
+    channel: opts.channel,
+    audience: opts.audience,
+  });
+}
+
+
 window.FONT_WHITELIST=FONT_WHITELIST;window.bodyFonts=bodyFonts;window.isVerifiedFont=isVerifiedFont;window.fontByName=fontByName;window.SOURCE_PREFERENCE=SOURCE_PREFERENCE;window.ELEMENTS=ELEMENTS;window.EXTERNAL_SITES=EXTERNAL_SITES;window.STYLES=STYLES;window.DISCLAIMERS=DISCLAIMERS;window.LEGAL_TERMS=LEGAL_TERMS;window.FIELD_PLACEHOLDER=FIELD_PLACEHOLDER;window.buildFontConstraint=buildFontConstraint;window.buildSourceConstraint=buildSourceConstraint;window.checkCopy=checkCopy;window.pickElements=pickElements;window.buildStylePrompt=buildStylePrompt;window.buildFieldPlan=buildFieldPlan;window.buildGenerationPlan=buildGenerationPlan;window.assessCard=assessCard;window.validateElementMeta=validateElementMeta;window.addElement=addElement;window.canDeleteElement=canDeleteElement;window.searchElements=searchElements;window.CHANNELS=CHANNELS;window.STYLE_TAGS=STYLE_TAGS;window.resolveStyle=resolveStyle;window.buildChannels=buildChannels;window.listRecords=listRecords;window.addRecord=addRecord;window.removeRecord=removeRecord;window.clearRecords=clearRecords;window.fontWarning=fontWarning;window.makeFontAuditLog=makeFontAuditLog;window.checkPrintReadability=checkPrintReadability;
-window.runLimit=runLimit;window.CHANNEL_MAP=CHANNEL_MAP;window.CHANNEL_TAGS=CHANNEL_TAGS;window.parseBrief=parseBrief;window.mergeAgentBrief=mergeAgentBrief;window.buildAgentPrompt=buildAgentPrompt;window.buildDesignerBrief=buildDesignerBrief;window.buildOperatorBrief=buildOperatorBrief;window.CREATIVE_DIRECTIONS=CREATIVE_DIRECTIONS;window.buildCreativeDirections=buildCreativeDirections;window.defaultTemplateFields=defaultTemplateFields;window.buildTemplate=buildTemplate;window.BATCH_HEADERS=BATCH_HEADERS;window.parseBatchText=parseBatchText;window.parseBatchCsv=parseBatchCsv;window.channelRuleOf=channelRuleOf;window.precheckRow=precheckRow;window.templateBlockCheck=templateBlockCheck;window.moveField=moveField;window.renderVariantSvg=renderVariantSvg;window.svgToDataUrl=svgToDataUrl;window.generateVariants=generateVariants;window.listStudioReqs=listStudioReqs;window.addStudioReq=addStudioReq;window.updateStudioReq=updateStudioReq;window.removeStudioReq=removeStudioReq;window.listStudioTemplates=listStudioTemplates;window.saveStudioTemplate=saveStudioTemplate;window.removeStudioTemplate=removeStudioTemplate;window.buildReviewPayload=buildReviewPayload;
+window.runLimit=runLimit;window.CHANNEL_MAP=CHANNEL_MAP;window.CHANNEL_TAGS=CHANNEL_TAGS;window.parseBrief=parseBrief;window.mergeAgentBrief=mergeAgentBrief;window.buildAgentPrompt=buildAgentPrompt;window.buildDesignerBrief=buildDesignerBrief;window.buildOperatorBrief=buildOperatorBrief;window.CREATIVE_DIRECTIONS=CREATIVE_DIRECTIONS;window.buildCreativeDirections=buildCreativeDirections;window.defaultTemplateFields=defaultTemplateFields;window.buildTemplate=buildTemplate;window.BATCH_HEADERS=BATCH_HEADERS;window.parseBatchText=parseBatchText;window.parseBatchCsv=parseBatchCsv;window.channelRuleOf=channelRuleOf;window.precheckRow=precheckRow;window.templateBlockCheck=templateBlockCheck;window.moveField=moveField;window.renderVariantSvg=renderVariantSvg;window.svgToDataUrl=svgToDataUrl;window.generateVariants=generateVariants;window.listStudioReqs=listStudioReqs;window.addStudioReq=addStudioReq;window.updateStudioReq=updateStudioReq;window.removeStudioReq=removeStudioReq;window.listStudioTemplates=listStudioTemplates;window.saveStudioTemplate=saveStudioTemplate;window.removeStudioTemplate=removeStudioTemplate;window.buildReviewPayload=buildReviewPayload;window.DIR_DNA=DIR_DNA;window.PACK_VARIANTS=PACK_VARIANTS;window.buildPackPrompt=buildPackPrompt;window.planShots=planShots;window.colorCardOf=colorCardOf;window.dirLabel=dirLabel;window.IDEA_CARDS=IDEA_CARDS;window.planIdeas=planIdeas;window.makeStyleToken=makeStyleToken;window.applyStyle=applyStyle;
 })();
 
 /* ============================================================
@@ -1289,10 +1801,25 @@ const ST = {
   raw: '', tags: [], brand: '', ban: '', craft: '',
   brief: null, opText: '', designerText: '', reqId: null, briefSeq: 0,
   dirs: [], dirPreviews: {}, dirBusy: {}, selectedDir: null,
+  shots: [], shotState: {}, shotCount: 6, shotSeq: 0, planCopy: null,
   tpl: null, editing: false, drag: null, selField: null, productImg: '',
   rows: [], results: [], busy: false,
-  sideTab: 'el', sideOpen: false, fontPt: 10, libSel: [],
+  sideTab: 'el', sideOpen: false, fontPt: 10, libSel: [], ideaMode: 'new', oldPack: '',
+  quality: 'draft', styleLib: [], styleSel: null, batchCats: [],
 };
+/* 张数记忆：记住上次选的张数，刷新后不用重设 */
+try {
+  const sc = Number(localStorage.getItem('cz_ref_shot_count_v1'));
+  if (sc >= 1 && sc <= 12) ST.shotCount = sc;
+} catch (e) {}
+(function syncShotCountUi() {
+  const pill = document.getElementById('shotCountPill');
+  if (pill) pill.textContent = ST.shotCount + ' 张';
+  const seg = document.getElementById('shotCountSeg');
+  if (seg) Array.prototype.forEach.call(seg.querySelectorAll('[data-cnt]'), (x) => x.classList.toggle('on', Number(x.dataset.cnt) === ST.shotCount));
+})();
+/* 风格库与档位初始化（函数声明已提升，可在此调用） */
+loadStyleLib(); renderStyleBar();
 
 /* ============================================================
    登录（与企业账号 ck_state.asset_auth 复用）
@@ -1369,9 +1896,38 @@ async function apiGen(action, body, timeoutMs = 120000) {
       const m = txt.match(/\[[\s\S]*\]/); return { ok: true, copy: m ? JSON.parse(m[0]) : null, source: 'deepseek' };
     }
     if (action === 'image') {
-      const r = await fetch(SB_PROXY + '/v1/flash/images/generations', { method: 'POST', headers: hd, signal: ctrl.signal, body: JSON.stringify({ prompt: body.prompt, size: body.size || '1024x1024', response_format: 'url', watermark: false }) });
-      const j = await r.json(); const u = (j.data && j.data[0] && j.data[0].url) || '';
-      return u ? { ok: true, url: u } : { ok: false, error: (j.error && (j.error.message || j.error)) || ('HTTP ' + r.status) };
+      /* 画质档：/v1/images/generations 走 seedream-5.0-pro，/v1/flash/... 是 flash（画质低一档）。
+         创意参考一律走 pro；pro 通道不可用时才回落 flash，并把降级原因带回前端。 */
+      const pbody = { prompt: body.prompt, size: body.size || '1024x1024', response_format: 'url', watermark: false };
+      if (body.seed !== undefined && body.seed !== null && body.seed !== '') pbody.seed = Number(body.seed);
+      let note = '';
+      const post = (p, payload) => fetch(SB_PROXY + p, { method: 'POST', headers: hd, signal: ctrl.signal, body: JSON.stringify(payload) });
+      let r = await post('/v1/images/generations', pbody);
+      let j = await r.json().catch(() => ({}));
+      if ([429, 500, 502, 503, 504, 546].includes(r.status)) {
+        /* 546 / WORKER_RESOURCE_LIMIT = 云端算力被同时出图占满（实测 3 路并发必炸），退避后重试一次 */
+        await new Promise((z) => setTimeout(z, 3000));
+        r = await post('/v1/images/generations', pbody);
+        j = await r.json().catch(() => ({}));
+      }
+      let u = (j.data && j.data[0] && j.data[0].url) || '';
+      let model = j.model || 'doubao-seedream-5-0-pro';
+      if (!u && r.status === 404) {
+        note = 'pro 通道不可用（HTTP 404），已回落 flash（画质低一档）';
+        r = await post('/v1/flash/images/generations', pbody);
+        j = await r.json().catch(() => ({}));
+        u = (j.data && j.data[0] && j.data[0].url) || '';
+        model = j.model || 'doubao-seedream-5-0-flash';
+      }
+      if (!u) {
+        const status = r.status;
+        const em = (j.error && (j.error.message || j.error)) || j.msg || (j.message || '');
+        const human = (status === 546 || /RESOURCE_LIMIT|compute resources/i.test(String(em)))
+          ? '云端算力被同时出图占满（重试后仍失败）——把张数调小到 3~4 张，或隔 1 分钟再抽'
+          : (status === 429 ? '请求太密被限流，隔 1 分钟再抽' : (em || ('HTTP ' + status)));
+        return { ok: false, error: String(human).slice(0, 200), status, raw: JSON.stringify(j).slice(0, 300), size: pbody.size };
+      }
+      return { ok: true, url: u, model, size: pbody.size, note };
     }
     return { ok: false, error: '本地打开不支持该操作' };
   } catch (e) { return { ok: false, error: String(e && e.name === 'AbortError' ? '请求超时' : (e.message || e)) }; }
@@ -1392,7 +1948,7 @@ function setStep(n) {
 $('#steps').addEventListener('click', (e) => {
   const b = e.target.closest('.step'); if (!b) return;
   const n = +b.dataset.step;
-  if (n === 2 && !ST.brief) { toast('请先输入需求并点【解析需求】'); setStep(1); return; }
+  if (n === 2 && !ST.brief) { toast('还没填需求，先用示例品类出思路——随时可以回第一步改'); }
   if (n === 3 && !ST.tpl) { toast('请先在第二步选一个创意方向，生成模板'); setStep(ST.brief ? 2 : 1); return; }
   setStep(n);
 });
@@ -1436,7 +1992,8 @@ async function parseBriefUi() {
   ST.brief = merged;
   ST.raw = fullRaw;
   ST.briefSeq++;
-  ST.selectedDir = null; ST.tpl = null; ST.dirPreviews = {}; ST.dirBusy = {}; ST.rows = []; ST.results = [];
+  ST.selectedDir = null; ST.tpl = null; ST.rows = []; ST.results = [];
+  resetShots();
   if (ST.reqId) { removeStudioReq(ST.reqId); ST.reqId = null; }
 
   const d = buildDesignerBrief(merged);
@@ -1492,46 +2049,454 @@ function dirTemplate(dir) {
   t.brand = b.brand || '川珍';
   return t;
 }
-function dirImagePrompt(dir) {
-  const b = ST.brief;
-  return `${b.category} 食品包装正面效果图，${dir.name}（${dir.desc}），渠道 ${b.channel}，面向${b.audience}，主色 ${b.palette.join('/')}；主视觉${b.elements.slice(0, 3).join('、')}；${b.style.tone}；不要极限词，不要真实商标；仅创意草图。\n【字体锁定】${buildFontConstraint(true)}`;
+function dirImagePrompt(dir, variantId) {
+  const b = ST.brief || parseBrief(DEMO_BRIEF);
+  return buildPackPrompt(b, dir.id, variantId || 'hero', { brand: b.brand }).prompt;
 }
-async function autoPreviewDirs() {
-  const dirs = buildCreativeDirections(ST.brief);
-  ST.dirs = dirs;
+/* 兼容旧入口：默认按当前张数重排并出图 */
+async function autoPreviewDirs(force) { return autoPreviewShots(force); }
+
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+/* 方案名与品类配色：AI 起名（椒香入墨 / 椒粒轻语 这类），失败降级为风格名 */
+async function ensurePlanCopy() {
+  if (!ST.brief) return null;
+  if (ST.planCopy) return ST.planCopy;
+  const ids = ['guofeng', 'retail', 'realistic', 'xiangtu'];
+  try {
+    const r = await apiGen('plan', {
+      input: String(ST.brief.category || '').slice(0, 12),
+      styles: ids,
+      tags: (ST.tags && ST.tags.length) ? ST.tags : [ST.brief.channel].filter(Boolean),
+    }, 60000);
+    const arr = (r && r.ok && Array.isArray(r.copy)) ? r.copy : [];
+    const map = {};
+    arr.forEach((x) => {
+      const id = ids.includes(x && x.style) ? x.style : null;
+      if (!id) return;
+      map[id] = {
+        title: String(x.title || '').slice(0, 8),
+        subtitle: String(x.subtitle || '').slice(0, 18),
+        en: String(x.en || '').slice(0, 20),
+        palette: Array.isArray(x.palette) ? x.palette : null,
+      };
+    });
+    ST.planCopy = map;
+  } catch (e) { ST.planCopy = {}; }
   renderDirs();
-  const seq = ST.briefSeq;
-  for (const d of dirs) {
-    if (ST.dirPreviews[d.id] || ST.dirBusy[d.id]) continue;
-    ST.dirBusy[d.id] = true; renderDirs();
-    const r = await apiGen('image', { prompt: dirImagePrompt(d), size: '1024x1024' }, 150000).catch(() => ({ ok: false }));
-    if (seq !== ST.briefSeq) return;
-    ST.dirBusy[d.id] = false;
-    if (r && r.ok && (r.url || r.image)) ST.dirPreviews[d.id] = r.url || r.image;
-    renderDirs();
+  return ST.planCopy;
+}
+function planOf(dirId) { return (ST.planCopy && ST.planCopy[dirId]) || null; }
+
+/* ---------- 排片：主推方向优先 + 构图变体轮转，一次 3~12 张 ---------- */
+function currentShotCount() { return Math.max(1, Math.min(12, Number(ST.shotCount) || 6)); }
+function resetShots() {
+  ST.shots = []; ST.shotState = {}; ST.dirPreviews = {}; ST.dirBusy = {}; ST.shotSeq++;
+  const grid = $('#dirGrid'); if (grid) grid.innerHTML = '';
+  const pr = $('#shotProgress'); if (pr) pr.hidden = true;
+}
+function updateShotProgress(done, total) {
+  const bar = $('#shotProgressBar'), txt = $('#shotProgressTxt');
+  if (bar) bar.style.width = Math.round(done / Math.max(1, total) * 100) + '%';
+  if (txt) {
+    /* 实测：海选档 flash 1024×1280 约 18 秒/张；精修档 pro 1152×1536 约 66 秒/张。
+       按 2 路并发估剩余，避免用户以为卡死。 */
+    const PER = ST.quality === 'draft' ? 18 : 66, CONC = 2;
+    const used = ST.shotT0 ? Math.round((Date.now() - ST.shotT0) / 1000) : 0;
+    const remain = Math.ceil(Math.max(0, total - done) / CONC) * PER;
+    txt.textContent = `已出 ${done}/${total} 张 · ${ST.quality === 'draft' ? '海选' : '精修'} · 2 路并发 · 已用 ${used}s · 预计还需约 ${remain}s`;
   }
 }
-function dirPreviewHtml(d) {
-  if (ST.dirPreviews[d.id]) return `<img src="${esc(ST.dirPreviews[d.id])}" alt="${esc(d.name)} 预览" loading="lazy" />`;
-  if (ST.dirBusy[d.id]) return `<div class="ph"><div class="sk"></div><div>正在生成 ${esc(d.name)} 预览…</div></div>`;
-  return `<div class="ph"><div class="sk"></div><div>${esc(d.name)} 参考示意</div></div>`;
+async function shootOne(st, seq, opt = {}) {
+  const pc = planOf(st.dirId);
+  const q = opt.quality || ST.quality || 'draft';
+  /* st 本身就是一张思路卡（含 layout/pattern/craft/scene/toneNote），直接当 idea 覆盖六段骨架 */
+  const built = buildPackPrompt(ST.brief || parseBrief(DEMO_BRIEF), st.dirId, st.variantId, {
+    brand: (ST.brief && ST.brief.brand),
+    palette: pc ? pc.palette : null,
+    idea: st,
+    refresh: ST.ideaMode === 'refresh',
+    category: st.category || opt.category || undefined,
+    colors: (Array.isArray(st.colors) && st.colors.length ? st.colors : undefined),
+  });
+  st.prompt = built.prompt; st.colors = built.colors; st.layoutNote = built.layout;
+  st.materialNote = built.material; st.label = built.label;
+  st.quality = q;
+  /* 两阶段：海选用 flash（实测 1024×1280 约 18 秒）+ 小尺寸；精修用 pro 原尺寸（约 66 秒）。
+     任务量大的时候先海选十几张挑方向，挑中的再精修 2~3 张，别一上来就全量精修。 */
+  const draftSize = st.variantId === 'family' ? '1280x1024' : '1024x1280';
+  st.size = q === 'draft' ? draftSize : built.size;
+  const body = { prompt: built.prompt, size: st.size, pro: q !== 'draft' };
+  if (st.seed !== undefined && st.seed !== null) body.seed = st.seed;
+  /* 老包装换新：把旧图作为参考图一起发（实测支持，pro 通道同样吃 image；参考图必须压到 512 宽，
+     2K 图生图会撞代理 150 秒空闲超时，1024×1280 约 49 秒可返回） */
+  if (ST.ideaMode === 'refresh' && ST.oldPack) {
+    body.image = ST.oldPack;
+    if (q !== 'draft') body.size = '1024x1280';
+  }
+  const r = await apiGen('image', body, 150000);
+  if (seq !== ST.shotSeq) return;
+  if (r && r.ok && (r.url || r.image)) {
+    st.url = r.url || r.image; st.err = '';
+    st.model = r.model || '';
+    st.note = r.note || '';
+    if (!ST.dirPreviews[st.dirId]) ST.dirPreviews[st.dirId] = st.url;
+  } else {
+    st.err = (r && (r.error || r.msg)) || '生图失败（接口未返回图片）';
+  }
 }
-function renderDirs() {
-  const grid = $('#dirGrid');
-  grid.innerHTML = (ST.dirs || []).map((d) => `<div class="dir ${ST.selectedDir === d.id ? 'selected' : ''}" data-dir="${esc(d.id)}" role="button" tabindex="0">
-    <div class="dir-prev">${dirPreviewHtml(d)}<span class="dir-tick">✓</span></div>
-    <div class="dir-body">
-      <div class="dir-name">${esc(d.name)}</div>
-      <div class="dir-desc">${esc(d.desc)}</div>
-      <div class="dir-tags">${esc(d.tags)}</div>
-      <div class="dir-foot"><button class="btn primary sm" data-choose="${esc(d.id)}" type="button">${ST.selectedDir === d.id ? '已选用' : '使用这个方案'}</button></div>
-    </div>
-  </div>`).join('');
+async function autoPreviewShots(force) {
+  const seq = ++ST.shotSeq;
+  const b = ST.brief || parseBrief(DEMO_BRIEF);
+  // 方案名/品类配色最多等 2.5s，拿不到就先出图（不阻塞）
+  if (!ST.planCopy) await Promise.race([ensurePlanCopy(), sleepMs(2500)]);
+  const shots = (function planIt() {
+    /* ① 风格复用：锁定过一套风格，就在新品类上只换主体重出 3 个可交付构图 */
+    if (ST.styleSel && ST.styleSel.dirId) {
+      const tk = ST.styleSel;
+      return ['hero', 'family', 'flat'].map((vid) => {
+        const va = PACK_VARIANTS.find((v) => v.id === vid) || PACK_VARIANTS[0];
+        return {
+          ...(tk.idea || {}),
+          key: 'style#' + vid, id: (tk.idea && tk.idea.id) || 'style',
+          name: tk.name, hook: '复用「' + (tk.fromCategory || '已存') + '」那套风格，只换品类',
+          dirId: tk.dirId, variantId: vid, colors: tk.colors, size: va.size, styleToken: tk,
+        };
+      });
+    }
+    /* ② 批量海选：多品类 × 前 3 个思路，每品类一组，一次看十几张 */
+    if (ST.batchCats && ST.batchCats.length) {
+      const out = [];
+      ST.batchCats.slice(0, 6).forEach((cat) => {
+        planIdeas(3, ST.ideaMode).forEach((idea) => out.push({ ...idea, category: cat, key: cat + '#' + idea.id }));
+      });
+      return out;
+    }
+    /* ③ 单品类：12 张思路卡里按顺序取 N 张 */
+    return planIdeas(currentShotCount(), ST.ideaMode);
+  })();
+  const keep = ST.shotState || {};
+  ST.shots = shots;
+  ST.shotState = {};
+  shots.forEach((s) => {
+    const prev = keep[s.key];
+    ST.shotState[s.key] = { ...s, busy: false, url: (force || !prev) ? '' : (prev.url || ''), err: '', prompt: prev ? (prev.prompt || '') : '', colors: prev ? prev.colors : null, layoutNote: prev ? prev.layoutNote : '', materialNote: prev ? prev.materialNote : '' };
+  });
+  ST.dirPreviews = {}; ST.dirBusy = {};
+  shots.forEach((s) => { const st = ST.shotState[s.key]; if (st.url && !ST.dirPreviews[s.dirId]) ST.dirPreviews[s.dirId] = st.url; });
+  renderDirs();
+  const todo = shots.filter((s) => !ST.shotState[s.key].url);
+  if (!todo.length) { const pr = $('#shotProgress'); if (pr) pr.hidden = true; return; }
+  const pr = $('#shotProgress'); if (pr) pr.hidden = false;
+  let done = 0; const total = todo.length;
+  ST.shotT0 = Date.now();
+  updateShotProgress(0, total);
+  await runLimit(todo, 2, async (s) => {
+    const st = ST.shotState[s.key];
+    if (!st) return;
+    st.busy = true; renderDirs();
+    try { await shootOne(st, seq); }
+    catch (e) { if (seq === ST.shotSeq) { st.err = String((e && e.message) || e); if (/超时|timeout/i.test(st.err)) st.err = '生成超时（150 秒）· ' + st.err.slice(0, 60); } }
+    finally {
+      st.busy = false; done++;
+      if (seq === ST.shotSeq) { updateShotProgress(done, total); renderDirs(); }
+    }
+  });
+  if (seq !== ST.shotSeq) return;
+  const fails = shots.filter((s) => ST.shotState[s.key] && ST.shotState[s.key].err).length;
+  if (pr) setTimeout(() => { if (seq === ST.shotSeq) pr.hidden = true; }, 1000);
+  renderDirs();
+  if (fails) toast(fails + ' 张未成功：原因已显示在图卡上，可点「重抽」单独重试');
+}
+async function redrawShot(key) {
+  const st = ST.shotState[key]; if (!st) return;
+  const seq = ST.shotSeq; // 不自增代次，避免打断其他正在出的图
+  st.url = ''; st.err = ''; st.busy = true;
+  st.seed = Math.floor(Math.random() * 900000000) + 1; // 换种子，保证重抽真的不重样
+  renderDirs();
+  const pr = $('#shotProgress'); if (pr) pr.hidden = false;
+  updateShotProgress(0, 1);
+  try { await shootOne(st, seq); }
+  catch (e) { st.err = String((e && e.message) || e); }
+  finally { st.busy = false; if (pr) pr.hidden = true; renderDirs(); }
+}
+/* 精修：把这张从海选档升到 pro 原尺寸（约 66 秒），挑中的才值得花这个时间 */
+async function refineShot(key) {
+  const st = ST.shotState[key]; if (!st) return;
+  const seq = ST.shotSeq;
+  st.err = ''; st.busy = true;
+  st.seed = Math.floor(Math.random() * 900000000) + 1;
+  renderDirs();
+  toast('正在精修：pro 原尺寸，约 60~70 秒');
+  const pr = $('#shotProgress'); if (pr) pr.hidden = false;
+  updateShotProgress(0, 1);
+  try { await shootOne(st, seq, { quality: 'fine' }); }
+  catch (e) { st.err = String((e && e.message) || e); }
+  finally { st.busy = false; if (pr) pr.hidden = true; renderDirs(); }
+}
+
+/* ---------- 风格库：把满意的图冻成可搬运的风格包，换品类一键复用 ---------- */
+const STYLE_LS = 'cz_ref_style_lib_v1';
+function loadStyleLib() {
+  try { const a = JSON.parse(localStorage.getItem(STYLE_LS) || '[]'); ST.styleLib = Array.isArray(a) ? a : []; } catch (e) { ST.styleLib = []; }
+}
+function saveStyleLib() {
+  try { localStorage.setItem(STYLE_LS, JSON.stringify(ST.styleLib.slice(-16))); } catch (e) {}
+  renderStyleBar();
+}
+function renderStyleBar() {
+  const bar = $('#styleBar'); if (!bar) return;
+  const list = ST.styleLib || [];
+  if (!list.length) { bar.hidden = true; bar.innerHTML = ''; return; }
+  bar.hidden = false;
+  bar.innerHTML = `<span class="h">我的风格（${list.length}）· 换品类只换主体</span>` +
+    list.map((t) => `<span class="stk" data-style-apply="${esc(t.id)}" role="button" tabindex="0" title="${esc(t.fromCategory || '')} 那套">
+      <i style="background:${esc((t.colors && t.colors[0] && t.colors[0].hex) || '#ccc')}"></i>${esc(t.name)}
+      <button class="x" data-style-del="${esc(t.id)}" type="button" title="删除">×</button></span>`).join('') +
+    `<button class="btn ghost xs" id="styleExportBtn" type="button">导出风格包 JSON</button>
+     <button class="btn ghost xs" id="styleClearSel" type="button" hidden>取消套用</button>`;
+  const exp = $('#styleExportBtn');
+  if (exp) exp.onclick = () => {
+    const txt = JSON.stringify({ v: 1, tokens: ST.styleLib }, null, 2);
+    copyText(txt);
+    openModal('风格包 JSON（可直接喂 ComfyUI / 存进团队库）', `<pre>${esc(txt.slice(0, 4000))}</pre>
+      <div style="margin-top:10px;font-size:12px;color:#64748b">已同时复制到剪贴板。每个 token 含：角度名、版式、纹样、工艺、摄影场景、配色 hex、构图尺寸、原品类。</div>
+      <div style="margin-top:10px"><button class="btn sm" data-mclose type="button">关闭</button></div>`, null);
+  };
+  const clr = $('#styleClearSel');
+  if (clr) { clr.hidden = !ST.styleSel; clr.onclick = () => { ST.styleSel = null; renderStyleBar(); autoPreviewShots(true); }; }
+}
+function lockStyle(key) {
+  const st = ST.shotState[key]; if (!st) return;
+  if (!st.url) { toast('这张还没出图，先等出完'); return; }
+  const tk = makeStyleToken({ ...st, category: st.category || (ST.brief && ST.brief.category) || '', brand: (ST.brief && ST.brief.brand) || '' });
+  ST.styleLib.push(tk);
+  saveStyleLib();
+  toast('已锁定「' + tk.name + '」· 换品类时点它就能复用');
 }
 $('#dirGrid').addEventListener('click', (e) => {
+  const red = e.target.closest('[data-redraw]');
+  if (red) { e.stopPropagation(); redrawShot(red.dataset.redraw); return; }
+  const lk = e.target.closest('[data-lock]');
+  if (lk) { e.stopPropagation(); lockStyle(lk.dataset.lock); return; }
+  const rf = e.target.closest('[data-refine]');
+  if (rf) { e.stopPropagation(); refineShot(rf.dataset.refine); return; }
   const btn = e.target.closest('[data-choose]'); const card = e.target.closest('.dir');
   if (btn) { e.stopPropagation(); chooseDir(btn.dataset.choose); return; }
-  if (card) chooseDir(card.dataset.dir);
+  if (card) openShotLightbox(card.dataset.key);
+});
+/* 风格条交互 */
+document.addEventListener('click', (e) => {
+  const del = e.target.closest('[data-style-del]');
+  if (del) { e.stopPropagation(); ST.styleLib = ST.styleLib.filter((t) => t.id !== del.dataset.styleDel); saveStyleLib(); return; }
+  const ap = e.target.closest('[data-style-apply]');
+  if (ap) {
+    const tk = (ST.styleLib || []).find((t) => t.id === ap.dataset.styleApply);
+    if (!tk) return;
+    ST.styleSel = tk;
+    renderStyleBar();
+    toast('已套用「' + tk.name + '」：只换品类，版式/工艺/配色沿用');
+    autoPreviewShots(true);
+  }
+});
+function colorDots(colors) {
+  if (!colors || !colors.length) return '';
+  return `<div class="swatch">${colors.map((c) => `<i style="background:${esc(c.hex)}" title="${esc(c.name)} ${esc(c.hex)} · ${esc(String(c.ratio))}%"></i>`).join('')}<span>${colors.map((c) => esc(c.hex)).join(' ')}</span></div>`;
+}
+function dirPreviewHtml(st) {
+  if (st.url) return `<img src="${esc(st.url)}" alt="${esc(st.label || st.name || '')}" loading="lazy" />`;
+  if (st.err) return `<div class="ph err"><div>生成失败</div><div class="errmsg">${esc(String(st.err).slice(0, 96))}</div><button class="btn ghost xs" data-redraw="${esc(st.key)}" type="button">重抽</button></div>`;
+  if (st.busy) return `<div class="ph"><div class="sk"></div><div>正在出 ${esc(st.label || st.name || '')}…</div></div>`;
+  return `<div class="ph"><div class="sk"></div><div>${esc(st.label || st.name || '')} · 排队中</div></div>`;
+}
+function renderDirs() {
+  const grid = $('#dirGrid'); if (!grid) return;
+  const shots = ST.shots || [];
+  if (!shots.length) { grid.innerHTML = `<div class="hist-empty" style="grid-column:1/-1">先在上方解析需求，这里会自动出 ${currentShotCount()} 张创意参考</div>`; return; }
+  const cardOf = (s) => {
+    const st = ST.shotState[s.key] || { ...s };
+    const on = ST.selectedDir === s.dirId;
+    const pc = planOf(s.dirId);
+    const isIdea = !!(s.id && s.hook);
+    const title = isIdea ? s.name : ((pc && pc.title) || String(s.name).split(' · ')[0]);
+    const subline = isIdea ? `${dirLabel(s.dirId)} · ${(PACK_VARIANTS.find((v) => v.id === s.variantId) || {}).name || ''}` : String(s.name).replace(' · ', ' · ');
+    return `<div class="dir ${on ? 'selected' : ''}" data-dir="${esc(s.dirId)}" data-key="${esc(s.key)}" role="button" tabindex="0">
+      <div class="dir-prev">${dirPreviewHtml(st)}<span class="dir-tick">✓</span>${st.url ? '<span class="dir-zoom">点击看大图</span>' : ''}</div>
+      <div class="dir-body">
+        <div class="dir-name">${esc(title)}${pc && pc.en ? `<span class="dn-en">${esc(pc.en)}</span>` : ''}</div>
+        <div class="dir-vname">${esc(subline)}${st.quality ? ` · ${st.quality === 'draft' ? '海选' : '精修'}` : ''}</div>
+        ${isIdea ? `<div class="dir-hook">${esc(s.hook)}</div>` : (pc && pc.subtitle ? `<div class="dir-desc">${esc(pc.subtitle)}</div>` : '')}
+        ${colorDots(st.colors)}
+        <div class="dir-dna">版式：${esc(String(st.layoutNote || '生成后显示版式分区').slice(0, 46))}</div>
+        <div class="dir-dna mat">工艺：${esc(String(st.materialNote || '生成后显示材质与工艺').slice(0, 44))}</div>
+        <details class="dir-prompt"><summary>查看 Prompt（六段骨架）</summary><pre>${esc(st.prompt || '生成后显示：主体 / 版式 / 配色 / 元素 / 材质工艺 / 摄影 六段')}</pre></details>
+        <div class="dir-lock">
+          <button class="btn ghost xs" data-lock="${esc(s.key)}" type="button" ${st.url ? '' : 'disabled'}>锁定这套风格</button>
+          <button class="btn ghost xs" data-refine="${esc(s.key)}" type="button" ${st.url ? '' : 'disabled'}>精修这张</button>
+        </div>
+        <div class="dir-foot">
+          <button class="btn primary sm" data-choose="${esc(s.dirId)}" type="button">${on ? '已选用' : '用这个方向'}</button>
+          <button class="btn ghost sm" data-redraw="${esc(s.key)}" type="button">重抽</button>
+        </div>
+      </div>
+    </div>`;
+  };
+  /* 批量模式按品类分组，单品类直接平铺 */
+  const hasCat = shots.some((s) => s.category);
+  if (!hasCat) { grid.innerHTML = shots.map(cardOf).join(''); return; }
+  const cats = [];
+  shots.forEach((s) => { const c = s.category || '未标注'; if (!cats.includes(c)) cats.push(c); });
+  grid.innerHTML = cats.map((c) => {
+    const list = shots.filter((s) => (s.category || '未标注') === c);
+    return `<div class="cat-head">${esc(c)}<span class="n">${list.length} 张</span></div>` + list.map(cardOf).join('');
+  }).join('');
+}
+$('#dirGrid').addEventListener('click', (e) => {
+  const red = e.target.closest('[data-redraw]');
+  if (red) { e.stopPropagation(); redrawShot(red.dataset.redraw); return; }
+  const btn = e.target.closest('[data-choose]'); const card = e.target.closest('.dir');
+  if (btn) { e.stopPropagation(); chooseDir(btn.dataset.choose); return; }
+  if (card) openShotLightbox(card.dataset.key);
+});
+
+/* ---------- 大图灯箱：点卡片只看大图/细节，点按钮才锁方向 ---------- */
+function ensureLightbox() {
+  let box = document.getElementById('shotLightbox');
+  if (box) return box;
+  box = document.createElement('div');
+  box.id = 'shotLightbox'; box.className = 'lb'; box.hidden = true;
+  box.innerHTML = '<div class="lb-mask"></div><div class="lb-box"><button class="lb-x" type="button">✕</button><div class="lb-img"></div><div class="lb-info"></div></div>';
+  document.body.appendChild(box);
+  return box;
+}
+function openShotLightbox(key) {
+  const st = ST.shotState[key]; if (!st) return;
+  const box = ensureLightbox(); if (!box) return;
+  const pc = planOf(st.dirId);
+  const parts = String(st.name || '').split(' · ');
+  box.hidden = false;
+  box.querySelector('.lb-img').innerHTML = st.url
+    ? `<img src="${esc(st.url)}" alt="${esc(st.label || '')}" />`
+    : `<div class="lb-empty">${esc(st.err || (st.busy ? '正在生成…' : '还没有出图'))}</div>`;
+  box.querySelector('.lb-info').innerHTML = `
+    <div class="lb-title">${esc((pc && pc.title) || parts[0] || '')}${pc && pc.en ? ` <span class="dn-en">${esc(pc.en)}</span>` : ''}</div>
+    <div class="lb-sub">${esc((pc && pc.subtitle) || '')}</div>
+    <div class="lb-meta">${esc(st.name || '')} · ${esc(st.size || '')}</div>
+    ${colorDots(st.colors)}
+    <div class="lb-line"><b>版式</b>${esc(st.layoutNote || '—')}</div>
+    <div class="lb-line"><b>工艺</b>${esc(st.materialNote || '—')}</div>
+    <details class="dir-prompt" open><summary>六段 Prompt（可复制）</summary><pre>${esc(st.prompt || '生成后显示')}</pre></details>
+    <div class="lb-foot">
+      <button class="btn primary sm" id="lbChoose" type="button">用这个方向</button>
+      <button class="btn ghost sm" id="lbCopy" type="button">复制 Prompt</button>
+      <button class="btn ghost sm" id="lbRedraw" type="button">重抽这张</button>
+    </div>`;
+  const close = () => { box.hidden = true; };
+  box.querySelector('.lb-mask').onclick = close;
+  box.querySelector('.lb-x').onclick = close;
+  box.querySelector('#lbChoose').onclick = () => { close(); chooseDir(st.dirId); };
+  box.querySelector('#lbCopy').onclick = () => copyText(st.prompt || '');
+  box.querySelector('#lbRedraw').onclick = () => { close(); redrawShot(key); };
+}
+$('#shotCountSeg') && $('#shotCountSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cnt]'); if (!b) return;
+  ST.shotCount = Number(b.dataset.cnt);
+  try { localStorage.setItem('cz_ref_shot_count_v1', ST.shotCount); } catch (e) {}
+  Array.prototype.forEach.call($('#shotCountSeg').querySelectorAll('[data-cnt]'), (x) => x.classList.toggle('on', x === b));
+  const pill = $('#shotCountPill'); if (pill) pill.textContent = ST.shotCount + ' 张';
+  autoPreviewShots(false);
+});
+$('#ideaModeSeg') && ($('#ideaModeSeg').onclick = (e) => {
+  const b = e.target.closest('[data-mode]'); if (!b) return;
+  ST.ideaMode = b.dataset.mode;
+  Array.prototype.forEach.call($('#ideaModeSeg').querySelectorAll('[data-mode]'), (x) => x.classList.toggle('on', x.dataset.mode === ST.ideaMode));
+  const pick = $('#oldPackPick'); if (pick) pick.hidden = ST.ideaMode !== 'refresh';
+  if (ST.ideaMode === 'refresh') {
+    toast(ST.oldPack ? '已切到老包装换新，正在按新思路重出' : '已切到老包装换新：可上传旧图，不传也能按换新逻辑出');
+    autoPreviewShots(true);
+  } else {
+    toast('已切到新包装设计，正在重出');
+    autoPreviewShots(true);
+  }
+});
+/* 参考图必须先压小：实测 512 宽 / 63KB 的 base64 走图生图 49 秒能返回，
+   原图 358KB 会在代理的 150 秒空闲超时上直接 504。 */
+function compressToDataUrl(file, maxW, quality) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = Math.min(maxW || 512, img.width);
+        const h = Math.round(img.height * w / img.width);
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d');
+        cx.drawImage(img, 0, 0, w, h);
+        const out = cv.toDataURL('image/jpeg', quality || 0.82);
+        URL.revokeObjectURL(url);
+        resolve(out);
+      } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片解码失败')); };
+    img.src = url;
+  });
+}
+$('#oldPackImg') && ($('#oldPackImg').onchange = async (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (f.size > 12 * 1024 * 1024) { toast('图片超过 12MB，换一张或先截小'); return; }
+  const t = $('#oldPackTxt');
+  if (t) t.textContent = '压缩中…';
+  try {
+    ST.oldPack = await compressToDataUrl(f, 512, 0.82);
+    if (t) t.textContent = '旧图已就绪 ✓';
+    toast('旧包装已压缩就绪（512 宽 · ' + Math.round(ST.oldPack.length / 1024) + 'KB），按换新逻辑重出');
+    autoPreviewShots(true);
+  } catch (err) {
+    ST.oldPack = '';
+    if (t) t.textContent = '换新底图';
+    toast('这张图读不出来，换一张试试');
+  }
+});
+$('#shotRedrawAll') && ($('#shotRedrawAll').onclick = () => {
+  autoPreviewShots(true);
+});
+/* 出图档：海选 18s（flash 1024×1280）/ 精修 66s（pro 原尺寸） */
+$('#qualitySeg') && ($('#qualitySeg').onclick = (e) => {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  ST.quality = b.dataset.q;
+  Array.prototype.forEach.call($('#qualitySeg').querySelectorAll('[data-q]'), (x) => x.classList.toggle('on', x.dataset.q === ST.quality));
+  toast(ST.quality === 'draft' ? '海选档：约 18 秒一张，先挑方向' : '精修档：约 66 秒一张，只给要交的图用');
+});
+/* 批量海选：多品类各出前 3 个思路，任务量大的时候先铺量再挑 */
+$('#batchRunBtn') && ($('#batchRunBtn').onclick = () => {
+  const raw = String(($('#batchCats') || {}).value || '').trim();
+  const cats = raw.split(/[\n,，、/|]+/).map((x) => x.trim()).filter(Boolean).slice(0, 6);
+  if (!cats.length) { toast('先写品类：一行一个，或逗号分隔'); return; }
+  ST.batchCats = cats;
+  ST.styleSel = null;
+  if (ST.quality !== 'draft') {
+    ST.quality = 'draft';
+    Array.prototype.forEach.call($('#qualitySeg').querySelectorAll('[data-q]'), (x) => x.classList.toggle('on', x.dataset.q === 'draft'));
+    toast('批量默认用海选档（18 秒/张）');
+  }
+  renderStyleBar();
+  autoPreviewShots(true);
+});
+$('#batchClearBtn') && ($('#batchClearBtn').onclick = () => {
+  ST.batchCats = [];
+  const box = $('#batchCats'); if (box) box.value = '';
+  autoPreviewShots(true);
+});
+$('#shotCopyAll') && ($('#shotCopyAll').onclick = () => {
+  const b = ST.brief || parseBrief(DEMO_BRIEF);
+  const lines = (ST.shots || []).map((s, i) => {
+    const st = ST.shotState[s.key] || {};
+    const pc = planOf(s.dirId);
+    const p = st.prompt || buildPackPrompt(b, s.dirId, s.variantId, { brand: b.brand, palette: pc ? pc.palette : null }).prompt;
+    return `【${i + 1}. ${s.name}】${st.size || s.size}\n${p}`;
+  });
+  if (!lines.length) { toast('还没有排片，先解析需求'); return; }
+  copyText(lines.join('\n\n———\n\n'));
 });
 function chooseDir(id) {
   const dir = dirDef(id);
@@ -1867,7 +2832,8 @@ function openHistReq(id) {
   const r = listStudioReqs().find((x) => x.id === id); if (!r) return;
   ST.brief = r.result; ST.raw = r.result.raw; ST.reqId = r.id; ST.opText = r.operatorText || buildOperatorBrief(r.result).text; ST.designerText = r.designerText || '';
   $('#briefInput').value = r.input || r.raw;
-  ST.dirs = buildCreativeDirections(ST.brief); ST.selectedDir = null; ST.dirPreviews = {}; ST.dirBusy = {}; ST.tpl = null;
+  ST.dirs = buildCreativeDirections(ST.brief); ST.selectedDir = null; ST.tpl = null;
+  resetShots();
   renderDual(ST.brief, buildOperatorBrief(ST.brief), r.result.source === 'deepseek' ? 'Agent 增强' : '规则翻译');
   renderDirs(); setStep(2); toast('已载入历史需求：' + (r.input || r.raw)); autoPreviewDirs();
 }
@@ -1878,7 +2844,14 @@ function openHistTpl(id) {
   setStep(3); renderTpl(); renderRows(); runPrecheck(false);
   toast('已载入历史模板：' + t.name);
 }
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); if (ST.sideOpen) closeSide(); } });
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const lb = document.getElementById('shotLightbox');
+    if (lb && !lb.hidden) { lb.hidden = true; return; }
+    closeModal();
+    if (ST.sideOpen) closeSide();
+  }
+});
 
 /* ============================================================
    启动
